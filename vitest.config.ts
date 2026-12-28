@@ -13,7 +13,7 @@ export default defineConfig({
       include: ["src/**/*.ts"],
       exclude: ["src/**/*.test.ts", "src/main.ts"],
       // The gate fails below these values; raise them when coverage grows, never lower them.
-      thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
+      thresholds: { statements: 99, branches: 98, functions: 100, lines: 99 },
     },
   },
 });
