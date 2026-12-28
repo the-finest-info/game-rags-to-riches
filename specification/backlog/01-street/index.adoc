@@ -1,0 +1,20 @@
+== Street
+
+Six increments in this order; after each of them the game can be played with what is there so far. The
+state (<<TS-1.2>>), the configuration file (<<TS-1.1>>) and the keys (<<TS-1.3>>) grow with the stories: each
+adds the parts it uses, with their checks and tests.
+
+The blackbox tests run against the built game in Playwright. Where a test would have to wait for the
+time of the game, it answers the request for `config.json` with other values.
+
+include::US-1.1-walk-through-south-city.adoc[]
+
+include::US-1.2-clock-and-night.adoc[]
+
+include::US-1.3-collect-money-and-bottles.adoc[]
+
+include::US-1.4-go-into-buildings.adoc[]
+
+include::US-1.5-walk-through-all-cities.adoc[]
+
+include::US-1.6-pause-in-another-tab.adoc[]
