@@ -63,3 +63,24 @@ Decisions on open points; where they differ from a need above, the decision coun
     that they make the game engine inflexible.
 41. The game pauses while the player is in another browser tab.
 42. The game contains no graphics, sounds or texts of the original.
+
+Decisions after the longplay ([§4](04-longplay.md)):
+
+43. An hour has two lengths, one by day and one at night, as in the original; a new day starts at 7 am
+    (replaces "the duration of a day" in 7).
+44. The way between the cities is short, so that walking is a real choice.
+45. The subway becomes a chapter of its own; the status display shows the tickets
+    (they are the purple rectangles of 35).
+46. No food lies on the street, only money and bottles (replaces the food in §2.6).
+47. The player can carry at most five bottles; the number is configurable.
+48. The robber and the tax collector take all the cash the player carries and walk away. Money in the
+    bank is safe. There is no tax on income and no tax rate (replaces both in 26).
+49. School, college and salary stay as in 8, 17 and 20, not as in the original.
+50. There is no key to come out of a building. The character comes out by itself after a short time;
+    the time is configurable.
+51. The open land between two cities is one to two screens long.
+52. Items not collected are replaced by new ones at 7 am.
+53. A bottle beyond the limit cannot be picked up, and the character does not bend down for it.
+54. Walking to the right leads from South to West, East and North City.
+55. The values at the start of a game are in the configuration file until the chapter about starting a
+    game is written.
