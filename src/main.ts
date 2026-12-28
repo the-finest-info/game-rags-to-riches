@@ -40,7 +40,7 @@ async function start(): Promise<void> {
   scalePage();
   window.addEventListener("resize", scalePage);
 
-  let state = startGame();
+  let state = startGame(config);
   runLoop({
     frames: (callback) => requestAnimationFrame(callback),
     onStep: () => {

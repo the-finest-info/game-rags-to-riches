@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Config } from "../config/config";
+import { testConfig as config } from "../testing/config";
 import { type Actions, type GameState, startGame, step, STEP_MS } from "./game";
 import { LINE_LENGTH, START_X } from "./map";
 
-const config: Config = { walking: { speedPixelsPerSecond: 50 } };
 const left: Actions = { walk: "left" };
 const right: Actions = { walk: "right" };
 const none: Actions = { walk: null };
@@ -17,7 +16,7 @@ function play(state: GameState, actions: Actions, ms: number): GameState {
 
 describe("startGame", () => {
   it("lets the character stand in South City, facing right", () => {
-    expect(startGame().character).toEqual({
+    expect(startGame(config).character).toEqual({
       x: START_X,
       facing: "right",
       activity: { kind: "standing" },
@@ -25,29 +24,45 @@ describe("startGame", () => {
   });
 });
 
+describe("startGame with the start values", () => {
+  it("gives the player what the configuration says and no education", () => {
+    expect(startGame(config).player).toEqual({
+      ...config.start,
+      diplomaSteps: 0,
+      degreeSteps: 0,
+    });
+  });
+
+  it("begins on day 1 at 7 am", () => {
+    expect(startGame(config).time).toMatchObject({ day: 1, hour: 7 });
+  });
+});
+
 describe("step", () => {
   it("walks at the configured speed", () => {
-    expect(play(startGame(), right, 1000).character.x).toBeCloseTo(
+    expect(play(startGame(config), right, 1000).character.x).toBeCloseTo(
       START_X + 50,
     );
-    expect(play(startGame(), left, 1000).character.x).toBeCloseTo(START_X - 50);
+    expect(play(startGame(config), left, 1000).character.x).toBeCloseTo(
+      START_X - 50,
+    );
   });
 
   it("walks at full speed in the first step", () => {
-    const { character } = step(startGame(), right, config);
+    const { character } = step(startGame(config), right, config);
     expect(character.x).toBeCloseTo(START_X + 0.5);
     expect(character.activity).toEqual({ kind: "walking" });
   });
 
   it("turns and walks at full speed after a change of direction", () => {
-    const before = play(startGame(), right, 500);
+    const before = play(startGame(config), right, 500);
     const after = step(before, left, config);
     expect(after.character.x).toBeCloseTo(before.character.x - 0.5);
     expect(after.character.facing).toBe("left");
   });
 
   it("stops at once and keeps facing the same way", () => {
-    const walked = play(startGame(), left, 500);
+    const walked = play(startGame(config), left, 500);
     const { character } = step(walked, none, config);
     expect(character).toEqual({
       x: walked.character.x,
@@ -57,7 +72,7 @@ describe("step", () => {
   });
 
   it("stays on the line when walking across its end", () => {
-    const start = startGame();
+    const start = startGame(config);
     const atEnd: GameState = {
       ...start,
       character: { ...start.character, x: LINE_LENGTH - 0.25 },
@@ -70,14 +85,44 @@ describe("step", () => {
   });
 
   it("leaves its input unchanged", () => {
-    const state = startGame();
+    const state = startGame(config);
     const copy = structuredClone(state);
     step(state, right, config);
     expect(state).toEqual(copy);
   });
 
   it("gives the same state for the same start and actions", () => {
-    const game = () => play(play(startGame(), right, 700), left, 330);
+    const game = () => play(play(startGame(config), right, 700), left, 330);
     expect(game()).toEqual(game());
+  });
+
+  it("lets the clock go on while the character walks and while it stands", () => {
+    const { daytimeHourSeconds } = config.time;
+    for (const actions of [none, left]) {
+      const { time } = play(
+        startGame(config),
+        actions,
+        daytimeHourSeconds * 1000,
+      );
+      expect(time.hour).toBe(8);
+    }
+  });
+
+  it("walks as fast at night as in the daytime", () => {
+    const start = startGame(config);
+    const night: GameState = { ...start, time: { ...start.time, hour: 22 } };
+    expect(play(night, right, 1000).character.x).toBe(
+      play(start, right, 1000).character.x,
+    );
+  });
+
+  it("plays a whole day in the sum of its hours, each time the same", () => {
+    const { daytimeHourSeconds, nightHourSeconds } = config.time;
+    const half = ((13 * daytimeHourSeconds + 11 * nightHourSeconds) * 1000) / 2;
+    const day = () => play(play(startGame(config), right, half), none, half);
+    const first = day();
+    expect(first.time).toEqual({ day: 2, hour: 7, elapsedMs: 0 });
+    expect(first.player).toEqual(startGame(config).player);
+    expect(day()).toEqual(first);
   });
 });

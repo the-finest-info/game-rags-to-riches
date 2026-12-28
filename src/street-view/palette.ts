@@ -80,3 +80,55 @@ export const daytime: Palette = {
   trousers: "#3d4a63",
   boots: "#1d1a1a",
 };
+
+type Tint = readonly [red: number, green: number, blue: number];
+
+/** Moonlight takes most of the red and green away. */
+const MOONLIGHT: Tint = [0.3, 0.34, 0.55];
+/** The character stays easier to see than the street. */
+const LANTERN: Tint = [0.7, 0.7, 0.8];
+
+function tint(colour: string, factors: Tint): string {
+  const parts = factors.map((factor, index) => {
+    const value = parseInt(colour.slice(1 + 2 * index, 3 + 2 * index), 16);
+    return Math.round(value * factor)
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return `#${parts.join("")}`;
+}
+
+function moonlit({ walls, ...colours }: Palette): Palette {
+  const dark = (colour: string) => tint(colour, MOONLIGHT);
+  return {
+    ...mapValues(colours, dark),
+    walls: mapValues(walls, ({ wall, trim }) => ({
+      wall: dark(wall),
+      trim: dark(trim),
+    })),
+  };
+}
+
+function mapValues<K extends string, V>(
+  values: Readonly<Record<K, V>>,
+  change: (value: V) => V,
+): Record<K, V> {
+  const entries = Object.entries<V>(values).map(([key, value]) => [
+    key,
+    change(value),
+  ]);
+  return Object.fromEntries(entries) as Record<K, V>;
+}
+
+export const night: Palette = {
+  ...moonlit(daytime),
+  sky: "#10142e",
+  hair: tint(daytime.hair, LANTERN),
+  cap: tint(daytime.cap, LANTERN),
+  skin: tint(daytime.skin, LANTERN),
+  scarf: tint(daytime.scarf, LANTERN),
+  coat: tint(daytime.coat, LANTERN),
+  coatShade: tint(daytime.coatShade, LANTERN),
+  trousers: tint(daytime.trousers, LANTERN),
+  boots: tint(daytime.boots, LANTERN),
+};

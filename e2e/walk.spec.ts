@@ -1,11 +1,6 @@
 import { readdirSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
-
-async function useConfig(page: Page, config: unknown): Promise<void> {
-  await page.route("**/config.json", (route) =>
-    route.fulfill({ json: config }),
-  );
-}
+import { expect, test } from "@playwright/test";
+import { changeConfig } from "./config";
 
 test("the character walks while the key is held", async ({ page }) => {
   await page.goto("/");
@@ -43,7 +38,7 @@ test("a changed walking speed applies after a reload", async ({ page }) => {
   await expect(city).toHaveText("South City");
   await page.keyboard.up("ArrowLeft");
 
-  await useConfig(page, { walking: { speedPixelsPerSecond: 800 } });
+  await changeConfig(page, { walking: { speedPixelsPerSecond: 800 } });
   await page.reload();
   await expect(city).toHaveText("South City");
   await page.keyboard.down("ArrowLeft");
@@ -57,7 +52,7 @@ test("a changed walking speed applies after a reload", async ({ page }) => {
 });
 
 test("a wrong value is named and the game does not start", async ({ page }) => {
-  await useConfig(page, { walking: { speedPixelsPerSecond: "fast" } });
+  await changeConfig(page, { walking: { speedPixelsPerSecond: "fast" } });
   await page.goto("/");
   await expect(page.getByRole("alert")).toContainText(
     "walking.speedPixelsPerSecond",

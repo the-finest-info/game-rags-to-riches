@@ -1,5 +1,17 @@
 {
   "walking": {
     "speedPixelsPerSecond": 50
+  },
+  "time": {
+    "daytimeHourSeconds": 17.8,
+    "nightHourSeconds": 5.1
+  },
+  "start": {
+    "moneyCents": 200,
+    "bottles": 1,
+    "tickets": 1,
+    "food": 25,
+    "rest": 25,
+    "alcohol": 0
   }
 }

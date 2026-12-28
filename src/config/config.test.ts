@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
+import { testConfig as valid } from "../testing/config";
 import { checkConfig, ConfigError, loadConfig } from "./config";
-
-const valid = { walking: { speedPixelsPerSecond: 40 } };
 
 function problemsOf(json: unknown): readonly string[] {
   try {
@@ -22,7 +21,7 @@ describe("checkConfig", () => {
   });
 
   it("names a missing value", () => {
-    expect(problemsOf({ walking: {} })).toEqual([
+    expect(problemsOf({ ...valid, walking: {} })).toEqual([
       "walking.speedPixelsPerSecond is missing",
     ]);
   });
@@ -30,7 +29,10 @@ describe("checkConfig", () => {
   it.each([["fast"], [null], [true], [0], [-1], [Infinity], [NaN]])(
     "refuses %s as a walking speed",
     (value) => {
-      const problems = problemsOf({ walking: { speedPixelsPerSecond: value } });
+      const problems = problemsOf({
+        ...valid,
+        walking: { speedPixelsPerSecond: value },
+      });
       expect(problems).toHaveLength(1);
       expect(problems[0]).toContain(
         "walking.speedPixelsPerSecond must be a number greater than 0",
@@ -38,12 +40,45 @@ describe("checkConfig", () => {
     },
   );
 
+  it.each([
+    ["time", "daytimeHourSeconds", [0, -1, "1"], "greater than 0"],
+    ["time", "nightHourSeconds", [0, -1, "1"], "greater than 0"],
+    ["start", "moneyCents", [-1, 0.5, "1"], "whole number"],
+    ["start", "bottles", [-1, 0.5, "1"], "whole number"],
+    ["start", "tickets", [-1, 0.5, "1"], "whole number"],
+    ["start", "food", [-1, 101, "1"], "from 0 to 100"],
+    ["start", "rest", [-1, 101, "1"], "from 0 to 100"],
+    ["start", "alcohol", [-1, 101, "1"], "from 0 to 100"],
+  ] as const)("checks %s.%s", (group, key, wrong, expected) => {
+    for (const value of [...wrong, undefined]) {
+      const json = { ...valid, [group]: { ...valid[group], [key]: value } };
+      const problems = problemsOf(json);
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain(`${group}.${key}`);
+      expect(problems[0]).toContain(value === undefined ? "missing" : expected);
+    }
+  });
+
+  it("allows empty pockets and full or empty meters", () => {
+    const start = {
+      moneyCents: 0,
+      bottles: 0,
+      tickets: 0,
+      food: 0,
+      rest: 100,
+      alcohol: 0,
+    };
+    expect(problemsOf({ ...valid, start })).toEqual([]);
+  });
+
   it("names a missing group", () => {
-    expect(problemsOf({})).toEqual(["walking is missing"]);
+    expect(problemsOf({ ...valid, walking: undefined })).toEqual([
+      "walking is missing",
+    ]);
   });
 
   it.each([[5], ["x"], [null], [[]]])("refuses %j as a group", (group) => {
-    expect(problemsOf({ walking: group })).toEqual([
+    expect(problemsOf({ ...valid, walking: group })).toEqual([
       "walking must be a group of values",
     ]);
   });
@@ -54,20 +89,23 @@ describe("checkConfig", () => {
 
   it("ignores unknown keys", () => {
     const json = {
-      walking: { speedPixelsPerSecond: 40, old: "x" },
+      ...valid,
+      walking: { ...valid.walking, old: "x" },
       gone: 1,
     };
     expect(checkConfig(json)).toEqual(valid);
   });
 
   it("collects all problems", () => {
-    const table = {
-      a: { one: { valid: () => false, expected: "impossible" } },
-      b: { two: { valid: () => true, expected: "anything" } },
+    const json = {
+      walking: { speedPixelsPerSecond: "fast" },
+      start: { ...valid.start, food: 101 },
     };
-    expect(() => checkConfig({ a: { one: 1 } }, table)).toThrow(
-      "a.one must be impossible, but is 1\nb is missing",
-    );
+    expect(problemsOf(json)).toEqual([
+      'walking.speedPixelsPerSecond must be a number greater than 0, but is "fast"',
+      "time is missing",
+      "start.food must be a number from 0 to 100, but is 101",
+    ]);
   });
 });
 
@@ -88,10 +126,14 @@ describe("loadConfig", () => {
 });
 
 describe("the delivered file", () => {
+  const json: unknown = JSON.parse(readFileSync("public/config.json", "utf8"));
+
   it("is valid", () => {
-    const json: unknown = JSON.parse(
-      readFileSync("public/config.json", "utf8"),
-    );
     expect(problemsOf(json)).toEqual([]);
+  });
+
+  it("has a shorter hour at night than in the daytime", () => {
+    const { time } = checkConfig(json);
+    expect(time.nightHourSeconds).toBeLessThan(time.daytimeHourSeconds);
   });
 });

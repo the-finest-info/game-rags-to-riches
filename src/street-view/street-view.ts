@@ -8,10 +8,11 @@ import {
   VIEW_WIDTH,
   wrap,
 } from "../rules/map";
+import { isDaytime } from "../rules/time";
 import { drawCharacter } from "./character";
 import { drawText, textWidth } from "./font";
 import { fronts } from "./fronts";
-import { daytime } from "./palette";
+import { daytime, night } from "./palette";
 
 export const VIEW_HEIGHT = 152;
 /** The first row of the pavement; fronts and open land end above it. */
@@ -32,7 +33,7 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
   if (!context) {
     throw new Error("the browser cannot draw on a canvas");
   }
-  const palette = daytime;
+  let palette = daytime;
 
   const fill = (
     colour: string,
@@ -147,7 +148,8 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
   };
 
   return {
-    draw({ character }) {
+    draw({ time, character }) {
+      palette = isDaytime(time.hour) ? daytime : night;
       const camera = wrap(Math.round(character.x));
       /** Draws a part of the line on each side of the end of the line where it can be seen. */
       const place = (

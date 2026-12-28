@@ -15,9 +15,28 @@ const positive: Rule = {
   expected: "a number greater than 0",
 };
 
+const count: Rule = {
+  valid: (value) => Number.isInteger(value) && value >= 0,
+  expected: "a whole number of at least 0",
+};
+
+const percent: Rule = {
+  valid: (value) => value >= 0 && value <= 100,
+  expected: "a number from 0 to 100",
+};
+
 /** Every key of the configuration file. */
 const TABLE = {
   walking: { speedPixelsPerSecond: positive },
+  time: { daytimeHourSeconds: positive, nightHourSeconds: positive },
+  start: {
+    moneyCents: count,
+    bottles: count,
+    tickets: count,
+    food: percent,
+    rest: percent,
+    alcohol: percent,
+  },
 } satisfies Table;
 
 export type Config = ValuesOf<typeof TABLE>;
@@ -38,18 +57,13 @@ function isGroup(json: unknown): json is Record<string, unknown> {
  * Returns the known values of the file and ignores unknown keys. Throws a ConfigError that names
  * all problems.
  */
-export function checkConfig(json: unknown): Config;
-export function checkConfig<T extends Table>(
-  json: unknown,
-  table: T,
-): ValuesOf<T>;
-export function checkConfig(json: unknown, table: Table = TABLE): unknown {
+export function checkConfig(json: unknown): Config {
   if (!isGroup(json)) {
     throw new ConfigError(["the file must be a group of values"]);
   }
   const problems: string[] = [];
   const config: Record<string, Record<string, number>> = {};
-  for (const [groupName, rules] of Object.entries(table)) {
+  for (const [groupName, rules] of Object.entries<Table[string]>(TABLE)) {
     const group = json[groupName];
     if (group === undefined) {
       problems.push(`${groupName} is missing`);
@@ -83,7 +97,8 @@ export function checkConfig(json: unknown, table: Table = TABLE): unknown {
   if (problems.length > 0) {
     throw new ConfigError(problems);
   }
-  return config;
+  // Every key of the table has been checked.
+  return config as Config;
 }
 
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;

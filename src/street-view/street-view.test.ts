@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type GameState, startGame } from "../rules/game";
 import { cities, LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
-import { daytime } from "./palette";
+import { testConfig } from "../testing/config";
+import { daytime, night } from "./palette";
 import { createStreetView, GROUND_Y, VIEW_HEIGHT } from "./street-view";
 
 const [south] = cities;
@@ -36,11 +37,16 @@ function recordingCanvas() {
   };
 }
 
-function draw(x: number, character: Partial<GameState["character"]> = {}) {
+function draw(
+  x: number,
+  character: Partial<GameState["character"]> = {},
+  hour = 12,
+) {
   const recording = recordingCanvas();
-  const state = startGame();
+  const state = startGame(testConfig);
   createStreetView(recording.canvas).draw({
     ...state,
+    time: { ...state.time, hour },
     character: { ...state.character, x, ...character },
   });
   return recording;
@@ -115,5 +121,39 @@ describe("createStreetView", () => {
     };
     expect(legs(at(1000, "walking"))).not.toBe(legs(at(1008, "walking")));
     expect(legs(at(1000, "standing"))).toBe(legs(at(1008, "standing")));
+  });
+
+  it("uses the night palette from 8 pm to 7 am", () => {
+    const { canvas, at } = recordingCanvas();
+    const view = createStreetView(canvas);
+    const state = startGame(testConfig);
+    for (let hour = 0; hour < 24; hour++) {
+      view.draw({ ...state, time: { ...state.time, hour } });
+      const { sky } = hour >= 7 && hour < 20 ? daytime : night;
+      expect(at(0, 0), `hour ${hour}`).toBe(sky);
+    }
+  });
+
+  it.each([
+    ["in the city", 1000],
+    ["at its edge", south.length],
+  ])("draws everything %s in the colours of the night", (_, x) => {
+    const { walls, ...others } = night;
+    const colours = new Set([
+      ...Object.values(others),
+      ...Object.values(walls).flatMap(({ wall, trim }) => [wall, trim]),
+    ]);
+    const used = new Set(draw(x, {}, 22).picture().split(","));
+    expect([...used].filter((colour) => !colours.has(colour))).toEqual([]);
+  });
+
+  it("goes back to the daytime palette on the same canvas", () => {
+    const { canvas, at } = recordingCanvas();
+    const view = createStreetView(canvas);
+    const state = startGame(testConfig);
+    view.draw({ ...state, time: { ...state.time, hour: 6 } });
+    expect(at(0, 0)).toBe(night.sky);
+    view.draw(state);
+    expect(at(0, 0)).toBe(daytime.sky);
   });
 });

@@ -10,6 +10,11 @@ export interface StatusView {
   update(state: GameState): void;
 }
 
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
 /** Keys that do the same are shown together, e.g. "← → walk". */
 function keyHelp(keys: readonly KeyHelp[]): string {
   const labels = new Map<string, string[]>();
@@ -21,25 +26,83 @@ function keyHelp(keys: readonly KeyHelp[]): string {
     .join(", ");
 }
 
+function clock(hour: number): string {
+  return `${hour % 12 || 12}:00 ${hour < 12 ? "am" : "pm"}`;
+}
+
 export function createStatusView(
   container: HTMLElement,
   keys: readonly KeyHelp[],
 ): StatusView {
-  const add = (className: string) => {
-    const element = container.ownerDocument.createElement("p");
-    element.className = className;
-    container.append(element);
-    return element;
+  const page = container.ownerDocument;
+
+  /** Adds a line of text; the returned function changes the text if it is new. */
+  const addText = (className: string) => {
+    const line = page.createElement("p");
+    line.className = className;
+    container.append(line);
+    return textSetter(line);
   };
-  const city = add("city");
-  add("keys").textContent = keyHelp(keys);
+
+  const addValue = (className: string, label: string) => {
+    const line = page.createElement("p");
+    line.className = className;
+    const value = page.createElement("span");
+    value.className = "value";
+    line.append(`${label} `, value);
+    container.append(line);
+    return textSetter(value);
+  };
+
+  const addMeter = (className: string, label: string) => {
+    const line = page.createElement("label");
+    line.className = className;
+    const meter = page.createElement("meter");
+    meter.setAttribute("min", "0");
+    meter.setAttribute("max", "100");
+    line.append(`${label} `, meter);
+    container.append(line);
+    return (value: number) => {
+      if (meter.getAttribute("value") !== String(value)) {
+        meter.setAttribute("value", String(value));
+      }
+    };
+  };
+
+  const setCity = addText("city");
+  const setDay = addText("day");
+  const setClock = addText("clock");
+  const setMoney = addValue("money", "Money");
+  const setBottles = addValue("bottles", "Bottles");
+  const setTickets = addValue("tickets", "Subway tickets");
+  const setFood = addMeter("food", "Food");
+  const setRest = addMeter("rest", "Rest");
+  const setAlcohol = addMeter("alcohol", "Alcohol");
+  const setHighSchool = addValue("high-school", "High school");
+  const setCollege = addValue("college", "College");
+  addText("keys")(keyHelp(keys));
 
   return {
-    update({ character }) {
-      const name = cityAt(character.x)?.name ?? "";
-      if (city.textContent !== name) {
-        city.textContent = name;
-      }
+    update({ time, character, player }) {
+      setCity(cityAt(character.x)?.name ?? "");
+      setDay(`Day ${time.day}`);
+      setClock(clock(time.hour));
+      setMoney(dollars.format(player.moneyCents / 100));
+      setBottles(String(player.bottles));
+      setTickets(String(player.tickets));
+      setFood(player.food);
+      setRest(player.rest);
+      setAlcohol(player.alcohol);
+      setHighSchool(String(player.diplomaSteps));
+      setCollege(String(player.degreeSteps));
     },
+  };
+}
+
+function textSetter(element: HTMLElement): (text: string) => void {
+  return (text) => {
+    if (element.textContent !== text) {
+      element.textContent = text;
+    }
   };
 }
