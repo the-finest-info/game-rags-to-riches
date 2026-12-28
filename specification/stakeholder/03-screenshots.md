@@ -49,9 +49,5 @@ Seen in the pictures (images 4 to 7):
     - right: the day, e.g. "Day 1", and the time, e.g. "7:00 am".
 15. **Start values**: not certain; the earliest picture shows day 1, 7:00 am.
 
-Not explained by the pictures; guesses are unverified:
-
-- the masked figure behind the player at the hotel: probably the robber (statement 5),
-- a bone in the status display: perhaps against the dogs (§2.14),
-- a small purple rectangle in the status display on day 1, missing on day 2,
-- the difference between the coins and banknotes and the amount: perhaps cash and bank.
+The pictures do not explain the masked figure, the bone, the purple rectangle and the amount that
+stays at zero. The longplay does: [§4](04-longplay.md), statements 15 to 17 and 25.
