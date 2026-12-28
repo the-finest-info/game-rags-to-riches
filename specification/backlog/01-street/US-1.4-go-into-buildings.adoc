@@ -1,0 +1,33 @@
+[[US-1.4]]
+=== US-1.4 Go into buildings
+
+Effort:: 5 h +
+Traces to:: <<TS-1.1>>, <<TS-1.2>>, <<TS-1.3>>, <<TS-2.2>>, <<TS-2.3>>, <<TS-2.5>>, <<TS-2.6>>, <<FR-2.3>>, <<FR-2.4>>
+
+As a player, I want to go into a building, so that I can vanish from the street for a moment.
+
+.Acceptance criteria
+. At least one building of South City has an open, lit doorway; closed doors look different.
+. ↑ at the doorway shows the character from behind going in; then it is gone from the street.
+. After the time set in `config.json` the character comes out at the same doorway by itself. It walks on if
+  a direction is held, and ↑ takes it in again.
+. Meanwhile the street and the status display stay visible and the clock goes on.
+. Walking past, or ↑ away from a doorway, does nothing. The page shows the key for going in.
+
+.Technical tasks
+. Configuration: the `doorway` keys.
+. Rules: the doorway in the map, `doorwayAt`; the activities entering and inside.
+. Input: ↑ as a single action.
+. Street view: open and closed doors, the character from behind, no character inside.
+
+.Test criteria
+* Unit test: `doorwayAt` at both edges; a doorway in South City and inside its building; entering moves the
+  character to the middle of the doorway, and it comes out there; entering and inside with their
+  durations; directions and presses meanwhile have no effect; picking up goes before entering, entering
+  before walking; walking past without ↑ and ↑ away from a doorway do nothing; walking on and entering
+  again; the clock in both activities.
+* Component test: ↑ counts once per press and does not scroll the page; door, going in and empty street on a recording canvas;
+  contrast of the doorway in both palettes; the status view while the character is inside.
+* Integration test: none, no path between the blocks that <<US-1.3>> does not test.
+* Blackbox test: with short hours, but in the daytime, the character walks to the doorway and presses ↑; the
+  picture differs while it is gone and shows it again afterwards, and the clock has gone on.

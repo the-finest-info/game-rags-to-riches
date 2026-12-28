@@ -1,0 +1,56 @@
+== 5. Building Block View
+
+The blocks of the game. They are planned: the code still holds the greeting of the project template,
+which the first story of the game replaces.
+
+[cols="1,4,2"]
+|===
+|Building block |Responsibility |Uses
+
+|Configuration
+|loads the JSON file, checks it and provides its values
+|–
+
+|Rules
+|the state of the game and everything that changes it: time, character, cities, items, buildings;
+knows neither the screen nor the keyboard nor the browser
+|the values of Configuration
+
+|Input
+|translates the keyboard into actions; knows which key stands for which action
+|the actions of Rules
+
+|Street view
+|draws the visible part of the street from the state
+|the state of Rules
+
+|Status view
+|shows the values of the player, the steps to diploma and degree, the day, the clock, the name of the
+city and the keys
+|the state of Rules, the keys of Input
+
+|Game loop
+|starts the game, or shows the error of Configuration and stops; turns real time into time steps, passes the actions to the rules and has the views
+updated
+|all others
+|===
+
+Rules never uses Input, a view or the game loop.
+
+=== Allocation
+
+[cols="4,1,1,1,1,1,1"]
+|===
+|Function |Configuration |Rules |Input |Street view |Status view |Game loop
+
+|<<LF-1>> Keep the time of the game | |x | | | |x
+|<<LF-2>> Move the player character | |x | | | |
+|<<LF-3>> Lay out the cities | |x | | | |
+|<<LF-4>> Offer items and hand them over | |x | | | |
+|<<LF-5>> Let the character into buildings and out again | |x | | | |
+|<<LF-6>> Keep the state of the player | |x | | | |
+|<<LF-7>> Understand what the player wants | | |x | | |
+|<<LF-8>> Show the street | | | |x | |
+|<<LF-9>> Show the state and the name of the city | | | | |x |
+|<<LF-10>> Provide the values of the game mechanics |x | | | | |
+|===

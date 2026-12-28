@@ -1,0 +1,12 @@
+== Foundation
+
+What every chapter of the game builds on: configuration, state and step of the rules, keyboard and
+game loop.
+
+include::TS-1.1-configuration.adoc[]
+
+include::TS-1.2-state-and-step.adoc[]
+
+include::TS-1.3-keyboard.adoc[]
+
+include::TS-1.4-game-loop.adoc[]

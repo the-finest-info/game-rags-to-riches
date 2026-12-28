@@ -1,0 +1,11 @@
+== 9. Architecture Decisions
+
+include::ADR-1-draw-the-street-on-a-canvas.adoc[]
+
+include::ADR-2-show-the-state-in-html.adoc[]
+
+include::ADR-3-separate-the-rules.adoc[]
+
+include::ADR-4-fixed-time-steps.adoc[]
+
+include::ADR-5-load-the-configuration-at-the-start.adoc[]

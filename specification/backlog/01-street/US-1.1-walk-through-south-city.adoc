@@ -1,0 +1,49 @@
+[[US-1.1]]
+=== US-1.1 Walk through South City
+
+Effort:: 22 h +
+Traces to:: <<TS-1.1>>, <<TS-1.2>>, <<TS-1.3>>, <<TS-1.4>>, <<TS-2.2>>, <<TS-2.3>>, <<TS-2.5>>, <<TS-2.6>>, <<FR-2.1>>, <<NFR-1>>,
+<<NFR-2>>, <<NFR-3>>
+
+As a player, I want to walk through South City with the arrow keys, so that I can explore the street.
+
+.Acceptance criteria
+. The page starts with the character standing on the street of South City; the greeting of the project
+  template is gone.
+. ← and → walk as long as they are held, at full speed from the first moment and after a change of
+  direction; the view follows.
+. The street of South City is as long as <<FR-2.5>> demands and shows house fronts. Until <<US-1.5>>, the
+  open land behind it leads back to South City.
+. The name of the city, empty on open land, and the keys in use are shown below the street.
+. An operator changes the walking speed in `config.json` of the built game; it applies after a reload.
+. A missing or wrong value is named on the page, and the game does not start.
+
+.Technical tasks
+. Configuration: `public/config.json`, `loadConfig`, `checkConfig`, `ConfigError`, with the key for walking.
+. Rules: `GameState`, `startGame`, `step`; the map with South City and its open land, `VIEW_WIDTH`, `START_X`,
+  `wrap`, `distance`, `cityAt`; the activities standing and walking.
+. Input: `createKeyboard` and `KEYS` with the two directions.
+. Game loop: `runLoop` with limited catching up; a function in `src/loop/` that
+  gets the sizes of window and view and returns the scale; `src/main.ts` with start and error text, which
+  calls it at the start and on `resize`.
+. Street view with the daytime palette: sky, open land, fronts, pavement, character standing and walking.
+. Status view with the name of the city and the keys.
+. Remove `src/greet.ts`, `src/app.ts`, their tests, `e2e/greeting.spec.ts` and the form in `index.html`; set the
+  title of the page.
+. Update the building block view of the architecture: the blocks are no longer only planned.
+
+.Test criteria
+* Unit test: `checkConfig` with a missing, wrong, out-of-range and not finite value, several problems, a
+  missing group, a group that is no object, and an unknown key, which is ignored; `loadConfig` with an
+  answer, an error and no JSON, and with `cache: 'no-cache'`; the delivered file is valid; `wrap`, `distance`
+  and `cityAt`, also across the end of the line; length of South City; distance walked in a second, full
+  speed in the first step and after a change of direction; `step` leaves its input unchanged; same
+  start and actions, same state; the scale for a small and a large window.
+* Component test: keyboard with both directions held and the last one released, repeated events
+  without scrolling the page, Ctrl, Alt and Meta, `keyup` with one of them held, `blur`; street view on a
+  recording canvas in the middle and at the end of the line; status view with city, open land and keys.
+* Integration test: loop with real rules: the same time in pictures of different length gives the same
+  number of steps, a long picture is limited, the first picture brings no step.
+* Blackbox test: walking changes the picture of the street and releasing the key stops it; after a reload
+  with a very high walking speed the same short walk leaves South City, and its name disappears; a wrong
+  value shows the message; the built files are only the page, its scripts and styles and `config.json`.

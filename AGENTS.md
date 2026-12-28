@@ -1,6 +1,6 @@
 # Workspace Guidelines & Rules
 
-rags-to-riches greets. This file holds the project's facts and rules; the workflows are skills in `.agents/skills/`.
+rags-to-riches is a remake of the C64 game *Rags to Riches* (1985). This file holds the project's facts and rules; the workflows are skills in `.agents/skills/`.
 
 ## How to Work Here
 
@@ -12,6 +12,8 @@ rags-to-riches greets. This file holds the project's facts and rules; the workfl
 | New feature, from idea to backlog | [create-new-feature](.agents/skills/create-new-feature/SKILL.md) |
 | Requirement / tech specification / user story | [create-requirement](.agents/skills/create-requirement/SKILL.md), [create-tech-specification](.agents/skills/create-tech-specification/SKILL.md), [create-user-story](.agents/skills/create-user-story/SKILL.md) |
 | Change of existing specification items | [update-feature](.agents/skills/update-feature/SKILL.md), [update-requirement](.agents/skills/update-requirement/SKILL.md), [update-user-story](.agents/skills/update-user-story/SKILL.md) |
+| Architecture check of new or changed requirements | [update-architecture](.agents/skills/update-architecture/SKILL.md) |
+| Architecture decision (ADR) | [create-architecture-decision](.agents/skills/create-architecture-decision/SKILL.md) |
 | Implement a story | [implement-user-story](.agents/skills/implement-user-story/SKILL.md) |
 | Fix a defect | [fix-bug](.agents/skills/fix-bug/SKILL.md) |
 | Done check | [definition-of-done](.agents/skills/definition-of-done/SKILL.md) |
@@ -21,6 +23,8 @@ rags-to-riches greets. This file holds the project's facts and rules; the workfl
 | Specification layout and rules | [spec-system](.agents/skills/spec-system/SKILL.md) |
 
 **Testing: blackbox tests as the final step**, without acceptance scenarios; the blackbox level tests the critical user journeys as the toolchain profile describes.
+
+**Architecture: architecture overview** (`architecture-web.adoc`).
 
 ## Precedence
 
@@ -41,6 +45,21 @@ rags-to-riches greets. This file holds the project's facts and rules; the workfl
 | `.` (TypeScript, Vite) | [node-npm](.agents/skills/toolchain/node-npm/PROFILE.md) |
 
 The contract tasks are npm scripts in `package.json`; there is no `version` task (the version is the release tag) and no `dist` task (no release artifacts besides the documentation).
+
+### Cooperation of Claude and Gemini
+
+Claude is the main author of the specification, Gemini its reviewer; the user decides.
+
+1. **Draft**: Claude writes one chapter of one level and runs the `check` task.
+2. **Review**: Claude calls Gemini from the project root: `agy --mode plan --model gemini-4-neon-high -p "<review request>"`; `--continue` only for further rounds on the same chapter and level; a new one starts a new conversation. The request names the files to read, the files under review and the questions. It tells the reviewer to use file reading and search only: a terminal command is denied in this mode and ends the review without a result. The reviewer changes no file; never use `--dangerously-skip-permissions`.
+3. **Findings**: numbered, each with severity (must, should, could), item and criterion, problem and proposed wording, then a verdict: approve, approve after changes, or rework. Statements about the original game name their source or are marked "unverified".
+4. **Rework**: Claude checks every finding against the sources and the rules, applies it or rejects it with a reason, runs `check` again and has the result reviewed again. What is still disputed after that goes to the user with both positions.
+5. **Commit**: Claude commits the chapter as a draft once Gemini approved it, and reports the items, the rejected findings and the open questions to the user.
+6. **Approval**: The user edits the draft or comments on it; Claude reworks it from the diff and has it reviewed again. Start the next level only after the user agreed to it. The final approval is the merge of the pull request by the user; before it, squash the draft and rework commits into two per chapter: one that writes it and one with the review fixes.
+
+- **The repository is the shared memory**: what is not in the specification or in this file is not agreed. Answers of the user go into `specification/stakeholder/` first, then into the requirements.
+- **Open points**: an assumption that no source supports is marked `NOTE: Open: ...` in its item until the user decides.
+- **Review requests go to Google**: never include secrets or personal data.
 
 ### Definition of Done
 

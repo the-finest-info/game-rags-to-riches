@@ -1,0 +1,49 @@
+[[TS-1.2]]
+=== TS-1.2 State and step of the rules
+
+Implements <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>> and <<FR-2.4>>. Functions <<LF-1>>, <<LF-6>>, block Rules
+(`src/rules/`), decisions <<ADR-3>> and <<ADR-4>>, concepts State and Views and Repeatable Rules.
+
+[source,typescript]
+----
+interface GameState {
+  readonly time: TimeState;           // TS-2.1
+  readonly character: CharacterState; // TS-2.3
+  readonly items: readonly Item[];    // TS-2.4
+  readonly nextItemId: number;
+  readonly player: PlayerState;
+}
+
+interface PlayerState {
+  readonly moneyCents: number;        // whole cents
+  readonly bottles: number;
+  readonly tickets: number;
+  readonly food: number;              // 0 to 100, as rest and alcohol
+  readonly rest: number;
+  readonly alcohol: number;
+  readonly diplomaSteps: number;      // days at school so far
+  readonly degreeSteps: number;
+}
+
+interface Actions {
+  readonly walk: 'left' | 'right' | null;               // held
+  readonly presses: ReadonlySet<'pickUp' | 'enter'>; // once per key press
+}
+
+type Random = () => number;           // 0 inclusive to 1 exclusive
+
+function startGame(config: Config, random: Random): GameState;
+function step(state: GameState, actions: Actions, config: Config, random: Random): GameState;
+----
+
+* `step` advances the game by `STEP_MS`, a constant of the rules: 10 ms, a whole number, so that adding up
+  steps brings no rounding errors. It is no value of the game mechanics: speeds and durations are given
+  in seconds and do not depend on it.
+* `startGame` takes the `start` values from the configuration; the steps to diploma and degree are 0.
+* A step first advances the time, then the character. It returns a new state and leaves the old one
+  unchanged.
+* A press that does not fit the activity of the character has no effect and is used up.
+* The names of the actions are those of the game; the rules know no keys.
+
+Checked by unit tests: the same start, actions and random numbers give the same state; `step` does not
+change its input; a day played through with fixed actions.

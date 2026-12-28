@@ -1,0 +1,23 @@
+[[ADR-2]]
+=== ADR-2 The status display is HTML
+
+Status:: Accepted (0.1.0) +
+Motivated by:: <<FR-2.4>>, <<FR-2.5>>
+
+.Context
+The display shows numbers, meters and a clock at the bottom of the screen; the screen also names the
+city. In the original it is part of the
+same picture.
+
+.Decision
+The status display, with the name of the city, consists of HTML elements below the canvas.
+
+.Alternatives
+* Drawing it on the canvas: closer to the look of the original, but neither tests nor screen readers
+  can read it.
+
+.Consequences
+* Blackbox tests and screen readers read the values directly.
+* The display has to be scaled and styled to match the pixels of the street, and both
+  have to fit into the window together.
+* HTML elements must not take the keyboard away from the game.

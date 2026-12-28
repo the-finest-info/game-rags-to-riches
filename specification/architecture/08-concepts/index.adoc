@@ -1,0 +1,57 @@
+== 8. Cross-cutting Concepts
+
+=== State and Views
+
+There is one state of the game. Only the rules change it, in a time step, from the previous state,
+the actions of the player and the values of the configuration. The views read it and never change
+it.
+
+=== Repeatable Rules
+
+The rules read neither the clock of the computer nor its random numbers; both are given to them. The
+same start, actions and random numbers lead to the same game, so that a test can play a whole day
+without a browser and without waiting.
+
+=== Time of the Game and Time Steps
+
+The time steps move figures and animations; they always have the same length. The time of the game is
+kept apart from them (<<LF-1>>): each step advances it at the rate of daytime or night, so that the
+figures do not move faster at night.
+
+Time of the game that is skipped, as work and sleep may need later, goes through <<LF-1>> as well.
+It hands the skipped time to all rules that depend on it, and every hour passed on the way counts,
+e.g. 7 am for the new day. Skipping happens only while the character is inside; figures on the
+street are not moved step by step but placed anew.
+
+NOTE: Open: whether work, school and sleep skip time as in the original (SPEC.md §4.5); their
+chapters decide it.
+
+=== Interrupted Game
+
+While the tab is not visible, the game loop gives the rules no time steps, and the time is not made up
+(<<FR-2.6>>). After a slow picture in a visible tab, it makes up a limited amount of time and drops the
+rest, so that the game does not rush ahead.
+
+=== Held Keys and Single Actions
+
+Walking lasts as long as its key is held. Picking up and entering happen once per key press:
+the press is kept until the next time step and used up by exactly one step, so that it is neither
+lost nor carried out twice.
+
+=== Values of the Game Mechanics
+
+A value that tunes the game is in the configuration file and nowhere else. The specification names
+its key, never the value; the rules get it from the configuration.
+
+=== Testing
+
+* Rules and Configuration: unit tests without a browser.
+* Input, Street view and Status view: component tests with a given state or key.
+* Game loop: integration tests with the real rules and a clock under the control of the test.
+* The game in the browser: blackbox tests of the critical journeys; they read the status view
+  and check the street by screenshot where needed.
+
+=== Reference Material
+
+The material of the original in `specification/stakeholder/` is not delivered with the game
+(<<NFR-3>>).

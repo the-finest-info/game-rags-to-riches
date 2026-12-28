@@ -1,0 +1,32 @@
+[[US-1.2]]
+=== US-1.2 See the clock and the night
+
+Effort:: 8 h +
+Traces to:: <<TS-1.1>>, <<TS-1.2>>, <<TS-2.1>>, <<TS-2.5>>, <<TS-2.6>>, <<FR-2.4>>, <<FR-2.7>>
+
+As a player, I want to see the day, the time and my values, so that I can plan my day.
+
+.Acceptance criteria
+. The game starts on day 1 at 7 am. The clock goes on while the character walks and while it stands.
+. An hour is shorter at night than in the daytime; both lengths are in `config.json`.
+. At 8 pm the street turns dark, at 7 am bright; the day rises by one at 7 am and not at midnight.
+. Money, bottles, subway tickets, food, rest and alcohol are shown with the values of the start, high
+  school and college with 0 steps. They do not change yet.
+. The character walks as fast at night as in the daytime.
+
+.Technical tasks
+. Configuration: the `time` and `start` keys.
+. Rules: `TimeState`, `isDaytime`, `passHour`; the time as first part of `step`; `PlayerState`.
+. Street view: the night palette and its selection.
+. Status view: day, clock, money, counters and `meter` elements; changes only what is new.
+
+.Test criteria
+* Unit test: length of an hour in the daytime, at night and across 8 pm and 7 am, also when an hour is
+  shorter than a step; day at 7 am and at midnight; a whole day played through `step` with fixed
+  actions takes the sum of its hours and can be repeated; walking speed at night; the
+  delivered file has the shorter hour at night.
+* Component test: palette from 8 pm to 7 am, darker than by day; clock at 7 am, noon, 8 pm and midnight;
+  every value with its label; $1,234.50; unchanged elements left alone.
+* Integration test: loop, rules and status view over a day of the game with a replaced clock.
+* Blackbox test: with short hours the clock passes 8 pm and 7 am, the picture turns dark and bright, and
+  day 2 begins.

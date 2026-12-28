@@ -1,0 +1,29 @@
+[[TS-2.5]]
+=== TS-2.5 Street view
+
+Implements <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>> and <<NFR-3>>. Function <<LF-8>>, block Street
+view (`src/street-view/`), decision <<ADR-1>>.
+
+`createStreetView(canvas)` returns `draw(state)`.
+
+* The canvas is `VIEW_WIDTH` (<<TS-2.2>>) wide and 152 pixels high, which leaves room for the status view on
+  a screen shaped like the original. <<TS-1.4>> scales it; `image-rendering: pixelated` keeps the pixels
+  sharp.
+* The character is in the middle of the picture; its position is rounded to whole pixels once and
+  wrapped, and everything else is drawn relative to it, on whole pixels too. Positions pass through `distance` (<<TS-2.2>>), so that the end of
+  the line cannot be seen.
+* Order of drawing: sky, open land and fronts, doorways and signs, pavement, items, character.
+* All colours come from a palette with one set for daytime and one for night; `isDaytime` (<<TS-2.1>>)
+  selects it.
+* Coin, banknote and bottle differ in shape, not only in colour. A doorway that can be entered is open
+  and lit; other doors are closed.
+* The character has pictures for standing, walking, bending down and up again (from `elapsedMs` and
+  `durationMs`) and going
+  in, seen from behind. Inside, it is not drawn.
+* All pictures are made for this project and kept as pixel data in the code; no file of the original is
+  used. The build delivers only what the page loads and the files of `public/`, never `specification/`.
+
+Checked by component tests: what is drawn where for a given state, on a recording canvas, also at the
+end of the line; items and doorways have a contrast of at least 3:1 to what is behind them in both
+palettes; the night palette is used from 8 pm to 7 am and is darker. A test of the built game lists its
+files: the page, its scripts and styles and the configuration, nothing else. Screenshots in the blackbox test show daytime.

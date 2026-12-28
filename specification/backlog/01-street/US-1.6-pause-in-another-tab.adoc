@@ -1,0 +1,25 @@
+[[US-1.6]]
+=== US-1.6 Pause in another tab
+
+Effort:: 2 h +
+Traces to:: <<TS-1.3>>, <<TS-1.4>>, <<FR-2.6>>
+
+As a player, I want the game to pause while I am in another tab, so that I miss nothing.
+
+.Acceptance criteria
+. While the tab is not visible, the clock stops and nothing changes.
+. On return the game goes on from the same state without catching up.
+. A key that was held when leaving does not keep the character walking.
+. A game opened in a background tab begins only when the tab is shown.
+
+.Technical tasks
+. Game loop: visibility at the start and its changes, empty store, `onPause`.
+. Input: `clear` on `onPause`.
+
+.Test criteria
+* Unit test: none, the rules do not change.
+* Component test: `clear` forgets held keys and presses.
+* Integration test: loop with real rules and replaced visibility: no step while hidden, none in the first
+  picture afterwards, start in the background, held key forgotten.
+* Blackbox test: none; Playwright keeps every tab visible, so the test could not hide it. It is tried by
+  hand once in the browser.

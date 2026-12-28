@@ -1,0 +1,22 @@
+== 12. Glossary
+
+[cols="1,4"]
+|===
+|Term |Meaning
+
+|Action |what the player wants the character to do, e.g. walk, pick up or enter
+|Alcohol |a value of the player: keeps the player alive but makes them drunk
+|Character |the figure the player controls
+|City |one of South, West, East and North City; a part of the street with buildings
+|Day |a day of the game, not of real time; it starts at 7 am
+|Daytime, night |7 am to 8 pm and 8 pm to 7 am
+|Food, rest |two separate values of the player
+|Item |money or a bottle lying on the street
+|Open land |the stretch without buildings between two cities
+|Operator |who runs the game on a web server and changes its configuration
+|Player |the person who plays; also the owner of money, food, rest and alcohol in the game
+|Status display |the area below the street with the values of the player, the steps to diploma and degree,
+the day, the clock, the name of the city and the keys
+|Street |the closed line through the four cities and the open land
+|Time step |the smallest piece of time by which the game advances
+|===

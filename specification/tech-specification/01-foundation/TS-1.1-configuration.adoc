@@ -1,0 +1,46 @@
+[[TS-1.1]]
+=== TS-1.1 Configuration file
+
+Implements <<NFR-2>>. Function <<LF-10>>, block Configuration (`src/config/`), decision <<ADR-5>>.
+
+The file is `public/config.json`; the build copies it unchanged next to the page. Its values are the
+defaults and exist nowhere else. The ones known from the original come from the longplay
+(SPEC.md §4.1, §4.6, §4.10, §4.12, §4.13, §4.17, §4.32).
+
+[cols="3,2,4"]
+|===
+|Key |Type |Meaning
+
+|`walking.speedPixelsPerSecond` |number > 0 |walking speed of the character
+|`pickUp.durationSeconds` |number > 0 |from the control to the end of the bending
+|`pickUp.reachPixels` |number > 0 |largest distance between character and item
+|`doorway.enterDurationSeconds` |number > 0 |how long the character is seen going in
+|`doorway.insideDurationSeconds` |number > 0 |how long the character then stays inside
+|`time.daytimeHourSeconds` |number > 0 |real time of an hour in the daytime
+|`time.nightHourSeconds` |number > 0 |real time of an hour at night
+|`bottles.carryLimit` |integer ≥ 0 |bottles the player can carry
+|`items.coinsPerDay`, `items.banknotesPerDay`, `items.bottlesPerDay` |integer ≥ 1 |new items a day
+|`items.coinCents`, `items.banknoteCents` |integer ≥ 1 |value of a coin and of a banknote
+|`start.moneyCents`, `start.bottles`, `start.tickets` |integer ≥ 0 |what the player owns at the start
+|`start.food`, `start.rest`, `start.alcohol` |number 0 to 100 |values at the start, in percent
+|===
+
+NOTE: The `start` keys are provisional until the chapter that starts a game decides on them
+(SPEC.md §1.55).
+
+Interface:
+
+* `loadConfig(fetch): Promise<Config>` loads the file relative to the page. It asks the web server
+  each time whether the file has changed (`cache: 'no-cache'`), so that no old copy is used.
+* `checkConfig(json): Config` compares the file with one table of keys, types and ranges. It collects
+  all problems, also a missing group, a group that is no object and a number that is not finite, and throws one `ConfigError` that lists each with its key. `start.bottles` must not
+  exceed `bottles.carryLimit`. Unknown keys are ignored: a misspelt key
+  shows up as a missing one, and a file with a key that a new version no longer needs stays usable.
+* `Config` is read-only.
+
+A file that cannot be loaded or is no JSON leads to a `ConfigError` as well.
+
+Checked by unit tests of `checkConfig` (each key missing, of the wrong type and out of range; several
+problems at once) and of `loadConfig` with a replaced `fetch`; a unit test checks
+that the delivered file is valid, allows five bottles and has a shorter hour at night than in the daytime; a
+blackbox test changes a value in the built game and starts it again.

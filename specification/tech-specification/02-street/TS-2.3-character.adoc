@@ -1,0 +1,57 @@
+[[TS-2.3]]
+=== TS-2.3 Character
+
+Implements <<FR-2.1>>, <<FR-2.2>> and <<FR-2.3>>. Functions <<LF-2>> and <<LF-5>>, block Rules
+(`src/rules/character.ts`).
+
+[source,typescript]
+----
+interface CharacterState {
+  readonly x: number;                 // middle of the character, with fractions
+  readonly facing: 'left' | 'right';
+  readonly activity:
+    | { readonly kind: 'standing' }
+    | { readonly kind: 'walking' }
+    | { readonly kind: 'pickingUp'; readonly elapsedMs: number; readonly durationMs: number;
+        readonly itemId: number | null }
+    | { readonly kind: 'entering'; readonly elapsedMs: number; readonly durationMs: number;
+        readonly buildingId: string }
+    | { readonly kind: 'inside'; readonly elapsedMs: number; readonly durationMs: number;
+        readonly buildingId: string };
+}
+----
+
+[cols="1,3,2"]
+|===
+|Activity |What counts |Leads to
+
+|standing, walking
+|in this order: _pick up_ at an item (<<TS-2.4>>), _enter_ at a doorway, the held direction
+|picking up, entering, walking or standing
+
+|picking up
+|nothing, until `pickUp.durationSeconds` has passed
+|standing or walking
+
+|entering
+|nothing, until `doorway.enterDurationSeconds` has passed
+|inside
+
+|inside
+|nothing, until `doorway.insideDurationSeconds` has passed
+|walking or standing at the middle of the same doorway
+|===
+
+* At the start of a game the character stands, facing right.
+* Walking turns the character and moves it by `walking.speedPixelsPerSecond` times the length of a step,
+  without speeding up or slowing down; `wrap` (<<TS-2.2>>) keeps the position on the line.
+* Picking up, entering and being inside begin with `elapsedMs` 0 and take their duration from the configuration into the
+  state, where the view finds it. Each following step adds `STEP_MS`.
+* In the step in which picking up or being inside ends, a held direction already moves the character.
+* When entering begins, the character moves to the middle of the doorway.
+* Halfway through picking up, the item is handed over and `itemId` becomes empty. This is checked before
+  the end, so that it also happens when both fall into one step.
+
+Checked by unit tests for each row of the table, for the speed over a second and for each of the
+points above; walking and picking up take the same time in the daytime and at night; a blackbox test walks, picks up, enters and waits until the
+character is out again.

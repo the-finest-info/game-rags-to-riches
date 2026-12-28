@@ -1,0 +1,27 @@
+[[TS-2.4]]
+=== TS-2.4 Items on the street
+
+Implements <<FR-2.2>>. Function <<LF-4>>, block Rules (`src/rules/items.ts`).
+
+[source,typescript]
+----
+interface Item {
+  readonly id: number;
+  readonly kind: 'coin' | 'banknote' | 'bottle';
+  readonly x: number;
+}
+----
+
+* `placeItems(state, config, random)` returns the state with new items. It runs at the start of a game and whenever a new day begins. It divides South
+  City into as many equal sections as there are items, deals the kinds to the sections by chance and
+  gives each item a random position in its section. So the items are spread over the whole city.
+* The new items replace those left from the day before; otherwise the street would fill up. Only an item
+  that is just being picked up stays until it is handed over.
+* An id is never used twice in a game; `nextItemId` of the state (<<TS-1.2>>) is the next free one.
+* `itemWithinReach(state, config)` returns the nearest item within `pickUp.reachPixels`, measured with
+  `distance` (<<TS-2.2>>), that the player can carry. A bottle does not count when the player has `bottles.carryLimit` bottles.
+* `handOver(state, itemId, config)` removes the item and adds `items.coinCents` or `items.banknoteCents` to
+  the money, or one bottle.
+
+Checked by unit tests with fixed random numbers: number and kinds a day, one item per section, old items
+replaced, nearest item, also across the end of the line, bottle limit with money next to it, values handed over, new day during a pick-up.

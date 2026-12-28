@@ -1,0 +1,39 @@
+[[US-1.3]]
+=== US-1.3 Collect money and bottles
+
+Effort:: 8 h +
+Traces to:: <<TS-1.1>>, <<TS-1.2>>, <<TS-1.3>>, <<TS-2.1>>, <<TS-2.3>>, <<TS-2.4>>, <<TS-2.5>>, <<TS-2.6>>, <<FR-2.2>>, <<FR-2.4>>
+
+As a player, I want to pick up money and bottles, so that I get my first cash.
+
+.Acceptance criteria
+. Coins, banknotes and bottles lie spread over South City and can be told apart by their shape, by day
+  and at night.
+. Space at an item makes the character bend down and stand still; the item disappears, and money or
+  bottles rise in the status display. Without Space nothing is picked up.
+. While the character bends down, the clock goes on. If a direction is held at the end, the character
+  walks on at full speed.
+. With five bottles, the default limit, a further bottle stays and the character does not bend down;
+  money can still be picked up.
+. At 7 am new items replace the old ones.
+. The page shows the key for picking up.
+
+.Technical tasks
+. Configuration: the `pickUp`, `items` and `bottles` keys; `start.bottles` within the limit.
+. Rules: `Item`, `nextItemId`, `placeItems` at the start and in `passHour`, `itemWithinReach`, `handOver`; the
+  activity picking up.
+. Input: Space as a single action.
+. Street view: the three items, bending down and up again.
+
+.Test criteria
+* Unit test: `checkConfig` refuses more `start.bottles` than `bottles.carryLimit`; number, kinds and sections with
+  fixed random numbers; replacement at 7 am, also during a pick-up; no id twice; nearest item, also
+  across the end of the line; the limit with money next to the bottle; walking past without Space and
+  Space away from an item do nothing; directions and presses while picking up have no effect; coin,
+  banknote and bottle handed over once with their value, also when half and end fall into one step;
+  duration, by day and at night; walking on in the last step; the delivered limit is five.
+* Component test: Space counts once per press and does not scroll the page; items and phases of
+  bending on a recording canvas; contrast of the items in both palettes.
+* Integration test: a press through keyboard, loop, rules and status view raises the money.
+* Blackbox test: with a high walking speed, a short pick-up and many coins the character walks and picks up
+  until the money in the status display has risen.

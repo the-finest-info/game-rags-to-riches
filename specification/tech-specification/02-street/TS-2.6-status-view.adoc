@@ -1,0 +1,31 @@
+[[TS-2.6]]
+=== TS-2.6 Status view
+
+Implements <<FR-2.4>>, <<FR-2.5>>, <<NFR-1>> and <<NFR-3>>. Function <<LF-9>>, block Status view (`src/status-view/`), decision
+<<ADR-2>>.
+
+`createStatusView(container, keys)` returns `update(state)`.
+
+[cols="2,3"]
+|===
+|Value |Shown as
+
+|Name of the city |text; empty on open land
+|Day |"Day" and the number
+|Clock |full hour with am or pm; noon is 12:00 pm, midnight 12:00 am
+|Money |dollars and cents, e.g. $1,234.50, whatever the language of the browser
+|Bottles, tickets |label and number
+|Food, rest, alcohol |label and `meter` element from 0 to 100
+|High school, college |label and number of steps reached
+|Keys |the keys and actions of `KEYS` (<<TS-1.3>>)
+|===
+
+* The view is below the street and stays visible while the character is inside.
+* It changes an element only when its text or value changes.
+* Its texts are written for this project.
+* No element takes the focus; there is no live region, because the clock would interrupt a screen
+  reader all the time.
+
+Checked by component tests: every value with its label for a given state, the clock at 7 am, noon,
+8 pm and midnight, the city and the open land, the view while the character is inside, all keys of
+`KEYS`, unchanged elements left alone; the blackbox tests read the values here.

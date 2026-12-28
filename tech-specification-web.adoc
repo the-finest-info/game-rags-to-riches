@@ -3,6 +3,9 @@
 :toclevels: 3
 :sectnums:
 
-The architecture of rags-to-riches; every item traces to the requirements it implements.
+The design of the parts of rags-to-riches within its architecture; every item traces to the
+requirements it implements.
 
-include::specification/tech-specification/01-greeting/index.adoc[]
+include::specification/tech-specification/01-foundation/index.adoc[]
+
+include::specification/tech-specification/02-street/index.adoc[]

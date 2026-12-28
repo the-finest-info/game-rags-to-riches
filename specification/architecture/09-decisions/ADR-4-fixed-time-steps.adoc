@@ -1,0 +1,30 @@
+[[ADR-4]]
+=== ADR-4 The game advances in fixed time steps
+
+Status:: Accepted (0.1.0) +
+Motivated by:: <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.4>>, <<FR-2.6>>, <<FR-2.7>>
+
+.Context
+Screens draw at different rates, and a browser draws less often under load. Walking speed, pick-up
+and clock must not depend on that.
+
+.Decision
+The game loop collects the real time that has passed and advances the rules by as many steps of a
+fixed length as fit in. It draws once per picture of the browser.
+
+.Alternatives
+* One step per drawn picture: simplest, but the game runs faster on a faster screen.
+* One step of variable length per picture: independent of the screen, but the results depend on the
+  length of the steps, so that a test with even steps does not show what uneven ones do.
+
+.Consequences
+* The game runs at the same speed everywhere, and tests can repeat it.
+* The loop has to limit how much time it makes up after an interruption (concept Interrupted Game).
+* The street can scroll unevenly where the rate of the screen does not fit the steps.
+* A picture may cover no step or several; single actions need care (concept Held Keys and Single
+  Actions).
+* Fixed steps alone cover neither hours of different length nor skipped time. The concept Time of the
+  Game and Time Steps adds both; only the game loop reads the clock of the computer.
+
+NOTE: This holds for the first version (SPEC.md §1.40). When it can be played, check the smoothness
+of the scrolling, the pace of the clock and whether time can be skipped, and review the decision.

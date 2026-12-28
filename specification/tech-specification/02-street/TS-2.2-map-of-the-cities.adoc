@@ -1,0 +1,45 @@
+[[TS-2.2]]
+=== TS-2.2 Map of the cities
+
+Implements <<FR-2.5>> and <<FR-2.3>>. Function <<LF-3>>, block Rules (`src/rules/map.ts`).
+
+[source,typescript]
+----
+interface City {
+  readonly name: 'South City' | 'West City' | 'East City' | 'North City';
+  readonly length: number;            // pixels
+  readonly buildings: readonly Building[];
+  readonly openLand: OpenLand;        // to the right of the city
+}
+
+interface OpenLand {
+  readonly length: number;
+  readonly signs: readonly { readonly x: number; readonly left: string; readonly right: string }[];
+}
+
+interface Building {
+  readonly id: string;
+  readonly x: number;                 // from the start of the city
+  readonly width: number;
+  readonly doorway?: { readonly x: number; readonly width: number }; // from the start of the building
+}
+----
+
+* Positions are pixels; the visible part of the street is `VIEW_WIDTH` = 320 of them wide, as in the
+  original. They lie on one closed line: South, West, East and North City to
+  the right, each followed by open land. Positions run from 0
+  up to, but not including, the length of the line; `wrap(x)` brings any number into it, also a negative
+  one. `distance(from, to)` is the shorter way, positive to the right.
+* `cityAt(x)` returns the city, or nothing on open land. `doorwayAt(x)` returns the building whose doorway
+  covers the position, and the middle of the doorway on the line. Ranges include their start, not their
+  end.
+* The map is content, not configuration: buildings, doorways and drawings have to fit together.
+* The open land has a sign near either end. Each names the cities to its left and right and points to them.
+* `START_X`, where the character starts, lies in South City.
+
+This chapter needs one building with a doorway in South City. The other fronts have no doorway until
+the chapters of their cities add it.
+
+Checked by unit tests of the functions, also across the end of the line, and of the map itself: order of
+the cities, lengths within the bounds of <<FR-2.5>>, no overlapping buildings, doorways inside their
+building, a doorway in South City, and two signs with the right names on each open land.

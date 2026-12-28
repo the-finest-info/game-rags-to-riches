@@ -1,0 +1,25 @@
+[[ADR-1]]
+=== ADR-1 The street is drawn on a 2D canvas without a game engine
+
+Status:: Accepted (0.1.0) +
+Motivated by:: <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>
+
+.Context
+The street scrolls sideways and shows a few moving figures in front of house fronts. The original
+has 320 × 200 pixels (SPEC.md §3); the stakeholder wants a similar resolution (SPEC.md §1.39). The project adds no dependency without need.
+
+.Decision
+The game draws the street with the 2D canvas of the browser, in a low resolution like the C64,
+scaled up with sharp pixels.
+
+.Alternatives
+* A game engine, e.g. Phaser: brings scenes, sprites and physics, but it is a large dependency for
+  one scrolling street, and its objects tend to take over the state of the game.
+* HTML elements moved with CSS: no drawing code, but sharp scaling and the order of many moving
+  pictures are harder to control.
+
+.Consequences
+* No new dependency.
+* Scrolling, animations and later collisions are our own code.
+* Tests cannot read the picture like text; what a blackbox test checks has to be visible in the
+  status view or in a screenshot.

@@ -1,0 +1,29 @@
+[[US-1.5]]
+=== US-1.5 Walk through all four cities
+
+Effort:: 8 h +
+Traces to:: <<TS-2.2>>, <<TS-2.5>>, <<FR-2.5>>
+
+As a player, I want to walk from city to city, so that I can reach every part of the game on foot.
+
+.Acceptance criteria
+. To the right of South City follow West, East and North City and then South City again; to the left
+  the order is reversed.
+. Between two cities lie one to two screens of open land with two signs that name both cities and point
+  to them.
+. Each city, with the open land behind it, is 15 to 17 screens long and has fronts of its own; the
+  doorways there are closed.
+. The name of the city changes at its edge; on open land no name is shown.
+. The edges and the end of the line cannot be noticed while walking.
+
+.Technical tasks
+. Rules: West, East and North City in the map, open land and signs between all cities.
+. Street view: fronts of the three cities and the signs.
+
+.Test criteria
+* Unit test: order, lengths of cities and open land, no overlapping buildings, names on the signs;
+  `cityAt` at every edge; a walk around the whole line in both directions ends where it began.
+* Component test: signs and fronts at every edge on a recording canvas.
+* Integration test: none, the blocks work together as before.
+* Blackbox test: with a high walking speed the character walks once around, and the names appear in the
+  right order.
