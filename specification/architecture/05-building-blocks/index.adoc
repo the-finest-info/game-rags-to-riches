@@ -1,7 +1,6 @@
 == 5. Building Block View
 
-The blocks of the game. They are planned: the code still holds the greeting of the project template,
-which the first story of the game replaces.
+The blocks of the game. Each has a folder of its own below `src/`; `src/main.ts` puts them together.
 
 [cols="1,4,2"]
 |===

@@ -26,6 +26,7 @@ cannot differ.
   repetition itself is no new press.
 * A `keydown` together with Ctrl, Alt or Meta is left to the browser. A `keyup` always releases its key.
 * `clear()` forgets held keys and presses. It runs on `blur`, because the release of a key is not
-  reported while the window has no focus, and when the game pauses (<<TS-1.4>>).
+  reported while the window has no focus, on the release of Meta, because macOS does not report
+  releases while it is held, and when the game pauses (<<TS-1.4>>).
 
 Checked by component tests with simulated key events for each rule above.

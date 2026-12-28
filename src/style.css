@@ -1,0 +1,42 @@
+:root {
+  --scale: 1;
+  background: #17161a;
+  color: #f3e3b0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+body {
+  margin: 0;
+}
+
+#game {
+  width: calc(320px * var(--scale));
+  margin: 0 auto;
+}
+
+#street {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+/* Canvas and status view together are as high as VIEW in main.ts says. */
+#status {
+  display: flex;
+  box-sizing: border-box;
+  height: calc(48px * var(--scale));
+  padding: calc(6px * var(--scale)) calc(8px * var(--scale));
+  justify-content: space-between;
+  font-size: calc(8px * var(--scale));
+}
+
+#status p {
+  margin: 0;
+}
+
+[role="alert"] {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  white-space: pre-line;
+}

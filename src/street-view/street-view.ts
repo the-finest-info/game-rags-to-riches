@@ -1,0 +1,188 @@
+import type { GameState } from "../rules/game";
+import {
+  type BuildingId,
+  cities,
+  type City,
+  distance,
+  LINE_LENGTH,
+  VIEW_WIDTH,
+  wrap,
+} from "../rules/map";
+import { drawCharacter } from "./character";
+import { drawText, textWidth } from "./font";
+import { fronts } from "./fronts";
+import { daytime } from "./palette";
+
+export const VIEW_HEIGHT = 152;
+/** The first row of the pavement; fronts and open land end above it. */
+export const GROUND_Y = 124;
+
+const KERB_Y = 145;
+const FEET_Y = 141;
+const MIDDLE = VIEW_WIDTH / 2;
+
+export interface StreetView {
+  draw(state: GameState): void;
+}
+
+export function createStreetView(canvas: HTMLCanvasElement): StreetView {
+  canvas.width = VIEW_WIDTH;
+  canvas.height = VIEW_HEIGHT;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("the browser cannot draw on a canvas");
+  }
+  const palette = daytime;
+
+  const fill = (
+    colour: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ) => {
+    context.fillStyle = colour;
+    context.fillRect(x, y, width, height);
+  };
+
+  /** Draws an object at every multiple of a distance that can be seen from left to right. */
+  const repeat = (
+    left: number,
+    right: number,
+    every: number,
+    draw: (x: number) => void,
+  ) => {
+    const skipped = Math.max(0, Math.floor(-left / every));
+    for (
+      let x = left + skipped * every;
+      x < Math.min(right, VIEW_WIDTH);
+      x += every
+    ) {
+      draw(x);
+    }
+  };
+
+  const drawOpenLand = (left: number, length: number) => {
+    const right = left + length;
+    repeat(left, right, 80, (x) => {
+      // A hill of steps that rises and falls over the width of a section.
+      for (let i = 0; i < 10; i++) {
+        const height = 14 + Math.min(i, 9 - i) * 5;
+        fill(palette.hills, x + i * 8, 104 - height, 8, height);
+      }
+    });
+    fill(palette.grass, left, 100, length, GROUND_Y - 100);
+    fill(palette.fence, left, 106, length, 2);
+    fill(palette.fence, left, 112, length, 2);
+    repeat(left, right, 20, (x) => fill(palette.fence, x + 8, 102, 3, 16));
+  };
+
+  const drawWindow = (x: number, y: number, width: number, height: number) => {
+    fill(palette.frame, x, y, width, height);
+    fill(palette.glass, x + 2, y + 2, width - 4, height - 4);
+  };
+
+  const drawDoor = (x: number) => {
+    fill(palette.frame, x, GROUND_Y - 44, 24, 44);
+    fill(palette.door, x + 2, GROUND_Y - 42, 20, 42);
+    fill(palette.frame, x + 17, GROUND_Y - 22, 2, 2);
+  };
+
+  const drawSmallWindows = (
+    left: number,
+    right: number,
+    top: number,
+    bottom: number,
+  ) => {
+    for (let y = top; y + 18 <= bottom; y += 26) {
+      for (let x = left; x + 16 <= right; x += 32) {
+        drawWindow(x, y, 16, 18);
+      }
+    }
+  };
+
+  const drawFront = (left: number, width: number, id: BuildingId) => {
+    const front = fronts[id];
+    const { wall, trim } = palette.walls[id];
+    const right = left + width;
+    const top = GROUND_Y - front.height;
+    fill(wall, left, top, width, front.height);
+    for (let y = top + 8; y < GROUND_Y - 4; y += 8) {
+      fill(trim, left, y, width, 1);
+    }
+    fill(trim, left, top - 3, width, 3);
+    // Leaves the edge of the wall free, so that neighbours stay apart.
+    const door = right - 38;
+    if (front.sign === undefined) {
+      drawSmallWindows(left + 14, right - 10, top + 8, GROUND_Y - 48);
+      drawSmallWindows(left + 14, door - 8, GROUND_Y - 38, GROUND_Y - 12);
+    } else {
+      drawSmallWindows(left + 14, right - 10, top + 6, GROUND_Y - 64);
+      const signWidth = textWidth(front.sign, 2) + 12;
+      fill(palette.sign, left + 12, GROUND_Y - 62, signWidth, 15);
+      context.fillStyle = palette.signText;
+      drawText(
+        (x, y, w, h) => context.fillRect(x, y, w, h),
+        front.sign,
+        left + 18,
+        GROUND_Y - 59,
+        2,
+      );
+      drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
+    }
+    drawDoor(door);
+  };
+
+  const drawCity = (left: number, city: City) => {
+    // The yards between the buildings.
+    fill(palette.yardWall, left, GROUND_Y - 34, city.length, 34);
+    repeat(left, left + city.length, 16, (x) =>
+      fill(palette.yard, x, GROUND_Y - 32, 14, 32),
+    );
+    for (const { id, x, width } of city.buildings) {
+      if (left + x < VIEW_WIDTH && left + x + width > 0) {
+        drawFront(left + x, width, id);
+      }
+    }
+  };
+
+  return {
+    draw({ character }) {
+      const camera = wrap(Math.round(character.x));
+      /** Draws a part of the line on each side of the end of the line where it can be seen. */
+      const place = (
+        x: number,
+        length: number,
+        draw: (left: number) => void,
+      ) => {
+        const near = MIDDLE + distance(camera, x);
+        for (const left of [near - LINE_LENGTH, near, near + LINE_LENGTH]) {
+          if (left < VIEW_WIDTH && left + length > 0) {
+            draw(left);
+          }
+        }
+      };
+
+      fill(palette.sky, 0, 0, VIEW_WIDTH, GROUND_Y);
+      let start = 0;
+      for (const city of cities) {
+        const land = start + city.length;
+        place(start, city.length, (left) => drawCity(left, city));
+        place(land, city.openLand.length, (left) =>
+          drawOpenLand(left, city.openLand.length),
+        );
+        start = land + city.openLand.length;
+      }
+
+      fill(palette.pavement, 0, GROUND_Y, VIEW_WIDTH, KERB_Y - GROUND_Y);
+      const joint = (MIDDLE - camera) % 32;
+      repeat(joint, VIEW_WIDTH, 32, (x) =>
+        fill(palette.joint, x, GROUND_Y, 1, KERB_Y - GROUND_Y),
+      );
+      fill(palette.kerb, 0, KERB_Y, VIEW_WIDTH, 2);
+      fill(palette.road, 0, KERB_Y + 2, VIEW_WIDTH, VIEW_HEIGHT - KERB_Y - 2);
+
+      drawCharacter(fill, character, palette, MIDDLE, FEET_Y);
+    },
+  };
+}

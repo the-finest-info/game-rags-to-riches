@@ -18,7 +18,7 @@ interface OpenLand {
 }
 
 interface Building {
-  readonly id: string;
+  readonly id: BuildingId;            // a fixed set of names, so that no drawing can be missing
   readonly x: number;                 // from the start of the city
   readonly width: number;
   readonly doorway?: { readonly x: number; readonly width: number }; // from the start of the building
