@@ -5,15 +5,15 @@ The game shall join the streets of South, West, East and North City in a loop th
 walk.
 
 .Acceptance criteria
-. The street of each city is 15 to 17 times as long as its visible part, unless a requirement for
-  that city states otherwise.
+. Each city, together with one stretch of open land to the next city, is 15 to 17 times as long as
+  the visible part of the street, unless a requirement for that city states otherwise.
 . Walking on at the end of a city leads into the next city, in both directions.
-. Walking on in one direction leads through all four cities and back to the starting point.
-. The screen names the city the character is in.
+. Walking on to the right leads from South City through West, East and North City back to South
+  City; to the left the order is reversed.
+. All four cities can be entered from the beginning of the game.
+. Between two cities lies a stretch of open land without buildings, one to two times as long as the
+  visible part of the street, with signs that point to the cities on either side.
+. While the character is in a city, the screen names that city.
 
-NOTE: Open: the order of the cities in the loop, and whether all of them can be entered from the
-beginning. Criteria 2 and 3 hold until restrictions are specified. Also open: whether an empty
-stretch with a sign to the next city lies between two cities.
-
-Stakeholder need:: SPEC.md §1.2, §1.7, §2.16 +
+Stakeholder need:: SPEC.md §1.1, §1.6, §1.38, §1.44, §1.51, §1.54, §2.16, §3.11 +
 Effort:: 6 h

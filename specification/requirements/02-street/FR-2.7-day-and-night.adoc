@@ -1,0 +1,15 @@
+[[FR-2.7]]
+=== FR-2.7 Day and night
+
+The game shall distinguish daytime, from 7 am to 8 pm, and night, from 8 pm to 7 am.
+
+.Acceptance criteria
+. An hour of the game takes a fixed real time in the daytime and another one at night; both are
+  configurable.
+. By default an hour passes faster at night than in the daytime.
+. Walking speed and the duration of a pick-up are the same in the daytime and at night.
+. At night the street looks dark; at 7 am it is bright again.
+. Items and doorways can be made out in the daytime and at night.
+
+Stakeholder need:: SPEC.md §1.1, §1.43, §4.1, §4.4 +
+Effort:: 4 h

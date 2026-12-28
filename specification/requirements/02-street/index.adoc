@@ -5,7 +5,7 @@ leaving doorways, and reading the player's state.
 
 Not part of this chapter: starting a game with its instructions and initial values, signs and
 opening hours, what the player does inside buildings, subways, what the other cities offer, how
-food and rest run down, and the enemies, including how they chase the player and lose track.
+food, rest and alcohol run down, and the enemies, including how they chase the player and lose track.
 
 include::FR-2.1-walk-along-the-street.adoc[]
 
@@ -16,3 +16,7 @@ include::FR-2.3-enter-and-leave-doorways.adoc[]
 include::FR-2.4-status-display.adoc[]
 
 include::FR-2.5-cities-in-a-loop.adoc[]
+
+include::FR-2.6-pause-in-another-tab.adoc[]
+
+include::FR-2.7-day-and-night.adoc[]

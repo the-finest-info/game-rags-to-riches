@@ -8,9 +8,9 @@ the right.
 . When play begins, the player character is on the street of South City.
 . While the player holds the control for left or right, the character walks in that direction; it
   stops when the control is released.
-. The character walks at full speed from the first moment.
+. The character walks at full speed from the first moment, also when it changes the direction.
 . The street is longer than the visible part; while the character is on the street, the view follows
   it, so that it is always visible.
 
-Stakeholder need:: SPEC.md §1.2, §1.4, §2.2, §2.5 +
+Stakeholder need:: SPEC.md §1.1, §1.3, §2.2, §2.5 +
 Effort:: 16 h

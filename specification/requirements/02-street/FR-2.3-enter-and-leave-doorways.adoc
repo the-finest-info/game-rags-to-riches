@@ -1,20 +1,21 @@
 [[FR-2.3]]
 === FR-2.3 Enter and leave doorways
 
-The game shall let the player enter buildings through their doorways and leave them again.
+The game shall let the player enter buildings through their doorways and bring them out again after a
+short time.
 
 .Acceptance criteria
 . The street of South City has at least one doorway that can be entered; it can be told apart from
   the rest of the building front.
 . When the character stands at such a doorway and the player uses the control to enter, the
   character is seen from behind going in and is then no longer on the street.
-. When the player uses the control to leave, the character comes out at the same doorway.
-. The player can leave right after entering, without doing anything in the building.
+. Unless a requirement for that building states otherwise, the character comes out at the same doorway
+  by itself after a short, configurable time; the player needs no control for it and cannot come out
+  earlier or stay longer.
+. During such a visit the screen keeps showing the street.
+. As soon as the character is out, it can walk or enter again.
 . While the character is inside, the street goes on: time passes and what moves there keeps moving.
 . Walking past a doorway without using the control to enter does not enter it.
 
-NOTE: Open: whether the screen shows the inside of the building or stays on the street while the
-character is inside.
-
-Stakeholder need:: SPEC.md §1.2, §1.5, §1.6, §2.5 +
+Stakeholder need:: SPEC.md §1.1, §1.4, §1.5, §1.37, §1.50, §2.5 +
 Effort:: 6 h
