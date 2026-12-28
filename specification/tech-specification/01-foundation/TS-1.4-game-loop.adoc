@@ -1,0 +1,26 @@
+[[TS-1.4]]
+=== TS-1.4 Game loop
+
+Implements <<FR-2.6>> and <<NFR-2>>. Function <<LF-1>>, block Game loop (`src/loop/`, `src/main.ts`),
+decisions <<ADR-4>> and <<ADR-5>>, concept Interrupted Game.
+
+Start: load the configuration, start a game, create keyboard and views, run the loop. After a
+`ConfigError` the page shows its problems as a text with the role `alert` instead of the game.
+
+`runLoop({ frames, visibility, onStep, onDraw, onPause })` gets the browser from outside, so that a test can
+replace it:
+
+. Each picture of the browser brings a time stamp. The time since the last one is added to a store, at
+  most `MAX_CATCH_UP_MS`; the rest is dropped. The limit is a constant of the loop.
+. While the store holds at least `STEP_MS`, it calls `onStep` and takes `STEP_MS` out.
+. It calls `onDraw` once.
+
+When the page becomes hidden, the loop calls no step any more, empties the store and calls `onPause`,
+which clears the keyboard. When the page is visible again, the first picture only sets the time stamp.
+
+A window that is covered but not reported as hidden counts as visible; there the limit applies.
+
+Checked by integration tests with the real rules and replaced frames and visibility: the same time in
+pictures of different length gives the same number of steps; a long picture is limited; nothing changes
+while hidden or in the first picture after it. A blackbox test shows the message for a wrong
+configuration.
