@@ -2,7 +2,7 @@
 === US-1.5 Walk through all four cities
 
 Effort:: 8 h +
-Traces to:: <<TS-2.2>>, <<TS-2.5>>, <<TS-2.6>>, <<FR-2.5>>
+Traces to:: <<TS-2.2>>, <<TS-2.5>>, <<FR-2.5>>
 
 As a player, I want to walk from city to city, so that I can reach every part of the game on foot.
 
@@ -19,12 +19,11 @@ As a player, I want to walk from city to city, so that I can reach every part of
 .Technical tasks
 . Rules: West, East and North City in the map, open land and signs between all cities.
 . Street view: fronts of the three cities and the signs.
-. Status view: no name on open land.
 
 .Test criteria
 * Unit test: order, lengths of cities and open land, no overlapping buildings, names on the signs;
   `cityAt` at every edge; a walk around the whole line in both directions ends where it began.
-* Component test: signs and fronts at every edge on a recording canvas; name of the city and open land.
+* Component test: signs and fronts at every edge on a recording canvas.
 * Integration test: none, the blocks work together as before.
 * Blackbox test: with a high walking speed the character walks once around, and the names appear in the
   right order.

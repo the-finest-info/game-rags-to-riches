@@ -4,8 +4,9 @@ Six increments in this order; after each of them the game can be played with wha
 state (<<TS-1.2>>), the configuration file (<<TS-1.1>>) and the keys (<<TS-1.3>>) grow with the stories: each
 adds the parts it uses, with their checks and tests.
 
-The blackbox tests run against the built game in Playwright. Where a test would have to wait for the
-time of the game, it answers the request for `config.json` with other values.
+The blackbox tests run against the built game in Playwright. Where a test needs other
+values, e.g. short hours, another walking speed or a wrong value, it answers the request for
+`config.json` with them.
 
 include::US-1.1-walk-through-south-city.adoc[]
 

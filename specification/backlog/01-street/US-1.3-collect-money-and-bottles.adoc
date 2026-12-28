@@ -26,11 +26,14 @@ As a player, I want to pick up money and bottles, so that I get my first cash.
 . Street view: the three items, bending down and up again.
 
 .Test criteria
-* Unit test: number, kinds and sections with fixed random numbers; replacement at 7 am, also during a
-  pick-up; no id twice; nearest item, also across the end of the line; the limit with money next to
-  the bottle; handing over once, also when half and end fall into one step; duration, by day and at
-  night; walking on in the last step; the delivered limit is five.
+* Unit test: `checkConfig` refuses more `start.bottles` than `bottles.carryLimit`; number, kinds and sections with
+  fixed random numbers; replacement at 7 am, also during a pick-up; no id twice; nearest item, also
+  across the end of the line; the limit with money next to the bottle; walking past without Space and
+  Space away from an item do nothing; directions and presses while picking up have no effect; coin,
+  banknote and bottle handed over once with their value, also when half and end fall into one step;
+  duration, by day and at night; walking on in the last step; the delivered limit is five.
 * Component test: Space counts once per press and does not scroll the page; items and phases of
   bending on a recording canvas; contrast of the items in both palettes.
 * Integration test: a press through keyboard, loop, rules and status view raises the money.
-* Blackbox test: the character walks and picks up until the money in the status display has risen.
+* Blackbox test: with a high walking speed, a short pick-up and many coins the character walks and picks up
+  until the money in the status display has risen.

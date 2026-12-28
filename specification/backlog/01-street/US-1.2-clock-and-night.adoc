@@ -22,7 +22,8 @@ As a player, I want to see the day, the time and my values, so that I can plan m
 
 .Test criteria
 * Unit test: length of an hour in the daytime, at night and across 8 pm and 7 am, also when an hour is
-  shorter than a step; day at 7 am and at midnight; length of a whole day; walking speed at night; the
+  shorter than a step; day at 7 am and at midnight; a whole day played through `step` with fixed
+  actions takes the sum of its hours and can be repeated; walking speed at night; the
   delivered file has the shorter hour at night.
 * Component test: palette from 8 pm to 7 am, darker than by day; clock at 7 am, noon, 8 pm and midnight;
   every value with its label; $1,234.50; unchanged elements left alone.
