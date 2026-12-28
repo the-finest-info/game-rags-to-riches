@@ -1,17 +1,17 @@
 [[NFR-2]]
 === NFR-2 Configurable game mechanics
 
-The values of the game mechanics shall be set in a configuration that is separate from the game.
+The values of the game mechanics shall be set in a JSON file that comes with the game and that an
+operator can change.
 
 .Acceptance criteria
-. The configuration sets at least the walking speed of the character, the duration of a pick-up and
-  the length of a day.
+. The file sets at least the walking speed of the character, the duration of a pick-up,
+  the time inside a building,
+  the length of an hour by day and at night, and the number of bottles the player can carry.
 . Every value that a requirement calls configurable is set there as well.
 . The game comes with a default for every value.
-. A changed value applies to every game started after the change, without building the game anew.
+. A changed value applies to every game started after the change, without building the game
+  anew.
 
-NOTE: Open: who changes the configuration and how, e.g. in a file or on a page of its own outside
-the game.
-
-Stakeholder constraint:: SPEC.md §1.7 +
+Stakeholder constraint:: SPEC.md §1.7, §1.36, §1.43, §1.47, §1.50, §1.55 +
 Effort:: 6 h
