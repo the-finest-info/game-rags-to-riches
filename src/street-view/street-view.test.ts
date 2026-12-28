@@ -139,6 +139,7 @@ describe("createStreetView", () => {
   it.each([
     ["in the city", 1000],
     ["at its edge", south.length],
+    ["at a doorway", 734],
   ])("draws everything %s in the colours of the night", (_, x) => {
     const { walls, ...others } = night;
     const colours = new Set([
@@ -209,18 +210,10 @@ describe("createStreetView", () => {
   /** The pixels of the character, as columns from its middle and rows. */
   function characterPixels(
     facing: "left" | "right",
-    elapsedMs: number | null,
+    activity: GameState["character"]["activity"],
+    at = 1000,
   ): { x: number; y: number; colour: string }[] {
-    const activity =
-      elapsedMs === null
-        ? ({ kind: "standing" } as const)
-        : ({
-            kind: "pickingUp",
-            elapsedMs,
-            durationMs: 600,
-            itemId: null,
-          } as const);
-    const recording = draw(1000, { facing, activity });
+    const recording = draw(at, { facing, activity });
     const { hair, cap, skin, scarf, coat, coatShade, trousers, boots } =
       daytime;
     const colours = [hair, cap, skin, scarf, coat, coatShade, trousers, boots];
@@ -236,9 +229,15 @@ describe("createStreetView", () => {
     return pixels;
   }
 
+  const pickingUp = (elapsedMs: number) =>
+    ({ kind: "pickingUp", elapsedMs, durationMs: 600, itemId: null }) as const;
+
   it("bends down and comes up again with the feet on the same place", () => {
-    const [standing, ...bending] = [null, 0, 200, 300, 400, 590].map((ms) => {
-      const rows = characterPixels("right", ms).map(({ y }) => y);
+    const [standing, ...bending] = [
+      { kind: "standing" } as const,
+      ...[0, 200, 300, 400, 590].map(pickingUp),
+    ].map((activity) => {
+      const rows = characterPixels("right", activity).map(({ y }) => y);
       return { top: Math.min(...rows), bottom: Math.max(...rows) };
     });
     const [down, bent] = bending.map(({ top }) => top);
@@ -259,7 +258,7 @@ describe("createStreetView", () => {
   it.each([0, 300])(
     "keeps the bending character in the middle, facing its way (%d ms)",
     (ms) => {
-      const right = characterPixels("right", ms);
+      const right = characterPixels("right", pickingUp(ms));
       const boots = right.filter(({ colour }) => colour === daytime.boots);
       expect(boots.length).toBeGreaterThan(0);
       for (const { x } of boots) {
@@ -268,9 +267,61 @@ describe("createStreetView", () => {
       const key = ({ x, y, colour }: (typeof right)[number]) =>
         `${x},${y},${colour}`;
       const mirrored = right.map((pixel) => key({ ...pixel, x: -1 - pixel.x }));
-      const left = characterPixels("left", ms).map(key);
+      const left = characterPixels("left", pickingUp(ms)).map(key);
       expect(left.sort()).toEqual(mirrored.sort());
       expect(left).not.toEqual(right.map(key).sort());
     },
   );
+
+  it("shows an open, lit doorway and closed doors elsewhere", () => {
+    // Beside each door, so that the character does not cover it.
+    const doorAt = (x: number) => {
+      const recording = draw(x + 60);
+      return recording.at(middle - 60, GROUND_Y - 30);
+    };
+    expect(doorAt(734)).toBe(daytime.doorLight);
+    expect(doorAt(914)).toBe(daytime.door);
+  });
+
+  it("shows the character from behind, going into the doorway", () => {
+    const goingIn = (elapsedMs: number, facing: "left" | "right" = "right") =>
+      characterPixels(
+        facing,
+        {
+          kind: "entering",
+          elapsedMs,
+          durationMs: 1000,
+          buildingId: "blueFlats",
+        },
+        734,
+      );
+    const bottom = (pixels: ReturnType<typeof goingIn>) =>
+      Math.max(...pixels.map(({ y }) => y));
+    const [start, half, end] = [0, 500, 990].map((ms) => goingIn(ms));
+    expect(start.length).toBeGreaterThan(0);
+    expect(bottom(half)).toBeLessThan(bottom(start));
+    expect(bottom(end)).toBeLessThan(bottom(half));
+    expect(bottom(end)).toBeLessThanOrEqual(GROUND_Y);
+    // From behind there is no side to face, and it is not the picture from the side.
+    expect(goingIn(0, "left")).toEqual(start);
+    expect(start).not.toEqual(
+      characterPixels("right", { kind: "standing" }, 734),
+    );
+    for (const { x } of [...start, ...half, ...end]) {
+      expect(Math.abs(x)).toBeLessThan(10);
+    }
+  });
+
+  it("shows the street without the character while it is inside", () => {
+    const inside = {
+      kind: "inside",
+      elapsedMs: 500,
+      durationMs: 2000,
+      buildingId: "blueFlats",
+    } as const;
+    expect(characterPixels("right", inside, 734)).toEqual([]);
+    const recording = draw(734, { activity: inside });
+    expect(recording.count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
+    expect(recording.at(middle, GROUND_Y - 30)).toBe(daytime.doorLight);
+  });
 });

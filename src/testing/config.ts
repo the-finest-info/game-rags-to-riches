@@ -5,6 +5,7 @@ export const testConfig: Config = {
   walking: { speedPixelsPerSecond: 50 },
   time: { daytimeHourSeconds: 10, nightHourSeconds: 4 },
   pickUp: { durationSeconds: 0.6, reachPixels: 10 },
+  doorway: { enterDurationSeconds: 1, insideDurationSeconds: 2 },
   bottles: { carryLimit: 5 },
   items: {
     coinsPerDay: 6,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cities } from "../rules/map";
 import { daytime, night, type Palette } from "./palette";
 
 /** Brightness of a colour from 0 to 255. */
@@ -44,6 +45,21 @@ describe("both palettes", () => {
   ])("make every item stand out from the road: %s", (_, palette) => {
     for (const item of ["coin", "banknote", "bottle"] as const) {
       expect(contrast(palette[item], palette.road), item).toBeGreaterThan(3);
+    }
+  });
+
+  it.each([
+    ["daytime", daytime],
+    ["night", night],
+  ])("make every doorway stand out from its wall: %s", (_, palette) => {
+    const open = cities.flatMap(({ buildings }) =>
+      buildings.filter(({ doorway }) => doorway),
+    );
+    expect(open.length).toBeGreaterThan(0);
+    for (const { id } of open) {
+      const { wall } = palette.walls[id];
+      expect(contrast(palette.doorLight, wall), id).toBeGreaterThan(3);
+      expect(contrast(palette.doorLight, palette.door), id).toBeGreaterThan(3);
     }
   });
 });

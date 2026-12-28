@@ -48,7 +48,7 @@ describe("createStatusView", () => {
       expect(help).toContain(key.label);
       expect(help).toContain(key.help);
     }
-    expect(help).toBe("← → walk, Space pick up");
+    expect(help).toBe("← → walk, ↑ go in, Space pick up");
   });
 
   it("leaves an unchanged element alone", () => {
@@ -117,6 +117,23 @@ describe("createStatusView", () => {
     view.update({ ...state, time: { day: 3, hour, elapsedMs: 0 } });
     expect(text(".clock")).toBe(expected);
     expect(text(".day")).toBe("Day 3");
+  });
+
+  it("keeps showing everything while the character is inside", () => {
+    const state = startGame(testConfig, seededRandom());
+    view.update(state);
+    const outside = container.innerHTML;
+    const activity = {
+      kind: "inside",
+      elapsedMs: 0,
+      durationMs: 2000,
+      buildingId: "blueFlats",
+    } as const;
+    const inside = { ...state, character: { ...state.character, activity } };
+    view.update(inside);
+    expect(container.innerHTML).toBe(outside);
+    view.update({ ...inside, time: { ...state.time, hour: 8 } });
+    expect(text(".clock")).toBe("8:00 am");
   });
 
   it("takes no focus", () => {

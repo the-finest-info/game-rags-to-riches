@@ -3,6 +3,7 @@ import {
   cities,
   cityAt,
   distance,
+  doorwayAt,
   LINE_LENGTH,
   START_X,
   VIEW_WIDTH,
@@ -53,6 +54,38 @@ describe("cityAt", () => {
   });
 });
 
+describe("doorwayAt", () => {
+  const building = south.buildings.find(({ id }) => id === "blueFlats");
+  if (!building?.doorway) {
+    throw new Error("the blue flats have no doorway");
+  }
+  const { doorway } = building;
+  const start = building.x + doorway.x;
+  const end = start + doorway.width;
+  const found = { buildingId: "blueFlats", middle: (start + end) / 2 };
+
+  it("finds a doorway from its start up to but not including its end", () => {
+    expect(doorwayAt(start - 0.1)).toBeUndefined();
+    expect(doorwayAt(start)).toEqual(found);
+    expect(doorwayAt(end - 0.1)).toEqual(found);
+    expect(doorwayAt(end)).toBeUndefined();
+  });
+
+  it("finds it again across the end of the line", () => {
+    expect(doorwayAt(start + LINE_LENGTH)).toEqual(found);
+    expect(doorwayAt(start - LINE_LENGTH)).toEqual(found);
+  });
+
+  it("finds nothing at a closed door and on open land", () => {
+    const closed = south.buildings.find(({ id }) => id === "laundry");
+    expect(closed?.doorway).toBeUndefined();
+    for (let x = closed?.x ?? 0; x < 940; x++) {
+      expect(doorwayAt(x)).toBeUndefined();
+    }
+    expect(doorwayAt(south.length + 10)).toBeUndefined();
+  });
+});
+
 describe("the map", () => {
   it("starts the character in South City", () => {
     expect(cityAt(START_X)).toBe(south);
@@ -70,6 +103,18 @@ describe("the map", () => {
     for (const { openLand } of cities) {
       expect(openLand.length).toBeGreaterThanOrEqual(VIEW_WIDTH);
       expect(openLand.length).toBeLessThanOrEqual(2 * VIEW_WIDTH);
+    }
+  });
+
+  it("has a doorway in South City and each one inside its building", () => {
+    const doorways = south.buildings.flatMap(({ width, doorway }) =>
+      doorway ? [{ ...doorway, limit: width }] : [],
+    );
+    expect(doorways.length).toBeGreaterThan(0);
+    for (const { x, width, limit } of doorways) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(width).toBeGreaterThan(0);
+      expect(x + width).toBeLessThanOrEqual(limit);
     }
   });
 

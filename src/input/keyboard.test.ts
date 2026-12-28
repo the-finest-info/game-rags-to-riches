@@ -97,18 +97,21 @@ describe("createKeyboard", () => {
     expect(keyboard.read().walk).toBeNull();
   });
 
-  it("counts Space once per press and does not scroll the page", () => {
-    expect(send("keydown", " ").defaultPrevented).toBe(true);
-    expect([...keyboard.read().presses]).toEqual(["pickUp"]);
+  it.each([
+    [" ", "pickUp"],
+    ["ArrowUp", "enter"],
+  ])("counts %j once per press and does not scroll the page", (key, press) => {
+    expect(send("keydown", key).defaultPrevented).toBe(true);
+    expect([...keyboard.read().presses]).toEqual([press]);
     expect([...keyboard.read().presses]).toEqual([]);
 
-    const repeated = send("keydown", " ", { repeat: true });
+    const repeated = send("keydown", key, { repeat: true });
     expect(repeated.defaultPrevented).toBe(true);
     expect([...keyboard.read().presses]).toEqual([]);
 
-    send("keyup", " ");
-    send("keydown", " ");
-    expect([...keyboard.read().presses]).toEqual(["pickUp"]);
+    send("keyup", key);
+    send("keydown", key);
+    expect([...keyboard.read().presses]).toEqual([press]);
   });
 
   it("keeps a press until it is read, also when the key is released", () => {
