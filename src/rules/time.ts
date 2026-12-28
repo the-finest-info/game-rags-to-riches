@@ -1,4 +1,6 @@
 import type { Config } from "../config/config";
+import type { GameState, Random } from "./game";
+import { placeItems } from "./items";
 
 export interface TimeState {
   /** 1 on the first day. */
@@ -27,23 +29,33 @@ function hourMs(hour: number, { time }: Config): number {
   return seconds * 1000;
 }
 
-/** The only place where an hour changes; a new day begins at 7 am. */
-function passHour({ day, hour, elapsedMs }: TimeState): TimeState {
+/** The only place where an hour changes; a new day begins at 7 am and brings new items. */
+function passHour(state: GameState, config: Config, random: Random): GameState {
+  const { day, hour, elapsedMs } = state.time;
   const next = (hour + 1) % 24;
-  return { day: next === MORNING ? day + 1 : day, hour: next, elapsedMs };
+  if (next !== MORNING) {
+    return { ...state, time: { day, hour: next, elapsedMs } };
+  }
+  const morning = { ...state, time: { day: day + 1, hour: next, elapsedMs } };
+  return placeItems(morning, config, random);
 }
 
 export function stepTime(
-  time: TimeState,
+  state: GameState,
   config: Config,
+  random: Random,
   stepMs: number,
-): TimeState {
-  let now = { ...time, elapsedMs: time.elapsedMs + stepMs };
+): GameState {
+  const spend = (from: GameState, ms: number): GameState => ({
+    ...from,
+    time: { ...from.time, elapsedMs: from.time.elapsedMs + ms },
+  });
+  let now = spend(state, stepMs);
   // A step can pass several hours, each with a length of its own.
-  let length = hourMs(now.hour, config);
-  while (now.elapsedMs >= length) {
-    now = passHour({ ...now, elapsedMs: now.elapsedMs - length });
-    length = hourMs(now.hour, config);
+  let length = hourMs(now.time.hour, config);
+  while (now.time.elapsedMs >= length) {
+    now = passHour(spend(now, -length), config, random);
+    length = hourMs(now.time.hour, config);
   }
   return now;
 }

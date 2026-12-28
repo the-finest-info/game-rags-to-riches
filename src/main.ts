@@ -40,11 +40,11 @@ async function start(): Promise<void> {
   scalePage();
   window.addEventListener("resize", scalePage);
 
-  let state = startGame(config);
+  let state = startGame(config, Math.random);
   runLoop({
     frames: (callback) => requestAnimationFrame(callback),
     onStep: () => {
-      state = step(state, keyboard.read(), config);
+      state = step(state, keyboard.read(), config, Math.random);
     },
     onDraw: () => {
       streetView.draw(state);

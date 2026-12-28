@@ -4,6 +4,7 @@ import { KEYS } from "../input/keyboard";
 import { type GameState, startGame } from "../rules/game";
 import { LINE_LENGTH } from "../rules/map";
 import { testConfig } from "../testing/config";
+import { seededRandom } from "../testing/random";
 import { createStatusView, type StatusView } from "./status-view";
 
 let container: HTMLElement;
@@ -15,7 +16,7 @@ beforeEach(() => {
 });
 
 function at(x: number): GameState {
-  const state = startGame(testConfig);
+  const state = startGame(testConfig, seededRandom());
   return { ...state, character: { ...state.character, x } };
 }
 
@@ -35,7 +36,7 @@ const text = (selector: string) =>
 
 describe("createStatusView", () => {
   it("shows the name of the city, and none on open land", () => {
-    view.update(startGame(testConfig));
+    view.update(startGame(testConfig, seededRandom()));
     expect(city().textContent).toBe("South City");
     view.update(at(LINE_LENGTH - 1));
     expect(city().textContent).toBe("");
@@ -47,7 +48,7 @@ describe("createStatusView", () => {
       expect(help).toContain(key.label);
       expect(help).toContain(key.help);
     }
-    expect(help).toBe("← → walk");
+    expect(help).toBe("← → walk, Space pick up");
   });
 
   it("leaves an unchanged element alone", () => {
@@ -68,7 +69,7 @@ describe("createStatusView", () => {
   });
 
   it("shows every value of the player with its label", () => {
-    const state = startGame(testConfig);
+    const state = startGame(testConfig, seededRandom());
     view.update({
       ...state,
       player: { ...state.player, diplomaSteps: 2, degreeSteps: 1 },
@@ -85,7 +86,7 @@ describe("createStatusView", () => {
     ["Rest", 40],
     ["Alcohol", 5],
   ])("shows %s as a meter from 0 to 100", (label, value) => {
-    view.update(startGame(testConfig));
+    view.update(startGame(testConfig, seededRandom()));
     const element = [...container.querySelectorAll("label")].find(
       (candidate) => candidate.textContent?.trim() === label,
     );
@@ -101,7 +102,7 @@ describe("createStatusView", () => {
     [123450, "$1,234.50"],
     [100000000, "$1,000,000.00"],
   ])("shows %d cents as %s", (moneyCents, expected) => {
-    const state = startGame(testConfig);
+    const state = startGame(testConfig, seededRandom());
     view.update({ ...state, player: { ...state.player, moneyCents } });
     expect(text(".money")).toBe(`Money ${expected}`);
   });
@@ -112,7 +113,7 @@ describe("createStatusView", () => {
     [20, "8:00 pm"],
     [0, "12:00 am"],
   ])("shows hour %d as %s", (hour, expected) => {
-    const state = startGame(testConfig);
+    const state = startGame(testConfig, seededRandom());
     view.update({ ...state, time: { day: 3, hour, elapsedMs: 0 } });
     expect(text(".clock")).toBe(expected);
     expect(text(".day")).toBe("Day 3");

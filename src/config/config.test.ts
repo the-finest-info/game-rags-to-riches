@@ -43,6 +43,14 @@ describe("checkConfig", () => {
   it.each([
     ["time", "daytimeHourSeconds", [0, -1, "1"], "greater than 0"],
     ["time", "nightHourSeconds", [0, -1, "1"], "greater than 0"],
+    ["pickUp", "durationSeconds", [0, -1, "1"], "greater than 0"],
+    ["pickUp", "reachPixels", [0, -1, "1"], "greater than 0"],
+    ["bottles", "carryLimit", [-1, 0.5, "1"], "at least 0"],
+    ["items", "coinsPerDay", [0, 0.5, "1"], "at least 1"],
+    ["items", "banknotesPerDay", [0, 0.5, "1"], "at least 1"],
+    ["items", "bottlesPerDay", [0, 0.5, "1"], "at least 1"],
+    ["items", "coinCents", [0, 0.5, "1"], "at least 1"],
+    ["items", "banknoteCents", [0, 0.5, "1"], "at least 1"],
     ["start", "moneyCents", [-1, 0.5, "1"], "whole number"],
     ["start", "bottles", [-1, 0.5, "1"], "whole number"],
     ["start", "tickets", [-1, 0.5, "1"], "whole number"],
@@ -69,6 +77,17 @@ describe("checkConfig", () => {
       alcohol: 0,
     };
     expect(problemsOf({ ...valid, start })).toEqual([]);
+  });
+
+  it("refuses more bottles at the start than the player can carry", () => {
+    const bottles = { carryLimit: 2 };
+    const start = { ...valid.start, bottles: 3 };
+    expect(problemsOf({ ...valid, bottles, start })).toEqual([
+      "start.bottles must not exceed bottles.carryLimit, but is 3",
+    ]);
+    expect(
+      problemsOf({ ...valid, bottles, start: { ...start, bottles: 2 } }),
+    ).toEqual([]);
   });
 
   it("names a missing group", () => {
@@ -98,7 +117,9 @@ describe("checkConfig", () => {
 
   it("collects all problems", () => {
     const json = {
+      ...valid,
       walking: { speedPixelsPerSecond: "fast" },
+      time: undefined,
       start: { ...valid.start, food: 101 },
     };
     expect(problemsOf(json)).toEqual([
@@ -130,6 +151,10 @@ describe("the delivered file", () => {
 
   it("is valid", () => {
     expect(problemsOf(json)).toEqual([]);
+  });
+
+  it("lets the player carry five bottles", () => {
+    expect(checkConfig(json).bottles.carryLimit).toBe(5);
   });
 
   it("has a shorter hour at night than in the daytime", () => {

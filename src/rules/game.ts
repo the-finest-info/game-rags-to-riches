@@ -5,6 +5,7 @@ import {
   startCharacter,
   stepCharacter,
 } from "./character";
+import { type Item, placeItems } from "./items";
 import { startTime, stepTime, type TimeState } from "./time";
 
 /** Length of a step; a whole number, so that adding up steps brings no rounding errors. */
@@ -24,23 +25,37 @@ export interface PlayerState {
   readonly degreeSteps: number;
 }
 
+/** Returns a number from 0 inclusive to 1 exclusive. */
+export type Random = () => number;
+
 export interface GameState {
   readonly time: TimeState;
   readonly character: CharacterState;
+  /** What lies on the street. */
+  readonly items: readonly Item[];
+  readonly nextItemId: number;
   readonly player: PlayerState;
 }
 
+export type Press = "pickUp";
+
 /** What the player wants during one step. */
 export interface Actions {
+  /** Held. */
   readonly walk: Direction | null;
+  /** Once per key press. */
+  readonly presses: ReadonlySet<Press>;
 }
 
-export function startGame(config: Config): GameState {
-  return {
+export function startGame(config: Config, random: Random): GameState {
+  const state: GameState = {
     time: startTime(),
     character: startCharacter(),
+    items: [],
+    nextItemId: 1,
     player: { ...config.start, diplomaSteps: 0, degreeSteps: 0 },
   };
+  return placeItems(state, config, random);
 }
 
 /** Returns the state one step later; the given state stays unchanged. */
@@ -48,10 +63,8 @@ export function step(
   state: GameState,
   actions: Actions,
   config: Config,
+  random: Random,
 ): GameState {
-  return {
-    ...state,
-    time: stepTime(state.time, config, STEP_MS),
-    character: stepCharacter(state.character, actions.walk, config, STEP_MS),
-  };
+  const later = stepTime(state, config, random, STEP_MS);
+  return stepCharacter(later, actions, config, STEP_MS);
 }

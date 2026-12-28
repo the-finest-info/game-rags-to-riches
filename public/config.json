@@ -6,6 +6,20 @@
     "daytimeHourSeconds": 17.8,
     "nightHourSeconds": 5.1
   },
+  "pickUp": {
+    "durationSeconds": 0.6,
+    "reachPixels": 10
+  },
+  "bottles": {
+    "carryLimit": 5
+  },
+  "items": {
+    "coinsPerDay": 10,
+    "banknotesPerDay": 4,
+    "bottlesPerDay": 10,
+    "coinCents": 10,
+    "banknoteCents": 100
+  },
   "start": {
     "moneyCents": 200,
     "bottles": 1,

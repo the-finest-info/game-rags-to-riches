@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Config } from "../config/config";
 import { testConfig } from "../testing/config";
+import { seededRandom } from "../testing/random";
+import { startGame } from "./game";
 import { isDaytime, startTime, stepTime, type TimeState } from "./time";
 
 const STEP = 10;
@@ -10,10 +12,12 @@ function hours(daytimeHourSeconds: number, nightHourSeconds: number): Config {
 }
 
 function pass(time: TimeState, ms: number, config = testConfig): TimeState {
+  const random = seededRandom();
+  let state = { ...startGame(config, random), time };
   for (let passed = 0; passed < ms; passed += STEP) {
-    time = stepTime(time, config, STEP);
+    state = stepTime(state, config, random, STEP);
   }
-  return time;
+  return state.time;
 }
 
 function at(hour: number): TimeState {

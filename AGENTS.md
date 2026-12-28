@@ -69,6 +69,17 @@ No additions to the [definition-of-done](.agents/skills/definition-of-done/SKILL
 
 Work happens on a branch `feature/<topic>` or `fix/<topic>` and reaches `main` through a pull request.
 
+### Commits of a Story
+
+A story is committed in four steps, so that each can be reviewed on its own. This replaces "one commit per story" of the [implement-user-story](.agents/skills/implement-user-story/SKILL.md) and [commit](.agents/skills/commit/SKILL.md) skills:
+
+1. **Tests** (`test`): the tests of the story, written first; they fail until the next commit.
+2. **Implementation** (`feat`): the code and configuration that make them pass.
+3. **Review changes** (`refactor`, or `fix` for a defect): what changed after Gemini's review, in code and tests; left out when nothing changed.
+4. **Documentation** (`docs`): release notes and changes to the specification.
+
+The `check` task has to pass from the second commit on. Every commit names the story in `Refs:`. The pull request is merged without squashing.
+
 ### Releases
 
 Releases follow the [release](.agents/skills/release/SKILL.md) skill: a signed tag `v<semver>`, pushed by the user, runs `.github/workflows/release.yml`.

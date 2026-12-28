@@ -1,8 +1,9 @@
 import type { CharacterState } from "../rules/character";
 import type { Palette } from "./palette";
+import { type Colour, drawSprite, type Fill } from "./sprite";
 
 /** The pictures of the character, facing right; made for this project. */
-const COLOURS: Readonly<Record<string, Exclude<keyof Palette, "walls">>> = {
+const COLOURS: Readonly<Record<string, Colour>> = {
   k: "hair",
   c: "cap",
   s: "skin",
@@ -65,48 +66,77 @@ const LEGS_APART = [
   "..bb......bbbbb.",
 ];
 
+/** On the way down and up again. */
+const HALF_BENT = [
+  "............cccccc......",
+  "...........cccccccc.....",
+  "...........kkssscccc....",
+  "...........kksskss......",
+  "...........kkkssssss....",
+  "...........kkkksskk.....",
+  "..........rrrkkkkk......",
+  ".........rrrrrrr........",
+  ".......oooooooooo.......",
+  "......ooooooooooo.......",
+  "......dooooddoooo.......",
+  "......dooooodooooo......",
+  "......doooooddoooo......",
+  "......dooooooddooo......",
+  "......doooooooddoo......",
+  "......doooooooossoo.....",
+  "......dooooooo.ss.......",
+  "......ddddddddd.........",
+  "........tttttt..........",
+  "........tttttt..........",
+  "........tttttt..........",
+  "........tttttt..........",
+  "........tttttt..........",
+  "........tttttt..........",
+  "........bbbbbb..........",
+  "........bbbbbbbb........",
+];
+
+const BENT = [
+  ".......ooooooo..........",
+  "......oooooooooo........",
+  "......doooooooooorr.....",
+  "......dooooooooooorrcc..",
+  "......dooooooooooorkccc.",
+  "......dooooooooooo.kkccc",
+  "......ddooooooooo..ksscc",
+  ".......dddddddddo..kssss",
+  "........tttttt.ddo..sss.",
+  "........tttttt..do......",
+  "........tttttt..do......",
+  "........tttttt..do......",
+  "........tttttt..do......",
+  "........tttttt..do......",
+  "........tttttt..do......",
+  "........tttttt..do......",
+  "........bbbbbb..ss......",
+  "........bbbbbbbbss......",
+];
+
 /** Way in pixels after which the legs change. */
 const STRIDE = 8;
 
-const WIDTH = 16;
-
-export function characterPicture({
-  x,
-  activity,
-}: CharacterState): readonly string[] {
+function characterPicture({ x, activity }: CharacterState): readonly string[] {
+  if (activity.kind === "pickingUp") {
+    const done = activity.elapsedMs / activity.durationMs;
+    return done >= 0.25 && done < 0.75 ? BENT : HALF_BENT;
+  }
   const apart = activity.kind === "walking" && Math.floor(x / STRIDE) % 2 === 0;
   return [...BODY, ...(apart ? LEGS_APART : LEGS_TOGETHER)];
 }
 
 /** Draws the character with its middle at x and its feet above y. */
 export function drawCharacter(
-  fill: (
-    colour: string,
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-  ) => void,
+  fill: Fill,
   character: CharacterState,
   palette: Palette,
   x: number,
   y: number,
 ): void {
-  const picture = characterPicture(character);
-  picture.forEach((row, index) => {
-    for (let column = 0; column < WIDTH; column++) {
-      const colour = COLOURS[row[column]];
-      if (colour) {
-        const offset =
-          character.facing === "right" ? column : WIDTH - 1 - column;
-        fill(
-          palette[colour],
-          x - WIDTH / 2 + offset,
-          y - picture.length + index,
-          1,
-          1,
-        );
-      }
-    }
-  });
+  const sprite = { rows: characterPicture(character), colours: COLOURS };
+  drawSprite(fill, sprite, palette, x, y, character.facing === "left");
 }

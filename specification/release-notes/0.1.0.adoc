@@ -8,6 +8,8 @@ Built with agent-skills v0.11.0.
   <<FR-2.1>>).
 * See the day, the time and all values of the player; the night falls at 8 pm (<<US-1.2>>, <<FR-2.4>>,
   <<FR-2.7>>).
+* Pick up coins, banknotes and bottles with Space; new ones lie on the street every morning at 7 am. Numbers and
+  values are set in `config.json` (<<US-1.3>>, <<FR-2.2>>, <<FR-2.4>>).
 
 === Documentation
 

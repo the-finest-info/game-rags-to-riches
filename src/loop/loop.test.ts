@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { startGame, step, STEP_MS } from "../rules/game";
 import { START_X } from "../rules/map";
 import { testConfig as config } from "../testing/config";
+import { seededRandom } from "../testing/random";
 import { MAX_CATCH_UP_MS, runLoop } from "./loop";
 
 /** Runs the loop with the real rules while the character walks to the right. */
 function walk(times: readonly number[]) {
   let next: ((time: number) => void) | undefined;
-  let state = startGame(config);
+  const random = seededRandom();
+  let state = startGame(config, random);
   let steps = 0;
   let pictures = 0;
   runLoop({
@@ -15,7 +17,12 @@ function walk(times: readonly number[]) {
       next = callback;
     },
     onStep: () => {
-      state = step(state, { walk: "right" }, config);
+      state = step(
+        state,
+        { walk: "right", presses: new Set() },
+        config,
+        random,
+      );
       steps++;
     },
     onDraw: () => {
