@@ -1,0 +1,6 @@
+= rags-to-riches – Architecture Overview
+:toc: left
+:toclevels: 3
+
+How rags-to-riches is built and why, in the structure of https://arc42.org[arc42]. The chapters
+carry the arc42 section numbers; a section without content of its own is left out.
