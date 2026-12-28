@@ -7,3 +7,4 @@ to need `m` in it.
 
 - [§1 Needs](specification/stakeholder/01-needs.md)
 - [§2 Original Manual (C64, 1985)](specification/stakeholder/02-original-manual.md)
+- [§4 Longplay of the Original (C64, 1985)](specification/stakeholder/04-longplay.md)
