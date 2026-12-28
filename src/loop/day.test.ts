@@ -1,0 +1,45 @@
+// @vitest-environment jsdom
+import { expect, it } from "vitest";
+import { KEYS } from "../input/keyboard";
+import { startGame, step } from "../rules/game";
+import { createStatusView } from "../status-view/status-view";
+import { testConfig as config } from "../testing/config";
+import { runLoop } from "./loop";
+
+it("shows the hours of a whole day", () => {
+  const container = document.createElement("div");
+  const view = createStatusView(container, KEYS);
+  const shown: string[] = [];
+  let next: ((time: number) => void) | undefined;
+  let state = startGame(config);
+  runLoop({
+    frames: (callback) => {
+      next = callback;
+    },
+    onStep: () => {
+      state = step(state, { walk: null }, config);
+    },
+    onDraw: () => {
+      view.update(state);
+      const text = [".day", ".clock"]
+        .map((name) => container.querySelector(name)?.textContent)
+        .join(" ");
+      if (shown.at(-1) !== text) {
+        shown.push(text);
+      }
+    },
+  });
+  const { daytimeHourSeconds, nightHourSeconds } = config.time;
+  const day = (13 * daytimeHourSeconds + 11 * nightHourSeconds) * 1000;
+  for (let time = 0; time <= day; time += 100) {
+    next?.(time);
+  }
+
+  expect(shown).toHaveLength(25);
+  expect(shown[0]).toBe("Day 1 7:00 am");
+  expect(shown[5]).toBe("Day 1 12:00 pm");
+  expect(shown[13]).toBe("Day 1 8:00 pm");
+  expect(shown[17]).toBe("Day 1 12:00 am");
+  expect(shown[23]).toBe("Day 1 6:00 am");
+  expect(shown[24]).toBe("Day 2 7:00 am");
+});

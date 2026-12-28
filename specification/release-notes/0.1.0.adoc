@@ -6,6 +6,8 @@ Built with agent-skills v0.11.0.
 
 * Walk through South City with the arrow keys; the walking speed is set in `config.json` (<<US-1.1>>,
   <<FR-2.1>>).
+* See the day, the time and all values of the player; the night falls at 8 pm (<<US-1.2>>, <<FR-2.4>>,
+  <<FR-2.7>>).
 
 === Documentation
 

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { KEYS } from "../input/keyboard";
 import { type GameState, startGame } from "../rules/game";
 import { LINE_LENGTH } from "../rules/map";
+import { testConfig } from "../testing/config";
 import { createStatusView, type StatusView } from "./status-view";
 
 let container: HTMLElement;
@@ -14,21 +15,27 @@ beforeEach(() => {
 });
 
 function at(x: number): GameState {
-  const state = startGame();
+  const state = startGame(testConfig);
   return { ...state, character: { ...state.character, x } };
 }
 
-function city(): Element {
-  const element = container.querySelector(".city");
+function find(selector: string): Element {
+  const element = container.querySelector(selector);
   if (!element) {
-    throw new Error("the status view has no city");
+    throw new Error(`the status view has no ${selector}`);
   }
   return element;
 }
 
+const city = () => find(".city");
+
+/** The text of an element with single spaces, as the player reads it. */
+const text = (selector: string) =>
+  find(selector).textContent?.replace(/\s+/g, " ").trim();
+
 describe("createStatusView", () => {
   it("shows the name of the city, and none on open land", () => {
-    view.update(startGame());
+    view.update(startGame(testConfig));
     expect(city().textContent).toBe("South City");
     view.update(at(LINE_LENGTH - 1));
     expect(city().textContent).toBe("");
@@ -45,9 +52,70 @@ describe("createStatusView", () => {
 
   it("leaves an unchanged element alone", () => {
     view.update(at(100));
-    const text = city().firstChild;
+    const changes = new MutationObserver(() => undefined);
+    changes.observe(container, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
     view.update(at(101));
-    expect(city().firstChild).toBe(text);
+    expect(changes.takeRecords()).toEqual([]);
+    const state = at(101);
+    view.update({ ...state, player: { ...state.player, bottles: 2 } });
+    const targets = changes.takeRecords().map(({ target }) => target);
+    expect(new Set(targets)).toEqual(new Set([find(".bottles .value")]));
+  });
+
+  it("shows every value of the player with its label", () => {
+    const state = startGame(testConfig);
+    view.update({
+      ...state,
+      player: { ...state.player, diplomaSteps: 2, degreeSteps: 1 },
+    });
+    expect(text(".money")).toBe("Money $2.00");
+    expect(text(".bottles")).toBe("Bottles 1");
+    expect(text(".tickets")).toBe("Subway tickets 3");
+    expect(text(".high-school")).toBe("High school 2");
+    expect(text(".college")).toBe("College 1");
+  });
+
+  it.each([
+    ["Food", 25],
+    ["Rest", 40],
+    ["Alcohol", 5],
+  ])("shows %s as a meter from 0 to 100", (label, value) => {
+    view.update(startGame(testConfig));
+    const element = [...container.querySelectorAll("label")].find(
+      (candidate) => candidate.textContent?.trim() === label,
+    );
+    const meter = element?.querySelector("meter");
+    expect(meter?.getAttribute("min")).toBe("0");
+    expect(meter?.getAttribute("max")).toBe("100");
+    expect(meter?.getAttribute("value")).toBe(String(value));
+  });
+
+  it.each([
+    [0, "$0.00"],
+    [5, "$0.05"],
+    [123450, "$1,234.50"],
+    [100000000, "$1,000,000.00"],
+  ])("shows %d cents as %s", (moneyCents, expected) => {
+    const state = startGame(testConfig);
+    view.update({ ...state, player: { ...state.player, moneyCents } });
+    expect(text(".money")).toBe(`Money ${expected}`);
+  });
+
+  it.each([
+    [7, "7:00 am"],
+    [12, "12:00 pm"],
+    [20, "8:00 pm"],
+    [0, "12:00 am"],
+  ])("shows hour %d as %s", (hour, expected) => {
+    const state = startGame(testConfig);
+    view.update({ ...state, time: { day: 3, hour, elapsedMs: 0 } });
+    expect(text(".clock")).toBe(expected);
+    expect(text(".day")).toBe("Day 3");
   });
 
   it("takes no focus", () => {

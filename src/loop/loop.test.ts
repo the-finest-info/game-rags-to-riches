@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { Config } from "../config/config";
 import { startGame, step, STEP_MS } from "../rules/game";
 import { START_X } from "../rules/map";
+import { testConfig as config } from "../testing/config";
 import { MAX_CATCH_UP_MS, runLoop } from "./loop";
-
-const config: Config = { walking: { speedPixelsPerSecond: 50 } };
 
 /** Runs the loop with the real rules while the character walks to the right. */
 function walk(times: readonly number[]) {
   let next: ((time: number) => void) | undefined;
-  let state = startGame();
+  let state = startGame(config);
   let steps = 0;
   let pictures = 0;
   runLoop({

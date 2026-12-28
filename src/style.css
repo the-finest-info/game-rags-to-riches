@@ -22,16 +22,91 @@ body {
 
 /* Canvas and status view together are as high as VIEW in main.ts says. */
 #status {
-  display: flex;
+  display: grid;
   box-sizing: border-box;
   height: calc(48px * var(--scale));
-  padding: calc(6px * var(--scale)) calc(8px * var(--scale));
-  justify-content: space-between;
-  font-size: calc(8px * var(--scale));
+  padding: calc(4px * var(--scale)) calc(6px * var(--scale));
+  grid-template:
+    "city food day" 1fr
+    "money rest clock" 1fr
+    "bottles alcohol high-school" 1fr
+    "tickets keys college" 1fr
+    / 2fr 3fr 2fr;
+  column-gap: calc(8px * var(--scale));
+  align-items: center;
+  font-size: calc(7px * var(--scale));
+  line-height: 1;
+  white-space: nowrap;
 }
 
 #status p {
   margin: 0;
+}
+
+.city {
+  grid-area: city;
+}
+
+.day {
+  grid-area: day;
+}
+
+.clock {
+  grid-area: clock;
+}
+
+.money {
+  grid-area: money;
+}
+
+.bottles {
+  grid-area: bottles;
+}
+
+.tickets {
+  grid-area: tickets;
+}
+
+.high-school {
+  grid-area: high-school;
+}
+
+.college {
+  grid-area: college;
+}
+
+.food {
+  grid-area: food;
+}
+
+.rest {
+  grid-area: rest;
+}
+
+.alcohol {
+  grid-area: alcohol;
+}
+
+.keys {
+  grid-area: keys;
+}
+
+.day,
+.clock,
+.high-school,
+.college {
+  justify-self: end;
+}
+
+#status label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#status meter {
+  width: calc(76px * var(--scale));
+  height: calc(6px * var(--scale));
 }
 
 [role="alert"] {
