@@ -35,6 +35,7 @@ const TABLE = {
   walking: { speedPixelsPerSecond: positive },
   time: { daytimeHourSeconds: positive, nightHourSeconds: positive },
   pickUp: { durationSeconds: positive, reachPixels: positive },
+  doorway: { enterDurationSeconds: positive, insideDurationSeconds: positive },
   bottles: { carryLimit: count },
   items: {
     coinsPerDay: atLeastOne,

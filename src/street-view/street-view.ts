@@ -1,6 +1,6 @@
 import type { GameState } from "../rules/game";
 import {
-  type BuildingId,
+  type Building,
   cities,
   type City,
   distance,
@@ -87,6 +87,13 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
     fill(palette.frame, x + 17, GROUND_Y - 22, 2, 2);
   };
 
+  /** The door leaf is open to the inside, light falls out. */
+  const drawDoorway = (x: number, width: number) => {
+    fill(palette.frame, x, GROUND_Y - 44, width, 44);
+    fill(palette.doorLight, x + 2, GROUND_Y - 42, width - 4, 42);
+    fill(palette.door, x + 2, GROUND_Y - 42, 3, 42);
+  };
+
   const drawSmallWindows = (
     left: number,
     right: number,
@@ -100,7 +107,7 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
     }
   };
 
-  const drawFront = (left: number, width: number, id: BuildingId) => {
+  const drawFront = (left: number, { id, width, doorway }: Building) => {
     const front = fronts[id];
     const { wall, trim } = palette.walls[id];
     const right = left + width;
@@ -111,7 +118,7 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
     }
     fill(trim, left, top - 3, width, 3);
     // Leaves the edge of the wall free, so that neighbours stay apart.
-    const door = right - 38;
+    const door = doorway ? left + doorway.x : right - 38;
     if (front.sign === undefined) {
       drawSmallWindows(left + 14, right - 10, top + 8, GROUND_Y - 48);
       drawSmallWindows(left + 14, door - 8, GROUND_Y - 38, GROUND_Y - 12);
@@ -129,7 +136,11 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
       );
       drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
     }
-    drawDoor(door);
+    if (doorway) {
+      drawDoorway(door, doorway.width);
+    } else {
+      drawDoor(door);
+    }
   };
 
   const drawCity = (left: number, city: City) => {
@@ -138,9 +149,10 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
     repeat(left, left + city.length, 16, (x) =>
       fill(palette.yard, x, GROUND_Y - 32, 14, 32),
     );
-    for (const { id, x, width } of city.buildings) {
+    for (const building of city.buildings) {
+      const { x, width } = building;
       if (left + x < VIEW_WIDTH && left + x + width > 0) {
-        drawFront(left + x, width, id);
+        drawFront(left + x, building);
       }
     }
   };
@@ -189,7 +201,14 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
         }
       }
 
-      drawCharacter(fill, character, palette, MIDDLE, FEET_Y);
+      const { activity } = character;
+      if (activity.kind === "entering") {
+        const done = activity.elapsedMs / activity.durationMs;
+        const feet = FEET_Y - Math.round(done * (FEET_Y - GROUND_Y));
+        drawCharacter(fill, character, palette, MIDDLE, feet);
+      } else if (activity.kind !== "inside") {
+        drawCharacter(fill, character, palette, MIDDLE, FEET_Y);
+      }
     },
   };
 }

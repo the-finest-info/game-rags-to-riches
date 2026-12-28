@@ -28,6 +28,8 @@ export interface Building {
   /** From the start of the city. */
   readonly x: number;
   readonly width: number;
+  /** Only a building that can be entered has one; x is from the start of the building. */
+  readonly doorway?: { readonly x: number; readonly width: number };
 }
 
 export interface OpenLand {
@@ -48,7 +50,12 @@ const southCity: City = {
   buildings: [
     { id: "warehouse", x: 0, width: 320 },
     { id: "bakery", x: 320, width: 200 },
-    { id: "blueFlats", x: 520, width: 240 },
+    {
+      id: "blueFlats",
+      x: 520,
+      width: 240,
+      doorway: { x: 202, width: 24 },
+    },
     { id: "laundry", x: 760, width: 180 },
     { id: "hardware", x: 1000, width: 220 },
     { id: "cafe", x: 1220, width: 200 },
@@ -104,6 +111,30 @@ export function cityAt(x: number): City | undefined {
       return city;
     }
     offset -= city.length + city.openLand.length;
+  }
+  return undefined;
+}
+
+export interface DoorwayAt {
+  readonly buildingId: BuildingId;
+  /** Middle of the doorway on the line. */
+  readonly middle: number;
+}
+
+/** The doorway that covers a position, if there is one. */
+export function doorwayAt(x: number): DoorwayAt | undefined {
+  const position = wrap(x);
+  let cityStart = 0;
+  for (const city of cities) {
+    for (const { id, x: buildingX, doorway } of city.buildings) {
+      if (doorway) {
+        const start = cityStart + buildingX + doorway.x;
+        if (position >= start && position < start + doorway.width) {
+          return { buildingId: id, middle: start + doorway.width / 2 };
+        }
+      }
+    }
+    cityStart += city.length + city.openLand.length;
   }
   return undefined;
 }

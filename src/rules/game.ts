@@ -37,7 +37,7 @@ export interface GameState {
   readonly player: PlayerState;
 }
 
-export type Press = "pickUp";
+export type Press = "pickUp" | "enter";
 
 /** What the player wants during one step. */
 export interface Actions {

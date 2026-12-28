@@ -117,6 +117,39 @@ const BENT = [
   "........bbbbbbbbss......",
 ];
 
+/** From behind, the same from both sides. */
+const BACK = [
+  ".....cccccc.....",
+  "....cccccccc....",
+  "....cccccccc....",
+  "....cccccccc....",
+  "....kkkkkkkk....",
+  "....kkkkkkkk....",
+  "....kkkkkkkk....",
+  ".....kkkkkk.....",
+  ".....kkkkkk.....",
+  "....rrrrrrrr....",
+  "....rrrrrrrr....",
+  "...oooooooooo...",
+  "..oooooooooooo..",
+  ...Array<string>(10).fill("..odoooooooodo.."),
+  "..sdoooddooods..",
+  "..sdoooddooods..",
+  "...doooddoood...",
+  "...dddddddddd...",
+];
+
+const BACK_LEGS = [
+  "....tttttttt....",
+  "....ttt..ttt....",
+  "....ttt..ttt....",
+  "....ttt..ttt....",
+  "....ttt..ttt....",
+  "....ttt..ttt....",
+  "....bbb..bbb....",
+  "....bbb..bbb....",
+];
+
 /** Way in pixels after which the legs change. */
 const STRIDE = 8;
 
@@ -124,6 +157,9 @@ function characterPicture({ x, activity }: CharacterState): readonly string[] {
   if (activity.kind === "pickingUp") {
     const done = activity.elapsedMs / activity.durationMs;
     return done >= 0.25 && done < 0.75 ? BENT : HALF_BENT;
+  }
+  if (activity.kind === "entering") {
+    return [...BACK, ...BACK_LEGS];
   }
   const apart = activity.kind === "walking" && Math.floor(x / STRIDE) % 2 === 0;
   return [...BODY, ...(apart ? LEGS_APART : LEGS_TOGETHER)];

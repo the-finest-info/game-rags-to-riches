@@ -1,7 +1,7 @@
 import type { Config } from "../config/config";
 import type { Actions, GameState } from "./game";
 import { handOver, itemWithinReach } from "./items";
-import { START_X, wrap } from "./map";
+import { type BuildingId, doorwayAt, START_X, wrap } from "./map";
 
 export type Direction = "left" | "right";
 
@@ -13,12 +13,23 @@ export interface PickingUp {
   readonly itemId: number | null;
 }
 
+/** Going into a building, then being in it. */
+export interface Visiting {
+  readonly kind: "entering" | "inside";
+  readonly elapsedMs: number;
+  readonly durationMs: number;
+  readonly buildingId: BuildingId;
+}
+
 export interface CharacterState {
   /** Middle of the character, with fractions. */
   readonly x: number;
   readonly facing: Direction;
   readonly activity:
-    { readonly kind: "standing" } | { readonly kind: "walking" } | PickingUp;
+    | { readonly kind: "standing" }
+    | { readonly kind: "walking" }
+    | PickingUp
+    | Visiting;
 }
 
 export function startCharacter(): CharacterState {
@@ -74,6 +85,26 @@ export function stepCharacter(
     };
   }
 
+  if (activity.kind === "entering" || activity.kind === "inside") {
+    const elapsedMs = activity.elapsedMs + stepMs;
+    if (elapsedMs < activity.durationMs) {
+      return {
+        ...state,
+        character: { ...character, activity: { ...activity, elapsedMs } },
+      };
+    }
+    if (activity.kind === "inside") {
+      return goOn(state);
+    }
+    const inside: Visiting = {
+      kind: "inside",
+      elapsedMs: 0,
+      durationMs: config.doorway.insideDurationSeconds * 1000,
+      buildingId: activity.buildingId,
+    };
+    return { ...state, character: { ...character, activity: inside } };
+  }
+
   const item = actions.presses.has("pickUp")
     ? itemWithinReach(state, config)
     : undefined;
@@ -85,6 +116,22 @@ export function stepCharacter(
       itemId: item.id,
     };
     return { ...state, character: { ...character, activity: pickingUp } };
+  }
+
+  const doorway = actions.presses.has("enter")
+    ? doorwayAt(character.x)
+    : undefined;
+  if (doorway) {
+    const entering: Visiting = {
+      kind: "entering",
+      elapsedMs: 0,
+      durationMs: config.doorway.enterDurationSeconds * 1000,
+      buildingId: doorway.buildingId,
+    };
+    return {
+      ...state,
+      character: { ...character, x: doorway.middle, activity: entering },
+    };
   }
   return goOn(state);
 }
