@@ -9,8 +9,9 @@ The logical functions, the functional requirements they serve and the principle 
 |
 [[LF-1]]
 LF-1 Keep the time of the game
-|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.4>>
-|Fixed time steps, independent of the drawing (<<ADR-4>>)
+|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.4>>, <<FR-2.6>>, <<FR-2.7>>
+|Fixed time steps, independent of the drawing (<<ADR-4>>); each step advances the clock
+at the rate of the time of day
 
 |
 [[LF-2]]
@@ -53,7 +54,7 @@ LF-7 Understand what the player wants
 |
 [[LF-8]]
 LF-8 Show the street
-|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>
+|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>>
 |A canvas of low resolution, scaled up with sharp pixels (<<ADR-1>>)
 
 |
@@ -65,9 +66,9 @@ LF-9 Show the state and the name of the city
 |
 [[LF-10]]
 LF-10 Provide the values of the game mechanics
-|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.4>>
+|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.7>>
 |A JSON file, loaded and checked at the start (<<ADR-5>>)
 |===
 
 <<NFR-1>> constrains <<LF-7>>, the keyboard is the only source of actions, and <<LF-9>>, which also
-shows the keys. <<NFR-2>> constrains <<LF-10>>.
+shows the keys. <<NFR-2>> constrains <<LF-10>>, <<NFR-3>> constrains <<LF-8>> and <<LF-9>>.
