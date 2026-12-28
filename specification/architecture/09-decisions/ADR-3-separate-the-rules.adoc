@@ -1,0 +1,22 @@
+[[ADR-3]]
+=== ADR-3 The rules of the game are separate from screen and keyboard
+
+Status:: Accepted (0.1.0) +
+Motivated by:: <<FR-2.2>>, <<FR-2.3>>, <<FR-2.4>>
+
+.Context
+The game lives from its rules: time, meters, items, later jobs, school, enemies and the bank. Many
+of them show only after days of play.
+
+.Decision
+The rules are plain TypeScript without access to the browser. They get actions, time steps, random
+numbers and configuration values, and they change the state; the views only read it.
+
+.Alternatives
+* Rules and drawing together in one object per figure: less code at first, but every test needs a
+  browser and plays in real time.
+
+.Consequences
+* Days of play are tested in a moment, without a browser.
+* The look can change without touching the rules.
+* The state has to hold everything a view needs, e.g. how far the character has bent down.

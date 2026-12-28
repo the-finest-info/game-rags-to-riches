@@ -1,0 +1,43 @@
+== 8. Cross-cutting Concepts
+
+=== State and Views
+
+There is one state of the game. Only the rules change it, in a time step, from the previous state,
+the actions of the player and the values of the configuration. The views read it and never change
+it.
+
+=== Repeatable Rules
+
+The rules read neither the clock of the computer nor its random numbers; both are given to them. The
+same start, actions and random numbers lead to the same game, so that a test can play a whole day
+without a browser and without waiting.
+
+=== Interrupted Game
+
+After a slow picture or while the browser suspends the page, e.g. in a tab in the background, the game
+loop makes up a limited amount of time and drops the rest, so that the game does not rush ahead.
+
+NOTE: Open: whether the game pauses when the player leaves the tab.
+
+=== Held Keys and Single Actions
+
+Walking lasts as long as its key is held. Picking up, entering and leaving happen once per key press:
+the press is kept until the next time step and used up by exactly one step, so that it is neither
+lost nor carried out twice.
+
+=== Values of the Game Mechanics
+
+A value that tunes the game is in the configuration file and nowhere else. The specification names
+its key, never the value; the rules get it from the configuration.
+
+=== Testing
+
+* Rules and Configuration: unit tests without a browser.
+* Input, Street view and Status view: component tests with a given state or key.
+* Game loop: integration tests with the real rules and a clock under the control of the test.
+* The game in the browser: blackbox tests of the critical journeys; they read the status view
+  and check the street by screenshot where needed.
+
+=== Reference Material
+
+The material of the original in `specification/stakeholder/` is not delivered with the game.

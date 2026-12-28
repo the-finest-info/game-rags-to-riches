@@ -1,0 +1,29 @@
+[[ADR-5]]
+=== ADR-5 The configuration is loaded and checked at the start
+
+Status:: Accepted (0.1.0) +
+Motivated by:: <<NFR-2>>
+
+.Context
+An operator changes the values in a JSON file that comes with the game, without building it anew
+(SPEC.md §1.36). A typing error in it would otherwise show only as strange behaviour of the game.
+
+.Decision
+The built game contains the JSON file as a file of its own, which holds the defaults. The game loads
+it from the web server when it starts and checks every value. If a value is missing or wrong, the
+game names it and does not start.
+
+.Alternatives
+* Building the values into the code: no loading and no checking at run time, but every change needs a
+  build.
+* Replacing a wrong value by a default: the game always starts, but the operator does not notice the
+  error, and the defaults would exist twice.
+* Defaults in the code, and only changed values in the file: the file of an operator survives new
+  versions, but the operator does not see all values in one place, and values exist twice.
+
+.Consequences
+* The operator edits one file; the change applies to the next start of the game in the browser.
+* The start waits for one more file and fails when it cannot be loaded.
+* When a new version brings new values, an operator has to add them to a changed file before the game
+  starts again.
+* The web server must not let browsers keep an old copy of the file.
