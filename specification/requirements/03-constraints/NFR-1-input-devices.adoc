@@ -1,0 +1,11 @@
+[[NFR-1]]
+=== NFR-1 Input devices
+
+The game shall be played with the keyboard only; the joystick of the original is not supported.
+
+.Acceptance criteria
+. Every action of the player, in the game and in its menus, can be done with the keyboard only.
+. The game tells the player which keys it uses.
+
+Stakeholder constraint:: SPEC.md §1.3 +
+Effort:: 4 h

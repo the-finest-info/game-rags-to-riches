@@ -1,0 +1,9 @@
+== Constraints
+
+What holds for the whole game.
+
+include::NFR-1-input-devices.adoc[]
+
+include::NFR-2-configurable-game-mechanics.adoc[]
+
+include::NFR-3-no-material-of-the-original.adoc[]

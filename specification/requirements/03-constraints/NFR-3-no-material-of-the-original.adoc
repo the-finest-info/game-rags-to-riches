@@ -1,0 +1,12 @@
+[[NFR-3]]
+=== NFR-3 No material of the original
+
+The game shall contain no graphics, sounds or texts of the original.
+
+.Acceptance criteria
+. Every graphic, sound and text in the delivered game was made for this project or has a licence that
+  allows its use; for third-party material, origin and licence are recorded in the project.
+. The reference material in `SPEC.md` §2 and §3 is not delivered with the game.
+
+Stakeholder constraint:: SPEC.md §1.42 +
+Effort:: 1 h
