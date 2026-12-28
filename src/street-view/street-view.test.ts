@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { type GameState, startGame } from "../rules/game";
+import type { ItemKind } from "../rules/items";
 import { cities, LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
 import { testConfig } from "../testing/config";
+import { seededRandom } from "../testing/random";
+import { characterPicture } from "./character";
 import { daytime, night } from "./palette";
 import { createStreetView, GROUND_Y, VIEW_HEIGHT } from "./street-view";
 
@@ -43,7 +46,7 @@ function draw(
   hour = 12,
 ) {
   const recording = recordingCanvas();
-  const state = startGame(testConfig);
+  const state = startGame(testConfig, seededRandom());
   createStreetView(recording.canvas).draw({
     ...state,
     time: { ...state.time, hour },
@@ -126,7 +129,7 @@ describe("createStreetView", () => {
   it("uses the night palette from 8 pm to 7 am", () => {
     const { canvas, at } = recordingCanvas();
     const view = createStreetView(canvas);
-    const state = startGame(testConfig);
+    const state = startGame(testConfig, seededRandom());
     for (let hour = 0; hour < 24; hour++) {
       view.draw({ ...state, time: { ...state.time, hour } });
       const { sky } = hour >= 7 && hour < 20 ? daytime : night;
@@ -150,10 +153,89 @@ describe("createStreetView", () => {
   it("goes back to the daytime palette on the same canvas", () => {
     const { canvas, at } = recordingCanvas();
     const view = createStreetView(canvas);
-    const state = startGame(testConfig);
+    const state = startGame(testConfig, seededRandom());
     view.draw({ ...state, time: { ...state.time, hour: 6 } });
     expect(at(0, 0)).toBe(night.sky);
     view.draw(state);
     expect(at(0, 0)).toBe(daytime.sky);
+  });
+
+  /** Draws one item at a way from the character and returns its pixels as "x,y" from its middle. */
+  function drawItem(kind: ItemKind, x: number, itemX: number): string[] {
+    const { canvas, at } = recordingCanvas();
+    const state = startGame(testConfig, seededRandom());
+    createStreetView(canvas).draw({
+      ...state,
+      items: [{ id: 1, kind, x: itemX }],
+      character: { ...state.character, x },
+    });
+    const pixels: string[] = [];
+    for (let py = 0; py < VIEW_HEIGHT; py++) {
+      for (let px = 0; px < VIEW_WIDTH; px++) {
+        if (at(px, py) === daytime[kind]) {
+          pixels.push(`${px - middle},${py}`);
+        }
+      }
+    }
+    return pixels;
+  }
+
+  it.each(["coin", "banknote", "bottle"] as const)(
+    "draws a %s on the road at its position",
+    (kind) => {
+      const pixels = drawItem(kind, 1000, 1050.4);
+      expect(pixels.length).toBeGreaterThan(0);
+      for (const pixel of pixels) {
+        const [x, y] = pixel.split(",").map(Number);
+        expect(Math.abs(x - 50)).toBeLessThan(8);
+        expect(y).toBeGreaterThanOrEqual(147);
+      }
+    },
+  );
+
+  it("draws an item across the end of the line, and none out of sight", () => {
+    expect(drawItem("coin", LINE_LENGTH - 20, 30)).toEqual(
+      drawItem("coin", 1000, 1050),
+    );
+    expect(drawItem("coin", 1000, 2000)).toEqual([]);
+  });
+
+  it("gives each kind of item a shape of its own", () => {
+    const shapes = (["coin", "banknote", "bottle"] as const).map((kind) =>
+      drawItem(kind, 1000, 1050).join(" "),
+    );
+    expect(new Set(shapes).size).toBe(3);
+  });
+
+  it("bends down and comes up again", () => {
+    const at = (elapsedMs: number) =>
+      characterPicture({
+        x: 1000,
+        facing: "right",
+        activity: { kind: "pickingUp", elapsedMs, durationMs: 600, itemId: 1 },
+      });
+    const standing = characterPicture({
+      x: 1000,
+      facing: "right",
+      activity: { kind: "standing" },
+    });
+    const heights = [0, 200, 300, 400, 590].map((ms) => at(ms).length);
+    expect(heights[0]).toBeLessThan(standing.length);
+    expect(heights[1]).toBeLessThan(heights[0]);
+    expect(heights[2]).toBe(heights[1]);
+    expect(heights[3]).toBe(heights[1]);
+    expect(heights[4]).toBe(heights[0]);
+  });
+
+  it("draws the bent character in the middle, facing its way", () => {
+    const activity = {
+      kind: "pickingUp",
+      elapsedMs: 300,
+      durationMs: 600,
+      itemId: null,
+    } as const;
+    const right = draw(1000, { activity }).picture();
+    expect(right).not.toBe(draw(1000).picture());
+    expect(right).not.toBe(draw(1000, { activity, facing: "left" }).picture());
   });
 });

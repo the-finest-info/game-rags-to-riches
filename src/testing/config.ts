@@ -4,6 +4,15 @@ import type { Config } from "../config/config";
 export const testConfig: Config = {
   walking: { speedPixelsPerSecond: 50 },
   time: { daytimeHourSeconds: 10, nightHourSeconds: 4 },
+  pickUp: { durationSeconds: 0.6, reachPixels: 10 },
+  bottles: { carryLimit: 5 },
+  items: {
+    coinsPerDay: 6,
+    banknotesPerDay: 3,
+    bottlesPerDay: 4,
+    coinCents: 10,
+    banknoteCents: 100,
+  },
   start: {
     moneyCents: 200,
     bottles: 1,

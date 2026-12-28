@@ -4,6 +4,7 @@ import { KEYS } from "../input/keyboard";
 import { startGame, step } from "../rules/game";
 import { createStatusView } from "../status-view/status-view";
 import { testConfig as config } from "../testing/config";
+import { seededRandom } from "../testing/random";
 import { runLoop } from "./loop";
 
 it("shows the hours of a whole day", () => {
@@ -11,13 +12,14 @@ it("shows the hours of a whole day", () => {
   const view = createStatusView(container, KEYS);
   const shown: string[] = [];
   let next: ((time: number) => void) | undefined;
-  let state = startGame(config);
+  const random = seededRandom();
+  let state = startGame(config, random);
   runLoop({
     frames: (callback) => {
       next = callback;
     },
     onStep: () => {
-      state = step(state, { walk: null }, config);
+      state = step(state, { walk: null, presses: new Set() }, config, random);
     },
     onDraw: () => {
       view.update(state);

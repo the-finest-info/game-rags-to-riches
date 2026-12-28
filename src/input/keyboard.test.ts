@@ -29,7 +29,7 @@ function send(
 
 describe("createKeyboard", () => {
   it("walks nowhere without a key", () => {
-    expect(keyboard.read()).toEqual({ walk: null });
+    expect(keyboard.read()).toMatchObject({ walk: null });
   });
 
   it.each([
@@ -37,10 +37,10 @@ describe("createKeyboard", () => {
     ["ArrowRight", "right"],
   ])("walks while %s is held", (key, walk) => {
     send("keydown", key);
-    expect(keyboard.read()).toEqual({ walk });
-    expect(keyboard.read()).toEqual({ walk });
+    expect(keyboard.read()).toMatchObject({ walk });
+    expect(keyboard.read()).toMatchObject({ walk });
     send("keyup", key);
-    expect(keyboard.read()).toEqual({ walk: null });
+    expect(keyboard.read()).toMatchObject({ walk: null });
   });
 
   it("follows the direction pressed last and returns to the other", () => {
@@ -95,5 +95,37 @@ describe("createKeyboard", () => {
     send("keydown", "ArrowRight");
     target.dispatchEvent(new Event("blur"));
     expect(keyboard.read().walk).toBeNull();
+  });
+
+  it("counts Space once per press and does not scroll the page", () => {
+    expect(send("keydown", " ").defaultPrevented).toBe(true);
+    expect([...keyboard.read().presses]).toEqual(["pickUp"]);
+    expect([...keyboard.read().presses]).toEqual([]);
+
+    const repeated = send("keydown", " ", { repeat: true });
+    expect(repeated.defaultPrevented).toBe(true);
+    expect([...keyboard.read().presses]).toEqual([]);
+
+    send("keyup", " ");
+    send("keydown", " ");
+    expect([...keyboard.read().presses]).toEqual(["pickUp"]);
+  });
+
+  it("keeps a press until it is read, also when the key is released", () => {
+    send("keydown", " ");
+    send("keyup", " ");
+    expect([...keyboard.read().presses]).toEqual(["pickUp"]);
+  });
+
+  it("keeps walking when Space is pressed", () => {
+    send("keydown", "ArrowRight");
+    send("keydown", " ");
+    expect(keyboard.read().walk).toBe("right");
+  });
+
+  it("forgets a press when the window loses the focus", () => {
+    send("keydown", " ");
+    target.dispatchEvent(new Event("blur"));
+    expect([...keyboard.read().presses]).toEqual([]);
   });
 });

@@ -5,7 +5,7 @@ import { changeConfig } from "./config";
 test("the character walks while the key is held", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".city")).toHaveText("South City");
-  await expect(page.locator(".keys")).toHaveText("← → walk");
+  await expect(page.locator(".keys")).toContainText("← → walk");
   const street = page.locator("canvas");
   const start = await street.screenshot();
 

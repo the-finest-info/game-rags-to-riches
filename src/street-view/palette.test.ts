@@ -20,6 +20,34 @@ function colours({ walls, ...rest }: Palette): Record<string, string> {
   return all;
 }
 
+/** Contrast of two colours after WCAG, from 1 to 21. */
+function contrast(one: string, other: string): number {
+  const luminance = (colour: string) => {
+    const [red, green, blue] = [1, 3, 5].map((start) => {
+      const value = parseInt(colour.slice(start, start + 2), 16) / 255;
+      return value <= 0.04045
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const [dark, bright] = [luminance(one), luminance(other)].sort(
+    (a, b) => a - b,
+  );
+  return (bright + 0.05) / (dark + 0.05);
+}
+
+describe("both palettes", () => {
+  it.each([
+    ["daytime", daytime],
+    ["night", night],
+  ])("make every item stand out from the road: %s", (_, palette) => {
+    for (const item of ["coin", "banknote", "bottle"] as const) {
+      expect(contrast(palette[item], palette.road), item).toBeGreaterThan(3);
+    }
+  });
+});
+
 describe("the night palette", () => {
   it("is darker than the daytime palette in every colour", () => {
     const bright = colours(daytime);
