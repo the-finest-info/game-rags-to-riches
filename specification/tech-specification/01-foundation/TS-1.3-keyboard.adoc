@@ -11,21 +11,21 @@ concept Held Keys and Single Actions.
 |← |walk left |walk
 |→ |walk right |walk
 |↑ |enter |go in
-|↓ |leave |come out
 |Space |pick up |pick up
 |===
 
-The table is one constant, `KEYS`; the status view reads it for its help (<<TS-2.6>>), so that both
+The table is one constant, `KEYS`, with the name of the key in the browser, its label and the action. The status view reads it for its help (<<TS-2.6>>), so that both
 cannot differ.
 
-* `createKeyboard(target)` listens to `keydown` and `keyup` of the window. `read(): Actions` returns the
+* `createKeyboard(target)` listens to `keydown`, `keyup` and `blur` of the window. `read(): Actions` returns the
   held direction and the presses since the last call, and empties the presses. The game loop calls it
   once per step.
 * If both directions are held, the one pressed last counts; when it is released, the other one counts
   again.
-* Repeated `keydown` events of a held key are ignored.
-* Keys of the table do not scroll the page. Together with Ctrl, Alt or Meta they are left to the browser.
-* `clear()` forgets held keys and presses. It runs when the window loses the focus, because the
-  release of a key is not reported then, and when the game pauses (<<TS-1.4>>).
+* Keys of the table do not scroll the page, also when `keydown` repeats while a key is held; the
+  repetition itself is no new press.
+* A `keydown` together with Ctrl, Alt or Meta is left to the browser. A `keyup` always releases its key.
+* `clear()` forgets held keys and presses. It runs on `blur`, because the release of a key is not
+  reported while the window has no focus, and when the game pauses (<<TS-1.4>>).
 
 Checked by component tests with simulated key events for each rule above.

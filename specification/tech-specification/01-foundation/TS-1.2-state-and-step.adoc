@@ -10,6 +10,7 @@ interface GameState {
   readonly time: TimeState;           // TS-2.1
   readonly character: CharacterState; // TS-2.3
   readonly items: readonly Item[];    // TS-2.4
+  readonly nextItemId: number;
   readonly player: PlayerState;
 }
 
@@ -26,7 +27,7 @@ interface PlayerState {
 
 interface Actions {
   readonly walk: 'left' | 'right' | null;               // held
-  readonly presses: ReadonlySet<'pickUp' | 'enter' | 'leave'>; // once per key press
+  readonly presses: ReadonlySet<'pickUp' | 'enter'>; // once per key press
 }
 
 type Random = () => number;           // 0 inclusive to 1 exclusive
@@ -35,9 +36,10 @@ function startGame(config: Config, random: Random): GameState;
 function step(state: GameState, actions: Actions, config: Config, random: Random): GameState;
 ----
 
-* `step` advances the game by `STEP_MS`, a constant of the rules for 60 steps a second, the rate at which
-  most screens draw. It is no value of the game mechanics: speeds and durations are given in seconds
-  and do not depend on it.
+* `step` advances the game by `STEP_MS`, a constant of the rules: 10 ms, a whole number, so that adding up
+  steps brings no rounding errors. It is no value of the game mechanics: speeds and durations are given
+  in seconds and do not depend on it.
+* `startGame` takes the `start` values from the configuration; the steps to diploma and degree are 0.
 * A step first advances the time, then the character. It returns a new state and leaves the old one
   unchanged.
 * A press that does not fit the activity of the character has no effect and is used up.
