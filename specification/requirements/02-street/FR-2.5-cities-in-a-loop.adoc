@@ -1,0 +1,19 @@
+[[FR-2.5]]
+=== FR-2.5 Cities in a loop
+
+The game shall join the streets of South, West, East and North City in a loop that the player can
+walk.
+
+.Acceptance criteria
+. The street of each city is 15 to 17 times as long as its visible part, unless a requirement for
+  that city states otherwise.
+. Walking on at the end of a city leads into the next city, in both directions.
+. Walking on in one direction leads through all four cities and back to the starting point.
+. The screen names the city the character is in.
+
+NOTE: Open: the order of the cities in the loop, and whether all of them can be entered from the
+beginning. Criteria 2 and 3 hold until restrictions are specified. Also open: whether an empty
+stretch with a sign to the next city lies between two cities.
+
+Stakeholder need:: SPEC.md §1.2, §1.7, §2.16 +
+Effort:: 6 h

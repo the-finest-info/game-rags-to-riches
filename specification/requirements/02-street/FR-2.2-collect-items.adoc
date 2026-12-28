@@ -1,0 +1,24 @@
+[[FR-2.2]]
+=== FR-2.2 Collect items
+
+The game shall place money, food and bottles on the street and let the player pick them up, at the
+price of standing still for a moment.
+
+.Acceptance criteria
+. On every day of the game, new money, new food and new bottles appear on the street of South City,
+  whether or not earlier ones were collected.
+. Money, food and bottles can be told apart by their look.
+. Walking over an item without using the control to pick up leaves it on the street and does not
+  slow the character down.
+. When the character is at an item and the player uses the control to pick up, the character visibly
+  bends down, and the item disappears from the street.
+. From the control to the end of the bending the character stands still, also when the player holds
+  the control for left or right; meanwhile time passes and what else moves on the street keeps
+  moving.
+. If the player holds the control for left or right when the bending ends, the character walks at
+  full speed at once.
+. Picked-up money raises the money counter of the status display (<<FR-2.4>>), picked-up food the
+  food counter, and a picked-up bottle raises the bottle counter by one.
+
+Stakeholder need:: SPEC.md §1.2, §1.4, §2.6 +
+Effort:: 6 h

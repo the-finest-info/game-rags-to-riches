@@ -1,0 +1,16 @@
+[[FR-2.4]]
+=== FR-2.4 Status display
+
+The game shall show the player's state and the time of day at the bottom of the screen.
+
+.Acceptance criteria
+. The display shows a counter each for money, food, bottles and rest, and a clock; every value is
+  marked by a label or symbol.
+. The clock shows the time of day so that morning and evening cannot be confused.
+. The display is visible on the street and inside buildings.
+. When a value changes, the display shows the new value without an action of the player.
+. The clock advances on the street and inside buildings, whether the character walks or stands
+  still; after the end of a day it goes on with the next day.
+
+Stakeholder need:: SPEC.md §1.2, §1.5, §2.11, §2.12 +
+Effort:: 4 h

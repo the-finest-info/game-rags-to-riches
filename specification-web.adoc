@@ -6,4 +6,6 @@
 Functional and non-functional requirements of rags-to-riches, derived from `SPEC.md` (the
 stakeholder input).
 
+include::specification/requirements/02-street/index.adoc[]
+
 include::specification/requirements/03-constraints/index.adoc[]
