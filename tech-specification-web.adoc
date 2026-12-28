@@ -1,0 +1,8 @@
+= rags-to-riches – Technical Specification
+:toc: left
+:toclevels: 3
+:sectnums:
+
+The architecture of rags-to-riches; every item traces to the requirements it implements.
+
+include::specification/tech-specification/01-greeting/index.adoc[]
