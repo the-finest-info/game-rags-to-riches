@@ -12,15 +12,19 @@ import { isDaytime } from "../rules/time";
 import { drawCharacter } from "./character";
 import { drawText, textWidth } from "./font";
 import { fronts } from "./fronts";
+import { itemSprites } from "./items";
 import { daytime, night } from "./palette";
+import { drawSprite, type Fill } from "./sprite";
 
 export const VIEW_HEIGHT = 152;
 /** The first row of the pavement; fronts and open land end above it. */
 export const GROUND_Y = 124;
 
 const KERB_Y = 145;
-const FEET_Y = 141;
+const FEET_Y = 144;
 const MIDDLE = VIEW_WIDTH / 2;
+/** How far outside the picture the middle of a visible item can be. */
+const ITEM_MARGIN = 8;
 
 export interface StreetView {
   draw(state: GameState): void;
@@ -35,13 +39,7 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
   }
   let palette = daytime;
 
-  const fill = (
-    colour: string,
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-  ) => {
+  const fill: Fill = (colour, x, y, width, height) => {
     context.fillStyle = colour;
     context.fillRect(x, y, width, height);
   };
@@ -148,7 +146,7 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
   };
 
   return {
-    draw({ time, character }) {
+    draw({ time, character, items }) {
       palette = isDaytime(time.hour) ? daytime : night;
       const camera = wrap(Math.round(character.x));
       /** Draws a part of the line on each side of the end of the line where it can be seen. */
@@ -183,6 +181,13 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
       );
       fill(palette.kerb, 0, KERB_Y, VIEW_WIDTH, 2);
       fill(palette.road, 0, KERB_Y + 2, VIEW_WIDTH, VIEW_HEIGHT - KERB_Y - 2);
+
+      for (const item of items) {
+        const x = MIDDLE + distance(camera, Math.round(item.x));
+        if (x > -ITEM_MARGIN && x < VIEW_WIDTH + ITEM_MARGIN) {
+          drawSprite(fill, itemSprites[item.kind], palette, x, VIEW_HEIGHT);
+        }
+      }
 
       drawCharacter(fill, character, palette, MIDDLE, FEET_Y);
     },

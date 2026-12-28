@@ -31,6 +31,12 @@ export interface Palette {
   readonly coatShade: string;
   readonly trousers: string;
   readonly boots: string;
+  readonly coin: string;
+  readonly coinShade: string;
+  readonly banknote: string;
+  readonly banknoteInk: string;
+  readonly bottle: string;
+  readonly bottleLabel: string;
 }
 
 export const daytime: Palette = {
@@ -79,13 +85,19 @@ export const daytime: Palette = {
   coatShade: "#64401f",
   trousers: "#3d4a63",
   boots: "#1d1a1a",
+  coin: "#f5c838",
+  coinShade: "#a87d17",
+  banknote: "#a5dc8f",
+  banknoteInk: "#2f6a35",
+  bottle: "#e0954f",
+  bottleLabel: "#f6ecd2",
 };
 
 type Tint = readonly [red: number, green: number, blue: number];
 
 /** Moonlight takes most of the red and green away. */
 const MOONLIGHT: Tint = [0.3, 0.34, 0.55];
-/** The character stays easier to see than the street. */
+/** Character and items stay easier to see than the street. */
 const LANTERN: Tint = [0.7, 0.7, 0.8];
 
 function tint(colour: string, factors: Tint): string {
@@ -131,4 +143,10 @@ export const night: Palette = {
   coatShade: tint(daytime.coatShade, LANTERN),
   trousers: tint(daytime.trousers, LANTERN),
   boots: tint(daytime.boots, LANTERN),
+  coin: tint(daytime.coin, LANTERN),
+  coinShade: tint(daytime.coinShade, LANTERN),
+  banknote: tint(daytime.banknote, LANTERN),
+  banknoteInk: tint(daytime.banknoteInk, LANTERN),
+  bottle: tint(daytime.bottle, LANTERN),
+  bottleLabel: tint(daytime.bottleLabel, LANTERN),
 };

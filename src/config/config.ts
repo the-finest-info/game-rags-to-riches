@@ -15,10 +15,15 @@ const positive: Rule = {
   expected: "a number greater than 0",
 };
 
-const count: Rule = {
-  valid: (value) => Number.isInteger(value) && value >= 0,
-  expected: "a whole number of at least 0",
-};
+function wholeNumberFrom(least: number): Rule {
+  return {
+    valid: (value) => Number.isInteger(value) && value >= least,
+    expected: `a whole number of at least ${least}`,
+  };
+}
+
+const count = wholeNumberFrom(0);
+const atLeastOne = wholeNumberFrom(1);
 
 const percent: Rule = {
   valid: (value) => value >= 0 && value <= 100,
@@ -29,6 +34,15 @@ const percent: Rule = {
 const TABLE = {
   walking: { speedPixelsPerSecond: positive },
   time: { daytimeHourSeconds: positive, nightHourSeconds: positive },
+  pickUp: { durationSeconds: positive, reachPixels: positive },
+  bottles: { carryLimit: count },
+  items: {
+    coinsPerDay: atLeastOne,
+    banknotesPerDay: atLeastOne,
+    bottlesPerDay: atLeastOne,
+    coinCents: atLeastOne,
+    banknoteCents: atLeastOne,
+  },
   start: {
     moneyCents: count,
     bottles: count,
@@ -93,6 +107,12 @@ export function checkConfig(json: unknown): Config {
       }
     }
     config[groupName] = values;
+  }
+  const bottles = config.start?.bottles;
+  if (bottles > config.bottles?.carryLimit) {
+    problems.push(
+      `start.bottles must not exceed bottles.carryLimit, but is ${bottles}`,
+    );
   }
   if (problems.length > 0) {
     throw new ConfigError(problems);

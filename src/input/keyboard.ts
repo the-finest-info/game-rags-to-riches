@@ -1,4 +1,4 @@
-import type { Actions } from "../rules/game";
+import type { Actions, Press } from "../rules/game";
 
 interface Key {
   /** Name of the key in the browser. */
@@ -6,26 +6,36 @@ interface Key {
   /** What the player sees: the key and what it does. */
   readonly label: string;
   readonly help: string;
-  readonly walk: NonNullable<Actions["walk"]>;
+  /** A direction counts as long as the key is held, a press once. */
+  readonly action:
+    { readonly walk: NonNullable<Actions["walk"]> } | { readonly press: Press };
 }
 
 /** All keys of the game. */
 export const KEYS: readonly Key[] = [
-  { name: "ArrowLeft", label: "←", help: "walk", walk: "left" },
-  { name: "ArrowRight", label: "→", help: "walk", walk: "right" },
+  { name: "ArrowLeft", label: "←", help: "walk", action: { walk: "left" } },
+  { name: "ArrowRight", label: "→", help: "walk", action: { walk: "right" } },
+  { name: " ", label: "Space", help: "pick up", action: { press: "pickUp" } },
 ];
 
 export interface Keyboard {
-  /** The actions for one step. */
+  /** The actions for one step; each press is returned once. */
   read(): Actions;
 }
 
+interface Held {
+  readonly name: string;
+  readonly walk: NonNullable<Actions["walk"]>;
+}
+
 export function createKeyboard(target: Window): Keyboard {
-  /** The held keys in the order in which they were pressed. */
-  let held: readonly Key[] = [];
+  /** The held directions in the order in which they were pressed. */
+  let held: readonly Held[] = [];
+  let presses = new Set<Press>();
 
   const clear = () => {
     held = [];
+    presses = new Set();
   };
 
   target.addEventListener("keydown", (event) => {
@@ -34,8 +44,17 @@ export function createKeyboard(target: Window): Keyboard {
       return;
     }
     event.preventDefault();
-    if (!event.repeat) {
-      held = [...held.filter((other) => other !== key), key];
+    if (event.repeat) {
+      return;
+    }
+    const { name, action } = key;
+    if ("walk" in action) {
+      held = [
+        ...held.filter((other) => other.name !== name),
+        { name, walk: action.walk },
+      ];
+    } else {
+      presses.add(action.press);
     }
   });
 
@@ -50,5 +69,11 @@ export function createKeyboard(target: Window): Keyboard {
   // The release of a key is not reported while the window has no focus.
   target.addEventListener("blur", clear);
 
-  return { read: () => ({ walk: held.at(-1)?.walk ?? null }) };
+  return {
+    read() {
+      const actions = { walk: held.at(-1)?.walk ?? null, presses };
+      presses = new Set();
+      return actions;
+    },
+  };
 }
