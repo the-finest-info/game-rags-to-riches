@@ -19,8 +19,10 @@ not yet a need for the remake.
    needed to move up through each city.
 5. **Movement**: the joystick moves the player along a street scene; doorways and subways can be
    entered and left throughout the game.
-6. **Collecting**: money, food and bottles lie in the street; moving over them picks them up.
-   Survival in South City depends on them.
+6. **Collecting**: the player moves over money, food and bottles in the street and picks
+   them up. The manual does not mention that this needs a button and takes time; see
+   [§1.3](01-needs.md).
+   Survival in South City depends on the items collected.
 7. **Sleep**: health needs a place to stay at the end of every day, e.g. a shelter.
 8. **24-hour store**: sells food and exchanges bottles for cash. Hint: buy food there first.
 9. **Soup kitchen**: free food, later in the game.
@@ -45,4 +47,4 @@ not yet a need for the remake.
 
 Jobs and wages, prices other than the haircut, steps and cost of the education, opening hours,
 length of a day, how fast food and rest run out, what ends the game, alcohol, a tax collector,
-investments, and a goal of $1,000,000.
+investments, and a goal of $1,000,000. The screenshots ([§3](03-screenshots.md)) show some of it.
