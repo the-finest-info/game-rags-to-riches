@@ -1,0 +1,15 @@
+== Street
+
+The design of the street: time, map, character, items and the two views.
+
+include::TS-2.1-time-of-the-game.adoc[]
+
+include::TS-2.2-map-of-the-cities.adoc[]
+
+include::TS-2.3-character.adoc[]
+
+include::TS-2.4-items.adoc[]
+
+include::TS-2.5-street-view.adoc[]
+
+include::TS-2.6-status-view.adoc[]

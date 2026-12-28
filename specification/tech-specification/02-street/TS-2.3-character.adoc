@@ -1,0 +1,49 @@
+[[TS-2.3]]
+=== TS-2.3 Character
+
+Implements <<FR-2.1>>, <<FR-2.2>> and <<FR-2.3>>. Functions <<LF-2>> and <<LF-5>>, block Rules
+(`src/rules/character.ts`).
+
+[source,typescript]
+----
+interface CharacterState {
+  readonly x: number;                 // middle of the character, with fractions
+  readonly facing: 'left' | 'right';
+  readonly activity:
+    | { readonly kind: 'standing' }
+    | { readonly kind: 'walking' }
+    | { readonly kind: 'pickingUp'; readonly elapsedMs: number; readonly itemId: number | null }
+    | { readonly kind: 'entering'; readonly elapsedMs: number; readonly buildingId: string }
+    | { readonly kind: 'inside'; readonly buildingId: string };
+}
+----
+
+[cols="1,3,2"]
+|===
+|Activity |What counts |Leads to
+
+|standing, walking
+|in this order: _pick up_ at an item (<<TS-2.4>>), _enter_ at a doorway, the held direction
+|picking up, entering, walking or standing
+
+|picking up
+|nothing, until `pickUp.durationSeconds` has passed
+|standing or walking
+
+|entering
+|nothing, until `doorway.enterDurationSeconds` has passed
+|inside
+
+|inside
+|_leave_
+|standing at the middle of the same doorway
+|===
+
+* Walking moves by `walking.speedPixelsPerSecond` times the length of a step, without speeding up or slowing
+  down.
+* In the step in which picking up ends, a held direction already moves the character.
+* When entering begins, the character moves to the middle of the doorway.
+* Halfway through picking up, the item is handed over and `itemId` becomes empty.
+
+Checked by unit tests for each row of the table, for the speed over a second and for each of the four
+points above; a blackbox test walks, picks up, enters and leaves.

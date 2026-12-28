@@ -1,0 +1,27 @@
+[[TS-2.5]]
+=== TS-2.5 Street view
+
+Implements <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>> and <<NFR-3>>. Function <<LF-8>>, block Street
+view (`src/street-view/`), decision <<ADR-1>>.
+
+`createStreetView(canvas)` returns `draw(state)`.
+
+* The canvas has 320 × 152 pixels, the width of the original and the height above its status display. It
+  is scaled by the largest whole number at which street and status view fit into the window, at least
+  by one, with `image-rendering: pixelated`.
+* The character is in the middle of the picture; its position is rounded to whole pixels once, and
+  everything else is drawn relative to it. Positions pass through `distance` (<<TS-2.2>>), so that the end of
+  the line cannot be seen.
+* Order of drawing: sky, open land and fronts, doorways and signs, pavement, items, character.
+* All colours come from a palette with one set for daytime and one for night; `isDaytime` (<<TS-2.1>>)
+  selects it.
+* Coin, banknote and bottle differ in shape, not only in colour. A doorway that can be entered is open
+  and lit; other doors are closed.
+* The character has pictures for standing, walking, bending down (in and out, from `elapsedMs`) and going
+  in, seen from behind. Inside, it is not drawn.
+* All pictures are made for this project and kept as pixel data in the code; no file of the original is
+  used.
+
+Checked by component tests: what is drawn where for a given state, on a recording canvas, also at the
+end of the line; items and doorways have a contrast of at least 3:1 to what is behind them in both
+palettes. Screenshots in the blackbox test show daytime.

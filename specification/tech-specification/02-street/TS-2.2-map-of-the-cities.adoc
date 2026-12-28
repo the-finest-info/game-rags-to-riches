@@ -1,0 +1,36 @@
+[[TS-2.2]]
+=== TS-2.2 Map of the cities
+
+Implements <<FR-2.5>> and <<FR-2.3>>. Function <<LF-3>>, block Rules (`src/rules/map.ts`).
+
+[source,typescript]
+----
+interface City {
+  readonly name: 'South City' | 'West City' | 'East City' | 'North City';
+  readonly length: number;            // pixels
+  readonly buildings: readonly Building[];
+}
+
+interface Building {
+  readonly id: string;
+  readonly x: number;                 // from the start of the city
+  readonly width: number;
+  readonly doorway?: { readonly x: number; readonly width: number }; // from the start of the building
+}
+----
+
+* Positions are pixels of the canvas (<<TS-2.5>>) on one closed line: South, West, East and North City to
+  the right, each followed by open land. All positions are kept from 0 up to the length of the line;
+  `wrap(x)` brings a position back into it, `distance(a, b)` is the shorter way with its direction.
+* `cityAt(x)` returns the city, or nothing on open land. `doorwayAt(x)` returns the doorway whose width
+  covers the position.
+* The map is content, not configuration: buildings, doorways and drawings have to fit together.
+* The open land has a sign near either end. Each names the two cities and points to them.
+* The character starts in South City.
+
+This chapter needs one building with a doorway in South City. The other fronts have no doorway until
+the chapters of their cities add it.
+
+Checked by unit tests of the functions, also across the end of the line, and of the map itself: order of
+the cities, lengths within the bounds of <<FR-2.5>>, no overlapping buildings, doorways inside their
+building.

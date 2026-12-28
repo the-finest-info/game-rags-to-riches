@@ -7,3 +7,5 @@ The design of the parts of rags-to-riches within its architecture; every item tr
 requirements it implements.
 
 include::specification/tech-specification/01-foundation/index.adoc[]
+
+include::specification/tech-specification/02-street/index.adoc[]
