@@ -1,0 +1,8 @@
+# spec-validator pin, written by: .agents/skills/spec-system/bin/validate-specs --update
+version 0.3.1
+912cf8338758aa332cb7533c0469570a01903a4bf7cd9f91e5f496e84811ce1f  spec-validator_0.3.1_darwin_amd64.tar.gz
+28e40d574b9be5605a5377575e753319fc2c677ccc5b885978bec4167981397d  spec-validator_0.3.1_darwin_arm64.tar.gz
+a996efc8b57ebed7a0153e1dddded18c87df260d0964ac96b5cad1d1866ab89e  spec-validator_0.3.1_linux_amd64.tar.gz
+b5bf5a192c172e751d19e0785098f5a5932b0068efc31813491620f81e58174b  spec-validator_0.3.1_linux_arm64.tar.gz
+1869c8c93399e6b9d9bbee0b2049653d348850bc79b57c35d7d81d0e94664ba8  spec-validator_0.3.1_windows_amd64.zip
+8981641d6c6c7c93442eed1685b8bd58ba0ea86a0a5334eeecaa737606fc74b4  spec-validator_0.3.1_windows_arm64.zip
