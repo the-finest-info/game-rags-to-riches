@@ -120,10 +120,7 @@ const BENT = [
 /** Way in pixels after which the legs change. */
 const STRIDE = 8;
 
-export function characterPicture({
-  x,
-  activity,
-}: CharacterState): readonly string[] {
+function characterPicture({ x, activity }: CharacterState): readonly string[] {
   if (activity.kind === "pickingUp") {
     const done = activity.elapsedMs / activity.durationMs;
     return done >= 0.25 && done < 0.75 ? BENT : HALF_BENT;

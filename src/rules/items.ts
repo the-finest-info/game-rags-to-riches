@@ -10,6 +10,9 @@ export interface Item {
   readonly x: number;
 }
 
+/** Keeps rounding from moving an item into the next section or out of the city. */
+const BELOW_ONE = 0.999;
+
 function shuffle<T>(values: readonly T[], random: Random): T[] {
   const mixed = [...values];
   for (let last = mixed.length - 1; last > 0; last--) {
@@ -46,7 +49,7 @@ export function placeItems(
   const placed = kinds.map((kind, index) => ({
     id: state.nextItemId + index,
     kind,
-    x: (index + random()) * section,
+    x: (index + random() * BELOW_ONE) * section,
   }));
   const inHand = itemInHand(state);
   return {

@@ -85,9 +85,11 @@ describe("picking up", () => {
 
   it("stands still until the end, whatever the player presses", () => {
     const begun = play(gameWith(coin, { ...coin, id: 101 }), pickUp);
-    const last = play(begun, everything, DURATION - 1);
+    const leftAndPickUp: Actions = { ...pickUp, walk: "left" };
+    const last = play(begun, leftAndPickUp, DURATION - 1);
     expect(kind(last)).toBe("pickingUp");
     expect(last.character.x).toBe(START_X);
+    expect(last.character.facing).toBe("right");
     expect(last.items).toHaveLength(1);
   });
 

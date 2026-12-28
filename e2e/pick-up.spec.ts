@@ -17,10 +17,11 @@ test("the character picks up money", async ({ page }) => {
     .poll(
       async () => {
         await page.keyboard.press("Space");
-        return money.textContent();
+        const text = await money.textContent();
+        return Number(text?.replace("Money $", ""));
       },
       { intervals: [50], timeout: 15_000 },
     )
-    .not.toBe("Money $2.00");
+    .toBeGreaterThan(2);
   await page.keyboard.up("ArrowRight");
 });

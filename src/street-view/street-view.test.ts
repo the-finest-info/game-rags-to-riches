@@ -4,7 +4,6 @@ import type { ItemKind } from "../rules/items";
 import { cities, LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
-import { characterPicture } from "./character";
 import { daytime, night } from "./palette";
 import { createStreetView, GROUND_Y, VIEW_HEIGHT } from "./street-view";
 
@@ -207,35 +206,71 @@ describe("createStreetView", () => {
     expect(new Set(shapes).size).toBe(3);
   });
 
-  it("bends down and comes up again", () => {
-    const at = (elapsedMs: number) =>
-      characterPicture({
-        x: 1000,
-        facing: "right",
-        activity: { kind: "pickingUp", elapsedMs, durationMs: 600, itemId: 1 },
-      });
-    const standing = characterPicture({
-      x: 1000,
-      facing: "right",
-      activity: { kind: "standing" },
+  /** The pixels of the character, as columns from its middle and rows. */
+  function characterPixels(
+    facing: "left" | "right",
+    elapsedMs: number | null,
+  ): { x: number; y: number; colour: string }[] {
+    const activity =
+      elapsedMs === null
+        ? ({ kind: "standing" } as const)
+        : ({
+            kind: "pickingUp",
+            elapsedMs,
+            durationMs: 600,
+            itemId: null,
+          } as const);
+    const recording = draw(1000, { facing, activity });
+    const { hair, cap, skin, scarf, coat, coatShade, trousers, boots } =
+      daytime;
+    const colours = [hair, cap, skin, scarf, coat, coatShade, trousers, boots];
+    const pixels = [];
+    for (let y = 0; y < VIEW_HEIGHT; y++) {
+      for (let x = 0; x < VIEW_WIDTH; x++) {
+        const colour = recording.at(x, y);
+        if (colour && colours.includes(colour)) {
+          pixels.push({ x: x - middle, y, colour });
+        }
+      }
+    }
+    return pixels;
+  }
+
+  it("bends down and comes up again with the feet on the same place", () => {
+    const [standing, ...bending] = [null, 0, 200, 300, 400, 590].map((ms) => {
+      const rows = characterPixels("right", ms).map(({ y }) => y);
+      return { top: Math.min(...rows), bottom: Math.max(...rows) };
     });
-    const heights = [0, 200, 300, 400, 590].map((ms) => at(ms).length);
-    expect(heights[0]).toBeLessThan(standing.length);
-    expect(heights[1]).toBeLessThan(heights[0]);
-    expect(heights[2]).toBe(heights[1]);
-    expect(heights[3]).toBe(heights[1]);
-    expect(heights[4]).toBe(heights[0]);
+    const [down, bent] = bending.map(({ top }) => top);
+    expect(down).toBeGreaterThan(standing.top);
+    expect(bent).toBeGreaterThan(down);
+    expect(bending.map(({ top }) => top)).toEqual([
+      down,
+      bent,
+      bent,
+      bent,
+      down,
+    ]);
+    for (const { bottom } of bending) {
+      expect(bottom).toBe(standing.bottom);
+    }
   });
 
-  it("draws the bent character in the middle, facing its way", () => {
-    const activity = {
-      kind: "pickingUp",
-      elapsedMs: 300,
-      durationMs: 600,
-      itemId: null,
-    } as const;
-    const right = draw(1000, { activity }).picture();
-    expect(right).not.toBe(draw(1000).picture());
-    expect(right).not.toBe(draw(1000, { activity, facing: "left" }).picture());
-  });
+  it.each([0, 300])(
+    "keeps the bending character in the middle, facing its way (%d ms)",
+    (ms) => {
+      const right = characterPixels("right", ms);
+      const boots = right.filter(({ colour }) => colour === daytime.boots);
+      expect(boots.length).toBeGreaterThan(0);
+      for (const { x } of boots) {
+        expect(Math.abs(x)).toBeLessThan(10);
+      }
+      const key = ({ x, y, colour }: (typeof right)[number]) =>
+        `${x},${y},${colour}`;
+      const mirrored = right.map((pixel) => key({ ...pixel, x: -1 - pixel.x }));
+      const left = characterPixels("left", ms).map(key);
+      expect(left.sort()).toEqual(mirrored.sort());
+      expect(left).not.toEqual(right.map(key).sort());
+    },
+  );
 });

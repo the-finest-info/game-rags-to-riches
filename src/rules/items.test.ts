@@ -10,7 +10,7 @@ import {
   itemWithinReach,
   placeItems,
 } from "./items";
-import { cities, LINE_LENGTH } from "./map";
+import { cities, cityAt, LINE_LENGTH } from "./map";
 
 const PER_DAY = 13;
 const start = startGame(config, seededRandom());
@@ -47,10 +47,10 @@ describe("placeItems", () => {
     const { items } = placeItems(start, config, random);
     const section = cities[0].length / PER_DAY;
     expect(items).toHaveLength(PER_DAY);
-    // The tolerance is for rounding at the borders of the sections.
     items.forEach(({ x }, index) => {
-      expect(x).toBeGreaterThan(index * section - 1e-6);
-      expect(x).toBeLessThan((index + 1) * section + 1e-6);
+      expect(x).toBeGreaterThanOrEqual(index * section);
+      expect(x).toBeLessThan((index + 1) * section);
+      expect(cityAt(x)).toBe(cities[0]);
     });
   });
 
