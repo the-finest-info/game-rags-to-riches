@@ -15,12 +15,13 @@ interface TimeState {
 
 * A game starts on day 1 at 7 am.
 * Each step adds `STEP_MS` to `elapsedMs`. While it reaches the length of the current hour, that length is
-  taken off and the hour passes. The remainder is kept, so that lengths which are no multiple of a step
+  taken off and the hour passes; the length is looked up anew for each hour. The remainder is kept, so that lengths which are no multiple of a step
   do not drift.
 * `isDaytime(hour)` holds from 7 to 19. It selects `time.daytimeHourSeconds` or `time.nightHourSeconds`.
-* `passHour(state)` is the only place where an hour changes. When 7 am is reached, it raises the day and
+* `passHour(state, config, random)` returns the new state and is the only place where an hour changes. When 7 am is reached, it raises the day and
   places the items of the new day (<<TS-2.4>>). Later rules that depend on the hour join here, and time
   that is skipped calls it once for every hour.
 
-Checked by unit tests: length of an hour in the daytime, at night and across 8 pm and 7 am; the day
+Checked by unit tests: length of an hour in the daytime, at night and across 8 pm and 7 am, also when
+an hour is shorter than a step; the clock goes on in every activity of the character; the day
 changes at 7 am and not at midnight; a whole day takes the sum of its hours.

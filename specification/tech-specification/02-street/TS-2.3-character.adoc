@@ -12,9 +12,12 @@ interface CharacterState {
   readonly activity:
     | { readonly kind: 'standing' }
     | { readonly kind: 'walking' }
-    | { readonly kind: 'pickingUp'; readonly elapsedMs: number; readonly itemId: number | null }
-    | { readonly kind: 'entering'; readonly elapsedMs: number; readonly buildingId: string }
-    | { readonly kind: 'inside'; readonly buildingId: string };
+    | { readonly kind: 'pickingUp'; readonly elapsedMs: number; readonly durationMs: number;
+        readonly itemId: number | null }
+    | { readonly kind: 'entering'; readonly elapsedMs: number; readonly durationMs: number;
+        readonly buildingId: string }
+    | { readonly kind: 'inside'; readonly elapsedMs: number; readonly durationMs: number;
+        readonly buildingId: string };
 }
 ----
 
@@ -35,15 +38,20 @@ interface CharacterState {
 |inside
 
 |inside
-|_leave_
-|standing at the middle of the same doorway
+|nothing, until `doorway.insideDurationSeconds` has passed
+|walking or standing at the middle of the same doorway
 |===
 
-* Walking moves by `walking.speedPixelsPerSecond` times the length of a step, without speeding up or slowing
-  down.
-* In the step in which picking up ends, a held direction already moves the character.
+* At the start of a game the character stands, facing right.
+* Walking turns the character and moves it by `walking.speedPixelsPerSecond` times the length of a step,
+  without speeding up or slowing down; `wrap` (<<TS-2.2>>) keeps the position on the line.
+* Picking up, entering and being inside begin with `elapsedMs` 0 and take their duration from the configuration into the
+  state, where the view finds it. Each following step adds `STEP_MS`.
+* In the step in which picking up or being inside ends, a held direction already moves the character.
 * When entering begins, the character moves to the middle of the doorway.
-* Halfway through picking up, the item is handed over and `itemId` becomes empty.
+* Halfway through picking up, the item is handed over and `itemId` becomes empty. This is checked before
+  the end, so that it also happens when both fall into one step.
 
-Checked by unit tests for each row of the table, for the speed over a second and for each of the four
-points above; a blackbox test walks, picks up, enters and leaves.
+Checked by unit tests for each row of the table, for the speed over a second and for each of the
+points above; walking and picking up take the same time in the daytime and at night; a blackbox test walks, picks up, enters and waits until the
+character is out again.
