@@ -131,4 +131,11 @@ describe("createKeyboard", () => {
     target.dispatchEvent(new Event("blur"));
     expect([...keyboard.read().presses]).toEqual([]);
   });
+
+  it("forgets held keys and presses when it is cleared", () => {
+    send("keydown", "ArrowRight");
+    send("keydown", " ");
+    keyboard.clear();
+    expect(keyboard.read()).toEqual({ walk: null, presses: new Set() });
+  });
 });

@@ -6,6 +6,7 @@ import { START_X } from "../rules/map";
 import { createStatusView } from "../status-view/status-view";
 import { testConfig as config } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { fakeVisibility } from "../testing/visibility";
 import { runLoop } from "./loop";
 
 it("a press of Space at a coin raises the money in the status display", () => {
@@ -22,6 +23,8 @@ it("a press of Space at a coin raises the money in the status display", () => {
     frames: (callback) => {
       next = callback;
     },
+    visibility: fakeVisibility(),
+    onPause: () => undefined,
     onStep: () => {
       state = step(state, keyboard.read(), config, random);
     },

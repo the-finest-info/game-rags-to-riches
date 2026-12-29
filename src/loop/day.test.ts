@@ -5,6 +5,7 @@ import { startGame, step } from "../rules/game";
 import { createStatusView } from "../status-view/status-view";
 import { testConfig as config } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { fakeVisibility } from "../testing/visibility";
 import { runLoop } from "./loop";
 
 it("shows the hours of a whole day", () => {
@@ -18,6 +19,8 @@ it("shows the hours of a whole day", () => {
     frames: (callback) => {
       next = callback;
     },
+    visibility: fakeVisibility(),
+    onPause: () => undefined,
     onStep: () => {
       state = step(state, { walk: null, presses: new Set() }, config, random);
     },

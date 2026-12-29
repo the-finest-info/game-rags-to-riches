@@ -3,6 +3,7 @@ import { startGame, step, STEP_MS } from "../rules/game";
 import { START_X } from "../rules/map";
 import { testConfig as config } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { fakeVisibility } from "../testing/visibility";
 import { MAX_CATCH_UP_MS, runLoop } from "./loop";
 
 /** Runs the loop with the real rules while the character walks to the right. */
@@ -16,6 +17,8 @@ function walk(times: readonly number[]) {
     frames: (callback) => {
       next = callback;
     },
+    visibility: fakeVisibility(),
+    onPause: () => undefined,
     onStep: () => {
       state = step(
         state,
