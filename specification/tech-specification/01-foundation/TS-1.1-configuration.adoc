@@ -5,7 +5,7 @@ Implements <<NFR-2>>. Function <<LF-10>>, block Configuration (`src/config/`), d
 
 The file is `public/config.json`; the build copies it unchanged next to the page. Its values are the
 defaults and exist nowhere else. The ones known from the original come from the longplay
-(SPEC.md §4.1, §4.6, §4.10, §4.12, §4.13, §4.17, §4.32).
+(SPEC.md §4.1, §4.6, §4.9, §4.10, §4.12, §4.13, §4.17, §4.32, §4.34, §4.35).
 
 [cols="3,2,4"]
 |===
@@ -14,8 +14,12 @@ defaults and exist nowhere else. The ones known from the original come from the 
 |`walking.speedPixelsPerSecond` |number > 0 |walking speed of the character
 |`pickUp.durationSeconds` |number > 0 |from the control to the end of the bending
 |`pickUp.reachPixels` |number > 0 |largest distance between character and item
-|`doorway.enterDurationSeconds` |number > 0 |how long the character is seen going in
+|`doorway.enterDurationSeconds` |number > 0 |how long the character is seen going in, also at a door of the
+subway
 |`doorway.insideDurationSeconds` |number > 0 |how long the character then stays inside
+|`subway.ticketPriceCents` |integer 1 to 99,999 |price of a ticket; the limit keeps it readable at the window
+|`subway.purchaseDurationSeconds` |number > 0 |how long buying a ticket takes
+|`subway.rideDurationSeconds` |number > 0 |from the moment the character is in to its arrival
 |`time.daytimeHourSeconds` |number > 0 |real time of an hour in the daytime
 |`time.nightHourSeconds` |number > 0 |real time of an hour at night
 |`bottles.carryLimit` |integer ≥ 0 |bottles the player can carry
@@ -42,5 +46,6 @@ A file that cannot be loaded or is no JSON leads to a `ConfigError` as well.
 
 Checked by unit tests of `checkConfig` (each key missing, of the wrong type and out of range; several
 problems at once) and of `loadConfig` with a replaced `fetch`; a unit test checks
-that the delivered file is valid, allows five bottles and has a shorter hour at night than in the daytime; a
+that the delivered file is valid, allows five bottles, has a shorter hour at night than in the daytime and
+sets the default price of a ticket (<<FR-4.2>>); a
 blackbox test changes a value in the built game and starts it again.

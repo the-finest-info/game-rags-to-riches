@@ -1,0 +1,16 @@
+[[FR-4.1]]
+=== FR-4.1 Subway stations
+
+The game shall have a subway station on the street of every city.
+
+.Acceptance criteria
+. South, West, East and North City have exactly one station each.
+. Every station has one ticket window and four doors, one for each city; each door is marked with the
+  name of the city it leads to.
+. The ticket window shows the price that a ticket costs there (<<FR-4.2>>).
+. The window and the doors can be told apart from each other and from the doorways of buildings, in the
+  daytime and at night.
+. The station can be used at any time, in the daytime and at night.
+
+Stakeholder need:: SPEC.md §1.45, §2.5, §4.9, §4.33 +
+Effort:: 4 h

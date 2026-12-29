@@ -1,0 +1,9 @@
+== Subway
+
+The design of the subway: stations on the map, buying and riding, and how both are shown.
+
+include::TS-4.1-stations-on-the-map.adoc[]
+
+include::TS-4.2-buying-and-riding.adoc[]
+
+include::TS-4.3-subway-in-the-views.adoc[]

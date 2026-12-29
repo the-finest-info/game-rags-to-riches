@@ -132,3 +132,19 @@ What a recorded game shows. It is evidence about the original, not yet a need fo
 
 32. Day 1, 7 am, in South City next to the jail, unshaven, with $2, one bottle, one subway ticket, one
     bone and little food and rest (00:00).
+
+## Subway in Detail
+
+Checked in single frames: rides at 05:48, 36:05, 36:58, 58:37 and 62:57, a purchase at 08:56. Adds
+to 9.
+
+33. **Station**: part of the street, not a scene of its own. From left to right: the doors North, East,
+    South and West, each with its name above it, and a window with the sign "Ticket $2". All four
+    cities have the same arrangement and it is used by day and at night.
+34. **Buying**: the player stands at the window, is seen from behind for about 1 s and stays on the
+    street; then the ticket appears and $2 are gone. Up to two tickets are seen at once.
+35. **Ride**: the player is seen from behind at the door for about 1 s, then the whole screen is black
+    for 1.5 s (measured in five rides, each time the same) and the player stands at the station of the
+    other city, always next to the West door. The clock does not jump.
+36. **Not shown**: a door without a ticket, the window without enough money, and the door of the city the
+    player is in.

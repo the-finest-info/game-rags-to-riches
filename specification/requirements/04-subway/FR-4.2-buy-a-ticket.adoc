@@ -1,0 +1,24 @@
+[[FR-4.2]]
+=== FR-4.2 Buy a ticket
+
+The game shall sell subway tickets at the ticket window of every station (<<FR-4.1>>).
+
+.Acceptance criteria
+. When the character stands at the window, the player has enough money and uses the control to enter,
+  a purchase begins. When it ends, the money has fallen by the price of a ticket and the number of
+  tickets has risen by one; the status display shows both (<<FR-2.4>>).
+. A ticket costs the same in every city, by default $2; the price is configurable.
+. During the purchase the character stays on the street, is seen from behind and stands still for a
+  short, configurable real time, the same in the daytime and at night, whatever the player presses;
+  meanwhile time passes and what else moves on the street keeps moving.
+. If the player holds the control for left or right when the purchase ends, the character walks at full
+  speed at once.
+. Each use of the control buys one ticket; holding it down does not buy another one.
+. When the money is less than the price, nothing is bought, the money stays the same and the character
+  does not stand still.
+. The number of tickets the player can own is not limited.
+. A ticket is valid at every station, for every city and without a time limit.
+. Walking past the window without using the control to enter buys no ticket.
+
+Stakeholder need:: SPEC.md §1.7, §1.45, §1.56, §1.57, §1.58, §4.9, §4.34 +
+Effort:: 4 h

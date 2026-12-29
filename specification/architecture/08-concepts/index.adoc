@@ -4,7 +4,8 @@
 
 There is one state of the game. Only the rules change it, in a time step, from the previous state,
 the actions of the player and the values of the configuration. The views read it and never change
-it.
+it. A value of the configuration that the street shows, e.g. a price on a sign, is not copied into the
+state; the view reads it from the configuration, which stays the same during a game.
 
 === Repeatable Rules
 

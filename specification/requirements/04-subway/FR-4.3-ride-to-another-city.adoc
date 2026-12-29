@@ -1,0 +1,25 @@
+[[FR-4.3]]
+=== FR-4.3 Ride to another city
+
+The game shall take the player from a station (<<FR-4.1>>) to the station of any other city in exchange
+for one ticket (<<FR-4.2>>).
+
+.Acceptance criteria
+. When the character stands at the door of another city, the player owns a ticket and uses the control
+  to enter, the number of tickets falls by one and the character is seen from behind going in; the
+  street stays visible until it is in.
+. Then the ride begins, and the street is not visible until it ends. It takes a short, configurable real
+  time that is the same between any two cities, in the daytime and at night.
+. When the ride ends, the character is on the street of the city named on the door it used, at the station's
+  door with the name of that same city.
+. From going in to the end of the ride the player needs no control and cannot stop or shorten it; the
+  status display stays visible and time passes as it does on the street.
+. Apart from the place, the tickets and what the passing time changes, a ride changes nothing.
+. As soon as the ride has ended, the character can walk and use the station again.
+. When the player owns no ticket, the character does not go in and stays on the street.
+. The door of the city the character is in does not let it in and costs no ticket.
+. Walking past a door without using the control to enter starts no ride.
+
+Stakeholder need:: SPEC.md §1.4, §1.7, §1.45, §1.56, §1.59, §1.60, §1.61, §2.5, §4.9,
+§4.35 +
+Effort:: 6 h

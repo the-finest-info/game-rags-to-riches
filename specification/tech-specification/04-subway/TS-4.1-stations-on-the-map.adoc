@@ -1,0 +1,36 @@
+[[TS-4.1]]
+=== TS-4.1 Stations on the map
+
+Implements <<FR-4.1>>, <<FR-4.2>> and <<FR-4.3>>. Function <<LF-3>>, block Rules (`src/rules/map.ts`, the content in
+`src/rules/cities.ts`). Extends <<TS-2.2>>.
+
+[source,typescript]
+----
+interface Station {
+  readonly x: number;                 // from the start of the city
+  readonly width: number;
+  readonly window: { readonly x: number; readonly width: number }; // from the start of the station
+  readonly doors: readonly { readonly to: City['name']; readonly x: number; readonly width: number }[];
+}
+
+type StationPlace =
+  | { readonly kind: 'window' }
+  | { readonly kind: 'door'; readonly to: City['name']; readonly middle: number }; // on the line
+
+function stationPlaceAt(x: number): StationPlace | undefined;
+function arrivalAt(city: City['name']): number;
+----
+
+* Every city has exactly one station; the type leaves no other choice. It stands between two buildings
+  like a building of its own.
+* All stations have the same arrangement, one constant, as in the original: from left to right the doors
+  North, East, South and West, then the window. Only `Station.x` differs.
+* `stationPlaceAt(x)` returns the window or the door that covers the position. It leaves out the door of
+  the city the station is in, because that door cannot be used. It wraps the position like `doorwayAt`. Ranges include their start, not their end.
+* `arrivalAt(city)` returns the middle of the door to `city` in the station of `city` itself.
+* The cities stay within the lengths of <<FR-2.5>>.
+
+Checked by unit tests of both functions in all four cities: every door, the closed door, the window, the
+edges of the ranges, between the doors and beside the station, positions beyond the ends of the line; and of the map: the station overlaps no
+building and lies inside its city, doors and window lie inside the station and do not overlap, one door
+for each city.

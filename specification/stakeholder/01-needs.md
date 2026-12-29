@@ -84,3 +84,14 @@ Decisions after the longplay ([§4](04-longplay.md)):
 54. Walking to the right leads from South to West, East and North City.
 55. The values at the start of a game are in the configuration file until the chapter about starting a
     game is written.
+
+Decisions about the subway:
+
+56. Without enough money at the ticket window, or without a ticket at a door, nothing happens and the
+    character does not stop.
+57. Holding the key at the ticket window buys one ticket only; the next one needs a new press.
+58. The player can own any number of tickets. They never expire and are valid everywhere.
+59. The door of the city the character is in stays closed and costs nothing.
+60. A ride ends at the door with the name of the city it leads to, not next to the West door as in the
+    original.
+61. The status display stays visible during a ride, unlike in the original.

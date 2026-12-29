@@ -1,0 +1,26 @@
+[[TS-4.3]]
+=== TS-4.3 Subway in the views
+
+Implements <<FR-4.1>>, <<FR-4.2>>, <<FR-4.3>> and <<NFR-3>>. Functions <<LF-8>> and <<LF-9>>, blocks Street view
+(`src/street-view/station.ts`) and Status view, decisions <<ADR-1>> and <<ADR-2>>. Extends <<TS-2.5>> and
+<<TS-2.6>>.
+
+* The station is drawn with the fronts of its city. A sign says SUBWAY; it belongs to no building, so that
+  the station is recognised from it.
+* Above each door stands the name of its city without the word "City". The three doors that can be used are
+  open and show stairs that lead down; so they differ from the lit doorway of a building. The door of the
+  city itself is closed.
+* The window has a counter and no door. Above it stand the word TICKET and, on a line of its own, the
+  price from `subway.ticketPriceCents`: whole dollars without cents, e.g. $2, otherwise with cents, e.g. $0.50. The
+  font gets the digits, the dollar sign and the point for it.
+* Buying: the character is seen from behind at its place on the pavement. Boarding: it is drawn like
+  entering a building.
+* Riding: the picture of the street is filled with one dark colour, a constant outside the two palettes of
+  <<TS-2.5>> because there is neither day nor night in the tunnel; nothing else is drawn.
+* The status view works on unchanged during a ride, except that it names no city: the character is in
+  none.
+
+Checked by component tests on the recording canvas, in both palettes: sign, names, price and doors in every
+city, the closed door, whole and broken prices up to the largest one inside their space, the character
+while buying and boarding, nothing but the one colour while riding; names, price, stairs and window have a
+contrast of at least 3:1 to what is behind them; the status view during a ride.

@@ -1,0 +1,36 @@
+[[US-2.2]]
+=== US-2.2 Ride to another city
+
+Effort:: 6 h +
+Traces to:: <<TS-1.1>>, <<TS-2.3>>, <<TS-2.6>>, <<TS-4.1>>, <<TS-4.2>>, <<TS-4.3>>, <<FR-4.3>>
+
+As a player, I want to ride the subway, so that I reach another city without the long way on foot.
+
+.Acceptance criteria
+. ↑ at the open door of a city uses up one ticket; the character is seen from behind going in.
+. Then the street is hidden for the time set in `config.json`. The status display stays and the clock goes
+  on; no city is named.
+. After that the character stands at the closed door of the other station, the one with the name of the
+  city it is in, and the status display names that city. It walks on if a direction is held.
+. Without a ticket ↑ at a door does nothing; at the closed door it does nothing and costs no ticket.
+. A ride changes nothing else. Walking past the doors starts no ride.
+
+.Technical tasks
+. Configuration: `subway.rideDurationSeconds`.
+. Rules: `arrivalAt`; the activities boarding and riding.
+. Street view: going in at a door of the station, the dark picture during the ride.
+. Status view: no name of a city during the ride.
+
+.Test criteria
+* Unit test: `checkConfig` for the key; `arrivalAt` in every city; all twelve rides; no ticket and the closed
+  door, also while a direction is held; boarding moves the character to the middle of the door, where it stays
+  until the arrival, facing the same side; the ticket is taken
+  at the start; boarding and riding with their durations by day and at night; directions and presses
+  meanwhile have no effect; walking on in the last step; everything else unchanged by a ride; the clock in both activities and a new day
+  during a ride; walking past without ↑.
+* Component test: the character going in at a door; nothing but the same dark colour during a ride, by
+  day and at night; the status view during a ride.
+* Integration test: a ride from the key to the name of the other city in the status view, with an hour that
+  passes on the way.
+* Blackbox test: the character buys a ticket and rides to West City; money, tickets and the name of the city
+  are read at the start, after buying and after the arrival.
