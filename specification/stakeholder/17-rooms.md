@@ -13,3 +13,4 @@
    and the player has a room for it.
 7. The player can have several rooms at the same time, e.g. in two cities. They can sleep in only one of
    them each night, but each is a safe place to stay.
+8. Rooms by the week are in West, East and North City, not in South City, because they need a good pay.
