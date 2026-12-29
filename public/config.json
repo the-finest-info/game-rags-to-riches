@@ -126,5 +126,43 @@
     "closesAt": 0,
     "openDays": 7,
     "bottles": 5
+  },
+  "hostel": {
+    "opensAt": 20,
+    "closesAt": 7,
+    "openDays": 7,
+    "priceCents": 200,
+    "restPerHour": 9.1
+  },
+  "westRooms": {
+    "opensAt": 0,
+    "closesAt": 0,
+    "openDays": 7,
+    "priceCents": 1000,
+    "restPerHour": 9.1
+  },
+  "westFlat": {
+    "opensAt": 0,
+    "closesAt": 0,
+    "openDays": 7,
+    "priceCents": 2000,
+    "restPerHour": 12
+  },
+  "eastRooms": {
+    "opensAt": 0,
+    "closesAt": 0,
+    "openDays": 7,
+    "priceCents": 2000,
+    "restPerHour": 12
+  },
+  "northLoft": {
+    "opensAt": 0,
+    "closesAt": 0,
+    "openDays": 7,
+    "priceCents": 4000,
+    "restPerHour": 16
+  },
+  "sleep": {
+    "durationSeconds": 2
   }
 }

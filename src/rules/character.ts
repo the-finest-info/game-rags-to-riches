@@ -1,9 +1,10 @@
 import type { Config } from "../config/config";
 import type { PlaceKind } from "./cities";
-import type { Actions, GameState } from "./game";
+import type { Actions, GameState, Random } from "./game";
 import { handOver, itemWithinReach } from "./items";
 import { doorwayAt, START_X, wrap } from "./map";
 import { isOpen } from "./places";
+import { goToRoom, type Sleeping, wakeUp } from "./rooms";
 import {
   arrive,
   type Boarding,
@@ -13,7 +14,7 @@ import {
   type Riding,
   useStation,
 } from "./subway";
-import { trade } from "./trades";
+import { goInside, trade } from "./trades";
 
 export type Direction = "left" | "right";
 
@@ -53,6 +54,7 @@ export interface CharacterState {
     | PickingUp
     | Entering
     | Inside
+    | Sleeping
     | Buying
     | Boarding
     | Riding;
@@ -83,6 +85,7 @@ export function stepCharacter(
   state: GameState,
   actions: Actions,
   config: Config,
+  random: Random,
   stepMs: number,
 ): GameState {
   const { character } = state;
@@ -131,20 +134,20 @@ export function stepCharacter(
     if (activity.kind === "riding") {
       return goOn(arrive(state, activity.to));
     }
+    if (activity.kind === "sleeping") {
+      return goOn(wakeUp(state, activity, config, random));
+    }
     const { place } = activity;
-    const player = trade(place, state, config);
-    const inside: Inside = {
-      kind: "inside",
-      elapsedMs: 0,
-      durationMs: config.doorway.insideDurationSeconds * 1000,
-      place,
-      traded: player !== undefined,
-    };
-    return {
-      ...state,
-      character: { ...character, activity: inside },
-      player: player ?? state.player,
-    };
+    switch (place) {
+      case "hostel":
+      case "westRooms":
+      case "westFlat":
+      case "eastRooms":
+      case "northLoft":
+        return goToRoom(place, state, config);
+      default:
+        return goInside(state, place, trade(place, state, config), config);
+    }
   }
 
   const item = actions.presses.has("pickUp")

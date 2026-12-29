@@ -1,6 +1,10 @@
 import type { Config } from "../config/config";
-import type { PlaceKind } from "./cities";
+import type { Inside } from "./character";
+import type { PlaceKind, RoomKind } from "./cities";
 import type { GameState, PlayerState } from "./game";
+
+/** A place where nobody sleeps. */
+export type ShopKind = Exclude<PlaceKind, "hostel" | RoomKind>;
 
 /** Sells all bottles, if there are any. */
 function sellBottles(
@@ -15,7 +19,7 @@ function sellBottles(
 }
 
 /** Pays the price for something, if there is enough money. */
-function buy(
+export function buy(
   player: PlayerState,
   { priceCents }: { readonly priceCents: number },
   goods: Partial<PlayerState>,
@@ -71,7 +75,7 @@ export function hasHaircut({ time, player }: GameState): boolean {
 
 /** The player after the trade of a visit, or nothing if none is made. */
 export function trade(
-  place: PlaceKind,
+  place: ShopKind,
   { time, player }: GameState,
   config: Config,
 ): PlayerState | undefined {
@@ -103,4 +107,25 @@ export function trade(
     case "junkyard":
       return feedDog(player, config);
   }
+}
+
+/** Begins to be inside, with the player after a trade, if one was made. */
+export function goInside(
+  state: GameState,
+  place: PlaceKind,
+  player: PlayerState | undefined,
+  config: Config,
+): GameState {
+  const inside: Inside = {
+    kind: "inside",
+    elapsedMs: 0,
+    durationMs: config.doorway.insideDurationSeconds * 1000,
+    place,
+    traded: player !== undefined,
+  };
+  return {
+    ...state,
+    character: { ...state.character, activity: inside },
+    player: player ?? state.player,
+  };
 }

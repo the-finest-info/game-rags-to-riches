@@ -26,6 +26,8 @@ Built with agent-skills v0.11.0.
 * Get a haircut at the barber; the figure is shaven until it wears off (<<US-3.2>>, <<FR-5.7>>).
 * Buy bones from the butcher and swap them for bottles at the junkyard, where a dog barks until it gets a bone
   (<<US-3.2>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-2.4>>).
+* Sleep in a hostel for a night or rent a room for a week; it is 7 am after that, and the character is rested
+  (<<US-3.3>>, <<FR-5.1>>, <<FR-5.11>>, <<FR-5.12>>).
 
 === Documentation
 

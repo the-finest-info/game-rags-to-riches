@@ -2,6 +2,9 @@
 
 export type CityName = "South City" | "West City" | "East City" | "North City";
 
+/** Houses where a room is rented by the week. */
+export type RoomKind = "westRooms" | "westFlat" | "eastRooms" | "northLoft";
+
 /** What a building with a doorway is; each kind has a group of its name in the configuration. */
 export type PlaceKind =
   | "allNightStore"
@@ -16,7 +19,9 @@ export type PlaceKind =
   | "pawnShop"
   | "barber"
   | "butcher"
-  | "junkyard";
+  | "junkyard"
+  | "hostel"
+  | RoomKind;
 
 export interface Doorway {
   /** From the start of the building. */
@@ -83,7 +88,7 @@ function place<Id extends string>(
 const southBuildings = [
   place("junkyard", 0, 320, "junkyard"),
   place("bakery", 320, 200, "foodShop"),
-  { id: "blueFlats", x: 520, width: 220 },
+  place("blueFlats", 520, 220, "hostel"),
   place("nightStore", 740, 200, "allNightStore"),
   { id: "hardware", x: 1280, width: 220 },
   place("cafe", 1500, 200, "restaurant"),
@@ -92,7 +97,7 @@ const southBuildings = [
   { id: "pharmacy", x: 2140, width: 180 },
   { id: "garage", x: 2320, width: 300 },
   place("soupKitchen", 2680, 200, "soupKitchen"),
-  { id: "redFlats", x: 2880, width: 260 },
+  place("redFlats", 2880, 260, "hostel"),
   { id: "books", x: 3140, width: 180 },
   { id: "clinic", x: 3320, width: 240 },
   place("wines", 3560, 200, "wineShop"),
@@ -111,9 +116,9 @@ const westBuildings = [
   place("liquor", 960, 200, "liquorStore"),
   { id: "cinema", x: 1160, width: 320 },
   place("noodles", 1800, 200, "restaurant"),
-  { id: "motel", x: 2000, width: 340 },
+  place("motel", 2000, 340, "westRooms"),
   place("pawnbroker", 2340, 200, "pawnShop"),
-  { id: "whiteFlats", x: 2540, width: 240 },
+  place("whiteFlats", 2540, 240, "westFlat"),
   place("owlBar", 2780, 240, "bar"),
   { id: "tiles", x: 3020, width: 200 },
   { id: "gym", x: 3280, width: 240 },
@@ -130,14 +135,14 @@ const eastBuildings = [
   { id: "bikes", x: 400, width: 180 },
   { id: "library", x: 580, width: 320 },
   { id: "copies", x: 1260, width: 180 },
-  { id: "dorms", x: 1440, width: 300 },
+  place("dorms", 1440, 300, "hostel"),
   place("snacks", 1740, 200, "allNightSnackBar"),
   { id: "laboratory", x: 2020, width: 300 },
   place("grill", 2320, 200, "restaurant"),
   { id: "museum", x: 2520, width: 320 },
   { id: "paper", x: 2840, width: 180 },
   { id: "theatre", x: 3100, width: 320 },
-  { id: "brickFlats", x: 3420, width: 260 },
+  place("brickFlats", 3420, 260, "eastRooms"),
   { id: "glasses", x: 3680, width: 180 },
   { id: "music", x: 3920, width: 200 },
   { id: "sportsHall", x: 4120, width: 340 },
@@ -161,7 +166,7 @@ const northBuildings = [
   { id: "gallery", x: 3580, width: 220 },
   { id: "lawyers", x: 3860, width: 260 },
   { id: "dentist", x: 4120, width: 180 },
-  { id: "stoneFlats", x: 4300, width: 280 },
+  place("stoneFlats", 4300, 280, "northLoft"),
   { id: "tradeHall", x: 4580, width: 340 },
 ] as const satisfies readonly Building<string>[];
 

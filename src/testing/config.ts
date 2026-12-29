@@ -63,4 +63,16 @@ export const testConfig: Config = {
   },
   butcher: { ...regular, priceCents: 140, bones: 4 },
   junkyard: { ...always, bottles: 3 },
+  hostel: {
+    opensAt: 20,
+    closesAt: 7,
+    openDays: 7,
+    priceCents: 180,
+    restPerHour: 5,
+  },
+  westRooms: { ...always, priceCents: 1000, restPerHour: 5 },
+  westFlat: { ...always, priceCents: 1900, restPerHour: 6 },
+  eastRooms: { ...always, priceCents: 2100, restPerHour: 7 },
+  northLoft: { ...always, priceCents: 4100, restPerHour: 8 },
+  sleep: { durationSeconds: 2 },
 };

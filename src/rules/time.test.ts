@@ -4,7 +4,9 @@ import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
 import { startGame } from "./game";
 import {
+  hoursUntilMorning,
   isDaytime,
+  skipToMorning,
   startTime,
   stepTime,
   type TimeState,
@@ -94,5 +96,38 @@ describe("weekday", () => {
     [20, 5],
   ])("of day %d is %d, counted from Monday", (day, expected) => {
     expect(weekday(day)).toBe(expected);
+  });
+});
+
+describe("hoursUntilMorning", () => {
+  it.each([
+    [20, 0, 11],
+    [20, 1000, 10.75],
+    [23, 0, 8],
+    [0, 0, 7],
+    [6, 0, 1],
+    [6, 3000, 0.25],
+    [7, 0, 0],
+    [7, 1000, 0],
+  ])("from %d o'clock and %d ms is %d", (hour, elapsedMs, expected) => {
+    const time = { day: 1, hour, elapsedMs };
+    expect(hoursUntilMorning(time, testConfig)).toBe(expected);
+  });
+});
+
+describe("skipToMorning", () => {
+  it.each([
+    [20, 2],
+    [0, 2],
+    [6, 2],
+    [7, 1],
+  ])("from %d o'clock leads to 7 am of day %d", (hour, day) => {
+    const random = seededRandom();
+    const state = {
+      ...startGame(testConfig, random),
+      time: { day: 1, hour, elapsedMs: 500 },
+    };
+    const { time } = skipToMorning(state, testConfig, random);
+    expect(time).toEqual({ day, hour: 7, elapsedMs: 0 });
   });
 });

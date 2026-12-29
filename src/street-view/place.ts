@@ -1,5 +1,7 @@
 import type { Config } from "../config/config";
 import type { PlaceKind } from "../rules/cities";
+import type { GameState } from "../rules/game";
+import { nightsLeft } from "../rules/rooms";
 import { textWidth } from "./font";
 import type { Palette } from "./palette";
 import { GROUND_Y, priceText, write } from "./parts";
@@ -30,7 +32,11 @@ function numberOf(count: number, what: string): string {
 }
 
 /** What the player gets or gives at a place, at most two lines. */
-function offerTexts(place: PlaceKind, config: Config): readonly string[] {
+function offerTexts(
+  place: PlaceKind,
+  state: GameState,
+  config: Config,
+): readonly string[] {
   const bottles = `BOTTLES ${priceText(config.bottles.refundCents)}`;
   const sale = (what: string, { priceCents }: { priceCents: number }) =>
     `${what} ${priceText(priceCents)}`;
@@ -62,6 +68,17 @@ function offerTexts(place: PlaceKind, config: Config): readonly string[] {
       return [sale(numberOf(config.butcher.bones, "BONE"), config.butcher)];
     case "junkyard":
       return [`BONE FOR ${numberOf(config.junkyard.bottles, "BOTTLE")}`];
+    case "hostel":
+      return [sale("NIGHT", config.hostel)];
+    case "westRooms":
+    case "westFlat":
+    case "eastRooms":
+    case "northLoft": {
+      const nights = nightsLeft(place, state);
+      return nights > 0
+        ? ["YOUR ROOM", numberOf(nights, "NIGHT")]
+        : [sale("WEEK", config[place])];
+    }
   }
 }
 
@@ -70,6 +87,7 @@ export function drawPlaceBoards(
   fill: Fill,
   palette: Palette,
   place: PlaceKind,
+  state: GameState,
   config: Config,
   left: number,
 ): void {
@@ -81,5 +99,5 @@ export function drawPlaceBoards(
     );
   };
   drawLines([hoursText(place, config)], GROUND_Y - 80);
-  drawLines(offerTexts(place, config), GROUND_Y - 42);
+  drawLines(offerTexts(place, state, config), GROUND_Y - 42);
 }

@@ -15,9 +15,9 @@ interface CharacterState {
     | { readonly kind: 'pickingUp'; readonly elapsedMs: number; readonly durationMs: number;
         readonly itemId: number | null }
     | { readonly kind: 'entering'; readonly elapsedMs: number; readonly durationMs: number;
-        readonly buildingId: BuildingId }
+        readonly place: PlaceKind }
     | { readonly kind: 'inside'; readonly elapsedMs: number; readonly durationMs: number;
-        readonly buildingId: BuildingId; readonly traded: boolean } // TS-5.2
+        readonly place: PlaceKind; readonly traded: boolean } // TS-5.2
     | Sleeping                         // TS-5.3
     | SubwayActivity;                 // TS-4.2
 }

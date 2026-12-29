@@ -12,7 +12,7 @@ type Sleeping = {                      // one more activity of the character
   readonly restPerHour: number };
 
 /** Pays if needed and begins to sleep or, if not possible, to be inside. */
-function goToRoom(place: 'hostel' | RoomKind, buildingId: BuildingId, state: GameState, config: Config): GameState;
+function goToRoom(place: 'hostel' | RoomKind, state: GameState, config: Config): GameState;
 
 function nightsLeft(room: RoomKind, state: GameState): number; // 0 without a room there
 function hoursUntilMorning(time: TimeState, config: Config): number; // with fractions
