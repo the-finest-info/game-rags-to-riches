@@ -285,8 +285,11 @@ describe("the map", () => {
       streets.push({ name: city.name, from: start, to: start + city.length });
       start += city.length + city.openLand.length;
     }
-    for (const { name, from, to } of streets.slice(0, 3)) {
-      for (let x = from; x < to; x += 10) {
+    const names = ["South City", "West City", "East City"];
+    const checked = streets.filter(({ name }) => names.includes(name));
+    expect(checked).toHaveLength(3);
+    for (const { name, from, to } of checked) {
+      for (let x = from; x <= to; x++) {
         const way = Math.min(...open.map((at) => Math.abs(distance(x, at))));
         expect(way, `${name}, ${x}`).toBeLessThanOrEqual(8 * VIEW_WIDTH);
       }

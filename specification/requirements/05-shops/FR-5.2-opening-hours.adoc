@@ -17,7 +17,7 @@ The game shall let the player into a place only during its opening hours.
 
 |Food shop, wine shop, pawn shop, butcher |9 am to 5 pm |Monday to Friday
 |24-hour store, 24-hour liquor store, 24-hour snack bar, junkyard, houses with rooms by the week |always |every day
-|Snack bar in West City, places to eat |7 am to 10 pm |every day
+|Snack bar, places to eat |7 am to 10 pm |every day
 |Soup kitchen |11 am to 3 pm |every day
 |Barber |9 am to 8 pm |every day
 |Bar |8 pm to 7 am |every day
