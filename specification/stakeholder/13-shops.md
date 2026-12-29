@@ -35,3 +35,5 @@ What the player can do in the shops, as in the original.
     20:00–7:00, places to sleep for one night 20:00–7:00.
 15. A meal for $4 fills more than four snacks for $1 each.
 16. A haircut lasts four days.
+17. The places in South City are spread evenly over its whole length, up to the end towards West City. Nobody starves
+    there because the usable places are all at the other end.
