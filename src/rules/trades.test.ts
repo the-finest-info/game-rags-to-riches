@@ -11,12 +11,12 @@ import {
   STEP_MS,
 } from "./game";
 import { doorwayAt } from "./map";
-import { hasHaircut, trade } from "./trades";
+import { hasHaircut, type ShopKind, trade } from "./trades";
 
 const start = startGame(config, seededRandom());
 
 /** What changes for a player with these belongings; nothing if there is no trade. */
-function changes(place: PlaceKind, player: Partial<PlayerState>) {
+function changes(place: ShopKind, player: Partial<PlayerState>) {
   const before = {
     ...start.player,
     moneyCents: 0,

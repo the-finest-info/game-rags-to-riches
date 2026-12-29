@@ -111,9 +111,9 @@ describe("doorwayAt", () => {
   });
 
   it("finds nothing at a closed door and on open land", () => {
-    const closed = south.buildings.find(({ id }) => id === "blueFlats");
+    const closed = south.buildings.find(({ id }) => id === "greenFlats");
     if (!closed) {
-      throw new Error("there are no blue flats");
+      throw new Error("there are no green flats");
     }
     expect(closed.doorway).toBeUndefined();
     for (let x = closed.x; x < closed.x + closed.width; x++) {
@@ -216,16 +216,27 @@ describe("the map", () => {
       [
         "junkyard",
         "foodShop",
+        "hostel",
         "allNightStore",
         "restaurant",
         "pawnShop",
         "soupKitchen",
+        "hostel",
         "wineShop",
         "butcher",
       ],
-      ["snackBar", "barber", "liquorStore", "restaurant", "pawnShop", "bar"],
-      ["allNightSnackBar", "restaurant"],
-      ["restaurant"],
+      [
+        "snackBar",
+        "barber",
+        "liquorStore",
+        "restaurant",
+        "westRooms",
+        "pawnShop",
+        "westFlat",
+        "bar",
+      ],
+      ["hostel", "allNightSnackBar", "restaurant", "eastRooms"],
+      ["restaurant", "northLoft"],
     ]);
   });
 

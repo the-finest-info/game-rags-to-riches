@@ -23,6 +23,7 @@ const FOOD = [
   "restaurant",
 ] as const;
 const ALCOHOL = ["wineShop", "liquorStore", "bar"] as const;
+const ROOMS = ["westRooms", "westFlat", "eastRooms", "northLoft"] as const;
 const PLACES = [
   ...FOOD,
   ...ALCOHOL,
@@ -31,6 +32,8 @@ const PLACES = [
   "barber",
   "butcher",
   "junkyard",
+  "hostel",
+  ...ROOMS,
 ] as const;
 
 /** Expects one problem for each wrong value of a key and for a missing one. */
@@ -98,6 +101,7 @@ describe("checkConfig", () => {
     ["start", "alcohol", [-1, 101, "1"], "from 0 to 100"],
     ["start", "bones", [-1, 0.5, "1"], "whole number"],
     ["start", "haircutDays", [-1, 0.5, "1"], "whole number"],
+    ["sleep", "durationSeconds", [0, -1, "1"], "greater than 0"],
     ["barber", "haircutDays", [0, 0.5, "1"], "at least 1"],
     ["butcher", "bones", [0, 100, 0.5, "1"], "from 1 to 99"],
     ["junkyard", "bottles", [0, 100, 0.5, "1"], "from 1 to 99"],
@@ -113,12 +117,16 @@ describe("checkConfig", () => {
     checkKey(place, "openDays", [0, 8, 0.5, "1"], "from 1 to 7");
   });
 
-  it.each([...FOOD, ...ALCOHOL, "barber", "butcher"] as const)(
-    "checks the price of %s",
-    (place) => {
-      checkKey(place, "priceCents", [0, 100000, 0.5, "1"], "from 1 to 99999");
-    },
-  );
+  it.each([
+    ...FOOD,
+    ...ALCOHOL,
+    "barber",
+    "butcher",
+    "hostel",
+    ...ROOMS,
+  ] as const)("checks the price of %s", (place) => {
+    checkKey(place, "priceCents", [0, 100000, 0.5, "1"], "from 1 to 99999");
+  });
 
   it("checks what food and drinks bring", () => {
     const wrong = [0, 100.5, "1"];
@@ -128,6 +136,11 @@ describe("checkConfig", () => {
     for (const place of ALCOHOL) {
       checkKey(place, "alcohol", wrong, "greater than 0 and at most 100");
     }
+  });
+
+  it.each(["hostel", ...ROOMS] as const)("checks the rest in %s", (place) => {
+    const expected = "greater than 0 and at most 100";
+    checkKey(place, "restPerHour", [0, 100.5, "1"], expected);
   });
 
   it("allows the first and the last hour, one day and small gains", () => {
@@ -258,6 +271,8 @@ describe("the delivered file", () => {
       ["barber", 9, 20, 7],
       ["butcher", 9, 17, 5],
       ["junkyard", 0, 0, 7],
+      ["hostel", 20, 7, 7],
+      ...ROOMS.map((room) => [room, 0, 0, 7]),
     ]);
   });
 
@@ -277,6 +292,28 @@ describe("the delivered file", () => {
     expect(butcher).toMatchObject({ priceCents: 100, bones: 5 });
     expect(junkyard.bottles).toBe(5);
     expect(start).toMatchObject({ bones: 1, haircutDays: 0 });
+  });
+
+  it("lets the player sleep as required", () => {
+    const config = checkConfig(json);
+    const { hostel, westRooms } = config;
+    expect(hostel.priceCents).toBe(200);
+    expect(ROOMS.map((room) => config[room].priceCents)).toEqual([
+      1000, 2000, 2000, 4000,
+    ]);
+    // A night has 11 hours and fills the rest completely.
+    expect(11 * hostel.restPerHour).toBeGreaterThanOrEqual(100);
+    expect(10 * hostel.restPerHour).toBeLessThan(100);
+    expect(westRooms.restPerHour).toBe(hostel.restPerHour);
+    for (const cheap of ROOMS) {
+      for (const dear of ROOMS) {
+        if (config[cheap].priceCents < config[dear].priceCents) {
+          expect(config[cheap].restPerHour).toBeLessThan(
+            config[dear].restPerHour,
+          );
+        }
+      }
+    }
   });
 
   it("makes a meal bring more than four snacks", () => {

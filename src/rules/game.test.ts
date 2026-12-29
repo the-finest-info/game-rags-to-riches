@@ -32,6 +32,7 @@ describe("startGame with the start values", () => {
     expect(startGame(config, seededRandom()).player).toEqual({
       ...belongings,
       haircutUntilDay: 1 + haircutDays,
+      roomUntilDay: {},
       diplomaSteps: 0,
       degreeSteps: 0,
     });

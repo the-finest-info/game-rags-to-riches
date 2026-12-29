@@ -47,6 +47,7 @@ function draw(
   character: Partial<GameState["character"]> = {},
   hour = 12,
   config = testConfig,
+  player: Partial<GameState["player"]> = {},
 ) {
   const recording = recordingCanvas();
   const state = startGame(config, seededRandom());
@@ -54,6 +55,7 @@ function draw(
     ...state,
     time: { ...state.time, hour },
     character: { ...state.character, x, ...character },
+    player: { ...state.player, ...player },
   });
   return recording;
 }
@@ -524,6 +526,11 @@ describe("createStreetView", () => {
     barber: ["9AM-8PM", "HAIRCUT $4.20"],
     butcher: ["MON-FRI 9AM-5PM", "4 BONES $1.40"],
     junkyard: ["24 HOURS", "BONE FOR 3 BOTTLES"],
+    hostel: ["8PM-7AM", "NIGHT $1.80"],
+    westRooms: ["24 HOURS", "WEEK $10"],
+    westFlat: ["24 HOURS", "WEEK $19"],
+    eastRooms: ["24 HOURS", "WEEK $21"],
+    northLoft: ["24 HOURS", "WEEK $41"],
   };
 
   const shops = places.flatMap(({ name, start, buildings }) =>
@@ -533,15 +540,21 @@ describe("createStreetView", () => {
   );
 
   /** The text on the boards of a place from top to bottom, without its name. */
-  function boardsOf(place: PlaceKind, hour = 12, config = testConfig) {
+  function boardsOf(
+    place: PlaceKind,
+    hour = 12,
+    config = testConfig,
+    player: Partial<GameState["player"]> = {},
+  ) {
     const [shop] = shops.filter((candidate) => candidate.place === place);
-    return boardsOfShop(shop, hour, config);
+    return boardsOfShop(shop, hour, config, player);
   }
 
   function boardsOfShop(
     { x, width, place }: (typeof shops)[number],
     hour: number,
     config = testConfig,
+    player: Partial<GameState["player"]> = {},
   ): string[][] {
     // Nobody stands before the front while the character is inside.
     const activity = {
@@ -551,7 +564,9 @@ describe("createStreetView", () => {
       place,
       traded: false,
     } as const;
-    const recording = draw(x + width / 2, { activity }, hour, config);
+    const recording = draw(x + width / 2, { activity }, hour, config, player);
+    // The motel is wider than the picture.
+    const seen = Math.min(width, VIEW_WIDTH);
     const { signText } = hour === 12 ? daytime : night;
     return [
       [GROUND_Y - 80, GROUND_Y - 66],
@@ -559,7 +574,7 @@ describe("createStreetView", () => {
       [GROUND_Y - 27, GROUND_Y - 12],
     ]
       .map(([top, bottom]) =>
-        textIn(recording, signText, { x: -width / 2, width, top, bottom }),
+        textIn(recording, signText, { x: -seen / 2, width: seen, top, bottom }),
       )
       .filter((text) => text.length > 0);
   }
@@ -572,6 +587,22 @@ describe("createStreetView", () => {
       );
     },
   );
+
+  it("shows the whole boards of a house to whoever stands at its door", () => {
+    const beds = ["hostel", "westRooms", "westFlat", "eastRooms", "northLoft"];
+    for (const { id, x, width, place } of shops) {
+      if (beds.includes(place)) {
+        const recording = draw(x + width - 26);
+        const offer = textIn(recording, daytime.signText, {
+          x: -middle,
+          width: middle,
+          top: GROUND_Y - 42,
+          bottom: GROUND_Y - 28,
+        });
+        expect(offer, id).toEqual(shapeOfText(boards[place][1]));
+      }
+    }
+  });
 
   it.each([
     [{ opensAt: 9, closesAt: 17, openDays: 1 }, "MON 9AM-5PM"],
@@ -586,6 +617,7 @@ describe("createStreetView", () => {
 
   it.each([12, 22])("has room for the largest prices at %d o'clock", (hour) => {
     const priceCents = 99999;
+    const { hostel, westRooms } = testConfig;
     const { bottles, foodShop, pawnShop, bar, barber, butcher, junkyard } =
       testConfig;
     const config = {
@@ -596,6 +628,8 @@ describe("createStreetView", () => {
       barber: { ...barber, priceCents },
       butcher: { ...butcher, priceCents, bones: 99 },
       junkyard: { ...junkyard, bottles: 99 },
+      hostel: { ...hostel, priceCents },
+      westRooms: { ...westRooms, priceCents },
       pawnShop: { ...pawnShop, ticketCents: priceCents },
     };
     const offers = (place: PlaceKind) => boardsOf(place, hour, config).slice(1);
@@ -607,9 +641,29 @@ describe("createStreetView", () => {
     expect(offers("barber")).toEqual(shapes("HAIRCUT $999.99"));
     expect(offers("butcher")).toEqual(shapes("99 BONES $999.99"));
     expect(offers("junkyard")).toEqual(shapes("BONE FOR 99 BOTTLES"));
+    expect(offers("hostel")).toEqual(shapes("NIGHT $999.99"));
+    expect(offers("westRooms")).toEqual(shapes("WEEK $999.99"));
     expect(offers("pawnShop")).toEqual(
       shapes("WE BUY TICKETS", "$999.99 EACH"),
     );
+  });
+
+  it.each(
+    (["westRooms", "westFlat", "eastRooms", "northLoft"] as const).flatMap(
+      (room) => [12, 22].map((hour) => ({ room, hour })),
+    ),
+  )("shows the nights left in the $room at $hour o'clock", ({ room, hour }) => {
+    // It is day 1.
+    const until = (day: number) =>
+      boardsOf(room, hour, testConfig, { roomUntilDay: { [room]: day } });
+    const shapes = (...lines: string[]) => lines.map(shapeOfText);
+    expect(until(8)).toEqual(shapes("24 HOURS", "YOUR ROOM", "7 NIGHTS"));
+    expect(until(2)).toEqual(shapes("24 HOURS", "YOUR ROOM", "1 NIGHT"));
+    expect(until(1)).toEqual(boards[room].map(shapeOfText));
+    const other = room === "westRooms" ? "westFlat" : "westRooms";
+    expect(
+      boardsOf(other, hour, testConfig, { roomUntilDay: { [room]: 8 } }),
+    ).toEqual(boards[other].map(shapeOfText));
   });
 
   it("writes a single bone and bottle", () => {
@@ -856,21 +910,27 @@ describe("createStreetView", () => {
     expect(recording.at(middle, GROUND_Y + 2)).not.toBe(recording.at(0, 0));
   });
 
-  it("shows nothing but the same dark colour during a ride", () => {
-    const activity = {
-      kind: "riding",
-      elapsedMs: 700,
-      durationMs: 1500,
-      to: "West City",
-    } as const;
-    const [day, dark] = [12, 22].map((hour) => {
-      const recording = draw(1100, { activity }, hour);
-      expect(recording.count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
-      return new Set(recording.picture().split(","));
-    });
-    expect(day.size).toBe(1);
-    expect(dark).toEqual(day);
-    // Every part of the colour is dark.
-    expect([...day][0]).toMatch(/^#([0-2].){3}$/);
-  });
+  it.each([
+    [
+      "a ride",
+      { kind: "riding", elapsedMs: 700, durationMs: 1500, to: "West City" },
+    ],
+    [
+      "sleep",
+      { kind: "sleeping", elapsedMs: 700, durationMs: 2000, restPerHour: 5 },
+    ],
+  ] as const)(
+    "shows nothing but the same dark colour during %s",
+    (_, activity) => {
+      const [day, dark] = [12, 22].map((hour) => {
+        const recording = draw(1100, { activity }, hour);
+        expect(recording.count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
+        return new Set(recording.picture().split(","));
+      });
+      expect(day.size).toBe(1);
+      expect(dark).toEqual(day);
+      // Every part of the colour is dark.
+      expect([...day][0]).toMatch(/^#([0-2].){3}$/);
+    },
+  );
 });
