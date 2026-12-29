@@ -3,11 +3,10 @@ import type { Palette } from "./palette";
 import { GROUND_Y } from "./parts";
 import { drawSprite, type Fill, type Sprite } from "./sprite";
 
-const FENCE_Y = GROUND_Y - 50;
 /** Where the dog looks over the fence, from the left end of the junkyard. */
 const DOG_X = 226;
 /** The dog opens and shuts its mouth in this time. */
-const BARK_MS = 400;
+const BARK_MS = 500;
 
 const COLOURS: Sprite["colours"] = { g: "dog", b: "bone" };
 
@@ -42,11 +41,12 @@ const MOUTH_OPEN = [
   "....gggggggggggggggggggggg........",
 ];
 
+/** The bone is framed by the dark jaws, so that it stands out from the heap. */
 const MOUTH_WITH_BONE = [
-  "...ggggggggggggggggbb......bb.....",
-  "...gggggggggggggggbbbbbbbbbbbb....",
-  "...ggggggggggggggggbb......bb.....",
-  "....gggggggggggggggggggggg........",
+  "...gggggggggggggggbbggggggbbgg....",
+  "...ggggggggggggggbbbbbbbbbbbbg....",
+  "...gggggggggggggggbbggggggbbgg....",
+  "....ggggggggggggggggggggggggg.....",
   "....ggggggggggggggggg.............",
 ];
 
@@ -79,28 +79,30 @@ export function drawJunkyard(
   palette: Palette,
   left: number,
   width: number,
+  height: number,
   activity: CharacterState["activity"],
 ): void {
+  const top = GROUND_Y - height;
   // The heap gets smaller to its top.
   for (let i = 0; i < 9; i++) {
     const colour = i % 2 === 0 ? palette.scrap : palette.scrapShade;
     const half = 62 - i * 4 - (i % 3) * 3;
-    fill(colour, left + DOG_X - half, FENCE_Y - 4 - i * 4, 2 * half, 4);
+    fill(colour, left + DOG_X - half, top - 4 - i * 4, 2 * half, 4);
   }
   const mouth = mouthDuring(activity);
   if (mouth) {
     const rows = [...HEAD, ...mouth, ...NECK];
     const dog = { rows, colours: COLOURS };
-    drawSprite(fill, dog, palette, left + DOG_X, FENCE_Y);
+    drawSprite(fill, dog, palette, left + DOG_X, top);
   }
 
   fill(palette.fence, left + 20, GROUND_Y - 80, 4, 80);
   fill(palette.fence, left + 70, GROUND_Y - 80, 4, 80);
   const { wall, trim } = palette.walls.junkyard;
-  fill(wall, left, FENCE_Y, width, GROUND_Y - FENCE_Y);
+  fill(wall, left, top, width, height);
   for (let x = 0; x < width; x += 16) {
-    fill(trim, left + x, FENCE_Y, 1, GROUND_Y - FENCE_Y);
+    fill(trim, left + x, top, 1, height);
   }
-  fill(trim, left, FENCE_Y, width, 2);
+  fill(trim, left, top, width, 2);
   fill(trim, left, GROUND_Y - 10, width, 2);
 }

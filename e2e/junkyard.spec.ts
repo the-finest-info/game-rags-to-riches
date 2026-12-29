@@ -11,12 +11,12 @@ test("the dog of the junkyard gets a bone and the character bottles", async ({
     foodShop: { opensAt: 20, closesAt: 21 },
     bottles: { carryLimit: 6 },
     junkyard: { bottles: 3 },
-    start: { bottles: 1, bones: 2 },
+    start: { bottles: 1, bones: 1 },
   });
   await page.goto("/");
   const bones = page.locator(".bones");
   const bottles = page.locator(".bottles");
-  await expect(bones).toHaveText("Bones 2");
+  await expect(bones).toHaveText("Bones 1");
   await expect(bottles).toHaveText("Bottles 1");
 
   await page.keyboard.down("ArrowLeft");
@@ -28,7 +28,7 @@ test("the dog of the junkyard gets a bone and the character bottles", async ({
       },
       { intervals: [50], timeout: 15_000 },
     )
-    .toBe("Bones 1");
+    .toBe("Bones 0");
   await page.keyboard.up("ArrowLeft");
   await expect(bottles).toHaveText("Bottles 4");
 });

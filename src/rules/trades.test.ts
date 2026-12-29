@@ -115,6 +115,8 @@ describe("the butcher and the junkyard", () => {
       bones: 6,
     });
     expect(changes("butcher", { moneyCents: 139 })).toBeUndefined();
+    // The butcher buys nothing.
+    expect(changes("butcher", { bottles: 2, tickets: 2 })).toBeUndefined();
   });
 
   it("swap one bone for bottles", () => {

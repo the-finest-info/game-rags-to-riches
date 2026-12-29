@@ -584,7 +584,7 @@ describe("createStreetView", () => {
     expect(first).toEqual(shapeOfText(expected));
   });
 
-  it("has room for the largest prices", () => {
+  it.each([12, 22])("has room for the largest prices at %d o'clock", (hour) => {
     const priceCents = 99999;
     const { bottles, foodShop, pawnShop, bar, barber, butcher, junkyard } =
       testConfig;
@@ -598,7 +598,7 @@ describe("createStreetView", () => {
       junkyard: { ...junkyard, bottles: 99 },
       pawnShop: { ...pawnShop, ticketCents: priceCents },
     };
-    const offers = (place: PlaceKind) => boardsOf(place, 12, config).slice(1);
+    const offers = (place: PlaceKind) => boardsOf(place, hour, config).slice(1);
     const shapes = (...lines: string[]) => lines.map(shapeOfText);
     expect(offers("foodShop")).toEqual(
       shapes("BOTTLES $999.99", "SNACK $999.99"),
@@ -663,7 +663,8 @@ describe("createStreetView", () => {
     ({ activity, hour, palette }) => {
       const drawWith = (haircutDays: number) => {
         const start = { ...testConfig.start, haircutDays };
-        return draw(1100, { activity }, hour, { ...testConfig, start });
+        // The legs are apart here while walking.
+        return draw(1104, { activity }, hour, { ...testConfig, start });
       };
       const { hair, skin, cap, scarf, coat, coatShade, trousers, boots } =
         palette;
@@ -715,6 +716,7 @@ describe("createStreetView", () => {
       for (const activity of [
         { kind: "standing" },
         { kind: "walking" },
+        { ...entering(0), place: "foodShop" },
         { ...inside(0, false), place: "foodShop" },
       ] as Activity[]) {
         expect(see(activity)).toEqual({ dog: [], bone: [] });
@@ -736,6 +738,19 @@ describe("createStreetView", () => {
       const { dog, bone } = see(inside(0, true));
       expect(dog.length).toBeGreaterThan(50);
       expect(bone.length).toBeGreaterThan(0);
+      // The bone lies in the dark jaws and never directly on the heap.
+      const around = new Set([...dog, ...bone]);
+      for (const pixel of bone) {
+        const [px, py] = pixel.split(",").map(Number);
+        for (const [dx, dy] of [
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1],
+        ]) {
+          expect(around).toContain(`${px + dx},${py + dy}`);
+        }
+      }
     });
 
     it("has a gate that is open or closed", () => {

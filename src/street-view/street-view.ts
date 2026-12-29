@@ -153,12 +153,12 @@ export function createStreetView(
     { time, character }: GameState,
   ) => {
     const { id, width, doorway } = building;
+    const { sign, height } = fronts[id];
     if (doorway?.place === "junkyard") {
-      drawJunkyard(fill, palette, left, width, character.activity);
+      drawJunkyard(fill, palette, left, width, height, character.activity);
     } else {
       drawWall(left, building);
     }
-    const { sign } = fronts[id];
     if (sign !== undefined) {
       const signWidth = textWidth(sign, 2) + 12;
       fill(palette.sign, left + 12, GROUND_Y - 62, signWidth, 15);
