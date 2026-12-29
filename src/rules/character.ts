@@ -1,7 +1,8 @@
 import type { Config } from "../config/config";
+import type { BuildingId } from "./cities";
 import type { Actions, GameState } from "./game";
 import { handOver, itemWithinReach } from "./items";
-import { type BuildingId, doorwayAt, START_X, wrap } from "./map";
+import { doorwayAt, START_X, wrap } from "./map";
 
 export type Direction = "left" | "right";
 

@@ -1,13 +1,12 @@
-import type { GameState } from "../rules/game";
 import {
   type Building,
   cities,
   type City,
-  distance,
-  LINE_LENGTH,
-  VIEW_WIDTH,
-  wrap,
-} from "../rules/map";
+  type OpenLand,
+  type Sign,
+} from "../rules/cities";
+import type { GameState } from "../rules/game";
+import { distance, LINE_LENGTH, VIEW_WIDTH, wrap } from "../rules/map";
 import { isDaytime } from "../rules/time";
 import { drawCharacter } from "./character";
 import { drawText, textWidth } from "./font";
@@ -61,7 +60,26 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
     }
   };
 
-  const drawOpenLand = (left: number, length: number) => {
+  const write = (text: string, x: number, y: number) => {
+    context.fillStyle = palette.signText;
+    drawText((...area) => context.fillRect(...area), text, x, y, 2);
+  };
+
+  /** Two posts with a board that names the cities on both sides. */
+  const drawSign = (middle: number, { left, right }: Sign) => {
+    const toLeft = `← ${left.toUpperCase()}`;
+    const toRight = `${right.toUpperCase()} →`;
+    const width = Math.max(textWidth(toLeft, 2), textWidth(toRight, 2)) + 12;
+    const x = middle - width / 2;
+    const y = GROUND_Y - 72;
+    fill(palette.fence, x + 14, y + 34, 4, 38);
+    fill(palette.fence, x + width - 18, y + 34, 4, 38);
+    fill(palette.sign, x, y, width, 34);
+    write(toLeft, x + 6, y + 5);
+    write(toRight, x + width - 6 - textWidth(toRight, 2), y + 19);
+  };
+
+  const drawOpenLand = (left: number, { length, signs }: OpenLand) => {
     const right = left + length;
     repeat(left, right, 80, (x) => {
       // A hill of steps that rises and falls over the width of a section.
@@ -74,6 +92,9 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
     fill(palette.fence, left, 106, length, 2);
     fill(palette.fence, left, 112, length, 2);
     repeat(left, right, 20, (x) => fill(palette.fence, x + 8, 102, 3, 16));
+    for (const sign of signs) {
+      drawSign(left + sign.x, sign);
+    }
   };
 
   const drawWindow = (x: number, y: number, width: number, height: number) => {
@@ -126,14 +147,7 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
       drawSmallWindows(left + 14, right - 10, top + 6, GROUND_Y - 64);
       const signWidth = textWidth(front.sign, 2) + 12;
       fill(palette.sign, left + 12, GROUND_Y - 62, signWidth, 15);
-      context.fillStyle = palette.signText;
-      drawText(
-        (x, y, w, h) => context.fillRect(x, y, w, h),
-        front.sign,
-        left + 18,
-        GROUND_Y - 59,
-        2,
-      );
+      write(front.sign, left + 18, GROUND_Y - 59);
       drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
     }
     if (doorway) {
@@ -181,7 +195,7 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
         const land = start + city.length;
         place(start, city.length, (left) => drawCity(left, city));
         place(land, city.openLand.length, (left) =>
-          drawOpenLand(left, city.openLand.length),
+          drawOpenLand(left, city.openLand),
         );
         start = land + city.openLand.length;
       }

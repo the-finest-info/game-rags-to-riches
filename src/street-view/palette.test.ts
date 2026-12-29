@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cities } from "../rules/map";
+import { cities } from "../rules/cities";
 import { daytime, night, type Palette } from "./palette";
 
 /** Brightness of a colour from 0 to 255. */
@@ -46,6 +46,13 @@ describe("both palettes", () => {
     for (const item of ["coin", "banknote", "bottle"] as const) {
       expect(contrast(palette[item], palette.road), item).toBeGreaterThan(3);
     }
+  });
+
+  it.each([
+    ["daytime", daytime],
+    ["night", night],
+  ])("make the text of signs readable: %s", (_, palette) => {
+    expect(contrast(palette.signText, palette.sign)).toBeGreaterThan(4.5);
   });
 
   it.each([

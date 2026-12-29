@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { cities } from "../rules/cities";
 import { type GameState, startGame } from "../rules/game";
 import type { ItemKind } from "../rules/items";
-import { cities, LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
+import { LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { drawText } from "./font";
 import { daytime, night } from "./palette";
 import { createStreetView, GROUND_Y, VIEW_HEIGHT } from "./street-view";
 
@@ -140,6 +142,7 @@ describe("createStreetView", () => {
     ["in the city", 1000],
     ["at its edge", south.length],
     ["at a doorway", 734],
+    ["at a sign", south.length + 100],
   ])("draws everything %s in the colours of the night", (_, x) => {
     const { walls, ...others } = night;
     const colours = new Set([
@@ -323,5 +326,88 @@ describe("createStreetView", () => {
     const recording = draw(734, { activity: inside });
     expect(recording.count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
     expect(recording.at(middle, GROUND_Y - 30)).toBe(daytime.doorLight);
+  });
+
+  /** Each city with its position on the line. */
+  const places = cities.map((city, index) => ({
+    ...city,
+    start: cities
+      .slice(0, index)
+      .reduce((sum, { length, openLand }) => sum + length + openLand.length, 0),
+  }));
+
+  it.each(places)(
+    "draws both edges of $name",
+    ({ start, length, buildings }) => {
+      const row = GROUND_Y - 3;
+      const first = buildings[0];
+      const last = buildings[buildings.length - 1];
+      // The character stands beside the edge and does not cover it.
+      const left = draw(start + 50);
+      expect(left.at(middle - 53, GROUND_Y - 1)).toBe(daytime.grass);
+      expect(left.at(middle - 47, row)).toBe(daytime.walls[first.id].wall);
+      const right = draw(start + length - 50);
+      expect(right.at(middle + 47, row)).toBe(daytime.walls[last.id].wall);
+      expect(right.at(middle + 53, GROUND_Y - 1)).toBe(daytime.grass);
+    },
+  );
+
+  it("draws the front of every building", () => {
+    const { canvas, at } = recordingCanvas();
+    const view = createStreetView(canvas);
+    const state = startGame(testConfig, seededRandom());
+    for (const { start, buildings } of places) {
+      for (const { id, x } of buildings) {
+        const character = { ...state.character, x: start + x + 50 };
+        view.draw({ ...state, character });
+        expect(at(middle - 47, GROUND_Y - 3), id).toBe(daytime.walls[id].wall);
+      }
+    }
+  });
+
+  /** Moves pixels to the top left corner, so that only their shape counts. */
+  function shape(pixels: readonly (readonly [number, number])[]): string[] {
+    const left = Math.min(...pixels.map(([x]) => x));
+    const top = Math.min(...pixels.map(([, y]) => y));
+    return pixels.map(([x, y]) => `${x - left},${y - top}`).sort();
+  }
+
+  function shapeOfText(text: string): string[] {
+    const pixels: [number, number][] = [];
+    drawText(
+      (x, y, width, height) => {
+        for (let i = 0; i < width * height; i++) {
+          pixels.push([x + (i % width), y + Math.floor(i / width)]);
+        }
+      },
+      text,
+      0,
+      0,
+      2,
+    );
+    return shape(pixels);
+  }
+
+  it.each(
+    places.flatMap(({ start, length, openLand }) =>
+      openLand.signs.map((sign) => ({ ...sign, x: start + length + sign.x })),
+    ),
+  )("draws the sign between $left and $right at $x", ({ x, left, right }) => {
+    const recording = draw(x);
+    const text: [number, number][] = [];
+    for (let py = 0; py < GROUND_Y; py++) {
+      for (let px = middle - 60; px < middle + 60; px++) {
+        if (recording.at(px, py) === daytime.signText) {
+          text.push([px, py]);
+        }
+      }
+    }
+    expect(text.length).toBeGreaterThan(0);
+    // Two lines of letters that are 10 pixels high.
+    const top = Math.min(...text.map(([, y]) => y));
+    const upper = text.filter(([, y]) => y < top + 10);
+    const lower = text.filter(([, y]) => y >= top + 10);
+    expect(shape(upper)).toEqual(shapeOfText(`← ${left.toUpperCase()}`));
+    expect(shape(lower)).toEqual(shapeOfText(`${right.toUpperCase()} →`));
   });
 });
