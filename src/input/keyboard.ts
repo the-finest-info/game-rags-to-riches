@@ -22,6 +22,8 @@ export const KEYS: readonly Key[] = [
 export interface Keyboard {
   /** The actions for one step; each press is returned once. */
   read(): Actions;
+  /** Forgets held keys and presses. */
+  clear(): void;
 }
 
 interface Held {
@@ -76,5 +78,6 @@ export function createKeyboard(target: Window): Keyboard {
       presses = new Set();
       return actions;
     },
+    clear,
   };
 }

@@ -43,6 +43,11 @@ async function start(): Promise<void> {
   let state = startGame(config, Math.random);
   runLoop({
     frames: (callback) => requestAnimationFrame(callback),
+    visibility: {
+      isHidden: () => document.hidden,
+      onChange: (callback) =>
+        document.addEventListener("visibilitychange", callback),
+    },
     onStep: () => {
       state = step(state, keyboard.read(), config, Math.random);
     },
@@ -50,6 +55,7 @@ async function start(): Promise<void> {
       streetView.draw(state);
       statusView.update(state);
     },
+    onPause: () => keyboard.clear(),
   });
 }
 
