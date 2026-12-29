@@ -10,19 +10,33 @@ test("food, rest and alcohol run down while the player waits", async ({
     runDown: { fullFoodHours: 20, fullRestHours: 40, fullAlcoholHours: 10 },
   });
   await page.goto("/");
-  const value = async (label: string) =>
-    Number(await page.getByLabel(label).getAttribute("value"));
-  await expect(page.locator(".clock")).toHaveText("10:00 am");
-  const [food, rest, alcohol] = [
-    await value("Food"),
-    await value("Rest"),
-    await value("Alcohol"),
-  ];
-  // Three hours have passed, and a part of the fourth.
-  expect(food).toBeLessThanOrEqual(75);
-  expect(food).toBeGreaterThan(60);
-  expect(rest).toBeLessThanOrEqual(73);
-  expect(rest).toBeGreaterThan(65);
-  expect(alcohol).toBeLessThanOrEqual(40);
-  expect(alcohol).toBeGreaterThan(20);
+  // Reads all values in the picture in which the hour begins.
+  const values = await page.waitForFunction(
+    () => {
+      if (document.querySelector(".clock")?.textContent !== "10:00 am") {
+        return null;
+      }
+      const read = (name: string) =>
+        Number(document.querySelector(`.${name} meter`)?.getAttribute("value"));
+      return {
+        food: read("food"),
+        rest: read("rest"),
+        alcohol: read("alcohol"),
+      };
+    },
+    undefined,
+    { polling: "raf", timeout: 10_000 },
+  );
+  const { food, rest, alcohol } = (await values.jsonValue()) ?? {
+    food: 0,
+    rest: 0,
+    alcohol: 0,
+  };
+  // Three hours have passed, and at most a part of the fourth; the meters round up.
+  expect(food).toBeLessThanOrEqual(76);
+  expect(food).toBeGreaterThanOrEqual(70);
+  expect(rest).toBeLessThanOrEqual(74);
+  expect(rest).toBeGreaterThanOrEqual(70);
+  expect(alcohol).toBeLessThanOrEqual(41);
+  expect(alcohol).toBeGreaterThanOrEqual(30);
 });

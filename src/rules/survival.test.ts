@@ -14,6 +14,7 @@ import {
 } from "./game";
 import { goToRoom } from "./rooms";
 import { runDown } from "./survival";
+import { isDaytime, MORNING } from "./time";
 import { trade } from "./trades";
 
 /** Two percent of food, one of rest and five of alcohol an hour. */
@@ -117,8 +118,19 @@ describe("the time that passes", () => {
     };
     // One hour of the daytime and three of the night.
     expectValues(play(gameAt(19), STEP_MS, short), 72, 66, 40);
+    // The last hour of the night and two of the daytime.
+    expectValues(play(gameAt(6), STEP_MS, short), 74, 67, 45);
     // Two hours and a half of the daytime.
     expectValues(play(gameAt(10), STEP_MS, short), 75, 67.5, 47.5);
+  });
+
+  it("shares a step between two hours of different length", () => {
+    const uneven: Config = {
+      ...config,
+      time: { daytimeHourSeconds: 0.025, nightHourSeconds: 0.015 },
+    };
+    expectValues(play(gameAt(19), 25 + 15, uneven), 76, 68, 50);
+    expectValues(play(gameAt(6), 15 + 25, uneven), 76, 68, 50);
   });
 
   const timed = { elapsedMs: 0, durationMs: 60_000 };
@@ -142,6 +154,7 @@ describe("the time that passes", () => {
     for (let passed = 0; passed < DAY_HOUR; passed += STEP_MS) {
       state = step(state, { ...none, walk: "right" }, config, random);
     }
+    expect(state.character.activity.kind).toBe("walking");
     expectValues(state, 78, 69, 55);
   });
 });
@@ -149,15 +162,20 @@ describe("the time that passes", () => {
 describe("a night in a bed", () => {
   const SLEEP = 2000;
 
-  /** Sleeps from 8 pm to 7 am, eleven hours, with a rest of five an hour. */
+  /** Sleeps until 7 am, from 8 pm for eleven hours, with a rest of five an hour. */
   function sleep(
     player: Partial<PlayerState>,
     foodLeft = 10,
     place: "hostel" | "westRooms" = "hostel",
+    [hour, elapsedMs] = [20, 0],
   ) {
     const using = { ...config, sleep: { ...config.sleep, foodLeft } };
     const rich = { moneyCents: 5000, ...player };
-    const asleep = goToRoom(place, gameAt(20, rich), using);
+    const asleep = goToRoom(
+      place,
+      gameAt(hour, rich, undefined, elapsedMs),
+      using,
+    );
     expect(asleep.character.activity.kind).toBe("sleeping");
     const late = play(asleep, SLEEP - STEP_MS, using);
     expect(late.player).toEqual(asleep.player);
@@ -173,6 +191,16 @@ describe("a night in a bed", () => {
       expectValues({ player }, 80 - 22, 20 + 55, 60 - 55);
     },
   );
+
+  it("takes only the hours slept of a part of the night", () => {
+    const night = { food: 80, rest: 20, alcohol: 60 };
+    const player = sleep(night, 10, "hostel", [2, NIGHT_HOUR / 2]);
+    expectValues({ player }, 80 - 9, 20 + 22.5, 60 - 22.5);
+  });
+
+  it("leaves food below the remainder as it is after a short sleep", () => {
+    expect(sleep({ food: 4 }, 10, "hostel", [6, 0]).food).toBe(4);
+  });
 
   it("lets the alcohol run out, but no value rise above full", () => {
     const player = sleep({ food: 80, rest: 70, alcohol: 40 });
@@ -206,17 +234,17 @@ describe("the delivered configuration", () => {
     let ms = 0;
     for (let hour = 0; hour < hours; hour++) {
       const share = Math.min(hours - hour, 1);
-      const isDay = (hour + 7) % 24 >= 7 && (hour + 7) % 24 < 20;
+      const isDay = isDaytime((MORNING + hour) % 24);
       ms += (isDay ? daytimeHourSeconds : nightHourSeconds) * 1000 * share;
     }
     const state = startGame(delivered, seededRandom());
     const begin = { ...state, player: { ...state.player, ...player } };
-    return play(begin, ms, delivered).player;
+    return play(begin, Math.round(ms), delivered).player;
   }
 
   it("lets the food of the start last until the soup kitchen opens", () => {
     const { soupKitchen } = delivered;
-    expect(wait({}, soupKitchen.opensAt - 7).food).toBeGreaterThan(0);
+    expect(wait({}, soupKitchen.opensAt - MORNING).food).toBeGreaterThan(0);
   });
 
   it("lets the rest of the start last until 8 pm", () => {
@@ -230,7 +258,7 @@ describe("the delivered configuration", () => {
 
   it("lets full rest last a day, but not until 8 pm after a skipped night", () => {
     expect(wait({ rest: 100 }, 24).rest).toBeGreaterThan(0);
-    expect(wait({ rest: 100 }, 37).rest).toBe(0);
+    expect(wait({ rest: 100 }, 36.9).rest).toBe(0);
   });
 
   it.each(["wineShop", "liquorStore", "bar"] as const)(
