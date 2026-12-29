@@ -1,0 +1,21 @@
+[[FR-5.10]]
+=== FR-5.10 Junkyard
+
+The game shall let the player swap bones for bottles at the junkyard, which is guarded by a dog.
+
+.Acceptance criteria
+. When the character enters the junkyard, the dog appears as a barking silhouette that peeks over the fence; it can
+  be made out in the daytime and at night.
+. When the player has a bone and carries fewer bottles than the limit (<<FR-2.2>>), the visit takes one bone without a further
+  control, the dog stops barking, and the player gets five bottles by default, but only up to the limit; the rest is lost.
+. When the player has no bone, the dog barks until the character is out again; the player gains no bottles and
+  loses time, but nothing else.
+. When the player already carries as many bottles as the limit or more, the same happens, and the player keeps the bone.
+. The dog disappears when the character is out. It never leaves the junkyard and does not follow the character on
+  the street.
+. Entering costs no money.
+
+NOTE: Open: barking is shown in the picture; the game has no sound yet.
+
+Stakeholder need:: SPEC.md §4.28, §16.1, §16.2, §16.4, §16.5, §16.6, §16.7, §16.8, §16.9, §16.10 +
+Effort:: 5 h

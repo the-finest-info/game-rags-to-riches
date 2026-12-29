@@ -1,0 +1,17 @@
+[[FR-5.5]]
+=== FR-5.5 Food
+
+The game shall let the player raise the food by eating.
+
+.Acceptance criteria
+. A visit to the 24-hour store in South City, the food shop or a snack bar buys a snack, by default for $1,
+  and raises the food.
+. A visit to a place to eat buys a meal, by default for $4. With the defaults a
+  meal raises the food by more than four snacks do.
+. A visit to the soup kitchen costs nothing and fills the food completely.
+. The food never rises above its maximum.
+
+NOTE: Open: the prices are those of the original. That a meal is worth more than its price in snacks is a proposal; otherwise nobody would buy one.
+
+Stakeholder need:: SPEC.md §2.8, §2.9, §4 (Buildings), §7.1, §13.2, §13.3 +
+Effort:: 3 h

@@ -1,0 +1,29 @@
+[[FR-5.1]]
+=== FR-5.1 Places in the cities
+
+The game shall have places on the streets where the player can trade, eat and sleep.
+
+.Acceptance criteria
+. The cities have at least these places:
++
+[cols="1,4"]
+|===
+|City |Places
+
+|South |24-hour store, food shop, wine shop, soup kitchen, place to eat, two places to sleep for the night,
+pawn shop, butcher, junkyard
+|West |24-hour liquor store, snack bar, place to eat, bar, barber, pawn shop, two houses with rooms by the
+week
+|East |24-hour snack bar, place to eat, place to sleep for the night
+|North |place to eat, house with rooms by the week
+|===
+. The butcher and the junkyard are in South City only, pawn shops in South and West City only.
+. A sign at every place tells what it offers and the prices of its trades as they are configured. The signs can be
+  read in the daytime and at night.
+
+NOTE: Open: the list follows the original, except for the pawn shop in West City, which is a need. No place
+to sleep for a single night in West and North City makes the rooms by the week more valuable.
+
+Stakeholder need:: SPEC.md §1.1, §4 (Buildings), §13.1, §13.2, §13.3, §13.4, §13.5, §13.6, §14.4, §15.2,
+§16.3, §17.1 +
+Effort:: 8 h
