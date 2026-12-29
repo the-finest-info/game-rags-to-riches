@@ -14,8 +14,9 @@ As a player, I want to pay for a bed or rent a room for a week, so that I am res
   `config.json`, the status display stays. Then it is 7 am of the next day, the character stands at the same door, new items lie on the
   street, and the rest has risen with the hours slept.
 . Without the money, or when it is 7 am before the character is in, it comes out after a quick visit and has paid nothing.
-. ↑ at a house without a room there takes the rent for a week, at any time of the day. For seven nights the character sleeps there
-  without paying; in the daytime a visit costs nothing.
+. ↑ at a house without a room there takes the rent for a week, at any time of the day, and at night the character sleeps in the same
+  visit; without the money it is a quick visit without sleep. For seven nights the character sleeps there without paying, with
+  more rest an hour in a dearer room. Unused nights are lost. In the daytime a visit costs nothing.
 . While the player has a room, the house shows YOUR ROOM and the nights left. Rooms in several houses are possible.
 . During sleep the clock stands still and no key has an effect.
 
@@ -31,8 +32,8 @@ As a player, I want to pay for a bed or rent a room for a week, so that I am res
   sleeping from 8 pm, across midnight and in a part of an hour; rest up to 100; day, items and clock after waking up as
   after a night on the street; clock and actions during sleep; the seven nights from a rent in the daytime, in the evening and after midnight, and
   the rent after them; rooms in several houses; a held direction while waking up.
-* Component test: nothing but the one dark colour during sleep; the boards of a house before the rent, with several nights and
-  with one night left.
+* Component test: on a recording canvas in both palettes the boards of the hostel and of a house before the rent, with several nights and
+  with one night left, also with the largest prices inside the front; nothing but the one dark colour during sleep.
 * Integration test: a night from ↑ to the next day in the status view, with the same items on the street as after a night
   spent there.
 * Blackbox test: with short hours the character waits for the night, sleeps in a hostel and reads day, clock, money and

@@ -28,10 +28,11 @@ earn some money without a job.
 
 .Test criteria
 * Unit test: `checkConfig` for every new key and the defaults of the requirements; the kinds on the map and in no other city;
-  the three trades with exactly enough and one cent less, no bone, limit partly and completely used, more bottles than the limit; the haircut
+  the three trades with configured numbers, exactly enough and one cent less, no bone, limit partly and completely used, more bottles than the limit; the haircut
   on its last day, on the morning after and renewed before; the start with and without a haircut.
-* Component test: both heads standing, walking, bending down and from behind; the junkyard with its gate open and closed;
-  the dog while going in, inside with and without a trade and after the visit, two pictures of barking; contrast of dog and
-  heads in both palettes; the bones in the status view.
+* Component test: on a recording canvas in both palettes the boards of the barber, butcher and junkyard, also with the largest prices and
+  numbers inside the front; both heads standing, walking, bending down and from behind; the junkyard with its gate open and closed;
+  the dog before the visit, while going in, inside with and without a trade and after the visit, two pictures of barking;
+  contrast of boards, dog and heads; the bones in the status view.
 * Integration test: none, no path between the blocks that <<US-3.1>> does not test.
 * Blackbox test: the character starts with a bone, visits the junkyard, and bones and bottles are read before and after.

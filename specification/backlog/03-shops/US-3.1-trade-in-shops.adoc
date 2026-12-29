@@ -30,11 +30,11 @@ street is worth something.
 .Test criteria
 * Unit test: `checkConfig` for every new key and the defaults of the requirements, also that a meal brings more than four
   snacks; the map: kinds in each city, width, doorway inside the building, no overlap, unchanged lengths; `isOpen` for the cases of
-  <<TS-5.1>>; `weekday` over more than a week and for day 0; `trade` for each row of the places of this story: exactly
+  <<TS-5.1>>; `weekday` over more than a week and for day 0; `trade` for each row of the places of this story with configured numbers: exactly
   enough money and one cent less, bottles before buying, several bottles, full values, one of several tickets, no ticket;
   the moment of the trade; one trade for a held ↑; a closed place with and without a held direction; closing time while going in.
 * Component test: on a recording canvas in both palettes the boards of every place, hours of every form, whole and broken
-  prices up to the largest one inside the front; the doorway before and after closing time; contrast of the boards; the day
+  prices up to the largest one inside the front; the doorway before and after closing time; contrast of the boards; every day
   of the week in the status view.
 * Integration test: from ↑ at a shop to the money in the status view.
 * Blackbox test: the character sells the bottle it starts with, goes in again and buys food; money, bottles and food are
