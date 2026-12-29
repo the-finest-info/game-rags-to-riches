@@ -35,6 +35,11 @@ Built with agent-skills v0.11.0.
 * The game is over when the alcohol is empty and food or rest is empty as well. A message says what was missing and which day and time was
   reached; N starts a new game (<<US-4.3>>, <<FR-6.4>>).
 
+=== Fixes
+
+* The places in South City are spread over its whole length, and a second store that is open all night stands near the end towards West
+  City, so that food is never far away (<<FR-5.1>>).
+
 === Documentation
 
 * Architecture overview.
