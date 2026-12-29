@@ -44,6 +44,8 @@ test("the night falls and a new day begins", async ({ page }) => {
   // Longer than what the game makes up after a slow picture, so that every hour is drawn.
   await changeConfig(page, {
     time: { daytimeHourSeconds: 0.3, nightHourSeconds: 0.3 },
+    // Nobody starves while the day passes.
+    runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
   await page.goto("/");
   await expect(page.locator(".clock")).not.toBeEmpty();

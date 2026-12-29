@@ -13,8 +13,8 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
     sleep: { durationSeconds: 2 },
     hostel: { priceCents: 150, restPerHour: 2 },
     start: { rest: 25, tickets: 0 },
-    // The rest changes by the sleep only.
-    runDown: { fullRestHours: 1e9 },
+    // The rest changes by the sleep only, and nobody starves on the way.
+    runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
   await page.goto("/");
   const money = page.locator(".money");
