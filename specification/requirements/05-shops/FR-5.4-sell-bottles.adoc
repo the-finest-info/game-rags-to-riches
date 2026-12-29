@@ -1,7 +1,7 @@
 [[FR-5.4]]
 === FR-5.4 Sell bottles
 
-The game shall let the player sell bottles in the 24-hour store, the 24-hour liquor store, the food
+The game shall let the player sell bottles in the 24-hour stores, the 24-hour liquor store, the food
 shop and the wine shop.
 
 .Acceptance criteria
