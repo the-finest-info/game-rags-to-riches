@@ -147,7 +147,10 @@ describe("a visit", () => {
   it("goes on while a new day begins", () => {
     const begun = play(gameAt(BESIDE), enter);
     const inside = play(begun, none, ENTER);
-    const early = { ...inside, time: { day: 1, hour: 6, elapsedMs: 3900 } };
+    const early = {
+      ...inside,
+      time: { day: 1, hour: 6, elapsedMs: 3900, playedMs: 0 },
+    };
     const morning = play(early, none, 20);
     expect(morning.time).toMatchObject({ day: 2, hour: 7 });
     expect(kind(morning)).toBe("inside");

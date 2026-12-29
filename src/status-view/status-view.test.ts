@@ -147,7 +147,10 @@ describe("createStatusView", () => {
     [0, "12:00 am"],
   ])("shows hour %d as %s", (hour, expected) => {
     const state = startGame(testConfig, seededRandom());
-    view.update({ ...state, time: { day: 3, hour, elapsedMs: 0 } });
+    view.update({
+      ...state,
+      time: { day: 3, hour, elapsedMs: 0, playedMs: 0 },
+    });
     expect(text(".clock")).toBe(expected);
     expect(text(".day")).toBe("Day 3, Wednesday");
   });

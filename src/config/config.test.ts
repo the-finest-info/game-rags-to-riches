@@ -103,6 +103,7 @@ describe("checkConfig", () => {
     ["start", "haircutDays", [-1, 0.5, "1"], "whole number"],
     ["sleep", "durationSeconds", [0, -1, "1"], "greater than 0"],
     ["sleep", "foodLeft", [-1, 101, "1"], "from 0 to 100"],
+    ["drunk", "aboveAlcohol", [-1, 101, "1"], "from 0 to 100"],
     ["runDown", "fullFoodHours", [0, -1, "1"], "greater than 0"],
     ["runDown", "fullRestHours", [0, -1, "1"], "greater than 0"],
     ["runDown", "fullAlcoholHours", [0, -1, "1"], "greater than 0"],

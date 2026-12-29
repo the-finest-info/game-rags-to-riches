@@ -136,7 +136,12 @@ describe("step", () => {
     const day = () =>
       play(play(startGame(config, seededRandom()), right, half), none, half);
     const first = day();
-    expect(first.time).toEqual({ day: 2, hour: 7, elapsedMs: 0 });
+    expect(first.time).toEqual({
+      day: 2,
+      hour: 7,
+      elapsedMs: 0,
+      playedMs: 2 * half,
+    });
     expect(first.player).toEqual(startGame(config, seededRandom()).player);
     expect(day()).toEqual(first);
   });

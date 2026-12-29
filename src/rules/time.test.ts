@@ -25,16 +25,17 @@ function pass(time: TimeState, ms: number, config = testConfig): TimeState {
   for (let passed = 0; passed < ms; passed += STEP) {
     state = stepTime(state, config, random, STEP);
   }
-  return state.time;
+  // The tests of the played time are below.
+  return { ...state.time, playedMs: 0 };
 }
 
 function at(hour: number): TimeState {
-  return { day: 1, hour, elapsedMs: 0 };
+  return { day: 1, hour, elapsedMs: 0, playedMs: 0 };
 }
 
 describe("startTime", () => {
   it("is 7 am on day 1", () => {
-    expect(startTime()).toEqual({ day: 1, hour: 7, elapsedMs: 0 });
+    expect(startTime()).toEqual(at(7));
   });
 });
 
@@ -49,8 +50,8 @@ describe("isDaytime", () => {
 
 describe("stepTime", () => {
   it("lets an hour of the daytime last as long as configured", () => {
-    expect(pass(at(7), 9990)).toEqual({ day: 1, hour: 7, elapsedMs: 9990 });
-    expect(pass(at(7), 10000)).toEqual({ day: 1, hour: 8, elapsedMs: 0 });
+    expect(pass(at(7), 9990)).toEqual({ ...at(7), elapsedMs: 9990 });
+    expect(pass(at(7), 10000)).toEqual(at(8));
   });
 
   it("lets an hour of the night last as long as configured", () => {
@@ -65,7 +66,7 @@ describe("stepTime", () => {
 
   it("keeps the remainder of an hour that is no multiple of a step", () => {
     const config = hours(0.025, 0.025);
-    expect(pass(at(8), 30, config)).toEqual({ day: 1, hour: 9, elapsedMs: 5 });
+    expect(pass(at(8), 30, config)).toEqual({ ...at(9), elapsedMs: 5 });
     expect(pass(at(8), 50, config)).toEqual(at(10));
   });
 
@@ -82,6 +83,24 @@ describe("stepTime", () => {
   it("begins a new day at 7 am and not at midnight", () => {
     expect(pass(at(23), 4000)).toEqual({ ...at(0), day: 1 });
     expect(pass(at(6), 4000)).toEqual({ ...at(7), day: 2 });
+  });
+});
+
+describe("the played time", () => {
+  it.each([
+    ["hours as configured", testConfig],
+    ["hours shorter than a step", hours(0.004, 0.002)],
+  ])("goes on across hours and days with %s", (_, config) => {
+    const random = seededRandom();
+    let state = startGame(config, random);
+    expect(state.time.playedMs).toBe(0);
+    state = { ...state, time: { ...state.time, hour: 6 } };
+    for (let steps = 1; steps <= 1500; steps++) {
+      state = stepTime(state, config, random, STEP);
+      expect(state.time.playedMs).toBe(steps * STEP);
+    }
+    expect(state.time.day).toBeGreaterThan(1);
+    expect(state.time.hour).not.toBe(6);
   });
 });
 
@@ -110,7 +129,7 @@ describe("hoursUntilMorning", () => {
     [7, 0, 0],
     [7, 1000, 0],
   ])("from %d o'clock and %d ms is %d", (hour, elapsedMs, expected) => {
-    const time = { day: 1, hour, elapsedMs };
+    const time = { ...at(hour), elapsedMs };
     expect(hoursUntilMorning(time, testConfig)).toBe(expected);
   });
 });
@@ -125,9 +144,9 @@ describe("skipToMorning", () => {
     const random = seededRandom();
     const state = {
       ...startGame(testConfig, random),
-      time: { day: 1, hour, elapsedMs: 500 },
+      time: { ...at(hour), elapsedMs: 500, playedMs: 1234 },
     };
     const { time } = skipToMorning(state, testConfig, random);
-    expect(time).toEqual({ day, hour: 7, elapsedMs: 0 });
+    expect(time).toEqual({ day, hour: 7, elapsedMs: 0, playedMs: 1234 });
   });
 });

@@ -110,6 +110,7 @@ const TABLE = {
   eastRooms: bed,
   northLoft: bed,
   sleep: { durationSeconds: positive, foodLeft: percent },
+  drunk: { aboveAlcohol: percent },
   /** In how many hours of the game a full value becomes empty. */
   runDown: {
     fullFoodHours: positive,

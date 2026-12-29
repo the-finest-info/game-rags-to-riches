@@ -23,3 +23,7 @@ export function runDown(
     alcohol: left(player.alcohol, hours, fullAlcoholHours),
   };
 }
+
+export function isDrunk({ alcohol }: PlayerState, { drunk }: Config): boolean {
+  return alcohol > drunk.aboveAlcohol;
+}

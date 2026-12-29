@@ -1,4 +1,8 @@
+import type { Config } from "../config/config";
 import type { CharacterState } from "../rules/character";
+import type { GameState } from "../rules/game";
+import { isDrunk } from "../rules/survival";
+import { hasHaircut } from "../rules/trades";
 import type { Palette } from "./palette";
 import { drawSprite, type Fill, type Sprite } from "./sprite";
 
@@ -173,18 +177,38 @@ function characterPicture({ x, activity }: CharacterState): readonly string[] {
   return [...BODY, ...(apart ? LEGS_APART : LEGS_TOGETHER)];
 }
 
+/** How far the head of a drunk character is off its feet, in pixels. */
+const SWAY = 2;
+const STAGGER = 4;
+/** Time after which it leans to the other side. */
+const SWAY_MS = 400;
+
+function leanOf(
+  { time, character, player }: GameState,
+  config: Config,
+): number {
+  if (!isDrunk(player, config)) {
+    return 0;
+  }
+  const far = character.activity.kind === "walking" ? STAGGER : SWAY;
+  return Math.floor(time.playedMs / SWAY_MS) % 2 === 0 ? far : -far;
+}
+
 /** Draws the character with its middle at x and its feet above y. */
 export function drawCharacter(
   fill: Fill,
-  character: CharacterState,
-  isShaven: boolean,
+  state: GameState,
+  config: Config,
   palette: Palette,
   x: number,
   y: number,
 ): void {
+  const { character } = state;
   const sprite = {
     rows: characterPicture(character),
-    colours: isShaven ? SHAVEN_COLOURS : COLOURS,
+    colours: hasHaircut(state) ? SHAVEN_COLOURS : COLOURS,
   };
-  drawSprite(fill, sprite, palette, x, y, character.facing === "left");
+  const isMirrored = character.facing === "left";
+  const lean = leanOf(state, config);
+  drawSprite(fill, sprite, palette, x, y, isMirrored, lean);
 }

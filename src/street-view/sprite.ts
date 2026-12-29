@@ -17,7 +17,10 @@ export interface Sprite {
   readonly colours: Readonly<Record<string, Colour | undefined>>;
 }
 
-/** Draws a sprite with its middle at x and its last row above bottom. */
+/**
+ * Draws a sprite with its middle at x and its last row above bottom. A leaning one stands on its last
+ * row, and its first row is moved by lean, to the left if that is negative.
+ */
 export function drawSprite(
   fill: Fill,
   { rows, colours }: Sprite,
@@ -25,9 +28,13 @@ export function drawSprite(
   x: number,
   bottom: number,
   mirrored = false,
+  lean = 0,
 ): void {
   rows.forEach((row, index) => {
-    const left = x - Math.floor(row.length / 2);
+    // From 0 for the last row to nearly 1 for the first.
+    const height = 1 - (index + 1) / rows.length;
+    const shift = Math.sign(lean) * Math.round(Math.abs(lean) * height);
+    const left = x - Math.floor(row.length / 2) + shift;
     [...row].forEach((letter, column) => {
       const colour = colours[letter];
       if (colour) {

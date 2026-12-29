@@ -25,6 +25,7 @@ const at = (day: number, hour: number, elapsedMs = 0): TimeState => ({
   day,
   hour,
   elapsedMs,
+  playedMs: 0,
 });
 
 function gameWith(time: TimeState, player: Partial<PlayerState>): GameState {
@@ -220,7 +221,9 @@ describe("a night in a bed", () => {
   it("ends at 7 am of the next day at the same door", () => {
     const asleep = fallAsleep(gameAt("hostel", at(1, 20)));
     const awake = play(asleep, none, SLEEP);
-    expect(awake.time).toEqual(at(2, 7));
+    const { playedMs } = asleep.time;
+    expect(playedMs).toBeGreaterThan(0);
+    expect(awake.time).toEqual({ day: 2, hour: 7, elapsedMs: 0, playedMs });
     expect(awake.character).toEqual({
       ...asleep.character,
       activity: { kind: "standing" },
@@ -244,7 +247,7 @@ describe("a night in a bed", () => {
     const game = gameAt("hostel", at(1, hour, elapsedMs), { rest: 10 });
     const awake = play(fallAsleep(game), none, SLEEP);
     expect(awake.player.rest).toBeCloseTo(10 + 5 * hours);
-    expect(awake.time).toEqual(at(2, 7));
+    expect(awake.time).toMatchObject({ day: 2, hour: 7, elapsedMs: 0 });
   });
 
   it("brings more rest in a dearer room, but at most 100", () => {
@@ -270,8 +273,9 @@ describe("a night in a bed", () => {
     const inBed = seededRandom(2);
     const awake = play(fallAsleep(game, inBed), none, SLEEP, inBed);
     const outside = play(game, none, (11 * 4000) / STEP_MS, seededRandom(2));
-    expect(outside.time).toEqual(at(2, 7));
-    expect(awake.time).toEqual(outside.time);
+    const morning = { day: 2, hour: 7, elapsedMs: 0 };
+    expect(outside.time).toMatchObject(morning);
+    expect(awake.time).toMatchObject(morning);
     expect(awake.items).toEqual(outside.items);
     expect(awake.nextItemId).toBe(outside.nextItemId);
     const places = ({ items }: GameState) => items.map(({ x }) => x);

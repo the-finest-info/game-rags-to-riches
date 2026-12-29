@@ -10,7 +10,6 @@ import type { GameState } from "../rules/game";
 import { distance, LINE_LENGTH, VIEW_WIDTH, wrap } from "../rules/map";
 import { isOpen } from "../rules/places";
 import { isDaytime } from "../rules/time";
-import { hasHaircut } from "../rules/trades";
 import { drawCharacter } from "./character";
 import { textWidth } from "./font";
 import { fronts } from "./fronts";
@@ -247,13 +246,12 @@ export function createStreetView(
         }
       }
 
-      const isShaven = hasHaircut(state);
       if (activity.kind === "entering" || activity.kind === "boarding") {
         const done = activity.elapsedMs / activity.durationMs;
         const feet = FEET_Y - Math.round(done * (FEET_Y - GROUND_Y));
-        drawCharacter(fill, character, isShaven, palette, MIDDLE, feet);
+        drawCharacter(fill, state, config, palette, MIDDLE, feet);
       } else if (activity.kind !== "inside") {
-        drawCharacter(fill, character, isShaven, palette, MIDDLE, FEET_Y);
+        drawCharacter(fill, state, config, palette, MIDDLE, FEET_Y);
       }
     },
   };

@@ -12,8 +12,9 @@ import {
   step,
   STEP_MS,
 } from "./game";
+import { doorwayAt } from "./map";
 import { goToRoom } from "./rooms";
-import { runDown } from "./survival";
+import { isDrunk, runDown } from "./survival";
 import { isDaytime, MORNING } from "./time";
 import { trade } from "./trades";
 
@@ -223,6 +224,98 @@ describe("a night in a bed", () => {
   });
 });
 
+describe("isDrunk", () => {
+  it.each([
+    [0, false],
+    [9.9, false],
+    [10, false],
+    [10.001, true],
+    [100, true],
+  ])("with %d percent of alcohol above a level of 10 is %s", (alcohol, is) => {
+    expect(isDrunk({ ...gameAt(12).player, alcohol }, config)).toBe(is);
+  });
+});
+
+describe("a drunk character", () => {
+  /** Plays the same actions; nothing runs down here. */
+  function route(
+    alcohol: number,
+    x: number,
+    all: readonly Actions[],
+    coin = x + 30,
+  ) {
+    const random = seededRandom();
+    const start = gameAt(12, { alcohol }, undefined, 0, testConfig);
+    let state: GameState = {
+      ...start,
+      items: [{ id: 100, kind: "coin", x: coin }],
+      character: { ...start.character, x },
+    };
+    return all.map((actions) => {
+      state = step(state, actions, testConfig, random);
+      const { player, ...others } = state;
+      return { ...others, moneyCents: player.moneyCents };
+    });
+  }
+  const times = (steps: number, actions: Actions) =>
+    Array.from({ length: steps }, () => actions);
+  const right: Actions = { ...none, walk: "right" };
+  const left: Actions = { ...none, walk: "left" };
+  const press = (key: "pickUp" | "enter"): Actions => ({
+    ...none,
+    presses: new Set([key]),
+  });
+
+  it("walks, stops, picks up and enters like a sober one", () => {
+    // Until the coin is just within reach, and on to the door of the store that is open all night.
+    const way = [
+      ...times(40, right),
+      ...times(10, none),
+      press("pickUp"),
+      ...times(70, none),
+      ...times(60, right),
+      ...times(20, left),
+      press("enter"),
+      ...times(100, none),
+    ];
+    const drunk = route(80, 874, way);
+    expect(drunk).toEqual(route(0, 874, way));
+    const last = drunk.at(-1);
+    expect(last?.items).toEqual([]);
+    expect(last?.character.activity.kind).toBe("inside");
+  });
+});
+
+describe("the places where a drunk character acts", () => {
+  const act = (alcohol: number, x: number, key: "pickUp" | "enter") => {
+    const start = gameAt(12, { alcohol }, undefined, 0, testConfig);
+    const state: GameState = {
+      ...start,
+      items: [{ id: 100, kind: "coin", x: 700 }],
+      character: { ...start.character, x },
+    };
+    const actions = { ...none, presses: new Set([key]) };
+    return step(state, actions, testConfig, seededRandom()).character.activity
+      .kind;
+  };
+
+  it("end where they end for a sober one", () => {
+    const { reachPixels } = testConfig.pickUp;
+    const store = 914;
+    expect(doorwayAt(store)?.place).toBe("allNightStore");
+    let edge = store;
+    while (doorwayAt(edge - 1)) {
+      edge--;
+    }
+    for (const alcohol of [0, 80]) {
+      expect(act(alcohol, 700 - reachPixels, "pickUp")).toBe("pickingUp");
+      expect(act(alcohol, 699 - reachPixels, "pickUp")).toBe("standing");
+      expect(act(alcohol, edge, "enter")).toBe("entering");
+      expect(act(alcohol, edge - 1, "enter")).toBe("standing");
+    }
+  });
+});
+
 describe("the delivered configuration", () => {
   const delivered = checkConfig(
     JSON.parse(readFileSync("public/config.json", "utf8")),
@@ -272,6 +365,13 @@ describe("the delivered configuration", () => {
       expect(wait({ alcohol }, 5).alcohol).toBe(0);
     },
   );
+
+  it("makes drunk with any alcohol", () => {
+    const { player } = startGame(delivered, seededRandom());
+    expect(delivered.drunk.aboveAlcohol).toBe(0);
+    expect(isDrunk({ ...player, alcohol: 0.001 }, delivered)).toBe(true);
+    expect(isDrunk({ ...player, alcohol: 0 }, delivered)).toBe(false);
+  });
 
   it("lets the remainder of a night last for an hour", () => {
     const food = delivered.sleep.foodLeft;

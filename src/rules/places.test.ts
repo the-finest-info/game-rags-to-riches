@@ -14,7 +14,7 @@ function open(
   hour: number,
 ): boolean {
   const snackBar = { ...testConfig.snackBar, opensAt, closesAt, openDays };
-  const time = { day, hour, elapsedMs: 0 };
+  const time = { day, hour, elapsedMs: 0, playedMs: 0 };
   return isOpen("snackBar", time, { ...testConfig, snackBar });
 }
 

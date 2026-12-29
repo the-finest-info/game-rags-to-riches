@@ -30,6 +30,8 @@ Built with agent-skills v0.11.0.
   (<<US-3.3>>, <<FR-5.1>>, <<FR-5.11>>, <<FR-5.12>>).
 * Food, rest and alcohol run down with the time of the game, by day and at night, and food and alcohol also during sleep. How long full
   values last is set in `config.json` (<<US-4.1>>, <<FR-6.1>>, <<FR-6.2>>).
+* See whether the character is drunk: it sways and staggers until the alcohol has worn off. The level is set in `config.json`
+  (<<US-4.2>>, <<FR-6.3>>).
 
 === Documentation
 

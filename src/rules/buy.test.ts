@@ -120,7 +120,10 @@ describe("buying a ticket", () => {
       state = play(play(state, enter), none, BUY);
     }
     expect(state.player).toMatchObject({ moneyCents: 0, tickets: before + 10 });
-    const early = { ...state, time: { day: 1, hour: 6, elapsedMs: 3990 } };
+    const early = {
+      ...state,
+      time: { day: 1, hour: 6, elapsedMs: 3990, playedMs: 0 },
+    };
     const morning = play(early, none);
     expect(morning.time.day).toBe(2);
     expect(morning.player.tickets).toBe(before + 10);
@@ -129,7 +132,7 @@ describe("buying a ticket", () => {
   it.each([12, 22])("lasts as long at %d o'clock, and time passes", (hour) => {
     const start = {
       ...gameAt(AT, PRICE),
-      time: { day: 1, hour, elapsedMs: 0 },
+      time: { day: 1, hour, elapsedMs: 0, playedMs: 0 },
     };
     const last = play(play(start, enter), none, BUY - 1);
     expect(kind(last)).toBe("buying");
