@@ -1,0 +1,64 @@
+[[TS-5.3]]
+=== TS-5.3 Sleeping and rooms
+
+Implements <<FR-5.11>>, <<FR-5.12>> and <<NFR-2>>. Functions <<LF-1>>, <<LF-2>>, <<LF-5>>, <<LF-6>>, <<LF-10>> and <<LF-11>>,
+blocks Rules (`src/rules/rooms.ts` and `src/rules/time.ts`, called by `src/rules/character.ts`) and Configuration, concept Time of the
+Game and Time Steps. Extends <<TS-2.1>> and <<TS-2.3>>.
+
+[source,typescript]
+----
+type Sleeping = {                      // one more activity of the character
+  readonly kind: 'sleeping'; readonly elapsedMs: number; readonly durationMs: number;
+  readonly restPerHour: number };
+
+/** Pays if needed and begins to sleep or, if not possible, to be inside. */
+function goToRoom(place: 'hostel' | RoomKind, buildingId: BuildingId, state: GameState, config: Config): GameState;
+
+function nightsLeft(room: RoomKind, state: GameState): number; // 0 without a room there
+function hoursUntilMorning(time: TimeState, config: Config): number; // with fractions
+function skipToMorning(state: GameState, config: Config, random: Random): GameState;
+----
+
+`goToRoom` runs in the step in which _entering_ ends. What it does depends on the time at that moment; night is the opposite of
+`isDaytime`:
+
+[cols="2,3,3"]
+|===
+|Place |Condition |Effect
+
+.2+|`hostel`
+|night, money of at least `priceCents` |pays; sleeping begins
+|otherwise |nothing; _inside_ begins
+
+.3+|a room
+|`nightsLeft` is 0, money of at least `priceCents` |pays; `roomUntilDay` becomes the current day plus 7; then as in the
+next row
+|`nightsLeft` is more than 0 |at night sleeping begins, otherwise _inside_
+|otherwise |nothing; _inside_ begins
+|===
+
+* `nightsLeft` is `roomUntilDay` minus the current day, at least 0. Since the day changes at 7 am, the night of the day
+  of the rent counts as the first one, and nothing has to change when a room ends.
+* Sleeping lasts `sleep.durationSeconds`; nothing the player does counts meanwhile. The time of the game stands still in this
+  activity: `step` leaves out the advance of the time, so that 7 am cannot come by itself while the character sleeps.
+* In the step in which sleeping ends, `restPerHour` times `hoursUntilMorning` is added to the rest, up to 100. Then
+  `skipToMorning` calls `passHour` (<<TS-2.1>>) until it is 7 am and sets the time spent in the hour to 0. After that a held direction already moves the character
+  from the middle of the same doorway.
+* `hoursUntilMorning` is the part left of the current hour plus the whole hours after it.
+
+[cols="3,2,3"]
+|===
+|Key |Type |Meaning
+
+|`sleep.durationSeconds` |number > 0 |how long the street is not visible
+|`priceCents` of `hostel` and each room |integer 1 to 99,999 |price of a night or a week
+|`restPerHour` of `hostel` and each room |number > 0, at most 100 |gain in percent for each hour slept
+|===
+
+Checked by unit tests: each row of the table with exactly enough money and one cent less; going in at 6 am and
+being in at 7 am; sleeping from 8 pm, across midnight and in a part of an hour; the rest up to 100; day, items and
+clock after waking up as after a night on the street; the clock during sleep; actions during sleep have no effect; the seven nights from a rent in the
+daytime, in the evening and after midnight, and the rent after them; rooms in several houses; a held direction while
+waking up. A test of the delivered configuration checks the prices and that a full night at the hostel brings 100, the
+cheapest room as much an hour as the hostel and dearer rooms more. A blackbox test with short hours sleeps and
+reads day, clock, money and rest.

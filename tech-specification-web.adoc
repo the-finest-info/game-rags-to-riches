@@ -11,3 +11,5 @@ include::specification/tech-specification/01-foundation/index.adoc[]
 include::specification/tech-specification/02-street/index.adoc[]
 
 include::specification/tech-specification/04-subway/index.adoc[]
+
+include::specification/tech-specification/05-shops/index.adoc[]

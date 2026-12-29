@@ -23,7 +23,7 @@ interface Building {
   readonly id: BuildingId;            // a fixed set of names, so that no drawing can be missing
   readonly x: number;                 // from the start of the city
   readonly width: number;
-  readonly doorway?: { readonly x: number; readonly width: number }; // from the start of the building
+  readonly doorway?: Doorway;         // TS-5.1; x from the start of the building
 }
 ----
 
@@ -39,8 +39,8 @@ interface Building {
 * The open land has a sign near either end. Each names the cities to its left and right and points to them.
 * `START_X`, where the character starts, lies in South City.
 
-This chapter needs one building with a doorway in South City. The other fronts have no doorway until
-the chapters of their cities add it.
+The buildings with a doorway are the places of <<TS-5.1>>. The other fronts have no doorway until the chapters
+that need them add it.
 
 Checked by unit tests of the functions, also across the end of the line, and of the map itself: order of
 the cities, lengths within the bounds of <<FR-2.5>>, no overlapping buildings, doorways inside their

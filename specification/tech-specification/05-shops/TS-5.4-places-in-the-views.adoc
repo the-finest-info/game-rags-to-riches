@@ -1,0 +1,40 @@
+[[TS-5.4]]
+=== TS-5.4 Places in the views
+
+Implements <<FR-5.1>>, <<FR-5.2>>, <<FR-5.7>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>, <<FR-2.4>> and <<NFR-3>>. Functions
+<<LF-8>> and <<LF-9>>, blocks Street view (`src/street-view/place.ts`, `src/street-view/junkyard.ts`) and Status
+view, decisions <<ADR-1>> and <<ADR-2>>. Extends <<TS-2.5>> and <<TS-2.6>>.
+
+A place has a front with a name of its own, like other shops, and boards with these lines. Numbers come from the
+configuration; `priceText` writes them as at the ticket window (<<TS-4.3>>).
+
+[cols="2,4"]
+|===
+|Line |Text
+
+|Hours |days and hours, e.g. MON-FRI 9AM-5PM; MON for a single day; every day without the days; 12AM and 12PM for midnight
+and noon; 24 HOURS if the place never closes, with the days if it is not open every day
+|Offer |one line for each trade: what the player gets or gives and its price, e.g. SNACK $1 and
+BOTTLES $0.20, 5 BONES $1 at the butcher, BONE FOR 5 BOTTLES at the junkyard; FREE at the soup kitchen; NIGHT or WEEK with
+the price where the player sleeps
+|===
+
+* While the player has a room in a house, YOUR ROOM and the nights left, e.g. 5 NIGHTS or 1 NIGHT, take the place of its offer.
+* An open place has the open, lit doorway of <<TS-2.5>>, a closed one the closed door. `isOpen` (<<TS-5.1>>) decides
+  in every picture. The other buildings keep their closed doors and have no such boards.
+* The junkyard is a fence of boards with a gate instead of a front; it has the same boards,
+  and the gate is open or closed like a door. While the character is _entering_ or _inside_ it, the dog looks
+  over the fence as a silhouette in one colour; two pictures alternate while it barks. Inside, after a trade
+  (`traded`, <<TS-5.2>>), it is quiet and has the bone in its mouth.
+* The character has two heads: bearded with long hair, and shaven with short hair. `hasHaircut` selects one in every
+  picture, also from behind.
+* While the character sleeps, the picture is filled with the one dark colour of the ride (<<TS-4.3>>).
+* The font gets the letters and signs that the texts need.
+* The status view shows the bones as label and number, and the day of the week after the number of the day, e.g. "Day 1, Monday";
+  `weekday` (<<TS-2.1>>) returns it.
+
+Checked by component tests on the recording canvas, in both palettes: the lines of each place, also with the
+largest prices and numbers inside the front; open and closed at the same place; the room and its last night; the
+dog before, during and after a visit with and without a bone; both heads in every picture of the character;
+nothing but the one colour while sleeping. Texts, dog and heads have a contrast of at least 3:1 to what is behind them. The
+status view shows bones and every day of the week.

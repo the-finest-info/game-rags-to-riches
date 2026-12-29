@@ -17,7 +17,8 @@ interface CharacterState {
     | { readonly kind: 'entering'; readonly elapsedMs: number; readonly durationMs: number;
         readonly buildingId: BuildingId }
     | { readonly kind: 'inside'; readonly elapsedMs: number; readonly durationMs: number;
-        readonly buildingId: BuildingId }
+        readonly buildingId: BuildingId; readonly traded: boolean } // TS-5.2
+    | Sleeping                         // TS-5.3
     | SubwayActivity;                 // TS-4.2
 }
 ----
@@ -27,7 +28,7 @@ interface CharacterState {
 |Activity |What counts |Leads to
 
 |standing, walking
-|in this order: _pick up_ at an item (<<TS-2.4>>), _enter_ at a doorway or
+|in this order: _pick up_ at an item (<<TS-2.4>>), _enter_ at the doorway of an open place (<<TS-5.2>>) or
 a station (<<TS-4.2>>), the held direction
 |picking up, entering, buying, boarding, walking or standing
 
@@ -36,8 +37,8 @@ a station (<<TS-4.2>>), the held direction
 |standing or walking
 
 |entering
-|nothing, until `doorway.enterDurationSeconds` has passed
-|inside
+|nothing, until `doorway.enterDurationSeconds` has passed; then the trade of the place
+|inside, or sleeping (<<TS-5.3>>)
 
 |inside
 |nothing, until `doorway.insideDurationSeconds` has passed

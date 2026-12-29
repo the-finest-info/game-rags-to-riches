@@ -1,0 +1,68 @@
+[[TS-5.1]]
+=== TS-5.1 Places and opening hours
+
+Implements <<FR-5.1>>, <<FR-5.2>> and <<NFR-2>>. Functions <<LF-3>>, <<LF-5>> and <<LF-10>>, blocks Rules
+(`src/rules/places.ts`, the content in `src/rules/cities.ts`) and Configuration. Extends <<TS-1.1>> and <<TS-2.2>>.
+
+[source,typescript]
+----
+type RoomKind = 'westRooms' | 'westFlat' | 'eastRooms' | 'northLoft';
+type PlaceKind =
+  | 'allNightStore' | 'foodShop' | 'wineShop' | 'liquorStore' | 'bar'
+  | 'snackBar' | 'allNightSnackBar' | 'restaurant' | 'soupKitchen'
+  | 'barber' | 'pawnShop' | 'butcher' | 'junkyard' | 'hostel' | RoomKind;
+
+interface Doorway {                    // of a building, TS-2.2
+  readonly x: number;
+  readonly width: number;
+  readonly place: PlaceKind;
+}
+
+function isOpen(place: PlaceKind, time: TimeState, config: Config): boolean;
+----
+
+Every building with a doorway is a place of one kind, and every place has a doorway. They take over
+fronts that stand on the street already:
+
+[cols="1,5"]
+|===
+|City |Places, from left to right
+
+|South |`junkyard`, `foodShop`, `hostel`, `allNightStore`, `restaurant`, `pawnShop`, `soupKitchen`, `hostel`,
+`wineShop`, `butcher`
+|West |`snackBar`, `barber`, `liquorStore`, `restaurant`, `westRooms`, `pawnShop`, `westFlat`, `bar`
+|East |`hostel`, `allNightSnackBar`, `restaurant`, `eastRooms`
+|North |`restaurant`, `northLoft`
+|===
+
+* The junkyard is at the left end of South City and the butcher at the right one, so that bones cost a long walk.
+  The food shop next to the junkyard buys the bottles by day, the store open all night is further away.
+* A place is at least 200 pixels wide, so that its signs fit (<<TS-5.4>>). Neighbours without a doorway give way;
+  the length of a city stays the same.
+* Each kind has a group of its own name in the configuration. All groups have these keys; the others are in
+  <<TS-5.2>> and <<TS-5.3>>:
++
+[cols="1,2,4"]
+|===
+|Key |Type |Meaning
+
+|`opensAt` |integer 0 to 23 |hour at which the place opens
+|`closesAt` |integer 0 to 23 |hour at which it closes; the same hour as `opensAt` means that it never closes on an
+open day
+|`openDays` |integer 1 to 7 |number of open days a week, from Monday on
+|===
++
+Places of the same kind share the group.
+* If `opensAt` and `closesAt` are the same, `isOpen` holds on the whole of the first `openDays` of the week, each from 7 am
+  to 7 am (<<TS-2.1>>). Otherwise it counts the hours from the last `opensAt` to the current hour. The place is
+  open if they are fewer than those from `opensAt` to `closesAt` and if the day on which it opened is one of the
+  first `openDays`. That day is the day before if fewer hours have passed since 7 am than since `opensAt`,
+  otherwise the current day. The day before day 1 is a Sunday.
+* `doorwayAt` (<<TS-2.2>>) returns the kind of the place as well.
+
+Checked by unit tests of `isOpen`: the hours of opening and closing and the one before each; hours past
+midnight and past 7 am; opening at 7 am; never closing with five
+open days on Monday at 7 am, in the night to Saturday and on Saturday at 7 am; Friday to Saturday and Sunday to
+Monday, also for hours past midnight; day 1 at 7 am with hours that began the day before; and of the map: the kinds
+in each city as in <<FR-5.1>>, width and doorway of each place, no overlap, unchanged lengths. A test of the delivered configuration compares
+the hours with <<FR-5.2>>.

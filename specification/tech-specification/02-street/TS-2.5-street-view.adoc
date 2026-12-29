@@ -16,8 +16,8 @@ the street shows, e.g. a price. Stations, the character at them and the ride are
 * Order of drawing: sky, open land and fronts, doorways and signs, pavement, items, character.
 * All colours come from a palette with one set for daytime and one for night; `isDaytime` (<<TS-2.1>>)
   selects it.
-* Coin, banknote and bottle differ in shape, not only in colour. A doorway that can be entered is open
-  and lit; other doors are closed.
+* Coin, banknote and bottle differ in shape, not only in colour. The doorway of an open place is open
+  and lit; other doors are closed (<<TS-5.4>>).
 * The character has pictures for standing, walking, bending down and up again (from `elapsedMs` and
   `durationMs`) and going
   in, seen from behind. Inside, it is not drawn.
