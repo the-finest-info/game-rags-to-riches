@@ -12,7 +12,7 @@ import {
   step,
   STEP_MS,
 } from "./game";
-import { doorwayAt, stationPlaceAt } from "./map";
+import { arrivalAt, cityAt, doorwayAt, stationPlaceAt } from "./map";
 import { isOver } from "./survival";
 
 type Activity = CharacterState["activity"];
@@ -231,7 +231,7 @@ describe("after the end", () => {
   const start = gameWith(
     { food: 0, roomUntilDay: { westRooms: 9 }, moneyCents: 7 },
     { kind: "walking" },
-    { x: 4000, hour: 15 },
+    { x: arrivalAt("West City"), hour: 15 },
   );
   const over: GameState = { ...start, time: { ...start.time, day: 5 } };
 
@@ -242,6 +242,7 @@ describe("after the end", () => {
   });
 
   it("a new game is like the first one", () => {
+    expect(cityAt(over.character.x)?.name).toBe("West City");
     const again = step(over, newGame, config, seededRandom(7));
     expect(again).toEqual(startGame(config, seededRandom(7)));
     expect(isOver(again)).toBe(false);
@@ -251,6 +252,9 @@ describe("after the end", () => {
   it("a new game does not begin before", () => {
     const going = gameWith({}, { kind: "standing" });
     expect(play(going, newGame)).toEqual(play(going, none));
+    const last = gameWith({ food: LAST });
+    expect(play(last, newGame)).toEqual(play(last, none));
+    expect(isOver(play(last, newGame))).toBe(true);
   });
 });
 

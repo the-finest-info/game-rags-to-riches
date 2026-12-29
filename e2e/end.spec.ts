@@ -11,8 +11,8 @@ test("the game ends without food, and N starts a new one", async ({ page }) => {
   await page.goto("/");
   const message = page.getByRole("status");
   await expect(message).toBeEmpty();
-  // Longer than the food lasts, at the start of the game.
-  await expect(message).toContainText("Game over");
+  // The food lasts 2.5 seconds, longer on a slow computer.
+  await expect(message).toContainText("Game over", { timeout: 15_000 });
   await expect(message).toContainText("no food");
   await expect(message).toContainText("Day 1, Monday, 9:00 am");
   await expect(message).toContainText("N");
