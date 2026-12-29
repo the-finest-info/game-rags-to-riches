@@ -15,6 +15,8 @@ Built with agent-skills v0.11.0.
 * Walk through South, West, East and North City and back to South City; signs between the cities show the way
   (<<US-1.5>>, <<FR-2.5>>).
 * The game pauses while its browser tab is hidden (<<US-1.6>>, <<FR-2.6>>).
+* Buy tickets at the window of the subway station that every city has now; the price is set in `config.json`
+  (<<US-2.1>>, <<FR-4.1>>, <<FR-4.2>>).
 
 === Documentation
 

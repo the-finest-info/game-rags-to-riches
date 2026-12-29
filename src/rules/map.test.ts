@@ -9,11 +9,24 @@ import {
   doorwayAt,
   LINE_LENGTH,
   START_X,
+  stationPlaceAt,
   VIEW_WIDTH,
   wrap,
 } from "./map";
 
 const [south] = cities;
+
+/** Each station with its city and its position on the line. */
+const stations = cities.map(({ name, station }, index) => ({
+  ...station,
+  name,
+  start: cities
+    .slice(0, index)
+    .reduce(
+      (sum, { length, openLand }) => sum + length + openLand.length,
+      station.x,
+    ),
+}));
 
 describe("wrap", () => {
   it.each([
@@ -105,6 +118,49 @@ describe("doorwayAt", () => {
   });
 });
 
+describe("stationPlaceAt", () => {
+  it.each(stations)("finds window and open doors in $name", (city) => {
+    const { name, start, window, doors } = city;
+    const edges = (left: number, width: number) => [
+      stationPlaceAt(left - 0.1),
+      stationPlaceAt(left),
+      stationPlaceAt(left + width - 0.1),
+      stationPlaceAt(left + width),
+    ];
+    const none = undefined;
+    const booth = { kind: "window" };
+    expect(edges(start + window.x, window.width)).toEqual([
+      none,
+      booth,
+      booth,
+      none,
+    ]);
+    for (const { to, x, width } of doors) {
+      const middle = start + x + width / 2;
+      const door = to === name ? none : { kind: "door", to, middle };
+      expect(edges(start + x, width), to).toEqual([none, door, door, none]);
+    }
+  });
+
+  it.each(stations)("finds nothing beside the station in $name", (city) => {
+    expect(stationPlaceAt(city.start - 1)).toBeUndefined();
+    expect(stationPlaceAt(city.start + city.width)).toBeUndefined();
+  });
+
+  it("finds nothing on open land", () => {
+    expect(stationPlaceAt(south.length + 10)).toBeUndefined();
+  });
+
+  it("finds a place again beyond the ends of the line", () => {
+    const [{ start, doors }] = stations;
+    const x = start + doors[0].x;
+    const door = stationPlaceAt(x);
+    expect(door).toMatchObject({ kind: "door", to: "North City" });
+    expect(stationPlaceAt(x + LINE_LENGTH)).toEqual(door);
+    expect(stationPlaceAt(x - LINE_LENGTH)).toEqual(door);
+  });
+});
+
 describe("the map", () => {
   it("joins the four cities in their order", () => {
     expect(cities.map(({ name }) => name)).toEqual([
@@ -184,6 +240,40 @@ describe("the map", () => {
         end = building.x + building.width;
       }
       expect(end).toBeLessThanOrEqual(city.length);
+    }
+  });
+
+  it("places the station between two buildings", () => {
+    for (const { buildings, station } of cities) {
+      const end = station.x + station.width;
+      const left = buildings.filter(({ x }) => x < station.x);
+      const right = buildings.filter(({ x }) => x >= station.x);
+      expect(left.length).toBeGreaterThan(0);
+      expect(right.length).toBeGreaterThan(0);
+      for (const { x, width } of left) {
+        expect(x + width).toBeLessThanOrEqual(station.x);
+      }
+      for (const { x } of right) {
+        expect(x).toBeGreaterThanOrEqual(end);
+      }
+    }
+  });
+
+  it("gives every station four doors and a window from left to right", () => {
+    for (const { doors, window, width } of stations) {
+      expect(doors.map(({ to }) => to)).toEqual([
+        "North City",
+        "East City",
+        "South City",
+        "West City",
+      ]);
+      let end = 0;
+      for (const part of [...doors, window]) {
+        expect(part.x).toBeGreaterThan(end);
+        expect(part.width).toBeGreaterThan(0);
+        end = part.x + part.width;
+      }
+      expect(end).toBeLessThanOrEqual(width);
     }
   });
 });

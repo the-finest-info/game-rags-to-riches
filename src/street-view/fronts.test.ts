@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { cities } from "../rules/cities";
 import { textWidth } from "./font";
 import { fronts } from "./fronts";
-import { GROUND_Y } from "./street-view";
+import { GROUND_Y } from "./parts";
 
 const buildings = cities.flatMap(({ buildings }) => buildings);
 

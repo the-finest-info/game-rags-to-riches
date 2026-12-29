@@ -158,7 +158,7 @@ function characterPicture({ x, activity }: CharacterState): readonly string[] {
     const done = activity.elapsedMs / activity.durationMs;
     return done >= 0.25 && done < 0.75 ? BENT : HALF_BENT;
   }
-  if (activity.kind === "entering") {
+  if (activity.kind === "entering" || activity.kind === "buying") {
     return [...BACK, ...BACK_LEGS];
   }
   const apart = activity.kind === "walking" && Math.floor(x / STRIDE) % 2 === 0;

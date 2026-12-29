@@ -1,3 +1,4 @@
+import type { Config } from "../config/config";
 import {
   type Building,
   cities,
@@ -9,16 +10,15 @@ import type { GameState } from "../rules/game";
 import { distance, LINE_LENGTH, VIEW_WIDTH, wrap } from "../rules/map";
 import { isDaytime } from "../rules/time";
 import { drawCharacter } from "./character";
-import { drawText, textWidth } from "./font";
+import { textWidth } from "./font";
 import { fronts } from "./fronts";
 import { itemSprites } from "./items";
 import { daytime, night } from "./palette";
+import { drawClosedDoor, GROUND_Y, write } from "./parts";
 import { drawSprite, type Fill } from "./sprite";
+import { drawStation } from "./station";
 
 export const VIEW_HEIGHT = 152;
-/** The first row of the pavement; fronts and open land end above it. */
-export const GROUND_Y = 124;
-
 const KERB_Y = 145;
 const FEET_Y = 144;
 const MIDDLE = VIEW_WIDTH / 2;
@@ -29,7 +29,10 @@ export interface StreetView {
   draw(state: GameState): void;
 }
 
-export function createStreetView(canvas: HTMLCanvasElement): StreetView {
+export function createStreetView(
+  canvas: HTMLCanvasElement,
+  config: Config,
+): StreetView {
   canvas.width = VIEW_WIDTH;
   canvas.height = VIEW_HEIGHT;
   const context = canvas.getContext("2d");
@@ -60,11 +63,6 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
     }
   };
 
-  const write = (text: string, x: number, y: number) => {
-    context.fillStyle = palette.signText;
-    drawText((...area) => context.fillRect(...area), text, x, y, 2);
-  };
-
   /** Two posts with a board that names the cities on both sides. */
   const drawSign = (middle: number, { left, right }: Sign) => {
     const toLeft = `← ${left.toUpperCase()}`;
@@ -75,8 +73,14 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
     fill(palette.fence, x + 14, y + 34, 4, 38);
     fill(palette.fence, x + width - 18, y + 34, 4, 38);
     fill(palette.sign, x, y, width, 34);
-    write(toLeft, x + 6, y + 5);
-    write(toRight, x + width - 6 - textWidth(toRight, 2), y + 19);
+    write(fill, palette, toLeft, x + 6, y + 5);
+    write(
+      fill,
+      palette,
+      toRight,
+      x + width - 6 - textWidth(toRight, 2),
+      y + 19,
+    );
   };
 
   const drawOpenLand = (left: number, { length, signs }: OpenLand) => {
@@ -100,12 +104,6 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
   const drawWindow = (x: number, y: number, width: number, height: number) => {
     fill(palette.frame, x, y, width, height);
     fill(palette.glass, x + 2, y + 2, width - 4, height - 4);
-  };
-
-  const drawDoor = (x: number) => {
-    fill(palette.frame, x, GROUND_Y - 44, 24, 44);
-    fill(palette.door, x + 2, GROUND_Y - 42, 20, 42);
-    fill(palette.frame, x + 17, GROUND_Y - 22, 2, 2);
   };
 
   /** The door leaf is open to the inside, light falls out. */
@@ -147,13 +145,13 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
       drawSmallWindows(left + 14, right - 10, top + 6, GROUND_Y - 64);
       const signWidth = textWidth(front.sign, 2) + 12;
       fill(palette.sign, left + 12, GROUND_Y - 62, signWidth, 15);
-      write(front.sign, left + 18, GROUND_Y - 59);
+      write(fill, palette, front.sign, left + 18, GROUND_Y - 59);
       drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
     }
     if (doorway) {
       drawDoorway(door, doorway.width);
     } else {
-      drawDoor(door);
+      drawClosedDoor(fill, palette, door);
     }
   };
 
@@ -168,6 +166,11 @@ export function createStreetView(canvas: HTMLCanvasElement): StreetView {
       if (left + x < VIEW_WIDTH && left + x + width > 0) {
         drawFront(left + x, building);
       }
+    }
+    const { x, width } = city.station;
+    if (left + x < VIEW_WIDTH && left + x + width > 0) {
+      const { ticketPriceCents } = config.subway;
+      drawStation(fill, palette, left + x, city, ticketPriceCents);
     }
   };
 

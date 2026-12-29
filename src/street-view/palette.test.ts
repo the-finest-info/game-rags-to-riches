@@ -71,6 +71,16 @@ describe("both palettes", () => {
   });
 });
 
+describe("the station", () => {
+  it.each([
+    ["daytime", daytime],
+    ["night", night],
+  ])("stands out: %s", (_, palette) => {
+    expect(contrast(palette.stairs, palette.stairwell)).toBeGreaterThan(3);
+    expect(contrast(palette.doorLight, palette.station)).toBeGreaterThan(3);
+  });
+});
+
 describe("the night palette", () => {
   it("is darker than the daytime palette in every colour", () => {
     const bright = colours(daytime);
