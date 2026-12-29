@@ -7,6 +7,7 @@ import {
 } from "./character";
 import type { RoomKind } from "./cities";
 import { type Item, placeItems } from "./items";
+import { isOver } from "./survival";
 import { startTime, stepTime, type TimeState } from "./time";
 
 /** Length of a step; a whole number, so that adding up steps brings no rounding errors. */
@@ -44,7 +45,7 @@ export interface GameState {
   readonly player: PlayerState;
 }
 
-export type Press = "pickUp" | "enter";
+export type Press = "pickUp" | "enter" | "newGame";
 
 /** What the player wants during one step. */
 export interface Actions {
@@ -80,8 +81,13 @@ export function step(
   config: Config,
   random: Random,
 ): GameState {
+  if (isOver(state)) {
+    return actions.presses.has("newGame") ? startGame(config, random) : state;
+  }
   // While the character sleeps, the clock stands still; waking up brings the morning.
   const isSleeping = state.character.activity.kind === "sleeping";
   const later = isSleeping ? state : stepTime(state, config, random, STEP_MS);
-  return stepCharacter(later, actions, config, random, STEP_MS);
+  const next = stepCharacter(later, actions, config, random, STEP_MS);
+  // In the last moment only what saves the character still counts, a trade or sleep.
+  return isOver(later) && isOver(next) ? later : next;
 }

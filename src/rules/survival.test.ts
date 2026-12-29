@@ -15,7 +15,7 @@ import {
 import { doorwayAt } from "./map";
 import { goToRoom } from "./rooms";
 import { isDrunk, runDown } from "./survival";
-import { isDaytime, MORNING } from "./time";
+import { isDaytime, MORNING, stepTime } from "./time";
 import { trade } from "./trades";
 
 /** Two percent of food, one of rest and five of alcohol an hour. */
@@ -330,9 +330,14 @@ describe("the delivered configuration", () => {
       const isDay = isDaytime((MORNING + hour) % 24);
       ms += (isDay ? daytimeHourSeconds : nightHourSeconds) * 1000 * share;
     }
-    const state = startGame(delivered, seededRandom());
-    const begin = { ...state, player: { ...state.player, ...player } };
-    return play(begin, Math.round(ms), delivered).player;
+    const random = seededRandom();
+    const start = startGame(delivered, random);
+    let state = { ...start, player: { ...start.player, ...player } };
+    // Only the time, so that the end of the game does not stop it.
+    for (let passed = 0; passed < Math.round(ms); passed += STEP_MS) {
+      state = stepTime(state, delivered, random, STEP_MS);
+    }
+    return state.player;
   }
 
   it("lets the food of the start last until the soup kitchen opens", () => {

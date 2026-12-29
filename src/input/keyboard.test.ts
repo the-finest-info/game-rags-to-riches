@@ -120,6 +120,14 @@ describe("createKeyboard", () => {
     expect([...keyboard.read().presses]).toEqual(["pickUp"]);
   });
 
+  it.each(["n", "N"])("starts a new game once with %s", (key) => {
+    send("keydown", key);
+    send("keydown", key, { repeat: true });
+    expect([...keyboard.read().presses]).toEqual(["newGame"]);
+    send("keydown", key, { repeat: true });
+    expect([...keyboard.read().presses]).toEqual([]);
+  });
+
   it("keeps walking when Space is pressed", () => {
     send("keydown", "ArrowRight");
     send("keydown", " ");

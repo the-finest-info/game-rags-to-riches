@@ -1,44 +1,32 @@
 import type { GameState } from "../rules/game";
 import { cityAt } from "../rules/map";
-import { weekday } from "../rules/time";
+import { clockText, dayText } from "./time-text";
 
-interface KeyHelp {
+export interface KeyHelp {
   readonly label: string;
   readonly help: string;
+  /** Has an effect only when the game is over. */
+  readonly isForEnd?: boolean;
 }
 
 export interface StatusView {
   update(state: GameState): void;
 }
 
-const WEEKDAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-] as const;
-
 const dollars = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 });
 
-/** Keys that do the same are shown together, e.g. "← → walk". */
+/** The keys of the game that goes on; those that do the same are together, e.g. "← → walk". */
 function keyHelp(keys: readonly KeyHelp[]): string {
   const labels = new Map<string, string[]>();
-  for (const { label, help } of keys) {
+  for (const { label, help } of keys.filter(({ isForEnd }) => !isForEnd)) {
     labels.set(help, [...(labels.get(help) ?? []), label]);
   }
   return [...labels]
     .map(([help, all]) => `${all.join(" ")} ${help}`)
     .join(", ");
-}
-
-function clock(hour: number): string {
-  return `${hour % 12 || 12}:00 ${hour < 12 ? "am" : "pm"}`;
 }
 
 export function createStatusView(
@@ -100,8 +88,8 @@ export function createStatusView(
     update({ time, character, player }) {
       const isRiding = character.activity.kind === "riding";
       setCity((!isRiding && cityAt(character.x)?.name) || "");
-      setDay(`Day ${time.day}, ${WEEKDAYS[weekday(time.day)]}`);
-      setClock(clock(time.hour));
+      setDay(dayText(time));
+      setClock(clockText(time));
       setMoney(dollars.format(player.moneyCents / 100));
       setBottles(String(player.bottles));
       setBones(String(player.bones));

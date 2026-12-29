@@ -1,11 +1,13 @@
 import type { Actions, Press } from "../rules/game";
 
 interface Key {
-  /** Name of the key in the browser. */
+  /** Name of the key in the browser, a letter as a small one. */
   readonly name: string;
   /** What the player sees: the key and what it does. */
   readonly label: string;
   readonly help: string;
+  /** Has an effect only when the game is over. */
+  readonly isForEnd?: boolean;
   /** A direction counts as long as the key is held, a press once. */
   readonly action:
     { readonly walk: NonNullable<Actions["walk"]> } | { readonly press: Press };
@@ -22,6 +24,13 @@ export const KEYS: readonly Key[] = [
     action: { press: "enter" },
   },
   { name: " ", label: "Space", help: "pick up", action: { press: "pickUp" } },
+  {
+    name: "n",
+    label: "N",
+    help: "new game",
+    isForEnd: true,
+    action: { press: "newGame" },
+  },
 ];
 
 export interface Keyboard {
@@ -47,7 +56,9 @@ export function createKeyboard(target: Window): Keyboard {
   };
 
   target.addEventListener("keydown", (event) => {
-    const key = KEYS.find(({ name }) => name === event.key);
+    const pressed =
+      event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const key = KEYS.find(({ name }) => name === pressed);
     if (!key || event.ctrlKey || event.altKey || event.metaKey) {
       return;
     }
