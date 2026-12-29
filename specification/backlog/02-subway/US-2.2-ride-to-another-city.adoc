@@ -22,13 +22,15 @@ As a player, I want to ride the subway, so that I reach another city without the
 . Status view: no name of a city during the ride.
 
 .Test criteria
-* Unit test: `arrivalAt` in every city; all twelve rides; no ticket and the closed door; the ticket is taken
+* Unit test: `checkConfig` for the key; `arrivalAt` in every city; all twelve rides; no ticket and the closed
+  door, also while a direction is held; boarding moves the character to the middle of the door, where it stays
+  until the arrival, facing the same side; the ticket is taken
   at the start; boarding and riding with their durations by day and at night; directions and presses
   meanwhile have no effect; walking on in the last step; everything else unchanged by a ride; the clock in both activities and a new day
   during a ride; walking past without ↑.
-* Component test: the character going in at a door; one colour and no character during a ride, by day and at
-  night; the status view during a ride.
+* Component test: the character going in at a door; nothing but the same dark colour during a ride, by
+  day and at night; the status view during a ride.
 * Integration test: a ride from the key to the name of the other city in the status view, with an hour that
   passes on the way.
 * Blackbox test: the character buys a ticket and rides to West City; money, tickets and the name of the city
-  are read before and after.
+  are read at the start, after buying and after the arrival.

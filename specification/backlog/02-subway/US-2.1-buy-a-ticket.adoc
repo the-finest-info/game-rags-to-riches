@@ -9,12 +9,14 @@ when I need to.
 
 .Acceptance criteria
 . Every city has one station between two buildings, with the sign SUBWAY, four doors marked North, East,
-  South and West and a ticket window with the price from `config.json`.
+  South and West and a ticket window with the price from `config.json`, by default $2.
 . The door of the city itself is closed; the others show stairs that lead down. The doors do not let the
   character in before <<US-2.2>>.
-. ↑ at the window shows the character from behind for the time set in `config.json`; then the price is gone
-  from the money and there is one ticket more. The character walks on if a direction is held.
+. ↑ at the window makes the character stand still, seen from behind, for the time set in `config.json`;
+  the clock goes on and other keys have no effect. Then the price is gone from the money and there is one
+  ticket more. The character walks on if a direction is held.
 . With too little money ↑ does nothing. Holding ↑ buys one ticket only.
+. The player can own any number of tickets, and they stay across days.
 . Walking past the window buys nothing. The page shows ↑ as the key to go in or buy.
 . The station can be made out and used in the daytime and at night.
 
@@ -26,15 +28,16 @@ when I need to.
   font, the character while buying.
 
 .Test criteria
-* Unit test: the range of the price and the default price of $2; in every city one station, inside the city,
-  overlapping no building, with doors and window inside and beside each other; `stationPlaceAt` at each door, the closed door, the edges, between the
-  doors, beside the station and beyond the ends of the line; buying with exactly enough money and with one
-  cent less; the moment at which money and tickets change; picking up goes before buying, buying before walking; directions and presses meanwhile have
+* Unit test: `checkConfig` for both keys and the default price of $2; in every city one station, inside the
+  city, overlapping no building, with one door for each city, doors and window inside and beside each other;
+  `stationPlaceAt` in all four cities at each door, the closed door, the window, the edges, between the doors,
+  beside the station and beyond the ends of the line; buying with exactly enough money, and with one cent
+  less while a direction is held; the moment at which money and tickets change; picking up goes before buying, buying before walking; directions and presses meanwhile have
   no effect; walking on in the last step; several tickets, kept across 7 am; walking past without ↑; the clock and the duration by day and at
   night.
-* Component test: a held ↑ gives one press; on a recording canvas in both palettes sign, names, doors, window and price
-  in every city, whole and broken prices up to the largest one inside their space, the character from
-  behind; contrast of names, price, stairs and window; the help for ↑ in the status view.
+* Component test: a held ↑ gives one press; on a recording canvas in both palettes sign, names, doors, the closed
+  door, window and price in every city, whole and broken prices up to the largest one inside their space, the character from
+  behind on the pavement; contrast of names, price, stairs and window; the help for ↑ in the status view.
 * Integration test: none, no path between the blocks that <<US-1.3>> does not test.
-* Blackbox test: the character walks to the window with ↑ pressed on the way; money and tickets change by one
-  purchase at a price set by the test.
+* Blackbox test: the character walks past the window while ↑ is pressed again and again until a ticket is
+  bought; the money falls by the price set by the test and the tickets rise by one.

@@ -1,7 +1,7 @@
 == Subway
 
 Two increments in this order. The configuration file (<<TS-1.1>>) grows with the stories: each adds the keys
-it uses, with their checks. The blackbox tests work as in the chapter Street.
+it uses, with their checks and tests. The blackbox tests work as in the chapter Street.
 
 include::US-2.1-buy-a-ticket.adoc[]
 
