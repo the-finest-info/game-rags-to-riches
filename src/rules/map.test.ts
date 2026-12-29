@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { testConfig } from "../testing/config";
+import { seededRandom } from "../testing/random";
+import { cities } from "./cities";
+import { type GameState, startGame, step } from "./game";
 import {
-  cities,
   cityAt,
   distance,
   doorwayAt,
@@ -49,6 +52,19 @@ describe("cityAt", () => {
     expect(cityAt(LINE_LENGTH - 1)).toBeUndefined();
   });
 
+  it("changes at every edge of a city", () => {
+    let start = 0;
+    for (const city of cities) {
+      const end = start + city.length;
+      expect(cityAt(start - 0.1)).toBeUndefined();
+      expect(cityAt(start)).toBe(city);
+      expect(cityAt(end - 0.1)).toBe(city);
+      expect(cityAt(end)).toBeUndefined();
+      start = end + city.openLand.length;
+    }
+    expect(start).toBe(LINE_LENGTH);
+  });
+
   it("finds the city again across the end of the line", () => {
     expect(cityAt(LINE_LENGTH)?.name).toBe("South City");
   });
@@ -90,6 +106,45 @@ describe("doorwayAt", () => {
 });
 
 describe("the map", () => {
+  it("joins the four cities in their order", () => {
+    expect(cities.map(({ name }) => name)).toEqual([
+      "South City",
+      "West City",
+      "East City",
+      "North City",
+    ]);
+  });
+
+  it("has two signs on each open land that name the cities beside it", () => {
+    cities.forEach(({ name, openLand }, index) => {
+      const next = cities[(index + 1) % cities.length].name;
+      expect(openLand.signs).toHaveLength(2);
+      const [first, second] = openLand.signs;
+      for (const sign of openLand.signs) {
+        expect(sign).toMatchObject({ left: name, right: next });
+      }
+      // Near either end, but whole on the open land.
+      expect(first.x).toBeGreaterThan(55);
+      expect(first.x).toBeLessThan(openLand.length / 3);
+      expect(second.x).toBeGreaterThan((openLand.length * 2) / 3);
+      expect(second.x).toBeLessThan(openLand.length - 55);
+    });
+  });
+
+  it("gives every building a name of its own", () => {
+    const ids = cities.flatMap(({ buildings }) =>
+      buildings.map(({ id }) => id),
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("has closed doors only in the other cities", () => {
+    for (const { buildings } of cities.slice(1)) {
+      expect(buildings.length).toBeGreaterThan(0);
+      expect(buildings.filter(({ doorway }) => doorway)).toEqual([]);
+    }
+  });
+
   it("starts the character in South City", () => {
     expect(cityAt(START_X)).toBe(south);
   });
@@ -130,5 +185,31 @@ describe("the map", () => {
       }
       expect(end).toBeLessThanOrEqual(city.length);
     }
+  });
+});
+
+describe("a walk around the whole line", () => {
+  it.each([
+    ["right", ["South", "", "West", "", "East", "", "North", "", "South"]],
+    ["left", ["South", "", "North", "", "East", "", "West", "", "South"]],
+  ] as const)("to the %s ends where it began", (walk, expected) => {
+    const steps = 2000;
+    const config = {
+      ...testConfig,
+      // A step lasts 10 ms.
+      walking: { speedPixelsPerSecond: (LINE_LENGTH / steps) * 100 },
+    };
+    const random = seededRandom();
+    let state: GameState = startGame(config, random);
+    const names = ["South"];
+    for (let i = 0; i < steps; i++) {
+      state = step(state, { walk, presses: new Set() }, config, random);
+      const name = cityAt(state.character.x)?.name.replace(" City", "") ?? "";
+      if (name !== names.at(-1)) {
+        names.push(name);
+      }
+    }
+    expect(names).toEqual(expected);
+    expect(state.character.x).toBeCloseTo(START_X);
   });
 });

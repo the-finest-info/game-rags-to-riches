@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cities } from "../rules/map";
+import { cities } from "../rules/cities";
 import { daytime, night, type Palette } from "./palette";
 
 /** Brightness of a colour from 0 to 255. */

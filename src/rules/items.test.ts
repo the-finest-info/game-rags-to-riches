@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Config } from "../config/config";
 import { testConfig as config } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { cities } from "./cities";
 import { type GameState, startGame } from "./game";
 import {
   handOver,
@@ -10,7 +11,7 @@ import {
   itemWithinReach,
   placeItems,
 } from "./items";
-import { cities, cityAt, LINE_LENGTH } from "./map";
+import { cityAt, LINE_LENGTH } from "./map";
 
 const PER_DAY = 13;
 const start = startGame(config, seededRandom());
