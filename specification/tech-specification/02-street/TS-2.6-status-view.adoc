@@ -10,7 +10,7 @@ Implements <<FR-2.4>>, <<FR-2.5>>, <<NFR-1>> and <<NFR-3>>. Function <<LF-9>>, b
 |===
 |Value |Shown as
 
-|Name of the city |text; empty on open land
+|Name of the city |text; empty on open land and during a ride (<<TS-4.3>>)
 |Day |"Day" and the number
 |Clock |full hour with am or pm; noon is 12:00 pm, midnight 12:00 am
 |Money |dollars and cents, e.g. $1,234.50, whatever the language of the browser

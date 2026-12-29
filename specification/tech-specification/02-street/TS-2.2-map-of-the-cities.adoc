@@ -10,6 +10,7 @@ interface City {
   readonly name: 'South City' | 'West City' | 'East City' | 'North City';
   readonly length: number;            // pixels
   readonly buildings: readonly Building[];
+  readonly station: Station;          // TS-4.1
   readonly openLand: OpenLand;        // to the right of the city
 }
 

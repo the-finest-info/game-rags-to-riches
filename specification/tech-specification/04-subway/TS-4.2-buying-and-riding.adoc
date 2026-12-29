@@ -1,0 +1,62 @@
+[[TS-4.2]]
+=== TS-4.2 Buying and riding
+
+Implements <<FR-4.2>> and <<FR-4.3>>. Functions <<LF-2>> and <<LF-6>>, block Rules (`src/rules/subway.ts`,
+called by `src/rules/character.ts`), concepts State and Views and Held Keys and Single Actions. Extends
+<<TS-2.3>>.
+
+[source,typescript]
+----
+type SubwayActivity =
+  | { readonly kind: 'buying'; readonly elapsedMs: number; readonly durationMs: number }
+  | { readonly kind: 'boarding'; readonly elapsedMs: number; readonly durationMs: number;
+      readonly to: City['name'] }
+  | { readonly kind: 'riding'; readonly elapsedMs: number; readonly durationMs: number;
+      readonly to: City['name'] };
+----
+
+_Enter_ while standing or walking, with the place from `stationPlaceAt` (<<TS-4.1>>):
+
+[cols="1,2,3"]
+|===
+|Place |Condition |Effect
+
+|window |money of at least `subway.ticketPriceCents` |buying begins; the character stays where it is
+|door |at least one ticket |boarding begins; one ticket is taken, the character moves to the middle of the
+door
+|===
+
+Without the condition the press has no effect, and a held direction goes on moving the character in the
+same step.
+
+[cols="1,3,2"]
+|===
+|Activity |What counts |Leads to
+
+|buying
+|nothing, until `subway.purchaseDurationSeconds` has passed; then `subway.ticketPriceCents` is taken and one ticket
+is added
+|standing or walking
+
+|boarding
+|nothing, until `doorway.enterDurationSeconds` has passed
+|riding
+
+|riding
+|nothing, until `subway.rideDurationSeconds` has passed
+|standing or walking from `arrivalAt(to)`
+|===
+
+* The activities keep `elapsedMs` and `durationMs` as in <<TS-2.3>>. In the step in which buying or riding
+  ends, a held direction already moves the character.
+* During boarding and riding the position stays at the door where the ride began; it changes only at the
+  arrival. The character keeps the side it faces.
+* One press buys one ticket or starts one ride. A held key gives no further press, and presses during the
+  activity are used up (<<TS-1.2>>, <<TS-1.3>>).
+
+Checked by unit tests for each row of both tables: exactly enough money and one cent less; no ticket; the
+closed door; all twelve rides; the moment at which money and tickets change; walking on in the last step of
+buying and of riding; walking past window and doors without _enter_; presses during an activity; several
+tickets bought and kept across 7 am; a ride changes only place, tickets and what the time changes; the clock goes on by day and at night, a new day begins during a ride, and
+purchase and ride take the same time in both. A blackbox test starts with a configuration of short
+durations, buys a ticket, rides to another city and reads money, tickets and the name of the city.
