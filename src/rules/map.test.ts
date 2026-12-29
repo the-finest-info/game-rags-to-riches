@@ -240,6 +240,15 @@ describe("the map", () => {
     ]);
   });
 
+  it("has the butcher between the junkyard and the food shop", () => {
+    const first = south.buildings.slice(0, 3);
+    expect(first.map(({ doorway }) => doorway?.place)).toEqual([
+      "junkyard",
+      "butcher",
+      "foodShop",
+    ]);
+  });
+
   it("starts the character in South City", () => {
     expect(cityAt(START_X)).toBe(south);
   });

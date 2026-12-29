@@ -2,10 +2,11 @@ import { expect, test } from "@playwright/test";
 import { changeConfig } from "./config";
 
 test("the character sleeps in a hostel until the morning", async ({ page }) => {
+  // The way to the hostel is long.
+  test.setTimeout(45_000);
   await changeConfig(page, {
-    time: { daytimeHourSeconds: 0.3, nightHourSeconds: 20 },
+    time: { daytimeHourSeconds: 0.3, nightHourSeconds: 30 },
     doorway: { enterDurationSeconds: 0.2 },
-    walking: { speedPixelsPerSecond: 75 },
     // On the way the store is closed, and the station has nothing to offer.
     allNightStore: { opensAt: 10, closesAt: 11 },
     subway: { ticketPriceCents: 99999 },
@@ -27,7 +28,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
         await page.keyboard.press("ArrowUp");
         return money.textContent();
       },
-      { intervals: [50], timeout: 15_000 },
+      { intervals: [50], timeout: 25_000 },
     )
     .toBe("Money $0.50");
   // Looks at every picture, because the hours of the day are short.

@@ -55,10 +55,10 @@ export interface Palette {
 export const daytime: Palette = {
   walls: {
     junkyard: { wall: "#6f5a45", trim: "#574634" },
+    butcher: { wall: "#6d844f", trim: "#5b7040" },
     bakery: { wall: "#9b784d", trim: "#856540" },
-    blueFlats: { wall: "#6c819c", trim: "#5a6d86" },
     nightStore: { wall: "#7a816f", trim: "#676e5e" },
-    hardware: { wall: "#9a6a3c", trim: "#825830" },
+    blueFlats: { wall: "#6c819c", trim: "#5a6d86" },
     cafe: { wall: "#b56b55", trim: "#9b5946" },
     greenFlats: { wall: "#6f8d70", trim: "#5c775d" },
     pawnShop: { wall: "#907798", trim: "#7a6381" },
@@ -73,7 +73,7 @@ export const daytime: Palette = {
     depot: { wall: "#7d6a58", trim: "#695848" },
     shoes: { wall: "#b98a4a", trim: "#9e743c" },
     greyFlats: { wall: "#898592", trim: "#74707d" },
-    butcher: { wall: "#6d844f", trim: "#5b7040" },
+    hardware: { wall: "#9a6a3c", trim: "#825830" },
 
     petrol: { wall: "#b9584c", trim: "#9d4b41" },
     burgers: { wall: "#9d7a3b", trim: "#866832" },

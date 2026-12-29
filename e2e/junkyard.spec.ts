@@ -7,7 +7,8 @@ test("the dog of the junkyard gets a bone and the character bottles", async ({
   await changeConfig(page, {
     walking: { speedPixelsPerSecond: 100 },
     doorway: { enterDurationSeconds: 0.2, insideDurationSeconds: 0.2 },
-    // The shop on the way is closed.
+    // The shops on the way are closed.
+    butcher: { opensAt: 20, closesAt: 21 },
     foodShop: { opensAt: 20, closesAt: 21 },
     bottles: { carryLimit: 6 },
     junkyard: { bottles: 3 },
