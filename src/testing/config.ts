@@ -1,5 +1,8 @@
 import type { Config } from "../config/config";
 
+const regular = { opensAt: 9, closesAt: 17, openDays: 5 };
+const always = { opensAt: 0, closesAt: 0, openDays: 7 };
+
 /** A configuration for tests with values that are easy to calculate with. */
 export const testConfig: Config = {
   walking: { speedPixelsPerSecond: 50 },
@@ -11,7 +14,7 @@ export const testConfig: Config = {
     purchaseDurationSeconds: 1,
     rideDurationSeconds: 1.5,
   },
-  bottles: { carryLimit: 5 },
+  bottles: { carryLimit: 5, refundCents: 20 },
   items: {
     coinsPerDay: 6,
     banknotesPerDay: 3,
@@ -27,4 +30,26 @@ export const testConfig: Config = {
     rest: 40,
     alcohol: 5,
   },
+  allNightStore: { ...always, priceCents: 100, food: 20 },
+  foodShop: { ...regular, priceCents: 110, food: 15 },
+  wineShop: { ...regular, priceCents: 200, alcohol: 40 },
+  liquorStore: { ...always, priceCents: 210, alcohol: 45 },
+  bar: { opensAt: 20, closesAt: 7, openDays: 7, priceCents: 220, alcohol: 50 },
+  snackBar: {
+    opensAt: 7,
+    closesAt: 22,
+    openDays: 7,
+    priceCents: 120,
+    food: 25,
+  },
+  allNightSnackBar: { ...always, priceCents: 130, food: 30 },
+  restaurant: {
+    opensAt: 7,
+    closesAt: 22,
+    openDays: 7,
+    priceCents: 400,
+    food: 90,
+  },
+  soupKitchen: { opensAt: 11, closesAt: 15, openDays: 7 },
+  pawnShop: { ...regular, ticketCents: 170 },
 };

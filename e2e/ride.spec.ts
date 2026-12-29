@@ -18,6 +18,8 @@ async function useStation(page: Page, walk: string, tickets: number) {
 
 test("the character buys a ticket and rides to West City", async ({ page }) => {
   await changeConfig(page, {
+    // The store on the way is closed.
+    allNightStore: { opensAt: 20, closesAt: 21 },
     subway: { purchaseDurationSeconds: 0.2, rideDurationSeconds: 3 },
     doorway: { enterDurationSeconds: 0.3 },
     start: { tickets: 0 },

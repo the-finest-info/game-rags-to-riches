@@ -85,14 +85,18 @@ describe("cityAt", () => {
 });
 
 describe("doorwayAt", () => {
-  const building = south.buildings.find(({ id }) => id === "blueFlats");
+  const building = south.buildings.find(({ id }) => id === "nightStore");
   if (!building?.doorway) {
-    throw new Error("the blue flats have no doorway");
+    throw new Error("the night store has no doorway");
   }
   const { doorway } = building;
   const start = building.x + doorway.x;
   const end = start + doorway.width;
-  const found = { buildingId: "blueFlats", middle: (start + end) / 2 };
+  const found = {
+    buildingId: "nightStore",
+    place: "allNightStore",
+    middle: (start + end) / 2,
+  };
 
   it("finds a doorway from its start up to but not including its end", () => {
     expect(doorwayAt(start - 0.1)).toBeUndefined();
@@ -107,9 +111,9 @@ describe("doorwayAt", () => {
   });
 
   it("finds nothing at a closed door and on open land", () => {
-    const closed = south.buildings.find(({ id }) => id === "laundry");
+    const closed = south.buildings.find(({ id }) => id === "blueFlats");
     if (!closed) {
-      throw new Error("there is no laundry");
+      throw new Error("there are no blue flats");
     }
     expect(closed.doorway).toBeUndefined();
     for (let x = closed.x; x < closed.x + closed.width; x++) {
@@ -204,11 +208,23 @@ describe("the map", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("has closed doors only in the other cities", () => {
-    for (const { buildings } of cities.slice(1)) {
-      expect(buildings.length).toBeGreaterThan(0);
-      expect(buildings.filter(({ doorway }) => doorway)).toEqual([]);
-    }
+  it("has the required places in every city", () => {
+    const places = cities.map(({ buildings }) =>
+      buildings.flatMap(({ doorway }) => (doorway ? [doorway.place] : [])),
+    );
+    expect(places).toEqual([
+      [
+        "foodShop",
+        "allNightStore",
+        "restaurant",
+        "pawnShop",
+        "soupKitchen",
+        "wineShop",
+      ],
+      ["snackBar", "liquorStore", "restaurant", "pawnShop", "bar"],
+      ["allNightSnackBar", "restaurant"],
+      ["restaurant"],
+    ]);
   });
 
   it("starts the character in South City", () => {
@@ -230,16 +246,24 @@ describe("the map", () => {
     }
   });
 
-  it("has a doorway in South City and each one inside its building", () => {
-    const doorways = south.buildings.flatMap(({ width, doorway }) =>
-      doorway ? [{ ...doorway, limit: width }] : [],
-    );
-    expect(doorways.length).toBeGreaterThan(0);
-    for (const { x, width, limit } of doorways) {
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(width).toBeGreaterThan(0);
-      expect(x + width).toBeLessThanOrEqual(limit);
+  it("makes every place wide enough and keeps its doorway inside", () => {
+    for (const { buildings } of cities) {
+      for (const { id, width: limit, doorway } of buildings) {
+        if (doorway) {
+          const { x, width } = doorway;
+          expect(limit, id).toBeGreaterThanOrEqual(200);
+          expect(x, id).toBeGreaterThanOrEqual(0);
+          expect(width, id).toBeGreaterThan(0);
+          expect(x + width, id).toBeLessThanOrEqual(limit);
+        }
+      }
     }
+  });
+
+  it("keeps the length of the cities", () => {
+    expect(cities.map(({ length }) => length)).toEqual([
+      4920, 4920, 4920, 4920,
+    ]);
   });
 
   it("places the buildings side by side within the city", () => {
