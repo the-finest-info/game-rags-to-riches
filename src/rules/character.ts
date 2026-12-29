@@ -14,6 +14,7 @@ import {
   type Riding,
   useStation,
 } from "./subway";
+import { isOver } from "./survival";
 import { goInside, trade } from "./trades";
 
 export type Direction = "left" | "right";
@@ -135,7 +136,8 @@ export function stepCharacter(
       return goOn(arrive(state, activity.to));
     }
     if (activity.kind === "sleeping") {
-      return goOn(wakeUp(state, activity, config, random));
+      const awake = wakeUp(state, activity, config, random);
+      return isOver(awake) ? awake : goOn(awake);
     }
     const { place } = activity;
     switch (place) {

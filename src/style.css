@@ -10,6 +10,7 @@ body {
 }
 
 #game {
+  position: relative;
   width: calc(320px * var(--scale));
   margin: 0 auto;
 }
@@ -18,6 +19,28 @@ body {
   display: block;
   width: 100%;
   image-rendering: pixelated;
+}
+
+/* Over the street; an empty one cannot be seen but is there for screen readers. */
+#end {
+  position: absolute;
+  top: calc(28px * var(--scale));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #17161a;
+  font-size: calc(8px * var(--scale));
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#end:not(:empty) {
+  padding: calc(6px * var(--scale)) calc(12px * var(--scale));
+  border: calc(1px * var(--scale)) solid #f3e3b0;
+}
+
+#end p {
+  margin: 0;
 }
 
 /* Canvas and status view together are as high as VIEW in main.ts says. */

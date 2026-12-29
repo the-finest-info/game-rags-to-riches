@@ -1,4 +1,5 @@
 import type { Config } from "../config/config";
+import type { CharacterState } from "./character";
 import type { RoomKind } from "./cities";
 import type { GameState, PlayerState, Random } from "./game";
 import { runDown } from "./survival";
@@ -86,5 +87,9 @@ export function wakeUp(
     food: Math.max(later.food, leastFood),
     rest: Math.min(player.rest + restPerHour * hours, 100),
   };
-  return skipToMorning({ ...state, player: rested }, config, random);
+  const character: CharacterState = {
+    ...state.character,
+    activity: { kind: "standing" },
+  };
+  return skipToMorning({ ...state, character, player: rested }, config, random);
 }

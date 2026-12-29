@@ -1,5 +1,5 @@
 import type { Config } from "../config/config";
-import type { PlayerState } from "./game";
+import type { GameState, PlayerState } from "./game";
 
 /** Less than this is only a rounding error; it must keep nobody alive. */
 const EMPTY_BELOW = 1e-9;
@@ -26,4 +26,16 @@ export function runDown(
 
 export function isDrunk({ alcohol }: PlayerState, { drunk }: Config): boolean {
   return alcohol > drunk.aboveAlcohol;
+}
+
+/**
+ * Whether the character has nothing left to live on. Only sleep with food lets it live without rest and
+ * alcohol.
+ */
+export function isOver({ character, player }: GameState): boolean {
+  if (player.alcohol > 0) {
+    return false;
+  }
+  const isAsleep = character.activity.kind === "sleeping";
+  return player.food === 0 || (player.rest === 0 && !isAsleep);
 }
