@@ -14,53 +14,93 @@ function sellBottles(
   return { ...player, moneyCents, bottles: 0 };
 }
 
-/** Buys food or alcohol, if there is enough money. */
+/** Pays the price for something, if there is enough money. */
 function buy(
   player: PlayerState,
-  offer: {
-    readonly priceCents: number;
-    readonly food?: number;
-    readonly alcohol?: number;
-  },
+  { priceCents }: { readonly priceCents: number },
+  goods: Partial<PlayerState>,
 ): PlayerState | undefined {
-  const { priceCents, food = 0, alcohol = 0 } = offer;
-  if (player.moneyCents < priceCents) {
+  return player.moneyCents < priceCents
+    ? undefined
+    : { ...player, ...goods, moneyCents: player.moneyCents - priceCents };
+}
+
+function buyFood(
+  player: PlayerState,
+  offer: Config["foodShop"],
+): PlayerState | undefined {
+  return buy(player, offer, { food: Math.min(player.food + offer.food, 100) });
+}
+
+function buyAlcohol(
+  player: PlayerState,
+  offer: Config["bar"],
+): PlayerState | undefined {
+  const alcohol = Math.min(player.alcohol + offer.alcohol, 100);
+  return buy(player, offer, { alcohol });
+}
+
+/** Sells one ticket, if there is one. */
+function sellTicket(
+  player: PlayerState,
+  { pawnShop }: Config,
+): PlayerState | undefined {
+  if (player.tickets === 0) {
     return undefined;
   }
-  return {
-    ...player,
-    moneyCents: player.moneyCents - priceCents,
-    food: Math.min(player.food + food, 100),
-    alcohol: Math.min(player.alcohol + alcohol, 100),
-  };
+  const moneyCents = player.moneyCents + pawnShop.ticketCents;
+  return { ...player, moneyCents, tickets: player.tickets - 1 };
+}
+
+/** Swaps a bone for bottles, as many as the player can still carry. */
+function feedDog(
+  player: PlayerState,
+  { bottles: { carryLimit }, junkyard }: Config,
+): PlayerState | undefined {
+  if (player.bones === 0 || player.bottles >= carryLimit) {
+    return undefined;
+  }
+  const bottles = Math.min(player.bottles + junkyard.bottles, carryLimit);
+  return { ...player, bones: player.bones - 1, bottles };
+}
+
+/** Whether the character looks shaven today. */
+export function hasHaircut({ time, player }: GameState): boolean {
+  return time.day < player.haircutUntilDay;
 }
 
 /** The player after the trade of a visit, or nothing if none is made. */
 export function trade(
   place: PlaceKind,
-  { player }: GameState,
+  { time, player }: GameState,
   config: Config,
 ): PlayerState | undefined {
   switch (place) {
     case "allNightStore":
     case "foodShop":
+      return sellBottles(player, config) ?? buyFood(player, config[place]);
     case "wineShop":
     case "liquorStore":
-      return sellBottles(player, config) ?? buy(player, config[place]);
+      return sellBottles(player, config) ?? buyAlcohol(player, config[place]);
     case "snackBar":
     case "allNightSnackBar":
     case "restaurant":
+      return buyFood(player, config[place]);
     case "bar":
-      return buy(player, config[place]);
+      return buyAlcohol(player, config.bar);
     case "soupKitchen":
       return { ...player, food: 100 };
     case "pawnShop":
-      return player.tickets === 0
-        ? undefined
-        : {
-            ...player,
-            moneyCents: player.moneyCents + config.pawnShop.ticketCents,
-            tickets: player.tickets - 1,
-          };
+      return sellTicket(player, config);
+    case "barber": {
+      const haircutUntilDay = time.day + config.barber.haircutDays;
+      return buy(player, config.barber, { haircutUntilDay });
+    }
+    case "butcher":
+      return buy(player, config.butcher, {
+        bones: player.bones + config.butcher.bones,
+      });
+    case "junkyard":
+      return feedDog(player, config);
   }
 }

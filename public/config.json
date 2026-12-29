@@ -36,7 +36,9 @@
     "tickets": 1,
     "food": 25,
     "rest": 25,
-    "alcohol": 0
+    "alcohol": 0,
+    "bones": 1,
+    "haircutDays": 0
   },
   "allNightStore": {
     "opensAt": 0,
@@ -104,5 +106,25 @@
     "closesAt": 17,
     "openDays": 5,
     "ticketCents": 200
+  },
+  "barber": {
+    "opensAt": 9,
+    "closesAt": 20,
+    "openDays": 7,
+    "priceCents": 400,
+    "haircutDays": 4
+  },
+  "butcher": {
+    "opensAt": 9,
+    "closesAt": 17,
+    "openDays": 5,
+    "priceCents": 100,
+    "bones": 5
+  },
+  "junkyard": {
+    "opensAt": 0,
+    "closesAt": 0,
+    "openDays": 7,
+    "bottles": 5
   }
 }

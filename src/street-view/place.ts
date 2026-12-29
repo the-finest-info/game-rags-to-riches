@@ -25,6 +25,10 @@ function hoursText(place: PlaceKind, config: Config): string {
   return `${days} ${hours}`;
 }
 
+function numberOf(count: number, what: string): string {
+  return `${count} ${what}${count === 1 ? "" : "S"}`;
+}
+
 /** What the player gets or gives at a place, at most two lines. */
 function offerTexts(place: PlaceKind, config: Config): readonly string[] {
   const bottles = `BOTTLES ${priceText(config.bottles.refundCents)}`;
@@ -52,6 +56,12 @@ function offerTexts(place: PlaceKind, config: Config): readonly string[] {
         "WE BUY TICKETS",
         `${priceText(config.pawnShop.ticketCents)} EACH`,
       ];
+    case "barber":
+      return [sale("HAIRCUT", config.barber)];
+    case "butcher":
+      return [sale(numberOf(config.butcher.bones, "BONE"), config.butcher)];
+    case "junkyard":
+      return [`BONE FOR ${numberOf(config.junkyard.bottles, "BOTTLE")}`];
   }
 }
 

@@ -11,10 +11,10 @@ export type Fill = (
   height: number,
 ) => void;
 
-/** A picture as rows of letters, each letter a colour and "." nothing. */
+/** A picture as rows of letters, each letter a colour; "." and letters without a colour are nothing. */
 export interface Sprite {
   readonly rows: readonly string[];
-  readonly colours: Readonly<Record<string, Colour>>;
+  readonly colours: Readonly<Record<string, Colour | undefined>>;
 }
 
 /** Draws a sprite with its middle at x and its last row above bottom. */

@@ -1,10 +1,12 @@
 import type { CharacterState } from "../rules/character";
 import type { Palette } from "./palette";
-import { type Colour, drawSprite, type Fill } from "./sprite";
+import { drawSprite, type Fill, type Sprite } from "./sprite";
 
 /** The pictures of the character, facing right; made for this project. */
-const COLOURS: Readonly<Record<string, Colour>> = {
+const COLOURS: Sprite["colours"] = {
   k: "hair",
+  l: "hair",
+  h: "hair",
   c: "cap",
   s: "skin",
   r: "scarf",
@@ -13,17 +15,19 @@ const COLOURS: Readonly<Record<string, Colour>> = {
   t: "trousers",
   b: "boots",
 };
+/** Long hair (l) and beard (h) are off. */
+const SHAVEN_COLOURS: typeof COLOURS = { ...COLOURS, l: undefined, h: "skin" };
 
 const BODY = [
   ".....cccccc.....",
   "....cccccccc....",
   "....cccccccccc..",
   "....kksssssss...",
-  "....kksssksss...",
-  "....kkssssssss..",
-  "....kkkssssss...",
-  ".....kkksskk....",
-  ".....kkkkkkk....",
+  "....lksssksss...",
+  "....lhssssssss..",
+  "....lhhssssss...",
+  ".....hhhsshh....",
+  ".....llhhhhl....",
   "....rrrrrrrr....",
   "...rrrrrrrr.....",
   "..drrooooooo....",
@@ -71,10 +75,10 @@ const HALF_BENT = [
   "............cccccc......",
   "...........cccccccc.....",
   "...........kkssscccc....",
-  "...........kksskss......",
-  "...........kkkssssss....",
-  "...........kkkksskk.....",
-  "..........rrrkkkkk......",
+  "...........lksskss......",
+  "...........lhhssssss....",
+  "...........lhhhsshh.....",
+  "..........rrrhhhhh......",
   ".........rrrrrrr........",
   ".......oooooooooo.......",
   "......ooooooooooo.......",
@@ -101,10 +105,10 @@ const BENT = [
   "......oooooooooo........",
   "......doooooooooorr.....",
   "......dooooooooooorrcc..",
-  "......dooooooooooorkccc.",
-  "......dooooooooooo.kkccc",
-  "......ddooooooooo..ksscc",
-  ".......dddddddddo..kssss",
+  "......dooooooooooorlccc.",
+  "......dooooooooooo.lkccc",
+  "......ddooooooooo..hsscc",
+  ".......dddddddddo..hssss",
   "........tttttt.ddo..sss.",
   "........tttttt..do......",
   "........tttttt..do......",
@@ -124,10 +128,10 @@ const BACK = [
   "....cccccccc....",
   "....cccccccc....",
   "....kkkkkkkk....",
-  "....kkkkkkkk....",
-  "....kkkkkkkk....",
-  ".....kkkkkk.....",
-  ".....kkkkkk.....",
+  "....lkkkkkkl....",
+  "....lhhhhhhl....",
+  ".....hhhhhh.....",
+  ".....hhhhhh.....",
   "....rrrrrrrr....",
   "....rrrrrrrr....",
   "...oooooooooo...",
@@ -173,10 +177,14 @@ function characterPicture({ x, activity }: CharacterState): readonly string[] {
 export function drawCharacter(
   fill: Fill,
   character: CharacterState,
+  isShaven: boolean,
   palette: Palette,
   x: number,
   y: number,
 ): void {
-  const sprite = { rows: characterPicture(character), colours: COLOURS };
+  const sprite = {
+    rows: characterPicture(character),
+    colours: isShaven ? SHAVEN_COLOURS : COLOURS,
+  };
   drawSprite(fill, sprite, palette, x, y, character.facing === "left");
 }

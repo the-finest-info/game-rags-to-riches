@@ -47,6 +47,9 @@ const gain: Rule = {
 /** Signs have room for $999.99. */
 const price = wholeNumberBetween(1, 99999);
 
+/** Signs have room for two digits. */
+const amount = wholeNumberBetween(1, 99);
+
 /** Opening hours of a place; it never closes if both hours are the same. */
 const hours = {
   opensAt: wholeNumberBetween(0, 23),
@@ -83,6 +86,8 @@ const TABLE = {
     food: percent,
     rest: percent,
     alcohol: percent,
+    bones: count,
+    haircutDays: count,
   },
   allNightStore: foodSeller,
   foodShop: foodSeller,
@@ -94,6 +99,9 @@ const TABLE = {
   restaurant: foodSeller,
   soupKitchen: hours,
   pawnShop: { ...hours, ticketCents: price },
+  barber: { ...hours, priceCents: price, haircutDays: atLeastOne },
+  butcher: { ...hours, priceCents: price, bones: amount },
+  junkyard: { ...hours, bottles: amount },
 } satisfies Table;
 
 export type Config = ValuesOf<typeof TABLE>;

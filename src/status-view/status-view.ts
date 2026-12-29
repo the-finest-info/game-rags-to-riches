@@ -85,6 +85,7 @@ export function createStatusView(
   const setClock = addText("clock");
   const setMoney = addValue("money", "Money");
   const setBottles = addValue("bottles", "Bottles");
+  const setBones = addValue("bones", "Bones");
   const setTickets = addValue("tickets", "Subway tickets");
   const setFood = addMeter("food", "Food");
   const setRest = addMeter("rest", "Rest");
@@ -101,6 +102,7 @@ export function createStatusView(
       setClock(clock(time.hour));
       setMoney(dollars.format(player.moneyCents / 100));
       setBottles(String(player.bottles));
+      setBones(String(player.bones));
       setTickets(String(player.tickets));
       setFood(player.food);
       setRest(player.rest);

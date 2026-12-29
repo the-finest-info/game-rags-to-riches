@@ -9,11 +9,13 @@ import {
 import type { GameState } from "../rules/game";
 import { distance, LINE_LENGTH, VIEW_WIDTH, wrap } from "../rules/map";
 import { isOpen } from "../rules/places";
-import { isDaytime, type TimeState } from "../rules/time";
+import { isDaytime } from "../rules/time";
+import { hasHaircut } from "../rules/trades";
 import { drawCharacter } from "./character";
 import { textWidth } from "./font";
 import { fronts } from "./fronts";
 import { itemSprites } from "./items";
+import { drawJunkyard } from "./junkyard";
 import { daytime, night } from "./palette";
 import { drawClosedDoor, drawDoorway, GROUND_Y, write } from "./parts";
 import { drawPlaceBoards } from "./place";
@@ -123,37 +125,50 @@ export function createStreetView(
     }
   };
 
-  const drawFront = (
-    left: number,
-    { id, width, doorway }: Building,
-    time: TimeState,
-  ) => {
-    const front = fronts[id];
+  /** The front of a building without its door and boards. */
+  const drawWall = (left: number, { id, width, doorway }: Building) => {
+    const { height, sign } = fronts[id];
     const { wall, trim } = palette.walls[id];
     const right = left + width;
-    const top = GROUND_Y - front.height;
-    fill(wall, left, top, width, front.height);
+    const top = GROUND_Y - height;
+    fill(wall, left, top, width, height);
     for (let y = top + 8; y < GROUND_Y - 4; y += 8) {
       fill(trim, left, y, width, 1);
     }
     fill(trim, left, top - 3, width, 3);
-    // Leaves the edge of the wall free, so that neighbours stay apart.
-    const door = doorway ? left + doorway.x : right - 38;
-    if (front.sign === undefined) {
+    if (sign === undefined) {
       drawSmallWindows(left + 14, right - 10, top + 8, GROUND_Y - 48);
-      drawSmallWindows(left + 14, door - 8, GROUND_Y - 38, GROUND_Y - 12);
+      drawSmallWindows(left + 14, right - 46, GROUND_Y - 38, GROUND_Y - 12);
     } else {
       // The board with the hours of a place needs the room of the windows.
       const bottom = GROUND_Y - (doorway ? 82 : 64);
       drawSmallWindows(left + 14, right - 10, top + 6, bottom);
-      const signWidth = textWidth(front.sign, 2) + 12;
-      fill(palette.sign, left + 12, GROUND_Y - 62, signWidth, 15);
-      write(fill, palette, front.sign, left + 18, GROUND_Y - 59);
       drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
+    }
+  };
+
+  const drawFront = (
+    left: number,
+    building: Building,
+    { time, character }: GameState,
+  ) => {
+    const { id, width, doorway } = building;
+    if (doorway?.place === "junkyard") {
+      drawJunkyard(fill, palette, left, width, character.activity);
+    } else {
+      drawWall(left, building);
+    }
+    const { sign } = fronts[id];
+    if (sign !== undefined) {
+      const signWidth = textWidth(sign, 2) + 12;
+      fill(palette.sign, left + 12, GROUND_Y - 62, signWidth, 15);
+      write(fill, palette, sign, left + 18, GROUND_Y - 59);
     }
     if (doorway) {
       drawPlaceBoards(fill, palette, doorway.place, config, left + 12);
     }
+    // Leaves the edge of the wall free, so that neighbours stay apart.
+    const door = left + (doorway?.x ?? width - 38);
     if (doorway && isOpen(doorway.place, time, config)) {
       drawDoorway(fill, palette, door);
     } else {
@@ -161,7 +176,7 @@ export function createStreetView(
     }
   };
 
-  const drawCity = (left: number, city: City, time: TimeState) => {
+  const drawCity = (left: number, city: City, state: GameState) => {
     // The yards between the buildings.
     fill(palette.yardWall, left, GROUND_Y - 34, city.length, 34);
     repeat(left, left + city.length, 16, (x) =>
@@ -170,7 +185,7 @@ export function createStreetView(
     for (const building of city.buildings) {
       const { x, width } = building;
       if (left + x < VIEW_WIDTH && left + x + width > 0) {
-        drawFront(left + x, building, time);
+        drawFront(left + x, building, state);
       }
     }
     const { x, width } = city.station;
@@ -181,7 +196,8 @@ export function createStreetView(
   };
 
   return {
-    draw({ time, character, items }) {
+    draw(state) {
+      const { time, character, items } = state;
       const { activity } = character;
       if (activity.kind === "riding") {
         fill(TUNNEL, 0, 0, VIEW_WIDTH, VIEW_HEIGHT);
@@ -207,7 +223,7 @@ export function createStreetView(
       let start = 0;
       for (const city of cities) {
         const land = start + city.length;
-        place(start, city.length, (left) => drawCity(left, city, time));
+        place(start, city.length, (left) => drawCity(left, city, state));
         place(land, city.openLand.length, (left) =>
           drawOpenLand(left, city.openLand),
         );
@@ -229,12 +245,13 @@ export function createStreetView(
         }
       }
 
+      const isShaven = hasHaircut(state);
       if (activity.kind === "entering" || activity.kind === "boarding") {
         const done = activity.elapsedMs / activity.durationMs;
         const feet = FEET_Y - Math.round(done * (FEET_Y - GROUND_Y));
-        drawCharacter(fill, character, palette, MIDDLE, feet);
+        drawCharacter(fill, character, isShaven, palette, MIDDLE, feet);
       } else if (activity.kind !== "inside") {
-        drawCharacter(fill, character, palette, MIDDLE, FEET_Y);
+        drawCharacter(fill, character, isShaven, palette, MIDDLE, FEET_Y);
       }
     },
   };
