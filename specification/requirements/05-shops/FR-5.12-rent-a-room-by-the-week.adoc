@@ -20,9 +20,6 @@ The game shall let the player rent a room for a week and sleep there without pay
 . With the defaults an hour of sleep brings as much rest in the cheapest room as in a place for one night
   (<<FR-5.11>>), and more in a dearer room.
 
-NOTE: Open: the rents are those of the original, except for East City, where the original has no such
-rooms; $20 is a proposal. That a dearer room brings more rest is a proposal as well; otherwise only the cheapest one
-would be rented in West City.
-
-Stakeholder need:: SPEC.md §4 (Buildings), §5.15, §13.5, §17.1, §17.2, §17.3, §17.4, §17.6, §17.7, §17.8 +
+Stakeholder need:: SPEC.md §4 (Buildings), §5.15, §13.5, §17.1, §17.2, §17.3, §17.4, §17.6, §17.7, §17.8,
+§17.10 +
 Effort:: 6 h

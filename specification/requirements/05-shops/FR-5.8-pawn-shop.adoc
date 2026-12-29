@@ -8,8 +8,5 @@ The game shall let the player sell subway tickets in the pawn shops.
   and the money rises, by default by $2.
 . The pawn shop sells nothing to the player.
 
-NOTE: Open: $2 is the price of the original and the same as that of a ticket (<<FR-4.2>>). Tickets can thus keep a
-little money safe from a robber, but only slowly: one ticket for each purchase and each visit.
-
-Stakeholder need:: SPEC.md §4 (Buildings), §14.1, §14.2 +
+Stakeholder need:: SPEC.md §4 (Buildings), §14.1, §14.2, §14.5 +
 Effort:: 1 h

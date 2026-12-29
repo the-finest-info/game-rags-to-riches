@@ -23,3 +23,15 @@ What the player can do in the shops, as in the original.
 10. There is no menu, as in the original. Entering a shop is a quick visit that makes one trade by itself;
     nothing is traded without the money or the goods for it. Hiding in an open shop can therefore cost
     something.
+11. A shop first buys all bottles of the player. Only a visit without bottles buys something from it, as in the
+    original.
+
+## Defaults
+
+12. The places are those of the original, and what other chapters add (§14.4, §17.8). A bed for a single night is in
+    South and East City only.
+13. The prices are those of the original (§4).
+14. The hours besides the regular ones: places to eat 7:00–22:00, soup kitchen 11:00–15:00, barber 9:00–20:00, bar
+    20:00–7:00, places to sleep for one night 20:00–7:00.
+15. A meal for $4 fills more than four snacks for $1 each.
+16. A haircut lasts four days.

@@ -15,7 +15,5 @@ The game shall let the player swap bones for bottles at the junkyard, which is g
   the street.
 . Entering costs no money.
 
-NOTE: Open: barking is shown in the picture; the game has no sound yet.
-
-Stakeholder need:: SPEC.md §4.28, §16.1, §16.2, §16.4, §16.5, §16.6, §16.7, §16.8, §16.9, §16.10 +
+Stakeholder need:: SPEC.md §4.28, §16.1, §16.2, §16.4, §16.5, §16.6, §16.7, §16.8, §16.9, §16.10, §16.11 +
 Effort:: 5 h

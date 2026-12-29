@@ -28,8 +28,5 @@ The game shall let the player into a place only during its opening hours.
 . A day of the week lasts from 7 am to 7 am (<<FR-2.4>>). Opening hours that go past 7 am belong to the day on which
   they begin.
 
-NOTE: Open: needs are the first row, the 24-hour stores and the junkyard. From the original come the 24-hour snack bar,
-11 am for the soup kitchen and 8 pm for the bar and the places to sleep. The other hours are proposals.
-
-Stakeholder need:: SPEC.md §1.4, §4 (Buildings), §5.11, §13.7, §13.8, §13.9, §14.3, §15.3, §16.2 +
+Stakeholder need:: SPEC.md §1.4, §4 (Buildings), §5.11, §13.7, §13.8, §13.9, §13.14, §14.3, §15.3, §16.2 +
 Effort:: 6 h

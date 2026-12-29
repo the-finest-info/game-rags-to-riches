@@ -11,7 +11,5 @@ shop and the wine shop.
 . That visit sells nothing to the player; only whoever enters without a bottle buys there (<<FR-5.5>>,
   <<FR-5.6>>).
 
-NOTE: Open: the price, and bottles first, then buying, are those of the original.
-
-Stakeholder need:: SPEC.md §4.21, §4 (Buildings), §13.1, §13.10 +
+Stakeholder need:: SPEC.md §4 (Buildings), §4.21, §13.1, §13.10, §13.11, §13.13 +
 Effort:: 2 h

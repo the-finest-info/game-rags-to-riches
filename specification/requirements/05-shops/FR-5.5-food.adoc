@@ -11,7 +11,5 @@ The game shall let the player raise the food by eating.
 . A visit to the soup kitchen costs nothing and fills the food completely.
 . The food never rises above its maximum.
 
-NOTE: Open: the prices are those of the original. That a meal is worth more than its price in snacks is a proposal; otherwise nobody would buy one.
-
-Stakeholder need:: SPEC.md §2.8, §2.9, §4 (Buildings), §7.1, §13.2, §13.3 +
+Stakeholder need:: SPEC.md §2.8, §2.9, §4 (Buildings), §7.1, §13.2, §13.3, §13.13, §13.15 +
 Effort:: 3 h

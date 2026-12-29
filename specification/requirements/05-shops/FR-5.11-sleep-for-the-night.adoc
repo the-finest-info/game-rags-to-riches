@@ -4,7 +4,7 @@
 The game shall let the player sleep until the morning in a place that is paid for one night.
 
 .Acceptance criteria
-. When the player enters and has the money, by default $2, the player pays and sleeps.
+. When the player enters at night (<<FR-2.7>>) and has the money, by default $2, the player pays and sleeps.
 . The character is seen from behind going in. While it sleeps, the street is not visible; the status display stays
   visible. After a short, configurable real time it is 7 am, and the character is at the same door and can walk or
   enter again. The player needs no control for it and cannot stop or shorten the sleep.
@@ -12,10 +12,8 @@ The game shall let the player sleep until the morning in a place that is paid fo
   day, new items (<<FR-2.2>>), and what a requirement ties to the time.
 . The rest does not fall during the sleep, but rises in proportion to the time of the game slept, up to its maximum;
   how fast is configurable. With the default, a night from 8 pm to 7 am fills it completely.
-. Whoever enters without the money does not sleep and comes out after a quick visit.
+. Whoever enters without the money, or is in only when the night is over, pays nothing, does not sleep and comes out
+  after a quick visit.
 
-NOTE: Open: the price is that of the original. Rest by the hour is a proposal, so that going to bed early pays off; in the original a short night
-brings less as well.
-
-Stakeholder need:: SPEC.md §2.7, §3.12, §4.5, §4.19, §5.15, §13.5, §17.1 +
+Stakeholder need:: SPEC.md §2.7, §3.12, §4.5, §4.19, §5.15, §13.5, §13.13, §17.1, §17.9 +
 Effort:: 6 h
