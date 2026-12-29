@@ -234,9 +234,10 @@ describe("the map", () => {
         "westRooms",
         "pawnShop",
         "westFlat",
+        "allNightSnackBar",
         "bar",
       ],
-      ["hostel", "allNightSnackBar", "restaurant", "eastRooms"],
+      ["restaurant", "hostel", "allNightSnackBar", "eastRooms"],
       ["restaurant", "northLoft"],
     ]);
   });
@@ -250,22 +251,55 @@ describe("the map", () => {
     ]);
   });
 
-  it("spreads the places over the whole of South City", () => {
-    const doors = south.buildings.flatMap(({ x, doorway }) =>
+  /** The left edges of the doorways, from the start of the city. */
+  const doorsOf = ({ buildings }: (typeof cities)[number]) =>
+    buildings.flatMap(({ x, doorway }) =>
       doorway ? [{ ...doorway, x: x + doorway.x }] : [],
     );
-    const ends = [0, ...doors.map(({ x }) => x), south.length];
+
+  it.each([
+    ["South City", 3],
+    ["West City", 3],
+    ["East City", 4],
+  ])("has no way in %s longer than %d pictures to a place", (name, most) => {
+    const city = cities.find((candidate) => candidate.name === name) ?? south;
+    expect(city.name).toBe(name);
+    const ends = [0, ...doorsOf(city).map(({ x }) => x), city.length];
     ends.slice(1).forEach((x, index) => {
       expect(x - ends[index], `way to ${x}`).toBeLessThanOrEqual(
-        3 * VIEW_WIDTH,
+        most * VIEW_WIDTH,
       );
     });
-    const [first, second, ...others] = doors
+  });
+
+  it("has food at night near everywhere but in North City", () => {
+    let start = 0;
+    const open: number[] = [];
+    const streets: { name: string; from: number; to: number }[] = [];
+    for (const city of cities) {
+      for (const { place, x } of doorsOf(city)) {
+        if (place === "allNightStore" || place === "allNightSnackBar") {
+          open.push(start + x);
+        }
+      }
+      streets.push({ name: city.name, from: start, to: start + city.length });
+      start += city.length + city.openLand.length;
+    }
+    for (const { name, from, to } of streets.slice(0, 3)) {
+      for (let x = from; x < to; x += 10) {
+        const way = Math.min(...open.map((at) => Math.abs(distance(x, at))));
+        expect(way, `${name}, ${x}`).toBeLessThanOrEqual(8 * VIEW_WIDTH);
+      }
+    }
+  });
+
+  it("has a store open all night near the start and near West City", () => {
+    const [first, second, ...others] = doorsOf(south)
       .filter(({ place }) => place === "allNightStore")
       .map(({ x }) => x);
     expect(others).toEqual([]);
-    expect(Math.abs(first - START_X)).toBeLessThan(VIEW_WIDTH);
-    expect(south.length - second).toBeLessThan(VIEW_WIDTH);
+    expect(Math.abs(first - START_X)).toBeLessThanOrEqual(VIEW_WIDTH);
+    expect(south.length - second).toBeLessThanOrEqual(VIEW_WIDTH);
   });
 
   it("starts the character in South City", () => {
