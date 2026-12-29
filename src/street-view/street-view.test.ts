@@ -290,7 +290,8 @@ describe("createStreetView", () => {
       return recording.at(middle - 60, GROUND_Y - 30);
     };
     expect(doorAt(914)).toBe(daytime.doorLight);
-    expect(doorAt(714)).toBe(daytime.door);
+    // The shop with the tools cannot be entered.
+    expect(doorAt(4894)).toBe(daytime.door);
   });
 
   it("shows the character from behind, going into the doorway", () => {

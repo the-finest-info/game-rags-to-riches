@@ -2,12 +2,17 @@ import { expect, test } from "@playwright/test";
 import { changeConfig } from "./config";
 
 test("the character sleeps in a hostel until the morning", async ({ page }) => {
+  // The way to the hostel is long.
+  test.setTimeout(45_000);
   await changeConfig(page, {
-    time: { daytimeHourSeconds: 0.3, nightHourSeconds: 5 },
+    time: { daytimeHourSeconds: 0.3, nightHourSeconds: 30 },
     doorway: { enterDurationSeconds: 0.2 },
+    // On the way the store is closed, and the station has nothing to offer.
+    allNightStore: { opensAt: 10, closesAt: 11 },
+    subway: { ticketPriceCents: 99999 },
     sleep: { durationSeconds: 2 },
     hostel: { priceCents: 150, restPerHour: 2 },
-    start: { rest: 25 },
+    start: { rest: 25, tickets: 0 },
   });
   await page.goto("/");
   const money = page.locator(".money");
@@ -16,14 +21,14 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
     timeout: 15_000,
   });
 
-  await page.keyboard.down("ArrowLeft");
+  await page.keyboard.down("ArrowRight");
   await expect
     .poll(
       async () => {
         await page.keyboard.press("ArrowUp");
         return money.textContent();
       },
-      { intervals: [50], timeout: 15_000 },
+      { intervals: [50], timeout: 25_000 },
     )
     .toBe("Money $0.50");
   // Looks at every picture, because the hours of the day are short.
@@ -44,7 +49,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
     undefined,
     { polling: "raf", timeout: 10_000 },
   );
-  await page.keyboard.up("ArrowLeft");
+  await page.keyboard.up("ArrowRight");
   const values = await (await morning).jsonValue();
   const { rest, ...others } = values ?? { rest: 0 };
   expect(others).toEqual({ clock: "7:00 am", money: "Money $0.50" });

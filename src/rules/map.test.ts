@@ -215,15 +215,15 @@ describe("the map", () => {
     expect(places).toEqual([
       [
         "junkyard",
+        "butcher",
         "foodShop",
-        "hostel",
         "allNightStore",
+        "hostel",
         "restaurant",
         "pawnShop",
         "soupKitchen",
         "hostel",
         "wineShop",
-        "butcher",
       ],
       [
         "snackBar",
@@ -237,6 +237,15 @@ describe("the map", () => {
       ],
       ["hostel", "allNightSnackBar", "restaurant", "eastRooms"],
       ["restaurant", "northLoft"],
+    ]);
+  });
+
+  it("has the butcher between the junkyard and the food shop", () => {
+    const first = south.buildings.slice(0, 3);
+    expect(first.map(({ doorway }) => doorway?.place)).toEqual([
+      "junkyard",
+      "butcher",
+      "foodShop",
     ]);
   });
 

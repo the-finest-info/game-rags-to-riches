@@ -9,10 +9,10 @@ export interface Front {
 
 export const fronts: Readonly<Record<BuildingId, Front>> = {
   junkyard: { height: 50, sign: "JUNKYARD" },
+  butcher: { height: 88, sign: "BUTCHER" },
   bakery: { height: 88, sign: "BREAD" },
-  blueFlats: { height: 112, sign: "HOSTEL" },
   nightStore: { height: 90, sign: "NIGHT STORE" },
-  hardware: { height: 90, sign: "TOOLS" },
+  blueFlats: { height: 112, sign: "HOSTEL" },
   cafe: { height: 88, sign: "DINER" },
   greenFlats: { height: 108 },
   pawnShop: { height: 90, sign: "PAWN SHOP" },
@@ -27,7 +27,7 @@ export const fronts: Readonly<Record<BuildingId, Front>> = {
   depot: { height: 98, sign: "BUS DEPOT" },
   shoes: { height: 82, sign: "SHOES" },
   greyFlats: { height: 110 },
-  butcher: { height: 88, sign: "BUTCHER" },
+  hardware: { height: 90, sign: "TOOLS" },
 
   petrol: { height: 70, sign: "GAS" },
   burgers: { height: 88, sign: "BURGERS" },

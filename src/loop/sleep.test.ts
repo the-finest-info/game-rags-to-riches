@@ -20,7 +20,7 @@ function playNight(isSleeping: boolean) {
   let state: GameState = {
     ...start,
     time: { day: 1, hour: 20, elapsedMs: 0 },
-    character: { ...start.character, x: 710 },
+    character: { ...start.character, x: 1470 },
   };
   runLoop({
     frames: browser.frames,

@@ -28,15 +28,15 @@ fronts that stand on the street already:
 |===
 |City |Places, from left to right
 
-|South |`junkyard`, `foodShop`, `hostel`, `allNightStore`, `restaurant`, `pawnShop`, `soupKitchen`, `hostel`,
-`wineShop`, `butcher`
+|South |`junkyard`, `butcher`, `foodShop`, `allNightStore`, `hostel`, `restaurant`, `pawnShop`, `soupKitchen`,
+`hostel`, `wineShop`
 |West |`snackBar`, `barber`, `liquorStore`, `restaurant`, `westRooms`, `pawnShop`, `westFlat`, `bar`
 |East |`hostel`, `allNightSnackBar`, `restaurant`, `eastRooms`
 |North |`restaurant`, `northLoft`
 |===
 
-* The junkyard is at the left end of South City and the butcher at the right one, so that bones cost a long walk.
-  The food shop next to the junkyard buys the bottles by day, the store open all night is further away.
+* The junkyard is at the left end of South City, the butcher is the second house and the food shop, which buys the bottles by
+  day, the third one. The store open all night is the fourth house.
 * A place is at least 200 pixels wide, so that its signs fit (<<TS-5.4>>). Neighbours without a doorway give way;
   the length of a city stays the same.
 * Each kind has a group of its own name in the configuration. All groups have these keys; the others are in
