@@ -109,7 +109,13 @@ const TABLE = {
   westFlat: bed,
   eastRooms: bed,
   northLoft: bed,
-  sleep: { durationSeconds: positive },
+  sleep: { durationSeconds: positive, foodLeft: percent },
+  /** In how many hours of the game a full value becomes empty. */
+  runDown: {
+    fullFoodHours: positive,
+    fullRestHours: positive,
+    fullAlcoholHours: positive,
+  },
 } satisfies Table;
 
 export type Config = ValuesOf<typeof TABLE>;

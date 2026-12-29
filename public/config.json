@@ -35,7 +35,7 @@
     "bottles": 1,
     "tickets": 1,
     "food": 25,
-    "rest": 25,
+    "rest": 50,
     "alcohol": 0,
     "bones": 1,
     "haircutDays": 0
@@ -163,6 +163,12 @@
     "restPerHour": 16
   },
   "sleep": {
-    "durationSeconds": 2
+    "durationSeconds": 2,
+    "foodLeft": 10
+  },
+  "runDown": {
+    "fullFoodHours": 24,
+    "fullRestHours": 32,
+    "fullAlcoholHours": 10
   }
 }
