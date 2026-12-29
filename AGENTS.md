@@ -61,6 +61,10 @@ Claude is the main author of the specification, Gemini its reviewer; the user de
 - **Open points**: an assumption that no source supports is marked `NOTE: Open: ...` in its item until the user decides.
 - **Review requests go to Google**: never include secrets or personal data.
 
+### Material of the Original
+
+This repository is public. Copyrighted material of the original (manual, screenshots, video) never goes into it; it belongs into the private repository `game-rags-to-riches-material`, included as the submodule `material/`. Fetch it with `git submodule update --init`. Build, tests and `check` have to work without it, and the specification names its files as plain text, not as links.
+
 ### Definition of Done
 
 No additions to the [definition-of-done](.agents/skills/definition-of-done/SKILL.md) skill yet.

@@ -4,18 +4,19 @@ What seven screenshots of the original show, as text: read this first and open a
 look. It is evidence about the original, not yet a need for the remake.
 
 - Source: <https://www.myabandonware.com/game/rags-to-riches-511>, 320 × 200 pixels each.
+- The images are in `material/screenshots/` (private submodule).
 - The title screen says "Bob Keener C 1985". The images are reference only; the remake uses none of
   its graphics.
 
 | Image | Shows |
 |---|---|
-| [1-title](03-screenshots/1-title.gif) | title over a city skyline at night |
-| [2-introduction](03-screenshots/2-introduction.png) | the five stages of the game |
-| [3-objectives](03-screenshots/3-objectives.png) | objectives, scoring and dangers |
-| [4-city-limit](03-screenshots/4-city-limit.png) | the player between the city jail and a sign in open land |
-| [5-jail](03-screenshots/5-jail.png) | the player behind bars, a policeman at the door |
-| [6-hotel](03-screenshots/6-hotel.png) | the player and a masked figure at the city hotel, next to a pawn shop |
-| [7-game-over](03-screenshots/7-game-over.png) | the end of a game on day 2 |
+| `1-title.gif` | title over a city skyline at night |
+| `2-introduction.png` | the five stages of the game |
+| `3-objectives.png` | objectives, scoring and dangers |
+| `4-city-limit.png` | the player between the city jail and a sign in open land |
+| `5-jail.png` | the player behind bars, a policeman at the door |
+| `6-hotel.png` | the player and a masked figure at the city hotel, next to a pawn shop |
+| `7-game-over.png` | the end of a game on day 2 |
 
 ## Statements
 
