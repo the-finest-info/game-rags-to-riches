@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createKeyboard } from "../input/keyboard";
 import { type GameState, startGame, step } from "../rules/game";
 import { testConfig as config } from "../testing/config";
+import { fakeFrames } from "../testing/frames";
 import { seededRandom } from "../testing/random";
 import { fakeVisibility } from "../testing/visibility";
 import { runLoop } from "./loop";
@@ -25,27 +26,26 @@ function play(hidden: boolean) {
   const visibility = fakeVisibility(hidden);
   const keyboard = createKeyboard(target);
   const random = seededRandom();
-  let next: ((time: number) => void) | undefined;
+  const browser = fakeFrames();
   let state: GameState = startGame(config, random);
+  let pauses = 0;
   runLoop({
-    frames: (callback) => {
-      next = callback;
-    },
+    frames: browser.frames,
     visibility,
     onStep: () => {
       state = step(state, keyboard.read(), config, random);
     },
     onDraw: () => undefined,
-    onPause: () => keyboard.clear(),
+    onPause: () => {
+      keyboard.clear();
+      pauses++;
+    },
   });
   return {
     visibility,
     state: () => state,
-    pictures: (...times: readonly number[]) => {
-      for (const time of times) {
-        next?.(time);
-      }
-    },
+    pauses: () => pauses,
+    pictures: browser.show,
     press: (key: string) => {
       const init = { key, cancelable: true };
       target.dispatchEvent(new KeyboardEvent("keydown", init));
@@ -113,6 +113,19 @@ describe("a hidden page", () => {
     game.press("ArrowRight");
     game.pictures(1000, 1100);
     expect(game.state().character.activity.kind).toBe("walking");
+  });
+
+  it("reports the pause when it is hidden, not when it is shown", () => {
+    const game = play(false);
+    expect(game.pauses()).toBe(0);
+    game.visibility.set(true);
+    expect(game.pauses()).toBe(1);
+    game.visibility.set(false);
+    expect(game.pauses()).toBe(1);
+
+    const background = play(true);
+    background.visibility.set(false);
+    expect(background.pauses()).toBe(0);
   });
 
   it("begins the game only when it is shown for the first time", () => {

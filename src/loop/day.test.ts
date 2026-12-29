@@ -4,6 +4,7 @@ import { KEYS } from "../input/keyboard";
 import { startGame, step } from "../rules/game";
 import { createStatusView } from "../status-view/status-view";
 import { testConfig as config } from "../testing/config";
+import { fakeFrames } from "../testing/frames";
 import { seededRandom } from "../testing/random";
 import { fakeVisibility } from "../testing/visibility";
 import { runLoop } from "./loop";
@@ -12,13 +13,11 @@ it("shows the hours of a whole day", () => {
   const container = document.createElement("div");
   const view = createStatusView(container, KEYS);
   const shown: string[] = [];
-  let next: ((time: number) => void) | undefined;
+  const browser = fakeFrames();
   const random = seededRandom();
   let state = startGame(config, random);
   runLoop({
-    frames: (callback) => {
-      next = callback;
-    },
+    frames: browser.frames,
     visibility: fakeVisibility(),
     onPause: () => undefined,
     onStep: () => {
@@ -37,7 +36,7 @@ it("shows the hours of a whole day", () => {
   const { daytimeHourSeconds, nightHourSeconds } = config.time;
   const day = (13 * daytimeHourSeconds + 11 * nightHourSeconds) * 1000;
   for (let time = 0; time <= day; time += 100) {
-    next?.(time);
+    browser.show(time);
   }
 
   expect(shown).toHaveLength(25);
