@@ -49,6 +49,7 @@ describe("checkConfig", () => {
     ["doorway", "insideDurationSeconds", [0, -1, "1"], "greater than 0"],
     ["subway", "ticketPriceCents", [0, 100000, 0.5, "1"], "from 1 to 99999"],
     ["subway", "purchaseDurationSeconds", [0, -1, "1"], "greater than 0"],
+    ["subway", "rideDurationSeconds", [0, -1, "1"], "greater than 0"],
     ["bottles", "carryLimit", [-1, 0.5, "1"], "at least 0"],
     ["items", "coinsPerDay", [0, 0.5, "1"], "at least 1"],
     ["items", "banknotesPerDay", [0, 0.5, "1"], "at least 1"],

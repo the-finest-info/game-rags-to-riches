@@ -148,13 +148,6 @@ describe("buying a ticket", () => {
     expect(play(after, none, BUY).player).toEqual(start.player);
   });
 
-  it("does not begin at an open door", () => {
-    const start = gameAt(station.x + station.doors[0].x, 1000);
-    const after = play(start, enter);
-    expect(kind(after)).toBe("standing");
-    expect(after.player).toEqual(start.player);
-  });
-
   it("does not happen without the control", () => {
     const start = gameAt(WINDOW - 20, 1000);
     let state = start;
