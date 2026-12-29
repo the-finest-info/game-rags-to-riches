@@ -11,7 +11,5 @@ The game shall show on the street whether the character is drunk.
 . Being unsteady is only a look: it changes neither the movement, i.e. speed, direction and stopping, nor the place where the
   character picks up or enters.
 
-NOTE: Open: that being drunk only shows. Proposed because its price comes with the jobs, which refuse a drunk player (§10.3).
-
-Stakeholder need:: SPEC.md §1.4, §4.20, §7.3, §7.4 +
+Stakeholder need:: SPEC.md §1.4, §4.20, §7.3, §7.4, §7.10 +
 Effort:: 4 h

@@ -19,5 +19,5 @@ The game shall end when the character has nothing left to live on.
   start, new items on the street, and without rooms, and needs no loading of the page.
 . No other control has an effect while the game is over, and a control held since before then does not start a new game.
 
-Stakeholder need:: SPEC.md §1.2, §1.6, §3.2, §3.8, §4.31, §7.3, §7.6 +
+Stakeholder need:: SPEC.md §1.2, §1.6, §3.2, §3.8, §4.31, §7.3, §7.6, §7.8 +
 Effort:: 8 h

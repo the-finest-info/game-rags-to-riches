@@ -18,11 +18,5 @@ The game shall let food and rest run down while time passes.
   (<<FR-5.2>>), and the rest is not yet empty at 8 pm of day 1, without eating or sleeping before.
 . With the defaults the remainder after a night lasts for at least an hour.
 
-NOTE: Open: how fast both run down; no source gives a number for the separate values. Proposed so that a day needs one meal or
-five snacks, and every night needs a bed.
-
-NOTE: Open: hunger during sleep. In the original sleeping fills the common meter (§4.19), but a stay changes the food (§5.15).
-Proposed: it goes on, but nobody starves in bed.
-
-Stakeholder need:: SPEC.md §1.1, §1.4, §1.6, §2.7, §3.7, §4.19, §5.15, §7.1 +
+Stakeholder need:: SPEC.md §1.1, §1.4, §1.6, §2.7, §3.7, §4.19, §5.15, §7.1, §7.7, §7.8 +
 Effort:: 4 h
