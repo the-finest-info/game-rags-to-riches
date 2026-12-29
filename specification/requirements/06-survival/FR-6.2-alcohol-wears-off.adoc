@@ -1,0 +1,16 @@
+[[FR-6.2]]
+=== FR-6.2 Alcohol wears off
+
+The game shall let alcohol run down while time passes.
+
+.Acceptance criteria
+. Alcohol falls evenly with the time of the game in every situation in which time passes, also for the hours slept, and not below
+  empty.
+. How much it falls in an hour of the game is configurable; it is the same in the daytime and at night.
+. With the defaults one drink (<<FR-5.6>>) wears off in five hours.
+
+NOTE: Open: how fast alcohol wears off; §4.20 only says "within hours". Proposed so that whoever drinks in the evening is
+sober in the morning.
+
+Stakeholder need:: SPEC.md §1.1, §1.4, §4.20, §7.2 +
+Effort:: 2 h

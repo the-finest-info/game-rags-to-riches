@@ -10,6 +10,8 @@
 |City |one of South, West, East and North City; a part of the street with buildings
 |Day |a day of the game, not of real time; it starts at 7 am
 |Daytime, night |7 am to 8 pm and 8 pm to 7 am
+|Drunk |having more alcohol than a configured level
+|End of the game |alcohol is empty and food or rest as well; nothing changes until a new game starts
 |Food, rest |two separate values of the player
 |Item |money or a bottle lying on the street
 |Open land |the stretch without buildings between two cities

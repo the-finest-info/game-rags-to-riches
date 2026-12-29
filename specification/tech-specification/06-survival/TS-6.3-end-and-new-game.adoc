@@ -1,0 +1,57 @@
+[[TS-6.3]]
+=== TS-6.3 End and new game
+
+Implements <<FR-6.4>>, <<NFR-1>> and <<NFR-3>>. Functions <<LF-1>>, <<LF-2>>, <<LF-6>>, <<LF-7>> and <<LF-9>>, blocks Rules (`src/rules/survival.ts`,
+`src/rules/game.ts`), Input and Status view (`src/status-view/end-view.ts`), decision <<ADR-2>>. Extends <<TS-1.2>>,
+<<TS-1.3>> and <<TS-2.6>>.
+
+[source,typescript]
+----
+type Press = 'pickUp' | 'enter' | 'newGame';
+
+/** Whether the character has nothing left to live on. */
+function isOver(state: GameState): boolean;
+----
+
+`isOver` is derived from the state, which needs no field for it:
+
+[cols="1,1,1,2"]
+|===
+|Alcohol |Food |Rest |Over
+
+|above 0 |any |any |no
+|0 |above 0 |above 0 |no
+|0 |0 |any |yes
+|0 |above 0 |0 |yes, except while the character sleeps
+|===
+
+* `step` first asks `isOver`. If the game is over, _newGame_ returns `startGame(config, random)`; without it, the same
+  state is returned, so that clock, figures and values stand still in every activity.
+* Otherwise the step goes on as in <<TS-1.2>>: first the time with `runDown` (<<TS-6.1>>), then the character. If the game is over
+  after the time and still over after the character, the step returns the state between the two: nothing moves, begins, is handed over or
+  paid in it. So only a trade or sleep that leaves something to live on counts in the last moment.
+* The table makes no exception for sleep without food, so that going to bed then does not count either. It cannot
+  occur later in the night.
+* The values stand still while the character sleeps and change when it wakes up. The game can therefore not end in the middle of the
+  night. If it is over on waking up, the character stands at the doorway, and a held direction does not move it.
+* A press of _newGame_ while the game goes on has no effect and is used up.
+* `KEYS` gets N, with the action _newGame_ and the help "new game". The
+  key is marked as one for the end: the help in the status view leaves it out, the message shows it.
+* A key held since before the end starts no game, because its repetition is no press (<<TS-1.3>>).
+
+`createEndView(container, keys)` returns `update(state)`. Its container lies over the middle of the street and is empty until
+`isOver` holds; an empty one cannot be seen. The message says that the game is over, what was missing ("no food", "no rest" or "no food and no rest"),
+the day with the day of the week, the clock in the format of the status view, and the key for a new game. The picture of the street below
+and the status view stay as they were.
+
+* The container has the role `status` and is in the page from the start, never hidden from screen readers, so that they
+  read the message once. It changes only when its text does, and takes no focus.
+* A new game empties it again.
+* Its texts are written for this project.
+
+Checked by unit tests: each row of the table; the end in each activity; a trade and sleep in the last moment, sleep also without
+food; the last step of
+each activity without movement, item, ticket or payment; waking up with nothing to live on, also with a held direction; no change after the end by any action but _newGame_; the new game, after a rent and some days in another city, equal to a first one
+with the same random numbers; _newGame_ before the end. By component tests: N and n, a held N, the help without
+N, each text of the message, nothing before the end and after a new game, an unchanged message left alone. A blackbox test with values that run down fast reads
+the message and the last values, presses other keys without effect, then N, and reads the start values.

@@ -1,0 +1,9 @@
+== Survival
+
+The design of what keeps the character alive: values that run down, being drunk, and the end of the game.
+
+include::TS-6.1-values-that-run-down.adoc[]
+
+include::TS-6.2-drunk-character.adoc[]
+
+include::TS-6.3-end-and-new-game.adoc[]

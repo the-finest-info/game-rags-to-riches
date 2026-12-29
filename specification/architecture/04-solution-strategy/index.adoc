@@ -10,14 +10,16 @@ The logical functions, the functional requirements they serve and the principle 
 [[LF-1]]
 LF-1 Keep the time of the game
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.4>>, <<FR-2.6>>, <<FR-2.7>>, <<FR-4.2>>, <<FR-4.3>>,
-<<FR-5.2>>, <<FR-5.7>>, <<FR-5.11>>, <<FR-5.12>>
+<<FR-5.2>>, <<FR-5.7>>, <<FR-5.11>>, <<FR-5.12>>,
+<<FR-6.1>>, <<FR-6.2>>, <<FR-6.4>>
 |Fixed time steps, independent of the drawing (<<ADR-4>>); each step advances the clock
 at the rate of the time of day; skipped time passes through it hour by hour
 
 |
 [[LF-2]]
 LF-2 Move the player character
-|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>, <<FR-5.11>>, <<FR-5.12>>
+|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>, <<FR-5.11>>, <<FR-5.12>>,
+<<FR-6.4>>
 |The character is always in exactly one activity, e.g. walking, bending down, being inside a
 building or riding the subway; the activity decides which actions of the player count (<<ADR-3>>)
 
@@ -45,34 +47,39 @@ sleeping skips the time until the morning
 [[LF-6]]
 LF-6 Keep the state of the player
 |<<FR-2.2>>, <<FR-2.4>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.7>>,
-<<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>
+<<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>,
+<<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>, <<FR-6.4>>
 |One state of the game, changed by the rules only (<<ADR-3>>)
 
 |
 [[LF-7]]
 LF-7 Understand what the player wants
-|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>
+|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>,
+<<FR-6.4>>
 |Keys are translated into actions of the game; the rules know the actions only
 
 |
 [[LF-8]]
 LF-8 Show the street
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>>, <<FR-4.1>>, <<FR-4.2>>, <<FR-4.3>>,
-<<FR-5.1>>, <<FR-5.2>>, <<FR-5.7>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>
+<<FR-5.1>>, <<FR-5.2>>, <<FR-5.7>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>,
+<<FR-6.3>>
 |A canvas of low resolution, scaled up with sharp pixels (<<ADR-1>>)
 
 |
 [[LF-9]]
 LF-9 Show the state and the name of the city
-|<<FR-2.4>>, <<FR-2.5>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>, <<FR-5.9>>
-|HTML elements below the street (<<ADR-2>>)
+|<<FR-2.4>>, <<FR-2.5>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>, <<FR-5.9>>,
+<<FR-6.1>>, <<FR-6.2>>, <<FR-6.4>>
+|HTML elements below the street; the message at the end of the game lies over it (<<ADR-2>>)
 
 |
 [[LF-10]]
 LF-10 Provide the values of the game mechanics
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.7>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.2>>, <<FR-5.3>>,
 <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.7>>, <<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>,
-<<FR-5.12>>
+<<FR-5.12>>,
+<<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>
 |A JSON file, loaded and checked at the start (<<ADR-5>>)
 
 |

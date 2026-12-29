@@ -1,0 +1,17 @@
+[[FR-6.3]]
+=== FR-6.3 Being drunk
+
+The game shall show on the street whether the character is drunk.
+
+.Acceptance criteria
+. The character is drunk while the alcohol is above a level that is configurable; by default any alcohol makes drunk.
+. A drunk character is unsteady: it staggers while it walks and sways while it stands. It can be told apart from a
+  sober one in the daytime and at night, with and without a haircut (<<FR-5.7>>).
+. The change shows as soon as the alcohol rises above the level or falls to it, without an action of the player.
+. Being unsteady is only a look: it changes neither the movement, i.e. speed, direction and stopping, nor the place where the
+  character picks up or enters.
+
+NOTE: Open: that being drunk only shows. Proposed because its price comes with the jobs, which refuse a drunk player (§10.3).
+
+Stakeholder need:: SPEC.md §1.4, §4.20, §7.3, §7.4 +
+Effort:: 4 h

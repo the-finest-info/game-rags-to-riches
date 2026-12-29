@@ -1,0 +1,28 @@
+[[US-4.2]]
+=== US-4.2 Drunk character
+
+Effort:: 5 h +
+Traces to:: <<TS-1.1>>, <<TS-2.1>>, <<TS-2.5>>, <<TS-6.2>>, <<FR-6.3>>
+
+As a player, I want to see whether the character is drunk, so that I know when it is sober again.
+
+.Acceptance criteria
+. While the alcohol is above the level set in `config.json` (by default any alcohol), the character leans: it sways while it stands and leans further
+  while it walks, to one side and the other. Its feet stay in place.
+. This can be seen in every picture of the character on the street, by day and at night, with and without a haircut.
+. It begins with the drink and ends when the alcohol has fallen to the level, without a key.
+. The character walks, picks up and enters as a sober one does.
+
+.Technical tasks
+. Configuration: the group `drunk` with `aboveAlcohol`.
+. Rules: `isDrunk`; `playedMs` of the time.
+. Street view: the leaning pictures of the character.
+
+.Test criteria
+* Unit test: `checkConfig` for the new key; `isDrunk` below, at and above the level, and that any alcohol makes drunk with the delivered configuration; `playedMs` across hours and
+  days, with short hours and standing still during sleep; walking in both directions, stopping, picking up and entering at the same places drunk and sober.
+* Component test: on a recording canvas in both palettes every activity drawn on the street, in both directions, on both sides, with and without a haircut,
+  differs from the sober one, with the feet in the same place; further while walking; the side changes, also across a full hour; the look changes in the
+  picture after a drink and again as soon as the alcohol has fallen to the level.
+* Integration test: none, the street view gets state and configuration from the game loop as before.
+* Blackbox test: none; being drunk is only a look, which the component tests check pixel by pixel.

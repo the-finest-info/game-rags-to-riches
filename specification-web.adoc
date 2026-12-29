@@ -12,4 +12,6 @@ include::specification/requirements/04-subway/index.adoc[]
 
 include::specification/requirements/05-shops/index.adoc[]
 
+include::specification/requirements/06-survival/index.adoc[]
+
 include::specification/requirements/03-constraints/index.adoc[]
