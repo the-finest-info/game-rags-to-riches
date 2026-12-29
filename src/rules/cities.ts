@@ -87,10 +87,10 @@ function place<Id extends string>(
 
 const southBuildings = [
   place("junkyard", 0, 320, "junkyard"),
-  place("bakery", 320, 200, "foodShop"),
-  place("blueFlats", 520, 220, "hostel"),
+  place("butcher", 320, 200, "butcher"),
+  place("bakery", 520, 220, "foodShop"),
   place("nightStore", 740, 200, "allNightStore"),
-  { id: "hardware", x: 1280, width: 220 },
+  place("blueFlats", 1280, 220, "hostel"),
   place("cafe", 1500, 200, "restaurant"),
   { id: "greenFlats", x: 1700, width: 240 },
   place("pawnShop", 1940, 200, "pawnShop"),
@@ -105,7 +105,7 @@ const southBuildings = [
   { id: "depot", x: 3960, width: 320 },
   { id: "shoes", x: 4280, width: 160 },
   { id: "greyFlats", x: 4440, width: 260 },
-  place("butcher", 4700, 220, "butcher"),
+  { id: "hardware", x: 4700, width: 220 },
 ] as const satisfies readonly Building<string>[];
 
 const westBuildings = [
