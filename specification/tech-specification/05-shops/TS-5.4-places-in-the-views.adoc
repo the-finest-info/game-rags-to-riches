@@ -20,6 +20,8 @@ the price where the player sleeps
 |===
 
 * While the player has a room in a house, YOUR ROOM and the nights left, e.g. 5 NIGHTS or 1 NIGHT, take the place of its offer.
+* On a wide front the boards hang near the door, so that both are seen together. The junkyard is an exception, because the dog looks
+  over the fence there.
 * An open place has the open, lit doorway of <<TS-2.5>>, a closed one the closed door. `isOpen` (<<TS-5.1>>) decides
   in every picture. The other buildings keep their closed doors and have no such boards.
 * The junkyard is a fence of boards with a gate instead of a front; it has the same boards,
