@@ -10,6 +10,7 @@ import {
   step,
   STEP_MS,
 } from "./game";
+import type { Item } from "./items";
 import { doorwayAt } from "./map";
 import { goToRoom, nightsLeft } from "./rooms";
 import type { TimeState } from "./time";
@@ -105,20 +106,31 @@ describe("going to a house with rooms", () => {
   });
 
   it.each([
-    ["in the daytime", 12],
-    ["in the evening", 22],
-    ["after midnight", 3],
-  ])("gives seven nights if rented %s", (_, hour) => {
-    const rich = gameWith(at(1, hour), { moneyCents: 5000 });
-    let state = goToRoom("westRooms", rich, config);
-    for (let day = 1; day <= 7; day++) {
-      state = goToRoom("westRooms", { ...state, time: at(day, 6) }, config);
-      expect(state.character.activity.kind, `night ${day}`).toBe("sleeping");
-      expect(state.player.moneyCents).toBe(4000);
+    ["in the daytime", 12, "inside"],
+    ["in the evening", 22, "sleeping"],
+    ["after midnight", 3, "sleeping"],
+  ])("gives seven nights if rented %s", (_, hour, first) => {
+    const rich = gameWith(at(1, hour), { moneyCents: 1000 });
+    const rented = goToRoom("westRooms", rich, config);
+    expect(rented.character.activity.kind).toBe(first);
+    expect(rented.player.moneyCents).toBe(0);
+
+    const visitOn = (day: number, money: number) =>
+      visit("westRooms", {
+        ...rented,
+        time: at(day, 20),
+        player: { ...rented.player, moneyCents: money },
+      });
+    for (let day = first === "inside" ? 1 : 2; day <= 7; day++) {
+      expect(visitOn(day, 0), `night ${day}`).toMatchObject({
+        kind: "sleeping",
+        moneyCents: 0,
+      });
     }
-    const later = goToRoom("westRooms", { ...state, time: at(8, 7) }, config);
-    expect(later.player).toMatchObject({
-      moneyCents: 3000,
+    expect(visitOn(8, 0).kind).toBe("inside");
+    expect(visitOn(8, 1000)).toEqual({
+      kind: "sleeping",
+      moneyCents: 0,
       roomUntilDay: { westRooms: 15 },
     });
   });
@@ -170,8 +182,8 @@ describe("a night in a bed", () => {
     return state;
   }
 
-  const fallAsleep = (state: GameState) =>
-    play(play(state, enter), none, ENTER);
+  const fallAsleep = (state: GameState, random = seededRandom()) =>
+    play(play(state, enter, 1, random), none, ENTER, random);
   const everything: Actions = {
     walk: "left",
     presses: new Set(["enter", "pickUp"]),
@@ -193,7 +205,10 @@ describe("a night in a bed", () => {
   });
 
   it("stops the clock and lets no key have an effect", () => {
-    const asleep = fallAsleep(gameAt("hostel", at(1, 6, 1500)));
+    const game = fallAsleep(gameAt("hostel", at(1, 6, 1500)));
+    // Within reach, so that a pick-up would be possible.
+    const items: Item[] = [{ id: 100, kind: "coin", x: game.character.x }];
+    const asleep = { ...game, items };
     const late = play(asleep, everything, SLEEP - 1);
     expect(late.character.activity.kind).toBe("sleeping");
     expect(late.time).toEqual(asleep.time);
@@ -252,13 +267,14 @@ describe("a night in a bed", () => {
 
   it("changes the street like a night outside", () => {
     const game = gameAt("hostel", at(1, 20));
-    const asleep = fallAsleep(game);
-    const awake = play(asleep, none, SLEEP);
-    const outside = play(game, none, (11 * 4000) / STEP_MS);
+    const inBed = seededRandom(2);
+    const awake = play(fallAsleep(game, inBed), none, SLEEP, inBed);
+    const outside = play(game, none, (11 * 4000) / STEP_MS, seededRandom(2));
     expect(outside.time).toEqual(at(2, 7));
     expect(awake.time).toEqual(outside.time);
     expect(awake.items).toEqual(outside.items);
     expect(awake.nextItemId).toBe(outside.nextItemId);
-    expect(awake.items).not.toEqual(game.items);
+    const places = ({ items }: GameState) => items.map(({ x }) => x);
+    expect(places(awake)).not.toEqual(places(game));
   });
 });

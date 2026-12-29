@@ -5,7 +5,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
   await changeConfig(page, {
     time: { daytimeHourSeconds: 0.3, nightHourSeconds: 5 },
     doorway: { enterDurationSeconds: 0.2 },
-    sleep: { durationSeconds: 0.5 },
+    sleep: { durationSeconds: 2 },
     hostel: { priceCents: 150, restPerHour: 2 },
     start: { rest: 25 },
   });
@@ -26,10 +26,8 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
       { intervals: [50], timeout: 15_000 },
     )
     .toBe("Money $0.50");
-  await page.keyboard.up("ArrowLeft");
-
   // Looks at every picture, because the hours of the day are short.
-  const morning = await page.waitForFunction(
+  const morning = page.waitForFunction(
     () => {
       const text = (selector: string) =>
         document.querySelector(selector)?.textContent ?? "";
@@ -46,7 +44,9 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
     undefined,
     { polling: "raf", timeout: 10_000 },
   );
-  const { rest, ...others } = (await morning.jsonValue()) ?? { rest: 0 };
+  await page.keyboard.up("ArrowLeft");
+  const values = await (await morning).jsonValue();
+  const { rest, ...others } = values ?? { rest: 0 };
   expect(others).toEqual({ clock: "7:00 am", money: "Money $0.50" });
   // Eleven hours at most, less the way to the door.
   expect(rest).toBeGreaterThan(25 + 2 * 9);

@@ -71,12 +71,13 @@ export function stepTime(
   return now;
 }
 
-/** How long a night still lasts, in hours of the game and parts of them. */
+/** How long a night still lasts, in hours of the game and parts of them; 0 when it is over. */
 export function hoursUntilMorning(
   { hour, elapsedMs }: TimeState,
   config: Config,
 ): number {
-  return hoursBetween(hour, MORNING) - elapsedMs / hourMs(hour, config);
+  const passed = elapsedMs / hourMs(hour, config);
+  return Math.max(hoursBetween(hour, MORNING) - passed, 0);
 }
 
 /** Lets a night pass at once, with all that its hours bring. */

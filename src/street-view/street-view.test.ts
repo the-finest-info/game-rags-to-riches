@@ -910,27 +910,24 @@ describe("createStreetView", () => {
     expect(recording.at(middle, GROUND_Y + 2)).not.toBe(recording.at(0, 0));
   });
 
-  it.each([
-    [
-      "a ride",
-      { kind: "riding", elapsedMs: 700, durationMs: 1500, to: "West City" },
-    ],
-    [
-      "sleep",
-      { kind: "sleeping", elapsedMs: 700, durationMs: 2000, restPerHour: 5 },
-    ],
-  ] as const)(
-    "shows nothing but the same dark colour during %s",
-    (_, activity) => {
-      const [day, dark] = [12, 22].map((hour) => {
+  it("shows nothing but the same dark colour during a ride and in sleep", () => {
+    const time = { elapsedMs: 700, durationMs: 2000 };
+    const activities = [
+      { ...time, kind: "riding", to: "West City" },
+      { ...time, kind: "sleeping", restPerHour: 5 },
+    ] as const;
+    const [day, ...others] = activities.flatMap((activity) =>
+      [12, 22].map((hour) => {
         const recording = draw(1100, { activity }, hour);
         expect(recording.count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
         return new Set(recording.picture().split(","));
-      });
-      expect(day.size).toBe(1);
-      expect(dark).toEqual(day);
-      // Every part of the colour is dark.
-      expect([...day][0]).toMatch(/^#([0-2].){3}$/);
-    },
-  );
+      }),
+    );
+    expect(day.size).toBe(1);
+    for (const colours of others) {
+      expect(colours).toEqual(day);
+    }
+    // Every part of the colour is dark.
+    expect([...day][0]).toMatch(/^#([0-2].){3}$/);
+  });
 });
