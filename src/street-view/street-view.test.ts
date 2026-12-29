@@ -602,19 +602,23 @@ describe("createStreetView", () => {
   });
 
   it("closes the doorway of a shop at its closing time", () => {
-    const [{ x, width }] = shops.filter(({ place }) => place === "foodShop");
-    const doorAt = (hour: number) => {
+    const doorAt = (hour: number, kind: PlaceKind) => {
+      const [{ x, width }] = shops.filter(({ place }) => place === kind);
       // Beside the door, so that the character does not cover it.
       const recording = draw(x + width + 20, {}, hour);
       return recording.at(middle - 20 - 26, GROUND_Y - 30);
     };
-    expect([8, 9, 16, 17].map(doorAt)).toEqual([
+    expect([8, 9, 16, 17].map((hour) => doorAt(hour, "foodShop"))).toEqual([
       daytime.door,
       daytime.doorLight,
       daytime.doorLight,
       daytime.door,
     ]);
-    expect(doorAt(22)).toBe(night.door);
+    // The snack bar closes at night.
+    expect([21, 22].map((hour) => doorAt(hour, "snackBar"))).toEqual([
+      night.doorLight,
+      night.door,
+    ]);
   });
 
   it.each([

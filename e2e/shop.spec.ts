@@ -43,4 +43,5 @@ test("the character sells a bottle and buys food in a shop", async ({
     )
     .toBe("Money $0.80");
   await expect(food).toHaveAttribute("value", "65");
+  await expect(bottles).toHaveText("Bottles 0");
 });

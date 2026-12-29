@@ -148,6 +148,17 @@ describe("a visit to a shop", () => {
     expect(out.player).toEqual(inside.player);
   });
 
+  it("trades only once, whatever is pressed until the visit ends", () => {
+    const game = gameAt("allNightStore", 7);
+    const out = play(game, enter, 1 + ENTER + INSIDE);
+    expect(out.character.activity.kind).toBe("standing");
+    expect(out.player).toEqual({
+      ...game.player,
+      moneyCents: 220,
+      bottles: 0,
+    });
+  });
+
   it("buys on the next visit", () => {
     let state = gameAt("allNightStore", 7);
     for (let visit = 0; visit < 2; visit++) {

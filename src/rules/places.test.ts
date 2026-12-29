@@ -68,11 +68,16 @@ describe("isOpen", () => {
     expect(open([22, 9, 5], day, hour)).toBe(expected);
   });
 
-  it("opens and closes at 7 am", () => {
+  it("opens at 7 am", () => {
     expect(open([7, 22, 5], MONDAY, 6)).toBe(false);
     expect(open([7, 22, 5], MONDAY, 7)).toBe(true);
     expect(open([7, 22, 5], MONDAY, 21)).toBe(true);
     expect(open([7, 22, 5], SATURDAY, 7)).toBe(false);
+  });
+
+  it("is open on the first morning if it opened on the Sunday before", () => {
+    expect(open([22, 9, 7], MONDAY, 7)).toBe(true);
+    expect(open([22, 9, 6], MONDAY, 7)).toBe(false);
   });
 
   it.each([

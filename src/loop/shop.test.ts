@@ -35,13 +35,23 @@ it("a press of the arrow up at a shop turns a bottle into money", () => {
     [".money .value", ".bottles .value"].map(
       (name) => container.querySelector(name)?.textContent,
     );
+  const press = (repeat: boolean) =>
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowUp", repeat }),
+    );
 
   browser.show(0);
-  window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }));
+  press(false);
   browser.show(100);
   expect(shown()).toEqual(["$2.00", "1"]);
-  for (let time = 200; time <= 1200; time += 100) {
+  // The key stays down long after the visit, but only a new press begins another one.
+  for (let time = 200; time <= 5000; time += 100) {
+    press(true);
     browser.show(time);
+    if (time >= 1200) {
+      expect(shown()).toEqual(["$2.20", "0"]);
+    }
   }
-  expect(shown()).toEqual(["$2.20", "0"]);
+  expect(state.character.activity.kind).toBe("standing");
+  expect(state.player.food).toBe(config.start.food);
 });
