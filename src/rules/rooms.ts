@@ -1,6 +1,7 @@
 import type { Config } from "../config/config";
 import type { RoomKind } from "./cities";
 import type { GameState, PlayerState, Random } from "./game";
+import { runDown } from "./survival";
 import { hoursUntilMorning, isDaytime, skipToMorning } from "./time";
 import { buy, goInside } from "./trades";
 
@@ -69,7 +70,7 @@ export function goToRoom(
   };
 }
 
-/** The next morning, with the rest of the hours slept. */
+/** The next morning, with what the hours slept bring and take; sleep alone never empties the food. */
 export function wakeUp(
   state: GameState,
   { restPerHour }: Sleeping,
@@ -77,11 +78,13 @@ export function wakeUp(
   random: Random,
 ): GameState {
   const { player, time } = state;
-  const gain = restPerHour * hoursUntilMorning(time, config);
-  const rest = Math.min(player.rest + gain, 100);
-  return skipToMorning(
-    { ...state, player: { ...player, rest } },
-    config,
-    random,
-  );
+  const hours = hoursUntilMorning(time, config);
+  const later = runDown(player, hours, config);
+  const leastFood = Math.min(player.food, config.sleep.foodLeft);
+  const rested: PlayerState = {
+    ...later,
+    food: Math.max(later.food, leastFood),
+    rest: Math.min(player.rest + restPerHour * hours, 100),
+  };
+  return skipToMorning({ ...state, player: rested }, config, random);
 }

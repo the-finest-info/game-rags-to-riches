@@ -13,6 +13,8 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
     sleep: { durationSeconds: 2 },
     hostel: { priceCents: 150, restPerHour: 2 },
     start: { rest: 25, tickets: 0 },
+    // The rest changes by the sleep only.
+    runDown: { fullRestHours: 1e9 },
   });
   await page.goto("/");
   const money = page.locator(".money");
@@ -53,7 +55,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
   const values = await (await morning).jsonValue();
   const { rest, ...others } = values ?? { rest: 0 };
   expect(others).toEqual({ clock: "7:00 am", money: "Money $0.50" });
-  // Eleven hours at most, less the way to the door.
+  // Eleven hours at most, less the way to the door; the meter rounds up.
   expect(rest).toBeGreaterThan(25 + 2 * 9);
-  expect(rest).toBeLessThan(25 + 2 * 11);
+  expect(rest).toBeLessThanOrEqual(25 + 2 * 11);
 });

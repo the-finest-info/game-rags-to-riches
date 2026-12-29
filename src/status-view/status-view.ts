@@ -74,8 +74,10 @@ export function createStatusView(
     line.append(`${label} `, meter);
     container.append(line);
     return (value: number) => {
-      if (meter.getAttribute("value") !== String(value)) {
-        meter.setAttribute("value", String(value));
+      // Rounded up, so that a meter is empty only when its value is.
+      const percent = String(Math.ceil(value));
+      if (meter.getAttribute("value") !== percent) {
+        meter.setAttribute("value", percent);
       }
     };
   };

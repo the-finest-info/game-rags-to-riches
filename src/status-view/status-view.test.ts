@@ -98,6 +98,38 @@ describe("createStatusView", () => {
   });
 
   it.each([
+    [24.000001, "25"],
+    [0.001, "1"],
+    [0, "0"],
+    [100, "100"],
+  ])("rounds a meter with %d percent up to %s", (value, expected) => {
+    const state = startGame(testConfig, seededRandom());
+    const player = {
+      ...state.player,
+      food: value,
+      rest: value,
+      alcohol: value,
+    };
+    view.update({ ...state, player });
+    for (const name of ["food", "rest", "alcohol"]) {
+      expect(find(`.${name} meter`).getAttribute("value")).toBe(expected);
+    }
+  });
+
+  it("leaves a meter alone while the percent stays the same", () => {
+    const state = startGame(testConfig, seededRandom());
+    const show = (food: number) =>
+      view.update({ ...state, player: { ...state.player, food } });
+    show(24.9);
+    const changes = new MutationObserver(() => undefined);
+    changes.observe(container, { attributes: true, subtree: true });
+    show(24.1);
+    expect(changes.takeRecords()).toEqual([]);
+    show(24);
+    expect(changes.takeRecords()).toHaveLength(1);
+  });
+
+  it.each([
     [0, "$0.00"],
     [5, "$0.05"],
     [123450, "$1,234.50"],

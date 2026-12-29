@@ -1,6 +1,7 @@
 import type { Config } from "../config/config";
 import type { GameState, Random } from "./game";
 import { placeItems } from "./items";
+import { runDown } from "./survival";
 
 export interface TimeState {
   /** 1 on the first day. */
@@ -57,16 +58,23 @@ export function stepTime(
   random: Random,
   stepMs: number,
 ): GameState {
-  const spend = (from: GameState, ms: number): GameState => ({
-    ...from,
-    time: { ...from.time, elapsedMs: from.time.elapsedMs + ms },
-  });
-  let now = spend(state, stepMs);
+  let now = state;
+  let msLeft = stepMs;
   // A step can pass several hours, each with a length of its own.
-  let length = hourMs(now.time.hour, config);
-  while (now.time.elapsedMs >= length) {
-    now = passHour(spend(now, -length), config, random);
-    length = hourMs(now.time.hour, config);
+  while (msLeft > 0) {
+    const { time, player } = now;
+    const length = hourMs(time.hour, config);
+    const ms = Math.min(msLeft, length - time.elapsedMs);
+    const isFull = ms === length - time.elapsedMs;
+    now = {
+      ...now,
+      time: { ...time, elapsedMs: isFull ? 0 : time.elapsedMs + ms },
+      player: runDown(player, ms / length, config),
+    };
+    if (isFull) {
+      now = passHour(now, config, random);
+    }
+    msLeft -= ms;
   }
   return now;
 }

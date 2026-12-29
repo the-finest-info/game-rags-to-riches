@@ -1,0 +1,25 @@
+import type { Config } from "../config/config";
+import type { PlayerState } from "./game";
+
+/** Less than this is only a rounding error; it must keep nobody alive. */
+const EMPTY_BELOW = 1e-9;
+
+/** What is left of a value after some hours if a full one lasts for fullHours. */
+function left(value: number, hours: number, fullHours: number): number {
+  const rest = value - (100 * hours) / fullHours;
+  return rest < EMPTY_BELOW ? 0 : rest;
+}
+
+/** The player after some hours of the game, or a part of one. */
+export function runDown(
+  player: PlayerState,
+  hours: number,
+  { runDown: { fullFoodHours, fullRestHours, fullAlcoholHours } }: Config,
+): PlayerState {
+  return {
+    ...player,
+    food: left(player.food, hours, fullFoodHours),
+    rest: left(player.rest, hours, fullRestHours),
+    alcohol: left(player.alcohol, hours, fullAlcoholHours),
+  };
+}
