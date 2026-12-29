@@ -48,6 +48,7 @@ const TABLE = {
     // The window of the station has room for $999.99.
     ticketPriceCents: wholeNumberBetween(1, 99999),
     purchaseDurationSeconds: positive,
+    rideDurationSeconds: positive,
   },
   bottles: { carryLimit: count },
   items: {

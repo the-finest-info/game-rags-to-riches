@@ -109,3 +109,10 @@ export function stationPlaceAt(x: number): StationPlace | undefined {
     }
   );
 }
+
+/** Where a ride to a city ends: the middle of the closed door of its own station. */
+export function arrivalAt(name: CityName): number {
+  const [city] = cities.filter((candidate) => candidate.name === name);
+  const [door] = city.station.doors.filter(({ to }) => to === name);
+  return stationStart(city) + door.x + door.width / 2;
+}
