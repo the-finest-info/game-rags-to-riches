@@ -11,7 +11,8 @@ The blocks of the game. Each has a folder of its own below `src/`; `src/main.ts`
 |–
 
 |Rules
-|the state of the game and everything that changes it: time, character, cities, items, buildings;
+|the state of the game and everything that changes it: time, character, cities, items, buildings,
+subway;
 knows neither the screen nor the keyboard nor the browser
 |the values of Configuration
 
@@ -20,8 +21,8 @@ knows neither the screen nor the keyboard nor the browser
 |the actions of Rules
 
 |Street view
-|draws the visible part of the street from the state
-|the state of Rules
+|draws the visible part of the street from the state, with the values that signs show
+|the state of Rules, the values of Configuration
 
 |Status view
 |shows the values of the player, the steps to diploma and degree, the day, the clock, the name of the
