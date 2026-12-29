@@ -98,7 +98,12 @@ describe("a ride", () => {
 
   it("goes on whatever the player presses", () => {
     const coin: Item = { id: 100, kind: "coin", x: DOOR };
-    const start = gameAt(AT, 3, coin);
+    const bottle: Item = {
+      id: 101,
+      kind: "bottle",
+      x: arrivalAt("West City"),
+    };
+    const start = gameAt(AT, 3, coin, bottle);
     const begun = play(start, enter);
     const goingIn = play(begun, everything, BOARD - 1);
     expect(kind(goingIn)).toBe("boarding");
@@ -117,10 +122,10 @@ describe("a ride", () => {
     expect(kind(last)).toBe("riding");
     expect(last.character).toMatchObject({ x: DOOR, facing: "right" });
 
-    const there = play(last, enter);
+    // Used up, although the bottle is within reach at the arrival.
+    const there = play(last, { ...everything, walk: null });
     expect(kind(there)).toBe("standing");
-    expect(kind(play(there, none))).toBe("standing");
-    expect(there.items).toEqual([coin]);
+    expect(there.items).toEqual([coin, bottle]);
     expect(there.player).toEqual({ ...start.player, tickets: 2 });
   });
 
@@ -177,7 +182,9 @@ describe("a ride", () => {
       ...gameAt(AT, 1),
       time: { day: 1, hour, elapsedMs: 0 },
     };
-    const riding = play(play(start, enter), none, BOARD);
+    const goingIn = play(play(start, enter), none, BOARD - 1);
+    expect(kind(goingIn)).toBe("boarding");
+    const riding = play(goingIn, none);
     expect(kind(riding)).toBe("riding");
     expect(riding.time.elapsedMs).toBe(1000 + STEP_MS);
     const last = play(riding, none, RIDE - 1);

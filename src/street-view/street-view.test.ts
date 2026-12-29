@@ -559,6 +559,16 @@ describe("createStreetView", () => {
       expect(going("boarding", ms).length).toBeGreaterThan(0);
       expect(going("boarding", ms)).toEqual(going("entering", ms));
     }
+    // The street stays visible until the character is in.
+    const activity = {
+      kind: "boarding",
+      elapsedMs: 990,
+      durationMs: 1000,
+      to: "West City",
+    } as const;
+    const recording = draw(x, { activity });
+    expect(recording.at(0, 0)).toBe(daytime.sky);
+    expect(recording.at(middle, GROUND_Y + 2)).not.toBe(recording.at(0, 0));
   });
 
   it("shows nothing but the same dark colour during a ride", () => {
