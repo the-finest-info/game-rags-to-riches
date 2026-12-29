@@ -1,6 +1,7 @@
 import type { Config } from "../config/config";
+import { cities } from "./cities";
 import type { GameState, Random } from "./game";
-import { cities, distance } from "./map";
+import { distance } from "./map";
 
 export type ItemKind = "coin" | "banknote" | "bottle";
 
