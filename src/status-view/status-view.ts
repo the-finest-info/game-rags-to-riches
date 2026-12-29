@@ -1,5 +1,6 @@
 import type { GameState } from "../rules/game";
 import { cityAt } from "../rules/map";
+import { weekday } from "../rules/time";
 
 interface KeyHelp {
   readonly label: string;
@@ -9,6 +10,16 @@ interface KeyHelp {
 export interface StatusView {
   update(state: GameState): void;
 }
+
+const WEEKDAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+] as const;
 
 const dollars = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -86,7 +97,7 @@ export function createStatusView(
     update({ time, character, player }) {
       const isRiding = character.activity.kind === "riding";
       setCity((!isRiding && cityAt(character.x)?.name) || "");
-      setDay(`Day ${time.day}`);
+      setDay(`Day ${time.day}, ${WEEKDAYS[weekday(time.day)]}`);
       setClock(clock(time.hour));
       setMoney(dollars.format(player.moneyCents / 100));
       setBottles(String(player.bottles));

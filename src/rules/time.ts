@@ -11,7 +11,8 @@ export interface TimeState {
   readonly elapsedMs: number;
 }
 
-const MORNING = 7;
+/** A day begins at this hour. */
+export const MORNING = 7;
 const EVENING = 20;
 
 export function startTime(): TimeState {
@@ -27,6 +28,11 @@ function hourMs(hour: number, { time }: Config): number {
     ? time.daytimeHourSeconds
     : time.nightHourSeconds;
   return seconds * 1000;
+}
+
+/** The day of the week, 0 for Monday to 6 for Sunday; day 1 is a Monday. */
+export function weekday(day: number): number {
+  return (day + 6) % 7;
 }
 
 /** The only place where an hour changes; a new day begins at 7 am and brings new items. */

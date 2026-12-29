@@ -20,7 +20,8 @@
     "rideDurationSeconds": 1.5
   },
   "bottles": {
-    "carryLimit": 5
+    "carryLimit": 5,
+    "refundCents": 20
   },
   "items": {
     "coinsPerDay": 10,
@@ -36,5 +37,72 @@
     "food": 25,
     "rest": 25,
     "alcohol": 0
+  },
+  "allNightStore": {
+    "opensAt": 0,
+    "closesAt": 0,
+    "openDays": 7,
+    "priceCents": 100,
+    "food": 20
+  },
+  "foodShop": {
+    "opensAt": 9,
+    "closesAt": 17,
+    "openDays": 5,
+    "priceCents": 100,
+    "food": 20
+  },
+  "wineShop": {
+    "opensAt": 9,
+    "closesAt": 17,
+    "openDays": 5,
+    "priceCents": 200,
+    "alcohol": 50
+  },
+  "liquorStore": {
+    "opensAt": 0,
+    "closesAt": 0,
+    "openDays": 7,
+    "priceCents": 200,
+    "alcohol": 50
+  },
+  "bar": {
+    "opensAt": 20,
+    "closesAt": 7,
+    "openDays": 7,
+    "priceCents": 200,
+    "alcohol": 50
+  },
+  "snackBar": {
+    "opensAt": 7,
+    "closesAt": 22,
+    "openDays": 7,
+    "priceCents": 100,
+    "food": 20
+  },
+  "allNightSnackBar": {
+    "opensAt": 0,
+    "closesAt": 0,
+    "openDays": 7,
+    "priceCents": 100,
+    "food": 20
+  },
+  "restaurant": {
+    "opensAt": 7,
+    "closesAt": 22,
+    "openDays": 7,
+    "priceCents": 400,
+    "food": 100
+  },
+  "soupKitchen": {
+    "opensAt": 11,
+    "closesAt": 15,
+    "openDays": 7
+  },
+  "pawnShop": {
+    "opensAt": 9,
+    "closesAt": 17,
+    "openDays": 5,
+    "ticketCents": 200
   }
 }

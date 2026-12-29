@@ -1,15 +1,15 @@
 import type { City } from "../rules/cities";
 import type { Palette } from "./palette";
-import { DOOR_HEIGHT, drawBoard, drawClosedDoor, GROUND_Y } from "./parts";
+import {
+  DOOR_HEIGHT,
+  drawBoard,
+  drawClosedDoor,
+  GROUND_Y,
+  priceText,
+} from "./parts";
 import type { Fill } from "./sprite";
 
 const HEIGHT = 94;
-
-/** Whole dollars without cents, e.g. $2, otherwise $0.50. */
-function priceText(cents: number): string {
-  const dollars = cents / 100;
-  return `$${Number.isInteger(dollars) ? dollars : dollars.toFixed(2)}`;
-}
 
 /** Steps that lead down and get smaller. */
 function drawStairs(

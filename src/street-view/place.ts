@@ -1,0 +1,75 @@
+import type { Config } from "../config/config";
+import type { PlaceKind } from "../rules/cities";
+import { textWidth } from "./font";
+import type { Palette } from "./palette";
+import { GROUND_Y, priceText, write } from "./parts";
+import type { Fill } from "./sprite";
+
+const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const;
+
+function hourText(hour: number): string {
+  return `${hour % 12 || 12}${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** E.g. MON-FRI 9AM-5PM; every day goes without saying. */
+function hoursText(place: PlaceKind, config: Config): string {
+  const { opensAt, closesAt, openDays } = config[place];
+  const hours =
+    opensAt === closesAt
+      ? "24 HOURS"
+      : `${hourText(opensAt)}-${hourText(closesAt)}`;
+  if (openDays === DAYS.length) {
+    return hours;
+  }
+  const days = openDays === 1 ? DAYS[0] : `${DAYS[0]}-${DAYS[openDays - 1]}`;
+  return `${days} ${hours}`;
+}
+
+/** What the player gets or gives at a place, at most two lines. */
+function offerTexts(place: PlaceKind, config: Config): readonly string[] {
+  const bottles = `BOTTLES ${priceText(config.bottles.refundCents)}`;
+  const sale = (what: string, { priceCents }: { priceCents: number }) =>
+    `${what} ${priceText(priceCents)}`;
+  switch (place) {
+    case "allNightStore":
+    case "foodShop":
+      return [bottles, sale("SNACK", config[place])];
+    case "wineShop":
+      return [bottles, sale("WINE", config.wineShop)];
+    case "liquorStore":
+      return [bottles, sale("GIN", config.liquorStore)];
+    case "bar":
+      return [sale("DRINK", config.bar)];
+    case "snackBar":
+    case "allNightSnackBar":
+      return [sale("SNACK", config[place])];
+    case "restaurant":
+      return [sale("MEAL", config.restaurant)];
+    case "soupKitchen":
+      return ["FREE SOUP"];
+    case "pawnShop":
+      return [
+        "WE BUY TICKETS",
+        `${priceText(config.pawnShop.ticketCents)} EACH`,
+      ];
+  }
+}
+
+/** The hours above the name of a place and its offers in the window, from a column to the right. */
+export function drawPlaceBoards(
+  fill: Fill,
+  palette: Palette,
+  place: PlaceKind,
+  config: Config,
+  left: number,
+): void {
+  const drawLines = (lines: readonly string[], top: number) => {
+    const width = Math.max(...lines.map((line) => textWidth(line, 2))) + 12;
+    fill(palette.sign, left, top, width, lines.length * 15);
+    lines.forEach((line, index) =>
+      write(fill, palette, line, left + 6, top + 2 + index * 15),
+    );
+  };
+  drawLines([hoursText(place, config)], GROUND_Y - 80);
+  drawLines(offerTexts(place, config), GROUND_Y - 42);
+}
