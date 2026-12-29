@@ -20,10 +20,6 @@ for one ticket (<<FR-4.2>>).
 . The door of the city the character is in does not let it in and costs no ticket.
 . Walking past a door without using the control to enter starts no ride.
 
-NOTE: Open: criteria 7 and 8 are assumptions, the longplay does not show these cases. Two criteria differ
-from the original on purpose: in 3 the character arrives at the door of the city it is in, which does not
-let it in again, instead of next to the West door; in 4 the status display stays visible, where the original
-shows a black screen.
-
-Stakeholder need:: SPEC.md §1.4, §1.7, §1.45, §2.5, §4.9, §4.35, §4.36 +
+Stakeholder need:: SPEC.md §1.4, §1.7, §1.45, §1.56, §1.59, §1.60, §1.61, §2.5, §4.9,
+§4.35 +
 Effort:: 6 h

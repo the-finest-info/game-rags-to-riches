@@ -20,8 +20,5 @@ The game shall sell subway tickets at the ticket window of every station (<<FR-4
 . A ticket is valid at every station, for every city and without a time limit.
 . Walking past the window without using the control to enter buys no ticket.
 
-NOTE: Open: criteria 5 to 8 are assumptions. The longplay shows neither a held control, nor a purchase
-without enough money, nor more than two tickets at once, nor a ticket that expires.
-
-Stakeholder need:: SPEC.md §1.7, §1.45, §4.9, §4.34, §4.36 +
+Stakeholder need:: SPEC.md §1.7, §1.45, §1.56, §1.57, §1.58, §4.9, §4.34 +
 Effort:: 4 h
