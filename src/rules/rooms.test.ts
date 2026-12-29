@@ -221,7 +221,9 @@ describe("a night in a bed", () => {
   it("ends at 7 am of the next day at the same door", () => {
     const asleep = fallAsleep(gameAt("hostel", at(1, 20)));
     const awake = play(asleep, none, SLEEP);
-    expect(awake.time).toMatchObject({ day: 2, hour: 7, elapsedMs: 0 });
+    const { playedMs } = asleep.time;
+    expect(playedMs).toBeGreaterThan(0);
+    expect(awake.time).toEqual({ day: 2, hour: 7, elapsedMs: 0, playedMs });
     expect(awake.character).toEqual({
       ...asleep.character,
       activity: { kind: "standing" },

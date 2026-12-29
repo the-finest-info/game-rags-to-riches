@@ -12,6 +12,7 @@ import {
   step,
   STEP_MS,
 } from "./game";
+import { doorwayAt } from "./map";
 import { goToRoom } from "./rooms";
 import { isDrunk, runDown } from "./survival";
 import { isDaytime, MORNING } from "./time";
@@ -237,12 +238,17 @@ describe("isDrunk", () => {
 
 describe("a drunk character", () => {
   /** Plays the same actions; nothing runs down here. */
-  function route(alcohol: number, x: number, all: readonly Actions[]) {
+  function route(
+    alcohol: number,
+    x: number,
+    all: readonly Actions[],
+    coin = x + 30,
+  ) {
     const random = seededRandom();
     const start = gameAt(12, { alcohol }, undefined, 0, testConfig);
     let state: GameState = {
       ...start,
-      items: [{ id: 100, kind: "coin", x: x + 20 }],
+      items: [{ id: 100, kind: "coin", x: coin }],
       character: { ...start.character, x },
     };
     return all.map((actions) => {
@@ -261,7 +267,7 @@ describe("a drunk character", () => {
   });
 
   it("walks, stops, picks up and enters like a sober one", () => {
-    // To the coin and on to the door of the store that is open all night.
+    // Until the coin is just within reach, and on to the door of the store that is open all night.
     const way = [
       ...times(40, right),
       ...times(10, none),
@@ -277,6 +283,36 @@ describe("a drunk character", () => {
     const last = drunk.at(-1);
     expect(last?.items).toEqual([]);
     expect(last?.character.activity.kind).toBe("inside");
+  });
+});
+
+describe("the places where a drunk character acts", () => {
+  const act = (alcohol: number, x: number, key: "pickUp" | "enter") => {
+    const start = gameAt(12, { alcohol }, undefined, 0, testConfig);
+    const state: GameState = {
+      ...start,
+      items: [{ id: 100, kind: "coin", x: 700 }],
+      character: { ...start.character, x },
+    };
+    const actions = { ...none, presses: new Set([key]) };
+    return step(state, actions, testConfig, seededRandom()).character.activity
+      .kind;
+  };
+
+  it("end where they end for a sober one", () => {
+    const { reachPixels } = testConfig.pickUp;
+    const store = 914;
+    expect(doorwayAt(store)?.place).toBe("allNightStore");
+    let edge = store;
+    while (doorwayAt(edge - 1)) {
+      edge--;
+    }
+    for (const alcohol of [0, 80]) {
+      expect(act(alcohol, 700 - reachPixels, "pickUp")).toBe("pickingUp");
+      expect(act(alcohol, 699 - reachPixels, "pickUp")).toBe("standing");
+      expect(act(alcohol, edge, "enter")).toBe("entering");
+      expect(act(alcohol, edge - 1, "enter")).toBe("standing");
+    }
   });
 });
 
@@ -332,6 +368,7 @@ describe("the delivered configuration", () => {
 
   it("makes drunk with any alcohol", () => {
     const { player } = startGame(delivered, seededRandom());
+    expect(delivered.drunk.aboveAlcohol).toBe(0);
     expect(isDrunk({ ...player, alcohol: 0.001 }, delivered)).toBe(true);
     expect(isDrunk({ ...player, alcohol: 0 }, delivered)).toBe(false);
   });

@@ -31,7 +31,8 @@ export function drawSprite(
   lean = 0,
 ): void {
   rows.forEach((row, index) => {
-    const height = (rows.length - 1 - index) / (rows.length - 1);
+    // From 0 for the last row to nearly 1 for the first.
+    const height = 1 - (index + 1) / rows.length;
     const shift = Math.sign(lean) * Math.round(Math.abs(lean) * height);
     const left = x - Math.floor(row.length / 2) + shift;
     [...row].forEach((letter, column) => {

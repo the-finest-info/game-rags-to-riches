@@ -887,6 +887,15 @@ describe("createStreetView", () => {
       Math.min(
         ...pixels.filter(({ y }) => y === top(pixels)).map(({ x }) => x),
       );
+    /** How far each row is moved to the side of the first one, from the lowest one up. */
+    const shifts = (from: Figure, to: Figure) => {
+      const rows = [...new Set(from.map(({ y }) => y))].sort((a, b) => b - a);
+      const left = (pixels: Figure, row: number) =>
+        Math.min(...pixels.filter(({ y }) => y === row).map(({ x }) => x));
+      const side = Math.sign(leftOfTop(to) - leftOfTop(from));
+      // Adding 0 turns -0 into 0.
+      return rows.map((row) => side * (left(to, row) - left(from, row)) + 0);
+    };
     /** The lowest rows, with the boots. */
     const feet = (pixels: Figure) => {
       const bottom = Math.max(...pixels.map(({ y }) => y));
@@ -924,11 +933,25 @@ describe("createStreetView", () => {
       },
     );
 
+    it.each([
+      ["standing", 2],
+      ["walking", 4],
+    ] as const)("leans further from row to row while %s", (kind, far) => {
+      const [sober, drunk] = [LEVEL, LEVEL + 1].map((alcohol) =>
+        figure({ activity: { kind } }, alcohol, { hour: 12 }),
+      );
+      const moved = shifts(sober, drunk);
+      expect(moved).toEqual([...moved].sort((a, b) => a - b));
+      expect([...new Set(moved)]).toEqual(
+        Array.from({ length: far + 1 }, (_, i) => i),
+      );
+    });
+
     it("is not disturbed by a full hour", () => {
       const standing = { activity: { kind: "standing" } } as const;
       const at = (time: Partial<GameState["time"]>) =>
         figure(standing, 50, time);
-      const before = at({ hour: 12, elapsedMs: 9990, playedMs: 10_390 });
+      const before = at({ hour: 12, elapsedMs: 9590, playedMs: 10_390 });
       expect(at({ hour: 13, elapsedMs: 0, playedMs: 10_390 })).toEqual(before);
       expect(at({ hour: 13, elapsedMs: 0, playedMs: 10_400 })).not.toEqual(
         before,
@@ -941,12 +964,12 @@ describe("createStreetView", () => {
         fullRestHours: 1000,
         fullAlcoholHours: 100,
       };
-      const config = { ...testConfig, runDown };
+      const config = { ...testConfig, runDown, drunk: { aboveAlcohol: 20 } };
       const { player, ...others } = startGame(config, seededRandom());
       const before = { ...player, moneyCents: 1000, alcohol: 0 };
       const drunk = trade("bar", { ...others, player: before }, config);
-      // The drink brings 50 percent, and 40 hours take it down to the level.
-      const [nearly, sober] = [39.9, 40].map((hours) =>
+      // The drink brings 50 percent, and 30 hours take it down to the level.
+      const [nearly, sober] = [29.9, 30].map((hours) =>
         runDownOf(drunk ?? before, hours, config),
       );
       const picture = (who: typeof player) =>
