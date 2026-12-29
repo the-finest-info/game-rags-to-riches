@@ -45,6 +45,8 @@ describe("checkConfig", () => {
     ["time", "nightHourSeconds", [0, -1, "1"], "greater than 0"],
     ["pickUp", "durationSeconds", [0, -1, "1"], "greater than 0"],
     ["pickUp", "reachPixels", [0, -1, "1"], "greater than 0"],
+    ["doorway", "enterDurationSeconds", [0, -1, "1"], "greater than 0"],
+    ["doorway", "insideDurationSeconds", [0, -1, "1"], "greater than 0"],
     ["bottles", "carryLimit", [-1, 0.5, "1"], "at least 0"],
     ["items", "coinsPerDay", [0, 0.5, "1"], "at least 1"],
     ["items", "banknotesPerDay", [0, 0.5, "1"], "at least 1"],

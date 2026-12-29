@@ -21,6 +21,8 @@ export interface Palette {
   readonly glass: string;
   readonly frame: string;
   readonly door: string;
+  /** The light in a doorway that can be entered. */
+  readonly doorLight: string;
   readonly sign: string;
   readonly signText: string;
   readonly hair: string;
@@ -75,6 +77,7 @@ export const daytime: Palette = {
   glass: "#3f5a6b",
   frame: "#e9e2d0",
   door: "#4a3527",
+  doorLight: "#ffe9a8",
   sign: "#26323f",
   signText: "#f3e3b0",
   hair: "#2b211c",
@@ -135,6 +138,7 @@ function mapValues<K extends string, V>(
 export const night: Palette = {
   ...moonlit(daytime),
   sky: "#10142e",
+  doorLight: "#f0cd78",
   hair: tint(daytime.hair, LANTERN),
   cap: tint(daytime.cap, LANTERN),
   skin: tint(daytime.skin, LANTERN),

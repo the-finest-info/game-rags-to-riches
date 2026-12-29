@@ -10,6 +10,10 @@
     "durationSeconds": 0.6,
     "reachPixels": 10
   },
+  "doorway": {
+    "enterDurationSeconds": 1,
+    "insideDurationSeconds": 2
+  },
   "bottles": {
     "carryLimit": 5
   },
