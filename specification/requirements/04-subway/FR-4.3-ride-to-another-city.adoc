@@ -20,6 +20,5 @@ for one ticket (<<FR-4.2>>).
 . The door of the city the character is in does not let it in and costs no ticket.
 . Walking past a door without using the control to enter starts no ride.
 
-Stakeholder need:: SPEC.md §1.4, §1.7, §1.45, §1.56, §1.59, §1.60, §1.61, §2.5, §4.9,
-§4.35 +
+Stakeholder need:: SPEC.md §1.4, §2.5, §4.9, §4.35, §5.12, §6.1, §6.2, §6.5, §6.6, §6.7 +
 Effort:: 6 h

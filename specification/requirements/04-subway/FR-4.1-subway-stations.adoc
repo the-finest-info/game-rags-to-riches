@@ -12,5 +12,5 @@ The game shall have a subway station on the street of every city.
   daytime and at night.
 . The station can be used at any time, in the daytime and at night.
 
-Stakeholder need:: SPEC.md §1.45, §2.5, §4.9, §4.33 +
+Stakeholder need:: SPEC.md §2.5, §4.9, §4.33, §6.1 +
 Effort:: 4 h

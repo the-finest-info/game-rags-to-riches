@@ -21,7 +21,7 @@ not yet a need for the remake.
    entered and left throughout the game.
 6. **Collecting**: the player moves over money, food and bottles in the street and picks
    them up. The manual does not mention that this needs a button and takes time; see
-   [§1.3](01-needs.md).
+   [§5.6](05-street.md).
    Survival in South City depends on the items collected.
 7. **Sleep**: health needs a place to stay at the end of every day, e.g. a shelter.
 8. **24-hour store**: sells food and exchanges bottles for cash. Hint: buy food there first.

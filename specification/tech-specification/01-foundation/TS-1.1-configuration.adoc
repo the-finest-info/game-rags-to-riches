@@ -30,7 +30,7 @@ subway
 |===
 
 NOTE: The `start` keys are provisional until the chapter that starts a game decides on them
-(SPEC.md §1.55).
+(SPEC.md §1.6).
 
 Interface:
 

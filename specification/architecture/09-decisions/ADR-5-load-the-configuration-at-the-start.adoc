@@ -6,7 +6,7 @@ Motivated by:: <<NFR-2>>
 
 .Context
 An operator changes the values in a JSON file that comes with the game, without building it anew
-(SPEC.md §1.36). A typing error in it would otherwise show only as strange behaviour of the game.
+(SPEC.md §1.5). A typing error in it would otherwise show only as strange behaviour of the game.
 
 .Decision
 The built game contains the JSON file as a file of its own, which holds the defaults. The game loads
