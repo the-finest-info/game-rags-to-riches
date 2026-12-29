@@ -25,8 +25,8 @@ import { drawStation } from "./station";
 export const VIEW_HEIGHT = 152;
 const KERB_Y = 145;
 const FEET_Y = 144;
-/** What is seen during a ride; there is neither day nor night in the tunnel. */
-const TUNNEL = "#0e0f14";
+/** What is seen during a ride and in sleep; both have neither day nor night. */
+const DARK = "#0e0f14";
 const MIDDLE = VIEW_WIDTH / 2;
 /** How far outside the picture the middle of a visible item can be. */
 const ITEM_MARGIN = 8;
@@ -147,28 +147,30 @@ export function createStreetView(
     }
   };
 
-  const drawFront = (
-    left: number,
-    building: Building,
-    { time, character }: GameState,
-  ) => {
+  const drawFront = (left: number, building: Building, state: GameState) => {
+    const { time, character } = state;
     const { id, width, doorway } = building;
     const { sign, height } = fronts[id];
+    // Leaves the edge of the wall free, so that neighbours stay apart.
+    const door = left + (doorway?.x ?? width - 38);
+    let boards = left + 12;
     if (doorway?.place === "junkyard") {
       drawJunkyard(fill, palette, left, width, height, character.activity);
     } else {
       drawWall(left, building);
+      if (doorway) {
+        // Near the door of a wide house, so that both are seen together.
+        boards = Math.max(boards, door - 150);
+      }
     }
     if (sign !== undefined) {
       const signWidth = textWidth(sign, 2) + 12;
-      fill(palette.sign, left + 12, GROUND_Y - 62, signWidth, 15);
-      write(fill, palette, sign, left + 18, GROUND_Y - 59);
+      fill(palette.sign, boards, GROUND_Y - 62, signWidth, 15);
+      write(fill, palette, sign, boards + 6, GROUND_Y - 59);
     }
     if (doorway) {
-      drawPlaceBoards(fill, palette, doorway.place, config, left + 12);
+      drawPlaceBoards(fill, palette, doorway.place, state, config, boards);
     }
-    // Leaves the edge of the wall free, so that neighbours stay apart.
-    const door = left + (doorway?.x ?? width - 38);
     if (doorway && isOpen(doorway.place, time, config)) {
       drawDoorway(fill, palette, door);
     } else {
@@ -199,8 +201,8 @@ export function createStreetView(
     draw(state) {
       const { time, character, items } = state;
       const { activity } = character;
-      if (activity.kind === "riding") {
-        fill(TUNNEL, 0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+      if (activity.kind === "riding" || activity.kind === "sleeping") {
+        fill(DARK, 0, 0, VIEW_WIDTH, VIEW_HEIGHT);
         return;
       }
       palette = isDaytime(time.hour) ? daytime : night;

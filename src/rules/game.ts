@@ -5,6 +5,7 @@ import {
   startCharacter,
   stepCharacter,
 } from "./character";
+import type { RoomKind } from "./cities";
 import { type Item, placeItems } from "./items";
 import { startTime, stepTime, type TimeState } from "./time";
 
@@ -24,6 +25,8 @@ export interface PlayerState {
   readonly bones: number;
   /** The first day without the haircut. */
   readonly haircutUntilDay: number;
+  /** The first day without the room, for each house where one was rented. */
+  readonly roomUntilDay: Readonly<Partial<Record<RoomKind, number>>>;
   /** Days at school so far. */
   readonly diplomaSteps: number;
   readonly degreeSteps: number;
@@ -62,6 +65,7 @@ export function startGame(config: Config, random: Random): GameState {
     player: {
       ...belongings,
       haircutUntilDay: time.day + haircutDays,
+      roomUntilDay: {},
       diplomaSteps: 0,
       degreeSteps: 0,
     },
@@ -76,6 +80,8 @@ export function step(
   config: Config,
   random: Random,
 ): GameState {
-  const later = stepTime(state, config, random, STEP_MS);
-  return stepCharacter(later, actions, config, STEP_MS);
+  // While the character sleeps, the clock stands still; waking up brings the morning.
+  const isSleeping = state.character.activity.kind === "sleeping";
+  const later = isSleeping ? state : stepTime(state, config, random, STEP_MS);
+  return stepCharacter(later, actions, config, random, STEP_MS);
 }

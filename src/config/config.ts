@@ -60,6 +60,8 @@ const hours = {
 const foodSeller = { ...hours, priceCents: price, food: gain };
 const alcoholSeller = { ...hours, priceCents: price, alcohol: gain };
 
+const bed = { ...hours, priceCents: price, restPerHour: gain };
+
 /** Every key of the configuration file. */
 const TABLE = {
   walking: { speedPixelsPerSecond: positive },
@@ -102,6 +104,12 @@ const TABLE = {
   barber: { ...hours, priceCents: price, haircutDays: atLeastOne },
   butcher: { ...hours, priceCents: price, bones: amount },
   junkyard: { ...hours, bottles: amount },
+  hostel: bed,
+  westRooms: bed,
+  westFlat: bed,
+  eastRooms: bed,
+  northLoft: bed,
+  sleep: { durationSeconds: positive },
 } satisfies Table;
 
 export type Config = ValuesOf<typeof TABLE>;

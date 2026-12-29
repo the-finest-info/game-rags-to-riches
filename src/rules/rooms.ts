@@ -1,0 +1,87 @@
+import type { Config } from "../config/config";
+import type { RoomKind } from "./cities";
+import type { GameState, PlayerState, Random } from "./game";
+import { hoursUntilMorning, isDaytime, skipToMorning } from "./time";
+import { buy, goInside } from "./trades";
+
+/** Being asleep in a bed; the time of the game stands still until the character wakes up. */
+export interface Sleeping {
+  readonly kind: "sleeping";
+  readonly elapsedMs: number;
+  readonly durationMs: number;
+  readonly restPerHour: number;
+}
+
+const NIGHTS = 7;
+
+/** How many nights the player can still sleep in a house without paying. */
+export function nightsLeft(
+  room: RoomKind,
+  { time, player }: GameState,
+): number {
+  return Math.max((player.roomUntilDay[room] ?? 0) - time.day, 0);
+}
+
+/** The player after paying for a bed, or nothing if nothing is paid. */
+function payForBed(
+  place: "hostel" | RoomKind,
+  state: GameState,
+  config: Config,
+): PlayerState | undefined {
+  const { time, player } = state;
+  if (place === "hostel") {
+    return isDaytime(time.hour) ? undefined : buy(player, config.hostel, {});
+  }
+  if (nightsLeft(place, state) > 0) {
+    return undefined;
+  }
+  // A day ends at 7 am, so the night after midnight counts as well.
+  const roomUntilDay = {
+    ...player.roomUntilDay,
+    [place]: time.day + NIGHTS,
+  };
+  return buy(player, config[place], { roomUntilDay });
+}
+
+/** Pays if needed and begins to sleep or, if that is not possible, to be inside. */
+export function goToRoom(
+  place: "hostel" | RoomKind,
+  state: GameState,
+  config: Config,
+): GameState {
+  const player = payForBed(place, state, config);
+  const hasBed =
+    player !== undefined ||
+    (place !== "hostel" && nightsLeft(place, state) > 0);
+  if (!hasBed || isDaytime(state.time.hour)) {
+    return goInside(state, place, player, config);
+  }
+  const sleeping: Sleeping = {
+    kind: "sleeping",
+    elapsedMs: 0,
+    durationMs: config.sleep.durationSeconds * 1000,
+    restPerHour: config[place].restPerHour,
+  };
+  return {
+    ...state,
+    character: { ...state.character, activity: sleeping },
+    player: player ?? state.player,
+  };
+}
+
+/** The next morning, with the rest of the hours slept. */
+export function wakeUp(
+  state: GameState,
+  { restPerHour }: Sleeping,
+  config: Config,
+  random: Random,
+): GameState {
+  const { player, time } = state;
+  const gain = restPerHour * hoursUntilMorning(time, config);
+  const rest = Math.min(player.rest + gain, 100);
+  return skipToMorning(
+    { ...state, player: { ...player, rest } },
+    config,
+    random,
+  );
+}

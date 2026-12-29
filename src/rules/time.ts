@@ -23,6 +23,11 @@ export function isDaytime(hour: number): boolean {
   return hour >= MORNING && hour < EVENING;
 }
 
+/** How many hours after the first one the second one comes, 0 to 23. */
+export function hoursBetween(from: number, to: number): number {
+  return (to - from + 24) % 24;
+}
+
 function hourMs(hour: number, { time }: Config): number {
   const seconds = isDaytime(hour)
     ? time.daytimeHourSeconds
@@ -62,6 +67,27 @@ export function stepTime(
   while (now.time.elapsedMs >= length) {
     now = passHour(spend(now, -length), config, random);
     length = hourMs(now.time.hour, config);
+  }
+  return now;
+}
+
+/** How long a night still lasts, in hours of the game and parts of them. */
+export function hoursUntilMorning(
+  { hour, elapsedMs }: TimeState,
+  config: Config,
+): number {
+  return hoursBetween(hour, MORNING) - elapsedMs / hourMs(hour, config);
+}
+
+/** Lets a night pass at once, with all that its hours bring. */
+export function skipToMorning(
+  state: GameState,
+  config: Config,
+  random: Random,
+): GameState {
+  let now = { ...state, time: { ...state.time, elapsedMs: 0 } };
+  while (now.time.hour !== MORNING) {
+    now = passHour(now, config, random);
   }
   return now;
 }
