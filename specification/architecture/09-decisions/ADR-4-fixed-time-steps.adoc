@@ -26,5 +26,5 @@ fixed length as fit in. It draws once per picture of the browser.
 * Fixed steps alone cover neither hours of different length nor skipped time. The concept Time of the
   Game and Time Steps adds both; only the game loop reads the clock of the computer.
 
-NOTE: This holds for the first version (SPEC.md §1.40). When it can be played, check the smoothness
+NOTE: This holds for the first version (SPEC.md §1.9). When it can be played, check the smoothness
 of the scrolling, the pace of the clock and whether time can be skipped, and review the decision.

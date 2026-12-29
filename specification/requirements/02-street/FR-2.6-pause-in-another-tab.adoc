@@ -7,5 +7,5 @@ The game shall pause while its browser tab is not visible.
 . When the player switches to another tab, the clock stops, nothing moves and no value changes.
 . When the player returns, the game goes on from the same state; the time in between is not made up.
 
-Stakeholder need:: SPEC.md §1.41 +
+Stakeholder need:: SPEC.md §1.8 +
 Effort:: 2 h

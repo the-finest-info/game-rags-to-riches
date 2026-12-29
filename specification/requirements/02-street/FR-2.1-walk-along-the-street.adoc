@@ -12,5 +12,5 @@ the right.
 . The street is longer than the visible part; while the character is on the street, the view follows
   it, so that it is always visible.
 
-Stakeholder need:: SPEC.md §1.1, §1.3, §2.2, §2.5 +
+Stakeholder need:: SPEC.md §1.1, §2.2, §2.5, §5.6 +
 Effort:: 16 h

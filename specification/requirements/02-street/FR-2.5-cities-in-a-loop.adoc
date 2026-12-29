@@ -15,5 +15,5 @@ walk.
   visible part of the street, with signs that point to the cities on either side.
 . While the character is in a city, the screen names that city.
 
-Stakeholder need:: SPEC.md §1.1, §1.6, §1.38, §1.44, §1.51, §1.54, §2.16, §3.11 +
+Stakeholder need:: SPEC.md §1.1, §2.16, §3.11, §5.1, §5.2, §5.3, §5.4 +
 Effort:: 6 h
