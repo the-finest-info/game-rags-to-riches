@@ -32,6 +32,8 @@ Built with agent-skills v0.11.0.
   values last is set in `config.json` (<<US-4.1>>, <<FR-6.1>>, <<FR-6.2>>).
 * See whether the character is drunk: it sways and staggers until the alcohol has worn off. The level is set in `config.json`
   (<<US-4.2>>, <<FR-6.3>>).
+* The game is over when the alcohol is empty and food or rest is empty as well. A message says what was missing and which day and time was
+  reached; N starts a new game (<<US-4.3>>, <<FR-6.4>>).
 
 === Documentation
 
