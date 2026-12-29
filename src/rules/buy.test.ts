@@ -92,14 +92,18 @@ describe("buying a ticket", () => {
   it("goes on whatever the player presses, and sells one ticket only", () => {
     const coin: Item = { id: 100, kind: "coin", x: AT };
     const start = gameAt(AT, 1000, coin);
-    const last = play(play(start, enter), everything, BUY - 1);
+    const actions: Actions = { ...everything, walk: "left" };
+    const last = play(play(start, enter), actions, BUY - 1);
     expect(kind(last)).toBe("buying");
     expect(last.character).toMatchObject({ x: AT, facing: "right" });
     expect(last.items).toEqual([coin]);
 
-    const done = play(play(last, none), none, 2 * BUY);
+    const done = play(play(last, enter), none, 2 * BUY);
     expect(kind(done)).toBe("standing");
-    expect(done.player.moneyCents).toBe(1000 - PRICE);
+    expect(done.player).toMatchObject({
+      moneyCents: 1000 - PRICE,
+      tickets: start.player.tickets + 1,
+    });
   });
 
   it("lets the character walk on in the step in which it ends", () => {
@@ -131,6 +135,24 @@ describe("buying a ticket", () => {
     expect(kind(last)).toBe("buying");
     expect(last.time.elapsedMs).toBe(1000);
     expect(kind(play(last, none))).toBe("standing");
+  });
+
+  it.each([
+    ["at the closed door", station.x + station.doors[2].x],
+    ["beside the window", WINDOW - 2],
+  ])("does not begin %s", (_, x) => {
+    const start = gameAt(x, 1000);
+    expect(play(start, enter).character).toEqual(start.character);
+    const after = play(start, { ...enter, walk: "right" });
+    expect(kind(after)).toBe("walking");
+    expect(play(after, none, BUY).player).toEqual(start.player);
+  });
+
+  it("does not begin at an open door", () => {
+    const start = gameAt(station.x + station.doors[0].x, 1000);
+    const after = play(start, enter);
+    expect(kind(after)).toBe("standing");
+    expect(after.player).toEqual(start.player);
   });
 
   it("does not happen without the control", () => {

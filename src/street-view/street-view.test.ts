@@ -486,6 +486,14 @@ describe("createStreetView", () => {
           bottom: GROUND_Y - 62,
         }),
       ).toEqual(shapeOfText("TICKET"));
+      expect(
+        textIn(recording, palette.signText, {
+          x: left,
+          width: window.width,
+          top: GROUND_Y - 62,
+          bottom: GROUND_Y - 46,
+        }),
+      ).toEqual(shapeOfText("$1.50"));
 
       const middleOfDoors = draw(start + 96, {}, hour);
       expect(
