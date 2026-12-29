@@ -15,9 +15,9 @@ interface CharacterState {
     | { readonly kind: 'pickingUp'; readonly elapsedMs: number; readonly durationMs: number;
         readonly itemId: number | null }
     | { readonly kind: 'entering'; readonly elapsedMs: number; readonly durationMs: number;
-        readonly buildingId: string }
+        readonly buildingId: BuildingId }
     | { readonly kind: 'inside'; readonly elapsedMs: number; readonly durationMs: number;
-        readonly buildingId: string };
+        readonly buildingId: BuildingId };
 }
 ----
 
