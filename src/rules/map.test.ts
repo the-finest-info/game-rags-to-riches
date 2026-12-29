@@ -221,9 +221,10 @@ describe("the map", () => {
         "hostel",
         "restaurant",
         "pawnShop",
+        "wineShop",
         "soupKitchen",
         "hostel",
-        "wineShop",
+        "allNightStore",
       ],
       [
         "snackBar",
@@ -247,6 +248,24 @@ describe("the map", () => {
       "butcher",
       "foodShop",
     ]);
+  });
+
+  it("spreads the places over the whole of South City", () => {
+    const doors = south.buildings.flatMap(({ x, doorway }) =>
+      doorway ? [{ ...doorway, x: x + doorway.x }] : [],
+    );
+    const ends = [0, ...doors.map(({ x }) => x), south.length];
+    ends.slice(1).forEach((x, index) => {
+      expect(x - ends[index], `way to ${x}`).toBeLessThanOrEqual(
+        3 * VIEW_WIDTH,
+      );
+    });
+    const [first, second, ...others] = doors
+      .filter(({ place }) => place === "allNightStore")
+      .map(({ x }) => x);
+    expect(others).toEqual([]);
+    expect(Math.abs(first - START_X)).toBeLessThan(VIEW_WIDTH);
+    expect(south.length - second).toBeLessThan(VIEW_WIDTH);
   });
 
   it("starts the character in South City", () => {

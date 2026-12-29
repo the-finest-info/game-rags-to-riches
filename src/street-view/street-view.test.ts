@@ -151,7 +151,7 @@ describe("createStreetView", () => {
     ["in the city", 1000],
     ["at its edge", south.length],
     ["at a doorway", 914],
-    ["at a pawn shop", 2050],
+    ["at a pawn shop", 2520],
     ["at the junkyard", 200],
     ["at a sign", south.length + 100],
     ["at the station", south.station.x + 160],

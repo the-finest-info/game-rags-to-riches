@@ -10,7 +10,7 @@ The game shall have places on the streets where the player can trade, eat and sl
 |===
 |City |Places
 
-|South |24-hour store, food shop, wine shop, soup kitchen, place to eat, two places to sleep for the night,
+|South |two 24-hour stores, food shop, wine shop, soup kitchen, place to eat, two places to sleep for the night,
 pawn shop, butcher, junkyard
 |West |24-hour liquor store, snack bar, place to eat, bar, barber, pawn shop, two houses with rooms by the
 week
@@ -20,9 +20,12 @@ week
 . The butcher and the junkyard are in South City only, pawn shops in South and West City only, and rooms by
   the week in West, East and North City only.
 . The butcher stands between the junkyard and the food shop.
+. In South City the way from one place to the next, and from either end of the city to the nearest place, is never longer than three
+  widths of the picture. One 24-hour store is within one width of the picture of the place where the game starts, the other one within one
+  width of the end towards West City.
 . A sign at every place tells what it offers and the prices of its trades as they are configured. The signs can be
   read in the daytime and at night.
 
-Stakeholder need:: SPEC.md §1.1, §4 (Buildings), §13.1, §13.2, §13.3, §13.4, §13.5, §13.6, §13.12, §13.13,
+Stakeholder need:: SPEC.md §1.1, §4 (Buildings), §13.1, §13.2, §13.3, §13.4, §13.5, §13.6, §13.12, §13.13, §13.17,
 §14.4, §15.2, §16.3, §17.1, §17.8 +
 Effort:: 8 h
