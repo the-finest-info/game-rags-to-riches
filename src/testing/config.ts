@@ -74,5 +74,11 @@ export const testConfig: Config = {
   westFlat: { ...always, priceCents: 1900, restPerHour: 6 },
   eastRooms: { ...always, priceCents: 2100, restPerHour: 7 },
   northLoft: { ...always, priceCents: 4100, restPerHour: 8 },
-  sleep: { durationSeconds: 2 },
+  sleep: { durationSeconds: 2, foodLeft: 10 },
+  // So long that nothing runs down unless a test wants it.
+  runDown: {
+    fullFoodHours: 1e300,
+    fullRestHours: 1e300,
+    fullAlcoholHours: 1e300,
+  },
 };

@@ -9,6 +9,8 @@ test("the character sells a bottle and buys food in a shop", async ({
     bottles: { refundCents: 30 },
     allNightStore: { priceCents: 150, food: 40 },
     start: { food: 25 },
+    // The food changes by the trade only.
+    runDown: { fullFoodHours: 1e9 },
   });
   await page.goto("/");
   const money = page.locator(".money");
