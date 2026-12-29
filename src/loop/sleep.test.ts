@@ -19,7 +19,7 @@ function playNight(isSleeping: boolean) {
   const start = startGame(config, random);
   let state: GameState = {
     ...start,
-    time: { day: 1, hour: 20, elapsedMs: 0 },
+    time: { day: 1, hour: 20, elapsedMs: 0, playedMs: 0 },
     character: { ...start.character, x: 1470 },
   };
   runLoop({

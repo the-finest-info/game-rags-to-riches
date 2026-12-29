@@ -128,7 +128,12 @@ describe("picking up", () => {
     const { nightHourSeconds } = testConfig.time;
     const early = {
       ...state,
-      time: { day: 1, hour: 6, elapsedMs: nightHourSeconds * 1000 - 100 },
+      time: {
+        day: 1,
+        hour: 6,
+        elapsedMs: nightHourSeconds * 1000 - 100,
+        playedMs: 0,
+      },
     };
     const begun = play(early, pickUp);
     const morning = play(begun, none, 15);
@@ -144,7 +149,10 @@ describe("a new day", () => {
   it("replaces the items at 7 am and not before", () => {
     const state = gameWith(coin);
     const steps = (testConfig.time.nightHourSeconds * 1000) / STEP_MS;
-    const early = { ...state, time: { day: 1, hour: 6, elapsedMs: 0 } };
+    const early = {
+      ...state,
+      time: { day: 1, hour: 6, elapsedMs: 0, playedMs: 0 },
+    };
     expect(play(early, none, steps - 1).items).toEqual([coin]);
     const { items } = play(early, none, steps);
     expect(items).toHaveLength(13);

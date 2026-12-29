@@ -179,7 +179,7 @@ describe("the haircut", () => {
   it("wears off at 7 am", () => {
     const early = {
       ...onDay(7, 8),
-      time: { day: 7, hour: 6, elapsedMs: 3990 },
+      time: { day: 7, hour: 6, elapsedMs: 3990, playedMs: 0 },
     };
     expect(hasHaircut(early)).toBe(true);
     const none: Actions = { walk: null, presses: new Set() };
@@ -218,7 +218,7 @@ describe("a visit to a shop", () => {
     return {
       ...start,
       items: [],
-      time: { day: 1, hour, elapsedMs },
+      time: { day: 1, hour, elapsedMs, playedMs: 0 },
       character: { ...start.character, x },
     };
   }

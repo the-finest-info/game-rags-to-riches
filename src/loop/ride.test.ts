@@ -22,7 +22,7 @@ it("a press of the arrow up at a door leads to another city", () => {
   let state: GameState = {
     ...start,
     // The hour ends during the ride.
-    time: { day: 1, hour: 12, elapsedMs: 8000 },
+    time: { day: 1, hour: 12, elapsedMs: 8000, playedMs: 0 },
     character: { ...start.character, x: station.x + north.x + 5 },
   };
   runLoop({

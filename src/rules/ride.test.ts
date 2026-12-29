@@ -180,7 +180,7 @@ describe("a ride", () => {
   it.each([12, 22])("lasts as long at %d o'clock, and time passes", (hour) => {
     const start = {
       ...gameAt(AT, 1),
-      time: { day: 1, hour, elapsedMs: 0 },
+      time: { day: 1, hour, elapsedMs: 0, playedMs: 0 },
     };
     const goingIn = play(play(start, enter), none, BOARD - 1);
     expect(kind(goingIn)).toBe("boarding");
@@ -195,7 +195,10 @@ describe("a ride", () => {
 
   it("goes on while a new day begins", () => {
     const riding = play(play(gameAt(AT, 1), enter), none, BOARD);
-    const early = { ...riding, time: { day: 1, hour: 6, elapsedMs: 3900 } };
+    const early = {
+      ...riding,
+      time: { day: 1, hour: 6, elapsedMs: 3900, playedMs: 0 },
+    };
     const morning = play(early, none, 20);
     expect(morning.time).toMatchObject({ day: 2, hour: 7 });
     expect(kind(morning)).toBe("riding");

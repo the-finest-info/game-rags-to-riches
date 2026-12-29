@@ -3,6 +3,8 @@ import { cities, type PlaceKind } from "../rules/cities";
 import { type GameState, startGame } from "../rules/game";
 import type { ItemKind } from "../rules/items";
 import { LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
+import { runDown as runDownOf } from "../rules/survival";
+import { trade } from "../rules/trades";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
 import { drawText } from "./font";
@@ -45,7 +47,7 @@ function recordingCanvas() {
 function draw(
   x: number,
   character: Partial<GameState["character"]> = {},
-  hour = 12,
+  time: number | Partial<GameState["time"]> = 12,
   config = testConfig,
   player: Partial<GameState["player"]> = {},
 ) {
@@ -53,7 +55,10 @@ function draw(
   const state = startGame(config, seededRandom());
   createStreetView(recording.canvas, config).draw({
     ...state,
-    time: { ...state.time, hour },
+    time: {
+      ...state.time,
+      ...(typeof time === "number" ? { hour: time } : time),
+    },
     character: { ...state.character, x, ...character },
     player: { ...state.player, ...player },
   });
@@ -696,24 +701,23 @@ describe("createStreetView", () => {
   }
 
   const visit = { elapsedMs: 0, durationMs: 1000 };
-  it.each(
-    [
-      ["standing", { kind: "standing" }],
-      ["walking", { kind: "walking" }],
-      ["beginning to bend", pickingUp(0)],
-      ["bending down", pickingUp(300)],
-      ["going in", { ...visit, kind: "entering", place: "barber" }],
-      ["boarding", { ...visit, kind: "boarding", to: "West City" }],
-      ["buying", { ...visit, kind: "buying" }],
-    ].flatMap(([name, activity]) =>
-      palettes.map((time) => ({ name, activity, ...time })),
-    ) as {
-      name: string;
-      activity: GameState["character"]["activity"];
-      hour: number;
-      palette: typeof daytime;
-    }[],
-  )(
+  /** Every activity in which the character is seen on the street. */
+  const activities = [
+    ["standing", { kind: "standing" }],
+    ["walking", { kind: "walking" }],
+    ["beginning to bend", pickingUp(0)],
+    ["bending down", pickingUp(300)],
+    ["going in", { ...visit, kind: "entering", place: "barber" }],
+    ["boarding", { ...visit, kind: "boarding", to: "West City" }],
+    ["buying", { ...visit, kind: "buying" }],
+  ] as unknown as readonly (readonly [
+    string,
+    GameState["character"]["activity"],
+  ])[];
+  const activitiesAndTimes = activities.flatMap(([name, activity]) =>
+    palettes.map((time) => ({ name, activity, ...time })),
+  );
+  it.each(activitiesAndTimes)(
     "shows with a haircut less hair and more skin while $name at $hour o'clock",
     ({ activity, hour, palette }) => {
       const drawWith = (haircutDays: number) => {
@@ -845,6 +849,112 @@ describe("createStreetView", () => {
       night.doorLight,
       night.door,
     ]);
+  });
+
+  describe("a drunk character", () => {
+    const LEVEL = testConfig.drunk.aboveAlcohol;
+    const inside = {
+      ...visit,
+      kind: "inside",
+      place: "barber",
+      traded: false,
+    } as const;
+
+    /** The pixels of the character as "x,y" and colour, by comparison with the empty street. */
+    function figure(
+      character: Partial<GameState["character"]>,
+      alcohol: number,
+      time: Partial<GameState["time"]>,
+      haircutUntilDay = 0,
+    ) {
+      const player = { alcohol, haircutUntilDay };
+      const [street, recording] = [inside, character.activity].map((activity) =>
+        draw(1104, { ...character, activity }, time, testConfig, player),
+      );
+      const pixels: { x: number; y: number; colour?: string }[] = [];
+      for (let y = 0; y < VIEW_HEIGHT; y++) {
+        for (let x = 0; x < VIEW_WIDTH; x++) {
+          if (recording.at(x, y) !== street.at(x, y)) {
+            pixels.push({ x: x - middle, y, colour: recording.at(x, y) });
+          }
+        }
+      }
+      return pixels;
+    }
+    type Figure = ReturnType<typeof figure>;
+    const top = (pixels: Figure) => Math.min(...pixels.map(({ y }) => y));
+    const leftOfTop = (pixels: Figure) =>
+      Math.min(
+        ...pixels.filter(({ y }) => y === top(pixels)).map(({ x }) => x),
+      );
+    /** The lowest rows, with the boots. */
+    const feet = (pixels: Figure) => {
+      const bottom = Math.max(...pixels.map(({ y }) => y));
+      return pixels.filter(({ y }) => y > bottom - 2);
+    };
+
+    const looks = (["left", "right"] as const).flatMap((facing) =>
+      [0, 5].map((haircutUntilDay) => ({ facing, haircutUntilDay })),
+    );
+
+    it.each(activitiesAndTimes)(
+      "leans to one side and the other while $name at $hour o'clock",
+      ({ name, activity, hour }) => {
+        const far = name === "walking" ? 4 : 2;
+        for (const { facing, haircutUntilDay } of looks) {
+          const look = (alcohol: number, playedMs: number) =>
+            figure(
+              { facing, activity },
+              alcohol,
+              { hour, playedMs },
+              haircutUntilDay,
+            );
+          const sober = look(LEVEL, 0);
+          expect(look(LEVEL, 400)).toEqual(sober);
+          const sides = [0, 390, 400, 790, 800].map((ms) => {
+            const drunk = look(LEVEL + 1, ms);
+            expect(top(drunk)).toBe(top(sober));
+            expect(feet(drunk)).toEqual(feet(sober));
+            return leftOfTop(drunk) - leftOfTop(sober);
+          });
+          expect(sides.map(Math.abs)).toEqual([far, far, far, far, far]);
+          const [first] = sides;
+          expect(sides).toEqual([first, first, -first, -first, first]);
+        }
+      },
+    );
+
+    it("is not disturbed by a full hour", () => {
+      const standing = { activity: { kind: "standing" } } as const;
+      const at = (time: Partial<GameState["time"]>) =>
+        figure(standing, 50, time);
+      const before = at({ hour: 12, elapsedMs: 9990, playedMs: 10_390 });
+      expect(at({ hour: 13, elapsedMs: 0, playedMs: 10_390 })).toEqual(before);
+      expect(at({ hour: 13, elapsedMs: 0, playedMs: 10_400 })).not.toEqual(
+        before,
+      );
+    });
+
+    it("leans after a drink until it has worn off", () => {
+      const runDown = {
+        fullFoodHours: 1000,
+        fullRestHours: 1000,
+        fullAlcoholHours: 100,
+      };
+      const config = { ...testConfig, runDown };
+      const { player, ...others } = startGame(config, seededRandom());
+      const before = { ...player, moneyCents: 1000, alcohol: 0 };
+      const drunk = trade("bar", { ...others, player: before }, config);
+      // The drink brings 50 percent, and 40 hours take it down to the level.
+      const [nearly, sober] = [39.9, 40].map((hours) =>
+        runDownOf(drunk ?? before, hours, config),
+      );
+      const picture = (who: typeof player) =>
+        draw(1104, {}, 12, config, who).picture();
+      expect(picture(drunk ?? before)).not.toBe(picture(before));
+      expect(picture(nearly)).toBe(picture(drunk ?? before));
+      expect(picture(sober)).toBe(picture(before));
+    });
   });
 
   it.each([
