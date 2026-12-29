@@ -39,6 +39,7 @@ Built with agent-skills v0.11.0.
 
 * The places in South City are spread over its whole length, and a second store that is open all night stands near the end towards West
   City, so that food is never far away (<<FR-5.1>>).
+* The places in West and East City are spread as well, and West City has a snack bar that is open all night (<<FR-5.1>>).
 
 === Documentation
 

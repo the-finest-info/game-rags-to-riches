@@ -37,3 +37,5 @@ What the player can do in the shops, as in the original.
 16. A haircut lasts four days.
 17. The places in South City are spread evenly over its whole length, up to the end towards West City. Nobody starves
     there because the usable places are all at the other end.
+18. The same holds for West and East City. West City has a snack bar that is open 24 hours, too. North City stays as it is until
+    the chapter about work.
