@@ -156,7 +156,7 @@ type Tint = readonly [red: number, green: number, blue: number];
 
 /** Moonlight takes most of the red and green away. */
 const MOONLIGHT: Tint = [0.3, 0.34, 0.55];
-/** Character and items stay easier to see than the street. */
+/** Character, items and the texts of signs stay easier to see than the street. */
 const LANTERN: Tint = [0.7, 0.7, 0.8];
 
 function tint(colour: string, factors: Tint): string {
@@ -195,6 +195,7 @@ export const night: Palette = {
   ...moonlit(daytime),
   sky: "#10142e",
   doorLight: "#f0cd78",
+  signText: tint(daytime.signText, LANTERN),
   hair: tint(daytime.hair, LANTERN),
   cap: tint(daytime.cap, LANTERN),
   skin: tint(daytime.skin, LANTERN),

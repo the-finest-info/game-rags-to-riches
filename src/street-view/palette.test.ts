@@ -51,6 +51,13 @@ describe("both palettes", () => {
   it.each([
     ["daytime", daytime],
     ["night", night],
+  ])("make the text of signs readable: %s", (_, palette) => {
+    expect(contrast(palette.signText, palette.sign)).toBeGreaterThan(4.5);
+  });
+
+  it.each([
+    ["daytime", daytime],
+    ["night", night],
   ])("make every doorway stand out from its wall: %s", (_, palette) => {
     const open = cities.flatMap(({ buildings }) =>
       buildings.filter(({ doorway }) => doorway),
