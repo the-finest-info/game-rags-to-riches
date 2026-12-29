@@ -2,20 +2,22 @@ import { describe, expect, it } from "vitest";
 import { startGame, step, STEP_MS } from "../rules/game";
 import { START_X } from "../rules/map";
 import { testConfig as config } from "../testing/config";
+import { fakeFrames } from "../testing/frames";
 import { seededRandom } from "../testing/random";
+import { fakeVisibility } from "../testing/visibility";
 import { MAX_CATCH_UP_MS, runLoop } from "./loop";
 
 /** Runs the loop with the real rules while the character walks to the right. */
 function walk(times: readonly number[]) {
-  let next: ((time: number) => void) | undefined;
+  const browser = fakeFrames();
   const random = seededRandom();
   let state = startGame(config, random);
   let steps = 0;
   let pictures = 0;
   runLoop({
-    frames: (callback) => {
-      next = callback;
-    },
+    frames: browser.frames,
+    visibility: fakeVisibility(),
+    onPause: () => undefined,
     onStep: () => {
       state = step(
         state,
@@ -29,9 +31,7 @@ function walk(times: readonly number[]) {
       pictures++;
     },
   });
-  for (const time of times) {
-    next?.(time);
-  }
+  browser.show(...times);
   return { steps, pictures, walked: state.character.x - START_X };
 }
 

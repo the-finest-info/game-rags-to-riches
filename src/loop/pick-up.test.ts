@@ -5,7 +5,9 @@ import { type GameState, startGame, step } from "../rules/game";
 import { START_X } from "../rules/map";
 import { createStatusView } from "../status-view/status-view";
 import { testConfig as config } from "../testing/config";
+import { fakeFrames } from "../testing/frames";
 import { seededRandom } from "../testing/random";
+import { fakeVisibility } from "../testing/visibility";
 import { runLoop } from "./loop";
 
 it("a press of Space at a coin raises the money in the status display", () => {
@@ -13,15 +15,15 @@ it("a press of Space at a coin raises the money in the status display", () => {
   const view = createStatusView(container, KEYS);
   const keyboard = createKeyboard(window);
   const random = seededRandom();
-  let next: ((time: number) => void) | undefined;
+  const browser = fakeFrames();
   let state: GameState = {
     ...startGame(config, random),
     items: [{ id: 100, kind: "coin", x: START_X }],
   };
   runLoop({
-    frames: (callback) => {
-      next = callback;
-    },
+    frames: browser.frames,
+    visibility: fakeVisibility(),
+    onPause: () => undefined,
     onStep: () => {
       state = step(state, keyboard.read(), config, random);
     },
@@ -29,12 +31,12 @@ it("a press of Space at a coin raises the money in the status display", () => {
   });
   const money = () => container.querySelector(".money .value")?.textContent;
 
-  next?.(0);
-  next?.(100);
+  browser.show(0);
+  browser.show(100);
   expect(money()).toBe("$2.00");
   window.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
   for (let time = 200; time <= 900; time += 100) {
-    next?.(time);
+    browser.show(time);
   }
   expect(money()).toBe("$2.10");
 });
