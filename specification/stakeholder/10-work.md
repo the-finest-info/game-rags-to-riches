@@ -19,13 +19,22 @@
 
 Regular jobs and their salary work as described here, not as in the original.
 
-9. Regular jobs are offered in North City. They need the high school diploma; a college degree opens the
-   better paid ones.
-10. They are a career: the player starts with a low salary and works their way up to the high ones.
+9. Regular jobs are offered in North City. They need the high school diploma; the better paid ones need
+   the college degree as well.
+10. They are a career: the player starts with a low salary and works their way up to the high ones. The
+    next job opens after a configurable number of days worked in the one before.
 11. The player has at most one regular job at a time.
-12. They have fixed times and a fixed duration.
-13. Whoever is late misses the day, is not paid for it and can work again on the next day.
+12. They have fixed times and a fixed duration. A job continues on the next working day at the same time.
+13. Whoever is late misses the day, is not paid for it and can work again on the next working day.
 14. Whoever misses two days in a week is fired.
 15. Whoever shows up drunk is fired and misses the day.
-16. The salary is paid on Friday. Whoever is fired gets the salary for the days worked in that week on
-    the day of the dismissal and has to find a new job.
+16. There is no action to quit. The player takes a regular job by entering the building where it is
+    offered, at the time the work starts, and the first working day begins at once. This ends the job
+    they had before, without a question. The job left this way is not blocked.
+17. Whoever does not meet the conditions of the new job (§10.3, §10.9, §10.10), comes at another time,
+    has already worked in a regular job on that day or is blocked there (§10.18) does not get it and
+    keeps the old one.
+18. Whoever is fired cannot have this job again before the next Monday, has to find a new job and keeps
+    the steps of the career already reached.
+19. The salary is paid in cash on Friday, also for the days worked in a job that was replaced in that
+    week. Whoever is fired gets the salary for the days worked in that week on the day of the dismissal.

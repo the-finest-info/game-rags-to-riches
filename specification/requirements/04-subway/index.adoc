@@ -2,7 +2,7 @@
 
 The subway: its stations in the four cities, buying tickets and riding from one city to another.
 
-Not part of this chapter: the pawn shop, which also deals in tickets, and whether an enemy can
+Not part of this chapter: the pawn shop, which buys tickets back, and whether an enemy can
 follow the player through the subway.
 
 include::FR-4.1-subway-stations.adoc[]

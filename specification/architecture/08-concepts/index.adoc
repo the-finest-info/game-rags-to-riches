@@ -19,13 +19,12 @@ The time steps move figures and animations; they always have the same length. Th
 kept apart from them (<<LF-1>>): each step advances it at the rate of daytime or night, so that the
 figures do not move faster at night.
 
-Time of the game that is skipped, as work and sleep may need later, goes through <<LF-1>> as well.
+Time of the game that is skipped goes through <<LF-1>> as well.
 It hands the skipped time to all rules that depend on it, and every hour passed on the way counts,
 e.g. 7 am for the new day. Skipping happens only while the character is inside; figures on the
 street are not moved step by step but placed anew.
 
-NOTE: Open: whether work, school and sleep skip time as in the original (SPEC.md §4.5); their
-chapters decide it.
+Work, school, college and sleep skip time this way (SPEC.md §5.15).
 
 === Interrupted Game
 

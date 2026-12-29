@@ -1,0 +1,7 @@
+# §15 Butcher
+
+1. The butcher sells bones to the player.
+2. The butcher is in South City; not in East, West and North City.
+3. The butcher is open 9:00–17:00, Monday to Friday; closed on weekends. The
+   hours are defaults (§1.4).
+4. The butcher is not a regular shop; it does not sell food, alcohol or other items.

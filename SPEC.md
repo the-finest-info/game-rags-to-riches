@@ -15,7 +15,11 @@ to statement `m` in it.
 - [§9 School and College](specification/stakeholder/09-school.md)
 - [§10 Work](specification/stakeholder/10-work.md)
 - [§11 Bank](specification/stakeholder/11-bank.md)
-
+- [§13 Shops and Services](specification/stakeholder/13-shops.md)
+- [§14 Pawn Shop](specification/stakeholder/14-pawn-shop.md)
+- [§15 Butcher](specification/stakeholder/15-butcher.md)
+- [§16 Junkyard](specification/stakeholder/16-junkyard.md)
+- [§17 Rooms](specification/stakeholder/17-rooms.md)
 
 ## Evidence about the Original
 
