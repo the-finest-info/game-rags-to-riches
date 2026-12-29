@@ -13,7 +13,10 @@ export type PlaceKind =
   | "allNightSnackBar"
   | "restaurant"
   | "soupKitchen"
-  | "pawnShop";
+  | "pawnShop"
+  | "barber"
+  | "butcher"
+  | "junkyard";
 
 export interface Doorway {
   /** From the start of the building. */
@@ -78,7 +81,7 @@ function place<Id extends string>(
 }
 
 const southBuildings = [
-  { id: "warehouse", x: 0, width: 320 },
+  place("junkyard", 0, 320, "junkyard"),
   place("bakery", 320, 200, "foodShop"),
   { id: "blueFlats", x: 520, width: 220 },
   place("nightStore", 740, 200, "allNightStore"),
@@ -97,14 +100,14 @@ const southBuildings = [
   { id: "depot", x: 3960, width: 320 },
   { id: "shoes", x: 4280, width: 160 },
   { id: "greyFlats", x: 4440, width: 260 },
-  { id: "grocer", x: 4700, width: 220 },
+  place("butcher", 4700, 220, "butcher"),
 ] as const satisfies readonly Building<string>[];
 
 const westBuildings = [
   { id: "petrol", x: 0, width: 320 },
   place("burgers", 320, 200, "snackBar"),
-  { id: "brownFlats", x: 520, width: 260 },
-  { id: "barber", x: 780, width: 180 },
+  { id: "brownFlats", x: 520, width: 240 },
+  place("barber", 760, 200, "barber"),
   place("liquor", 960, 200, "liquorStore"),
   { id: "cinema", x: 1160, width: 320 },
   place("noodles", 1800, 200, "restaurant"),

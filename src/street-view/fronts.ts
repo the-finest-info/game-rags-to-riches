@@ -8,7 +8,7 @@ export interface Front {
 }
 
 export const fronts: Readonly<Record<BuildingId, Front>> = {
-  warehouse: { height: 96, sign: "STORAGE" },
+  junkyard: { height: 50, sign: "JUNKYARD" },
   bakery: { height: 88, sign: "BREAD" },
   blueFlats: { height: 112 },
   nightStore: { height: 90, sign: "NIGHT STORE" },
@@ -27,12 +27,12 @@ export const fronts: Readonly<Record<BuildingId, Front>> = {
   depot: { height: 98, sign: "BUS DEPOT" },
   shoes: { height: 82, sign: "SHOES" },
   greyFlats: { height: 110 },
-  grocer: { height: 86, sign: "FRUIT" },
+  butcher: { height: 88, sign: "BUTCHER" },
 
   petrol: { height: 70, sign: "GAS" },
   burgers: { height: 88, sign: "BURGERS" },
   brownFlats: { height: 112 },
-  barber: { height: 86, sign: "HAIRCUTS" },
+  barber: { height: 90, sign: "BARBER" },
   liquor: { height: 92, sign: "LIQUOR" },
   cinema: { height: 106, sign: "CINEMA" },
   noodles: { height: 88, sign: "NOODLES" },

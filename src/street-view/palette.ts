@@ -29,6 +29,11 @@ export interface Palette {
   /** The dark behind an open door of the subway, and the edges of the steps in it. */
   readonly stairwell: string;
   readonly stairs: string;
+  /** The heap behind the fence of the junkyard and the dog in front of it. */
+  readonly scrap: string;
+  readonly scrapShade: string;
+  readonly dog: string;
+  readonly bone: string;
   readonly sign: string;
   readonly signText: string;
   readonly hair: string;
@@ -49,7 +54,7 @@ export interface Palette {
 
 export const daytime: Palette = {
   walls: {
-    warehouse: { wall: "#8b5145", trim: "#74423a" },
+    junkyard: { wall: "#6f5a45", trim: "#574634" },
     bakery: { wall: "#9b784d", trim: "#856540" },
     blueFlats: { wall: "#6c819c", trim: "#5a6d86" },
     nightStore: { wall: "#7a816f", trim: "#676e5e" },
@@ -68,12 +73,12 @@ export const daytime: Palette = {
     depot: { wall: "#7d6a58", trim: "#695848" },
     shoes: { wall: "#b98a4a", trim: "#9e743c" },
     greyFlats: { wall: "#898592", trim: "#74707d" },
-    grocer: { wall: "#7f9a5c", trim: "#6a824b" },
+    butcher: { wall: "#6d844f", trim: "#5b7040" },
 
     petrol: { wall: "#b9584c", trim: "#9d4b41" },
     burgers: { wall: "#9d7a3b", trim: "#866832" },
     brownFlats: { wall: "#84664f", trim: "#705743" },
-    barber: { wall: "#8fa9b8", trim: "#7a909c" },
+    barber: { wall: "#6d808c", trim: "#5d6d77" },
     liquor: { wall: "#7a5f8f", trim: "#68517a" },
     cinema: { wall: "#8f3f4c", trim: "#7a3641" },
     noodles: { wall: "#578879", trim: "#4b7467" },
@@ -144,6 +149,10 @@ export const daytime: Palette = {
   stationTrim: "#426265",
   stairwell: "#1c2226",
   stairs: "#b9c2c0",
+  scrap: "#b09a80",
+  scrapShade: "#a28c73",
+  dog: "#2a2220",
+  bone: "#f7f0dc",
   sign: "#26323f",
   signText: "#f3e3b0",
   hair: "#2b211c",
@@ -206,6 +215,9 @@ export const night: Palette = {
   sky: "#10142e",
   doorLight: "#f0cd78",
   stairs: tint(daytime.stairs, LANTERN),
+  scrap: tint(daytime.scrap, LANTERN),
+  scrapShade: tint(daytime.scrapShade, LANTERN),
+  bone: tint(daytime.bone, LANTERN),
   signText: tint(daytime.signText, LANTERN),
   hair: tint(daytime.hair, LANTERN),
   cap: tint(daytime.cap, LANTERN),

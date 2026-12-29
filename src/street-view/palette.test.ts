@@ -71,6 +71,19 @@ describe("both palettes", () => {
   });
 });
 
+describe("the junkyard and the heads", () => {
+  it.each([
+    ["daytime", daytime],
+    ["night", night],
+  ])("can be made out: %s", (_, palette) => {
+    expect(contrast(palette.dog, palette.scrap)).toBeGreaterThan(3);
+    expect(contrast(palette.dog, palette.scrapShade)).toBeGreaterThan(3);
+    expect(contrast(palette.bone, palette.dog)).toBeGreaterThan(3);
+    // The beard is what tells one head from the other.
+    expect(contrast(palette.hair, palette.skin)).toBeGreaterThan(3);
+  });
+});
+
 describe("the station", () => {
   it.each([
     ["daytime", daytime],

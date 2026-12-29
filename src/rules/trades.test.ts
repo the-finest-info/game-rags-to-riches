@@ -11,7 +11,7 @@ import {
   STEP_MS,
 } from "./game";
 import { doorwayAt } from "./map";
-import { trade } from "./trades";
+import { hasHaircut, trade } from "./trades";
 
 const start = startGame(config, seededRandom());
 
@@ -22,6 +22,7 @@ function changes(place: PlaceKind, player: Partial<PlayerState>) {
     moneyCents: 0,
     bottles: 0,
     tickets: 0,
+    bones: 0,
     ...player,
   };
   const after = trade(place, { ...start, player: before }, config);
@@ -104,6 +105,100 @@ describe("trade", () => {
       moneyCents: 170,
     });
     expect(changes("pawnShop", { moneyCents: 1000 })).toBeUndefined();
+  });
+});
+
+describe("the butcher and the junkyard", () => {
+  it("sell bones", () => {
+    expect(changes("butcher", { moneyCents: 140, bones: 2 })).toEqual({
+      moneyCents: 0,
+      bones: 6,
+    });
+    expect(changes("butcher", { moneyCents: 139 })).toBeUndefined();
+    // The butcher buys nothing.
+    expect(changes("butcher", { bottles: 2, tickets: 2 })).toBeUndefined();
+  });
+
+  it("swap one bone for bottles", () => {
+    expect(changes("junkyard", { bones: 2, bottles: 1 })).toEqual({
+      bones: 1,
+      bottles: 4,
+    });
+    expect(changes("junkyard", { bones: 1, bottles: 2 })).toEqual({
+      bones: 0,
+      bottles: 5,
+    });
+  });
+
+  it("give bottles only up to the limit", () => {
+    expect(changes("junkyard", { bones: 1, bottles: 4 })).toEqual({
+      bones: 0,
+      bottles: 5,
+    });
+    expect(changes("junkyard", { bones: 1, bottles: 5 })).toBeUndefined();
+    // The limit has been lowered since.
+    expect(changes("junkyard", { bones: 1, bottles: 6 })).toBeUndefined();
+  });
+
+  it("do nothing without a bone", () => {
+    const player = { moneyCents: 1000, bottles: 1 };
+    expect(changes("junkyard", player)).toBeUndefined();
+  });
+});
+
+describe("the haircut", () => {
+  const onDay = (day: number, haircutUntilDay: number): GameState => ({
+    ...start,
+    time: { ...start.time, day },
+    player: { ...start.player, moneyCents: 1000, haircutUntilDay },
+  });
+
+  it("costs money", () => {
+    expect(changes("barber", { moneyCents: 420 })).toEqual({
+      moneyCents: 0,
+      haircutUntilDay: 4,
+    });
+    expect(changes("barber", { moneyCents: 419 })).toBeUndefined();
+  });
+
+  it("lasts for the configured days with the one of the visit", () => {
+    const haircutUntilDay = trade(
+      "barber",
+      onDay(5, 1),
+      config,
+    )?.haircutUntilDay;
+    expect(haircutUntilDay).toBe(8);
+    const days = [5, 6, 7, 8, 9].map((day) => hasHaircut(onDay(day, 8)));
+    expect(days).toEqual([true, true, true, false, false]);
+  });
+
+  it("begins anew with a visit before it ends", () => {
+    expect(trade("barber", onDay(6, 8), config)?.haircutUntilDay).toBe(9);
+  });
+
+  it("wears off at 7 am", () => {
+    const early = {
+      ...onDay(7, 8),
+      time: { day: 7, hour: 6, elapsedMs: 3990 },
+    };
+    expect(hasHaircut(early)).toBe(true);
+    const none: Actions = { walk: null, presses: new Set() };
+    const morning = step(early, none, config, seededRandom());
+    expect(morning.time.hour).toBe(7);
+    expect(hasHaircut(morning)).toBe(false);
+  });
+
+  it("is there at the start only if configured", () => {
+    const startWith = (haircutDays: number) => {
+      const changed = { ...config, start: { ...config.start, haircutDays } };
+      return startGame(changed, seededRandom());
+    };
+    expect(hasHaircut(startWith(0))).toBe(false);
+    const { time, player } = startWith(2);
+    const days = [1, 2, 3].map((day) =>
+      hasHaircut({ ...start, time: { ...time, day }, player }),
+    );
+    expect(days).toEqual([true, true, false]);
   });
 });
 

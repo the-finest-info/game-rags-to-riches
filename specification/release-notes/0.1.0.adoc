@@ -23,6 +23,9 @@ Built with agent-skills v0.11.0.
   soup kitchen. Boards tell the prices and the opening hours, which are set in `config.json`; a closed place has a
   closed door (<<US-3.1>>, <<FR-5.1>>, <<FR-5.2>>, <<FR-5.3>>, <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.8>>).
 * See the day of the week; day 1 is a Monday (<<US-3.1>>, <<FR-2.4>>).
+* Get a haircut at the barber; the figure is shaven until it wears off (<<US-3.2>>, <<FR-5.7>>).
+* Buy bones from the butcher and swap them for bottles at the junkyard, where a dog barks until it gets a bone
+  (<<US-3.2>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-2.4>>).
 
 === Documentation
 

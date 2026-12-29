@@ -20,6 +20,10 @@ export interface PlayerState {
   readonly food: number;
   readonly rest: number;
   readonly alcohol: number;
+  /** What the dog of the junkyard likes. */
+  readonly bones: number;
+  /** The first day without the haircut. */
+  readonly haircutUntilDay: number;
   /** Days at school so far. */
   readonly diplomaSteps: number;
   readonly degreeSteps: number;
@@ -48,12 +52,19 @@ export interface Actions {
 }
 
 export function startGame(config: Config, random: Random): GameState {
+  const { haircutDays, ...belongings } = config.start;
+  const time = startTime();
   const state: GameState = {
-    time: startTime(),
+    time,
     character: startCharacter(),
     items: [],
     nextItemId: 1,
-    player: { ...config.start, diplomaSteps: 0, degreeSteps: 0 },
+    player: {
+      ...belongings,
+      haircutUntilDay: time.day + haircutDays,
+      diplomaSteps: 0,
+      degreeSteps: 0,
+    },
   };
   return placeItems(state, config, random);
 }
