@@ -215,15 +215,15 @@ describe("the map", () => {
     expect(places).toEqual([
       [
         "junkyard",
+        "butcher",
         "foodShop",
-        "hostel",
         "allNightStore",
+        "hostel",
         "restaurant",
         "pawnShop",
         "soupKitchen",
         "hostel",
         "wineShop",
-        "butcher",
       ],
       [
         "snackBar",

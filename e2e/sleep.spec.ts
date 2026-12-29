@@ -3,11 +3,15 @@ import { changeConfig } from "./config";
 
 test("the character sleeps in a hostel until the morning", async ({ page }) => {
   await changeConfig(page, {
-    time: { daytimeHourSeconds: 0.3, nightHourSeconds: 5 },
+    time: { daytimeHourSeconds: 0.3, nightHourSeconds: 20 },
     doorway: { enterDurationSeconds: 0.2 },
+    walking: { speedPixelsPerSecond: 75 },
+    // On the way the store is closed, and the station has nothing to offer.
+    allNightStore: { opensAt: 10, closesAt: 11 },
+    subway: { ticketPriceCents: 99999 },
     sleep: { durationSeconds: 2 },
     hostel: { priceCents: 150, restPerHour: 2 },
-    start: { rest: 25 },
+    start: { rest: 25, tickets: 0 },
   });
   await page.goto("/");
   const money = page.locator(".money");
@@ -16,7 +20,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
     timeout: 15_000,
   });
 
-  await page.keyboard.down("ArrowLeft");
+  await page.keyboard.down("ArrowRight");
   await expect
     .poll(
       async () => {
@@ -44,7 +48,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
     undefined,
     { polling: "raf", timeout: 10_000 },
   );
-  await page.keyboard.up("ArrowLeft");
+  await page.keyboard.up("ArrowRight");
   const values = await (await morning).jsonValue();
   const { rest, ...others } = values ?? { rest: 0 };
   expect(others).toEqual({ clock: "7:00 am", money: "Money $0.50" });
