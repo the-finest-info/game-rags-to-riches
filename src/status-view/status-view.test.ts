@@ -136,6 +136,36 @@ describe("createStatusView", () => {
     expect(text(".clock")).toBe("8:00 am");
   });
 
+  it("names no city during a ride and keeps showing everything else", () => {
+    const state = startGame(testConfig, seededRandom());
+    view.update(state);
+    const others = () =>
+      [...container.children]
+        .filter((element) => element !== city())
+        .map((element) => element.outerHTML);
+    const before = others();
+    const show = (kind: "boarding" | "riding", hour: number) => {
+      const activity = {
+        kind,
+        elapsedMs: 0,
+        durationMs: 1000,
+        to: "West City",
+      } as const;
+      view.update({
+        ...state,
+        time: { ...state.time, hour },
+        character: { ...state.character, activity },
+      });
+    };
+    show("boarding", 7);
+    expect(city().textContent).toBe("South City");
+    show("riding", 7);
+    expect(city().textContent).toBe("");
+    expect(others()).toEqual(before);
+    show("riding", 8);
+    expect(text(".clock")).toBe("8:00 am");
+  });
+
   it("takes no focus", () => {
     expect(container.querySelector("a, button, input, [tabindex]")).toBeNull();
   });

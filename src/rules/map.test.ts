@@ -4,6 +4,7 @@ import { seededRandom } from "../testing/random";
 import { cities } from "./cities";
 import { type GameState, startGame, step } from "./game";
 import {
+  arrivalAt,
   cityAt,
   distance,
   doorwayAt,
@@ -158,6 +159,15 @@ describe("stationPlaceAt", () => {
     expect(door).toMatchObject({ kind: "door", to: "North City" });
     expect(stationPlaceAt(x + LINE_LENGTH)).toEqual(door);
     expect(stationPlaceAt(x - LINE_LENGTH)).toEqual(door);
+  });
+});
+
+describe("arrivalAt", () => {
+  it.each(stations)("is the middle of the own door in $name", (station) => {
+    const door = station.doors.find(({ to }) => to === station.name);
+    const { x = NaN, width = NaN } = door ?? {};
+    expect(arrivalAt(station.name)).toBe(station.start + x + width / 2);
+    expect(cityAt(arrivalAt(station.name))?.name).toBe(station.name);
   });
 });
 

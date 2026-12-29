@@ -16,7 +16,8 @@
   },
   "subway": {
     "ticketPriceCents": 200,
-    "purchaseDurationSeconds": 1
+    "purchaseDurationSeconds": 1,
+    "rideDurationSeconds": 1.5
   },
   "bottles": {
     "carryLimit": 5

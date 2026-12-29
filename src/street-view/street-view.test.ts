@@ -544,4 +544,48 @@ describe("createStreetView", () => {
     expect(buying(0)).toEqual(entering);
     expect(buying(990, "left")).toEqual(entering);
   });
+
+  it("shows the character going in at a door of the station", () => {
+    const x = stations[0].start + stations[0].doors[3].x + 12;
+    const going = (kind: "boarding" | "entering", elapsedMs: number) =>
+      characterPixels(
+        "right",
+        kind === "boarding"
+          ? { kind, elapsedMs, durationMs: 1000, to: "West City" }
+          : { kind, elapsedMs, durationMs: 1000, buildingId: "blueFlats" },
+        kind === "boarding" ? x : 734,
+      );
+    for (const ms of [0, 500, 990]) {
+      expect(going("boarding", ms).length).toBeGreaterThan(0);
+      expect(going("boarding", ms)).toEqual(going("entering", ms));
+    }
+    // The street stays visible until the character is in.
+    const activity = {
+      kind: "boarding",
+      elapsedMs: 990,
+      durationMs: 1000,
+      to: "West City",
+    } as const;
+    const recording = draw(x, { activity });
+    expect(recording.at(0, 0)).toBe(daytime.sky);
+    expect(recording.at(middle, GROUND_Y + 2)).not.toBe(recording.at(0, 0));
+  });
+
+  it("shows nothing but the same dark colour during a ride", () => {
+    const activity = {
+      kind: "riding",
+      elapsedMs: 700,
+      durationMs: 1500,
+      to: "West City",
+    } as const;
+    const [day, dark] = [12, 22].map((hour) => {
+      const recording = draw(1100, { activity }, hour);
+      expect(recording.count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
+      return new Set(recording.picture().split(","));
+    });
+    expect(day.size).toBe(1);
+    expect(dark).toEqual(day);
+    // Every part of the colour is dark.
+    expect([...day][0]).toMatch(/^#([0-2].){3}$/);
+  });
 });

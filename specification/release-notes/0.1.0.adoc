@@ -17,6 +17,8 @@ Built with agent-skills v0.11.0.
 * The game pauses while its browser tab is hidden (<<US-1.6>>, <<FR-2.6>>).
 * Buy tickets at the window of the subway station that every city has now; the price is set in `config.json`
   (<<US-2.1>>, <<FR-4.1>>, <<FR-4.2>>).
+* Ride the subway from any city to any other one for one ticket; the open doors of a station lead there with the
+  arrow up (<<US-2.2>>, <<FR-4.3>>).
 
 === Documentation
 

@@ -3,7 +3,15 @@ import type { BuildingId } from "./cities";
 import type { Actions, GameState } from "./game";
 import { handOver, itemWithinReach } from "./items";
 import { doorwayAt, START_X, wrap } from "./map";
-import { type Buying, buyTicket, useStation } from "./subway";
+import {
+  arrive,
+  type Boarding,
+  type Buying,
+  buyTicket,
+  depart,
+  type Riding,
+  useStation,
+} from "./subway";
 
 export type Direction = "left" | "right";
 
@@ -32,7 +40,9 @@ export interface CharacterState {
     | { readonly kind: "walking" }
     | PickingUp
     | Visiting
-    | Buying;
+    | Buying
+    | Boarding
+    | Riding;
 }
 
 export function startCharacter(): CharacterState {
@@ -66,7 +76,7 @@ export function stepCharacter(
   const { activity } = character;
   const goOn = (from: GameState): GameState => ({
     ...from,
-    character: walkOrStand(character, actions.walk, config, stepMs),
+    character: walkOrStand(from.character, actions.walk, config, stepMs),
   });
 
   if (activity.kind === "pickingUp") {
@@ -101,6 +111,12 @@ export function stepCharacter(
     }
     if (activity.kind === "buying") {
       return goOn(buyTicket(state, config));
+    }
+    if (activity.kind === "boarding") {
+      return depart(state, activity.to, config);
+    }
+    if (activity.kind === "riding") {
+      return goOn(arrive(state, activity.to));
     }
     const inside: Visiting = {
       kind: "inside",
@@ -140,11 +156,8 @@ export function stepCharacter(
     };
   }
 
-  const buying = actions.presses.has("enter")
+  const atStation = actions.presses.has("enter")
     ? useStation(state, config)
     : undefined;
-  if (buying) {
-    return { ...state, character: { ...character, activity: buying } };
-  }
-  return goOn(state);
+  return atStation ?? goOn(state);
 }

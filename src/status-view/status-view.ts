@@ -84,7 +84,8 @@ export function createStatusView(
 
   return {
     update({ time, character, player }) {
-      setCity(cityAt(character.x)?.name ?? "");
+      const isRiding = character.activity.kind === "riding";
+      setCity((!isRiding && cityAt(character.x)?.name) || "");
       setDay(`Day ${time.day}`);
       setClock(clock(time.hour));
       setMoney(dollars.format(player.moneyCents / 100));

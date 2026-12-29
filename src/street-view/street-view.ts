@@ -21,6 +21,8 @@ import { drawStation } from "./station";
 export const VIEW_HEIGHT = 152;
 const KERB_Y = 145;
 const FEET_Y = 144;
+/** What is seen during a ride; there is neither day nor night in the tunnel. */
+const TUNNEL = "#0e0f14";
 const MIDDLE = VIEW_WIDTH / 2;
 /** How far outside the picture the middle of a visible item can be. */
 const ITEM_MARGIN = 8;
@@ -176,6 +178,11 @@ export function createStreetView(
 
   return {
     draw({ time, character, items }) {
+      const { activity } = character;
+      if (activity.kind === "riding") {
+        fill(TUNNEL, 0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+        return;
+      }
       palette = isDaytime(time.hour) ? daytime : night;
       const camera = wrap(Math.round(character.x));
       /** Draws a part of the line on each side of the end of the line where it can be seen. */
@@ -218,8 +225,7 @@ export function createStreetView(
         }
       }
 
-      const { activity } = character;
-      if (activity.kind === "entering") {
+      if (activity.kind === "entering" || activity.kind === "boarding") {
         const done = activity.elapsedMs / activity.durationMs;
         const feet = FEET_Y - Math.round(done * (FEET_Y - GROUND_Y));
         drawCharacter(fill, character, palette, MIDDLE, feet);
