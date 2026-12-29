@@ -1,4 +1,10 @@
-import { type BuildingId, cities, type City } from "./cities";
+import {
+  type BuildingId,
+  cities,
+  type City,
+  type CityName,
+  type Station,
+} from "./cities";
 
 /** Width of the visible part of the street in pixels. */
 export const VIEW_WIDTH = 320;
@@ -60,4 +66,46 @@ export function doorwayAt(x: number): DoorwayAt | undefined {
     cityStart += city.length + city.openLand.length;
   }
   return undefined;
+}
+
+export type StationPlace =
+  | { readonly kind: "window" }
+  | {
+      readonly kind: "door";
+      readonly to: CityName;
+      /** Middle of the door on the line. */
+      readonly middle: number;
+    };
+
+/** Where the station of a city begins on the line. */
+function stationStart(city: City): number {
+  let start = city.station.x;
+  for (const { length, openLand } of cities.slice(0, cities.indexOf(city))) {
+    start += length + openLand.length;
+  }
+  return start;
+}
+
+/** The ticket window or the open door of a station that covers a position, if there is one. */
+export function stationPlaceAt(x: number): StationPlace | undefined {
+  const city = cityAt(x);
+  if (!city) {
+    return undefined;
+  }
+  const { doors, window } = city.station;
+  const start = stationStart(city);
+  const offset = wrap(x) - start;
+  const isCovered = (part: Station["window"]) =>
+    offset >= part.x && offset < part.x + part.width;
+  if (isCovered(window)) {
+    return { kind: "window" };
+  }
+  const door = doors.find((part) => part.to !== city.name && isCovered(part));
+  return (
+    door && {
+      kind: "door",
+      to: door.to,
+      middle: start + door.x + door.width / 2,
+    }
+  );
 }

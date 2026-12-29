@@ -7,7 +7,8 @@ import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
 import { drawText } from "./font";
 import { daytime, night } from "./palette";
-import { createStreetView, GROUND_Y, VIEW_HEIGHT } from "./street-view";
+import { GROUND_Y } from "./parts";
+import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
 const [south] = cities;
 const middle = VIEW_WIDTH / 2;

@@ -34,7 +34,10 @@ function showError(error: ConfigError): void {
 
 async function start(): Promise<void> {
   const config = await loadConfig((url, init) => fetch(url, init));
-  const streetView = createStreetView(find<HTMLCanvasElement>("#street"));
+  const streetView = createStreetView(
+    find<HTMLCanvasElement>("#street"),
+    config,
+  );
   const statusView = createStatusView(find<HTMLElement>("#status"), KEYS);
   const keyboard = createKeyboard(window);
   scalePage();

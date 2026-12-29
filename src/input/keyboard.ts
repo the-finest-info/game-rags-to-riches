@@ -15,7 +15,12 @@ interface Key {
 export const KEYS: readonly Key[] = [
   { name: "ArrowLeft", label: "←", help: "walk", action: { walk: "left" } },
   { name: "ArrowRight", label: "→", help: "walk", action: { walk: "right" } },
-  { name: "ArrowUp", label: "↑", help: "go in", action: { press: "enter" } },
+  {
+    name: "ArrowUp",
+    label: "↑",
+    help: "go in or buy",
+    action: { press: "enter" },
+  },
   { name: " ", label: "Space", help: "pick up", action: { press: "pickUp" } },
 ];
 

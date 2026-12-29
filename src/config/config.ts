@@ -22,6 +22,14 @@ function wholeNumberFrom(least: number): Rule {
   };
 }
 
+function wholeNumberBetween(least: number, most: number): Rule {
+  return {
+    valid: (value) =>
+      Number.isInteger(value) && value >= least && value <= most,
+    expected: `a whole number from ${least} to ${most}`,
+  };
+}
+
 const count = wholeNumberFrom(0);
 const atLeastOne = wholeNumberFrom(1);
 
@@ -36,6 +44,11 @@ const TABLE = {
   time: { daytimeHourSeconds: positive, nightHourSeconds: positive },
   pickUp: { durationSeconds: positive, reachPixels: positive },
   doorway: { enterDurationSeconds: positive, insideDurationSeconds: positive },
+  subway: {
+    // The window of the station has room for $999.99.
+    ticketPriceCents: wholeNumberBetween(1, 99999),
+    purchaseDurationSeconds: positive,
+  },
   bottles: { carryLimit: count },
   items: {
     coinsPerDay: atLeastOne,

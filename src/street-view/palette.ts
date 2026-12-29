@@ -23,6 +23,12 @@ export interface Palette {
   readonly door: string;
   /** The light in a doorway that can be entered. */
   readonly doorLight: string;
+  /** The walls of the subway stations. */
+  readonly station: string;
+  readonly stationTrim: string;
+  /** The dark behind an open door of the subway, and the edges of the steps in it. */
+  readonly stairwell: string;
+  readonly stairs: string;
   readonly sign: string;
   readonly signText: string;
   readonly hair: string;
@@ -134,6 +140,10 @@ export const daytime: Palette = {
   frame: "#e9e2d0",
   door: "#4a3527",
   doorLight: "#ffe9a8",
+  station: "#4f7478",
+  stationTrim: "#426265",
+  stairwell: "#1c2226",
+  stairs: "#b9c2c0",
   sign: "#26323f",
   signText: "#f3e3b0",
   hair: "#2b211c",
@@ -195,6 +205,7 @@ export const night: Palette = {
   ...moonlit(daytime),
   sky: "#10142e",
   doorLight: "#f0cd78",
+  stairs: tint(daytime.stairs, LANTERN),
   signText: tint(daytime.signText, LANTERN),
   hair: tint(daytime.hair, LANTERN),
   cap: tint(daytime.cap, LANTERN),
