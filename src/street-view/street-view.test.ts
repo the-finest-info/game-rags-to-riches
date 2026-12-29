@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cities } from "../rules/cities";
+import { cities, type PlaceKind } from "../rules/cities";
 import { type GameState, startGame } from "../rules/game";
 import type { ItemKind } from "../rules/items";
 import { LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
@@ -143,7 +143,8 @@ describe("createStreetView", () => {
   it.each([
     ["in the city", 1000],
     ["at its edge", south.length],
-    ["at a doorway", 734],
+    ["at a doorway", 914],
+    ["at a pawn shop", 2050],
     ["at a sign", south.length + 100],
     ["at the station", south.station.x + 160],
   ])("draws everything %s in the colours of the night", (_, x) => {
@@ -285,8 +286,8 @@ describe("createStreetView", () => {
       const recording = draw(x + 60);
       return recording.at(middle - 60, GROUND_Y - 30);
     };
-    expect(doorAt(734)).toBe(daytime.doorLight);
-    expect(doorAt(914)).toBe(daytime.door);
+    expect(doorAt(914)).toBe(daytime.doorLight);
+    expect(doorAt(714)).toBe(daytime.door);
   });
 
   it("shows the character from behind, going into the doorway", () => {
@@ -297,9 +298,9 @@ describe("createStreetView", () => {
           kind: "entering",
           elapsedMs,
           durationMs: 1000,
-          buildingId: "blueFlats",
+          place: "allNightStore",
         },
-        734,
+        914,
       );
     const bottom = (pixels: ReturnType<typeof goingIn>) =>
       Math.max(...pixels.map(({ y }) => y));
@@ -311,7 +312,7 @@ describe("createStreetView", () => {
     // From behind there is no side to face, and it is not the picture from the side.
     expect(goingIn(0, "left")).toEqual(start);
     expect(start).not.toEqual(
-      characterPixels("right", { kind: "standing" }, 734),
+      characterPixels("right", { kind: "standing" }, 914),
     );
     for (const { x } of [...start, ...half, ...end]) {
       expect(Math.abs(x)).toBeLessThan(10);
@@ -323,10 +324,11 @@ describe("createStreetView", () => {
       kind: "inside",
       elapsedMs: 500,
       durationMs: 2000,
-      buildingId: "blueFlats",
+      place: "allNightStore",
+      traded: false,
     } as const;
-    expect(characterPixels("right", inside, 734)).toEqual([]);
-    const recording = draw(734, { activity: inside });
+    expect(characterPixels("right", inside, 914)).toEqual([]);
+    const recording = draw(914, { activity: inside });
     expect(recording.count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
     expect(recording.at(middle, GROUND_Y - 30)).toBe(daytime.doorLight);
   });
@@ -507,6 +509,118 @@ describe("createStreetView", () => {
     },
   );
 
+  const boards: Record<PlaceKind, readonly string[]> = {
+    allNightStore: ["24 HOURS", "BOTTLES $0.20", "SNACK $1"],
+    foodShop: ["MON-FRI 9AM-5PM", "BOTTLES $0.20", "SNACK $1.10"],
+    wineShop: ["MON-FRI 9AM-5PM", "BOTTLES $0.20", "WINE $2"],
+    liquorStore: ["24 HOURS", "BOTTLES $0.20", "GIN $2.10"],
+    bar: ["8PM-7AM", "DRINK $2.20"],
+    snackBar: ["7AM-10PM", "SNACK $1.20"],
+    allNightSnackBar: ["24 HOURS", "SNACK $1.30"],
+    restaurant: ["7AM-10PM", "MEAL $4"],
+    soupKitchen: ["11AM-3PM", "FREE SOUP"],
+    pawnShop: ["MON-FRI 9AM-5PM", "WE BUY TICKETS", "$1.70 EACH"],
+  };
+
+  const shops = places.flatMap(({ name, start, buildings }) =>
+    buildings.flatMap(({ id, x, width, doorway }) =>
+      doorway ? [{ name, id, width, place: doorway.place, x: start + x }] : [],
+    ),
+  );
+
+  /** The text on the boards of a place from top to bottom, without its name. */
+  function boardsOf(place: PlaceKind, hour = 12, config = testConfig) {
+    const [shop] = shops.filter((candidate) => candidate.place === place);
+    return boardsOfShop(shop, hour, config);
+  }
+
+  function boardsOfShop(
+    { x, width, place }: (typeof shops)[number],
+    hour: number,
+    config = testConfig,
+  ): string[][] {
+    // Nobody stands before the front while the character is inside.
+    const activity = {
+      kind: "inside",
+      elapsedMs: 0,
+      durationMs: 1000,
+      place,
+      traded: false,
+    } as const;
+    const recording = draw(x + width / 2, { activity }, hour, config);
+    const { signText } = hour === 12 ? daytime : night;
+    return [
+      [GROUND_Y - 80, GROUND_Y - 66],
+      [GROUND_Y - 42, GROUND_Y - 28],
+      [GROUND_Y - 27, GROUND_Y - 12],
+    ]
+      .map(([top, bottom]) =>
+        textIn(recording, signText, { x: -width / 2, width, top, bottom }),
+      )
+      .filter((text) => text.length > 0);
+  }
+
+  it.each(shops.flatMap((shop) => [12, 22].map((hour) => ({ ...shop, hour }))))(
+    "shows the boards of $id in $name at $hour o'clock",
+    ({ hour, ...shop }) => {
+      expect(boardsOfShop(shop, hour)).toEqual(
+        boards[shop.place].map(shapeOfText),
+      );
+    },
+  );
+
+  it.each([
+    [{ opensAt: 9, closesAt: 17, openDays: 1 }, "MON 9AM-5PM"],
+    [{ opensAt: 0, closesAt: 12, openDays: 7 }, "12AM-12PM"],
+    [{ opensAt: 11, closesAt: 22, openDays: 6 }, "MON-SAT 11AM-10PM"],
+    [{ opensAt: 5, closesAt: 5, openDays: 2 }, "MON-TUE 24 HOURS"],
+  ])("writes the hours %j as %s", (hours, expected) => {
+    const foodShop = { ...testConfig.foodShop, ...hours };
+    const [first] = boardsOf("foodShop", 12, { ...testConfig, foodShop });
+    expect(first).toEqual(shapeOfText(expected));
+  });
+
+  it("has room for the largest prices", () => {
+    const priceCents = 99999;
+    const { bottles, foodShop, pawnShop, bar } = testConfig;
+    const config = {
+      ...testConfig,
+      bottles: { ...bottles, refundCents: priceCents },
+      foodShop: { ...foodShop, priceCents },
+      bar: { ...bar, priceCents },
+      pawnShop: { ...pawnShop, ticketCents: priceCents },
+    };
+    const offers = (place: PlaceKind) => boardsOf(place, 12, config).slice(1);
+    const shapes = (...lines: string[]) => lines.map(shapeOfText);
+    expect(offers("foodShop")).toEqual(
+      shapes("BOTTLES $999.99", "SNACK $999.99"),
+    );
+    expect(offers("bar")).toEqual(shapes("DRINK $999.99"));
+    expect(offers("pawnShop")).toEqual(
+      shapes("WE BUY TICKETS", "$999.99 EACH"),
+    );
+  });
+
+  it("closes the doorway of a shop at its closing time", () => {
+    const doorAt = (hour: number, kind: PlaceKind) => {
+      const [{ x, width }] = shops.filter(({ place }) => place === kind);
+      // Beside the door, so that the character does not cover it.
+      const recording = draw(x + width + 20, {}, hour);
+      return recording.at(middle - 20 - 26, GROUND_Y - 30);
+    };
+    expect([8, 9, 16, 17].map((hour) => doorAt(hour, "foodShop"))).toEqual([
+      daytime.door,
+      daytime.doorLight,
+      daytime.doorLight,
+      daytime.door,
+    ]);
+    // The snack bar closes at night.
+    expect([21, 22].map((hour) => doorAt(hour, "snackBar"))).toEqual([
+      night.doorLight,
+      night.door,
+    ]);
+  });
+
   it.each([
     [200, "$2"],
     [50, "$0.50"],
@@ -539,7 +653,7 @@ describe("createStreetView", () => {
       kind: "entering",
       elapsedMs: 0,
       durationMs: 1000,
-      buildingId: "blueFlats",
+      place: "allNightStore",
     });
     expect(buying(0)).toEqual(entering);
     expect(buying(990, "left")).toEqual(entering);
@@ -552,8 +666,8 @@ describe("createStreetView", () => {
         "right",
         kind === "boarding"
           ? { kind, elapsedMs, durationMs: 1000, to: "West City" }
-          : { kind, elapsedMs, durationMs: 1000, buildingId: "blueFlats" },
-        kind === "boarding" ? x : 734,
+          : { kind, elapsedMs, durationMs: 1000, place: "allNightStore" },
+        kind === "boarding" ? x : 914,
       );
     for (const ms of [0, 500, 990]) {
       expect(going("boarding", ms).length).toBeGreaterThan(0);

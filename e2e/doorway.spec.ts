@@ -33,7 +33,7 @@ test("the character goes into a building and comes out again", async ({
   await expect(page.locator(".keys")).toContainText("↑ go in or buy");
   await expect.poll(() => characterIsSeen(page)).toBe(true);
 
-  await page.keyboard.down("ArrowLeft");
+  await page.keyboard.down("ArrowRight");
   await expect
     .poll(
       async () => {
@@ -43,7 +43,7 @@ test("the character goes into a building and comes out again", async ({
       { intervals: [50], timeout: 10_000 },
     )
     .toBe(false);
-  await page.keyboard.up("ArrowLeft");
+  await page.keyboard.up("ArrowRight");
   const clock = page.locator(".clock");
   const before = await clock.textContent();
   await expect(page.locator(".city")).toHaveText("South City");

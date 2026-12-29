@@ -1,8 +1,9 @@
 import type { Config } from "../config/config";
-import type { BuildingId } from "./cities";
+import type { PlaceKind } from "./cities";
 import type { Actions, GameState } from "./game";
 import { handOver, itemWithinReach } from "./items";
 import { doorwayAt, START_X, wrap } from "./map";
+import { isOpen } from "./places";
 import {
   arrive,
   type Boarding,
@@ -12,6 +13,7 @@ import {
   type Riding,
   useStation,
 } from "./subway";
+import { trade } from "./trades";
 
 export type Direction = "left" | "right";
 
@@ -23,12 +25,22 @@ export interface PickingUp {
   readonly itemId: number | null;
 }
 
-/** Going into a building, then being in it. */
-export interface Visiting {
-  readonly kind: "entering" | "inside";
+/** Going into a place. */
+export interface Entering {
+  readonly kind: "entering";
   readonly elapsedMs: number;
   readonly durationMs: number;
-  readonly buildingId: BuildingId;
+  readonly place: PlaceKind;
+}
+
+/** Being in a place. */
+export interface Inside {
+  readonly kind: "inside";
+  readonly elapsedMs: number;
+  readonly durationMs: number;
+  readonly place: PlaceKind;
+  /** Whether the visit brought a trade. */
+  readonly traded: boolean;
 }
 
 export interface CharacterState {
@@ -39,7 +51,8 @@ export interface CharacterState {
     | { readonly kind: "standing" }
     | { readonly kind: "walking" }
     | PickingUp
-    | Visiting
+    | Entering
+    | Inside
     | Buying
     | Boarding
     | Riding;
@@ -118,13 +131,20 @@ export function stepCharacter(
     if (activity.kind === "riding") {
       return goOn(arrive(state, activity.to));
     }
-    const inside: Visiting = {
+    const { place } = activity;
+    const player = trade(place, state, config);
+    const inside: Inside = {
       kind: "inside",
       elapsedMs: 0,
       durationMs: config.doorway.insideDurationSeconds * 1000,
-      buildingId: activity.buildingId,
+      place,
+      traded: player !== undefined,
     };
-    return { ...state, character: { ...character, activity: inside } };
+    return {
+      ...state,
+      character: { ...character, activity: inside },
+      player: player ?? state.player,
+    };
   }
 
   const item = actions.presses.has("pickUp")
@@ -143,12 +163,12 @@ export function stepCharacter(
   const doorway = actions.presses.has("enter")
     ? doorwayAt(character.x)
     : undefined;
-  if (doorway) {
-    const entering: Visiting = {
+  if (doorway && isOpen(doorway.place, state.time, config)) {
+    const entering: Entering = {
       kind: "entering",
       elapsedMs: 0,
       durationMs: config.doorway.enterDurationSeconds * 1000,
-      buildingId: doorway.buildingId,
+      place: doorway.place,
     };
     return {
       ...state,

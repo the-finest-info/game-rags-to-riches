@@ -3,6 +3,7 @@ import {
   cities,
   type City,
   type CityName,
+  type PlaceKind,
   type Station,
 } from "./cities";
 
@@ -46,6 +47,7 @@ export function cityAt(x: number): City | undefined {
 
 export interface DoorwayAt {
   readonly buildingId: BuildingId;
+  readonly place: PlaceKind;
   /** Middle of the doorway on the line. */
   readonly middle: number;
 }
@@ -59,7 +61,11 @@ export function doorwayAt(x: number): DoorwayAt | undefined {
       if (doorway) {
         const start = cityStart + buildingX + doorway.x;
         if (position >= start && position < start + doorway.width) {
-          return { buildingId: id, middle: start + doorway.width / 2 };
+          return {
+            buildingId: id,
+            place: doorway.place,
+            middle: start + doorway.width / 2,
+          };
         }
       }
     }

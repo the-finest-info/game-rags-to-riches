@@ -13,8 +13,8 @@ const everything: Actions = {
   presses: new Set(["enter", "pickUp"]),
 };
 
-/** The middle of the doorway of the blue flats. */
-const DOOR = 734;
+/** The middle of the doorway of the store that is open all night. */
+const DOOR = 914;
 /** The character stands beside the middle. */
 const BESIDE = DOOR - 7;
 const ENTER = 1000 / STEP_MS;
@@ -48,7 +48,7 @@ describe("entering a doorway", () => {
         kind: "entering",
         elapsedMs: 0,
         durationMs: 1000,
-        buildingId: "blueFlats",
+        place: "allNightStore",
       },
     });
   });
@@ -100,7 +100,8 @@ describe("a visit", () => {
         kind: "inside",
         elapsedMs: 0,
         durationMs: 2000,
-        buildingId: "blueFlats",
+        place: "allNightStore",
+        traded: true,
       },
     });
 
@@ -108,7 +109,7 @@ describe("a visit", () => {
     expect(kind(last)).toBe("inside");
     expect(last.character).toMatchObject({ x: DOOR, facing: "right" });
     expect(last.items).toEqual([coin]);
-    expect(last.player).toEqual(begun.player);
+    expect(last.player).toEqual(inside.player);
   });
 
   it("ends at the same doorway without a control", () => {

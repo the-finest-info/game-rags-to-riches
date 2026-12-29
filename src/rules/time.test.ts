@@ -3,7 +3,13 @@ import type { Config } from "../config/config";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
 import { startGame } from "./game";
-import { isDaytime, startTime, stepTime, type TimeState } from "./time";
+import {
+  isDaytime,
+  startTime,
+  stepTime,
+  type TimeState,
+  weekday,
+} from "./time";
 
 const STEP = 10;
 
@@ -74,5 +80,19 @@ describe("stepTime", () => {
   it("begins a new day at 7 am and not at midnight", () => {
     expect(pass(at(23), 4000)).toEqual({ ...at(0), day: 1 });
     expect(pass(at(6), 4000)).toEqual({ ...at(7), day: 2 });
+  });
+});
+
+describe("weekday", () => {
+  it.each([
+    [0, 6],
+    [1, 0],
+    [5, 4],
+    [7, 6],
+    [8, 0],
+    [15, 0],
+    [20, 5],
+  ])("of day %d is %d, counted from Monday", (day, expected) => {
+    expect(weekday(day)).toBe(expected);
   });
 });

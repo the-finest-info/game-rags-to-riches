@@ -15,6 +15,32 @@ function problemsOf(json: unknown): readonly string[] {
   return [];
 }
 
+const FOOD = [
+  "allNightStore",
+  "foodShop",
+  "snackBar",
+  "allNightSnackBar",
+  "restaurant",
+] as const;
+const ALCOHOL = ["wineShop", "liquorStore", "bar"] as const;
+const PLACES = [...FOOD, ...ALCOHOL, "soupKitchen", "pawnShop"] as const;
+
+/** Expects one problem for each wrong value of a key and for a missing one. */
+function checkKey(
+  group: keyof typeof valid,
+  key: string,
+  wrong: readonly unknown[],
+  expected: string,
+) {
+  for (const value of [...wrong, undefined]) {
+    const json = { ...valid, [group]: { ...valid[group], [key]: value } };
+    const problems = problemsOf(json);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain(`${group}.${key}`);
+    expect(problems[0]).toContain(value === undefined ? "missing" : expected);
+  }
+}
+
 describe("checkConfig", () => {
   it("returns the values of a valid file", () => {
     expect(checkConfig(valid)).toEqual(valid);
@@ -62,14 +88,37 @@ describe("checkConfig", () => {
     ["start", "food", [-1, 101, "1"], "from 0 to 100"],
     ["start", "rest", [-1, 101, "1"], "from 0 to 100"],
     ["start", "alcohol", [-1, 101, "1"], "from 0 to 100"],
+    ["bottles", "refundCents", [0, 100000, 0.5, "1"], "from 1 to 99999"],
+    ["pawnShop", "ticketCents", [0, 100000, 0.5, "1"], "from 1 to 99999"],
   ] as const)("checks %s.%s", (group, key, wrong, expected) => {
-    for (const value of [...wrong, undefined]) {
-      const json = { ...valid, [group]: { ...valid[group], [key]: value } };
-      const problems = problemsOf(json);
-      expect(problems).toHaveLength(1);
-      expect(problems[0]).toContain(`${group}.${key}`);
-      expect(problems[0]).toContain(value === undefined ? "missing" : expected);
+    checkKey(group, key, wrong, expected);
+  });
+
+  it.each(PLACES)("checks the opening hours of %s", (place) => {
+    checkKey(place, "opensAt", [-1, 24, 0.5, "1"], "from 0 to 23");
+    checkKey(place, "closesAt", [-1, 24, 0.5, "1"], "from 0 to 23");
+    checkKey(place, "openDays", [0, 8, 0.5, "1"], "from 1 to 7");
+  });
+
+  it.each([...FOOD, ...ALCOHOL])("checks the price of %s", (place) => {
+    checkKey(place, "priceCents", [0, 100000, 0.5, "1"], "from 1 to 99999");
+  });
+
+  it("checks what food and drinks bring", () => {
+    const wrong = [0, 100.5, "1"];
+    for (const place of FOOD) {
+      checkKey(place, "food", wrong, "greater than 0 and at most 100");
     }
+    for (const place of ALCOHOL) {
+      checkKey(place, "alcohol", wrong, "greater than 0 and at most 100");
+    }
+  });
+
+  it("allows the first and the last hour, one day and small gains", () => {
+    const hours = { opensAt: 23, closesAt: 0, openDays: 1 };
+    const snackBar = { ...hours, priceCents: 99999, food: 0.5 };
+    const bar = { ...hours, priceCents: 1, alcohol: 100 };
+    expect(problemsOf({ ...valid, snackBar, bar })).toEqual([]);
   });
 
   it("allows empty pockets and full or empty meters", () => {
@@ -90,7 +139,7 @@ describe("checkConfig", () => {
   });
 
   it("refuses more bottles at the start than the player can carry", () => {
-    const bottles = { carryLimit: 2 };
+    const bottles = { ...valid.bottles, carryLimit: 2 };
     const start = { ...valid.start, bottles: 3 };
     expect(problemsOf({ ...valid, bottles, start })).toEqual([
       "start.bottles must not exceed bottles.carryLimit, but is 3",
@@ -169,6 +218,45 @@ describe("the delivered file", () => {
 
   it("sells a ticket for two dollars", () => {
     expect(checkConfig(json).subway.ticketPriceCents).toBe(200);
+  });
+
+  it("opens the places as required", () => {
+    const config = checkConfig(json);
+    const hours = PLACES.map((place) => {
+      const { opensAt, closesAt, openDays } = config[place];
+      return [place, opensAt, closesAt, openDays];
+    });
+    expect(hours).toEqual([
+      ["allNightStore", 0, 0, 7],
+      ["foodShop", 9, 17, 5],
+      ["snackBar", 7, 22, 7],
+      ["allNightSnackBar", 0, 0, 7],
+      ["restaurant", 7, 22, 7],
+      ["wineShop", 9, 17, 5],
+      ["liquorStore", 0, 0, 7],
+      ["bar", 20, 7, 7],
+      ["soupKitchen", 11, 15, 7],
+      ["pawnShop", 9, 17, 5],
+    ]);
+  });
+
+  it("has the required prices", () => {
+    const config = checkConfig(json);
+    const prices = [...FOOD, ...ALCOHOL].map(
+      (place) => config[place].priceCents,
+    );
+    expect(prices).toEqual([100, 100, 100, 100, 400, 200, 200, 200]);
+    expect(config.bottles.refundCents).toBe(20);
+    expect(config.pawnShop.ticketCents).toBe(200);
+  });
+
+  it("makes a meal bring more than four snacks", () => {
+    const { restaurant, ...config } = checkConfig(json);
+    for (const place of FOOD) {
+      if (place !== "restaurant") {
+        expect(4 * config[place].food).toBeLessThan(restaurant.food);
+      }
+    }
   });
 
   it("has a shorter hour at night than in the daytime", () => {

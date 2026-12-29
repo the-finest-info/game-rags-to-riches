@@ -38,6 +38,25 @@ const percent: Rule = {
   expected: "a number from 0 to 100",
 };
 
+/** The highest gain is a full value; a gain of 0 would be a trade for nothing. */
+const gain: Rule = {
+  valid: (value) => value > 0 && value <= 100,
+  expected: "a number greater than 0 and at most 100",
+};
+
+/** Signs have room for $999.99. */
+const price = wholeNumberBetween(1, 99999);
+
+/** Opening hours of a place; it never closes if both hours are the same. */
+const hours = {
+  opensAt: wholeNumberBetween(0, 23),
+  closesAt: wholeNumberBetween(0, 23),
+  /** From Monday on. */
+  openDays: wholeNumberBetween(1, 7),
+};
+const foodSeller = { ...hours, priceCents: price, food: gain };
+const alcoholSeller = { ...hours, priceCents: price, alcohol: gain };
+
 /** Every key of the configuration file. */
 const TABLE = {
   walking: { speedPixelsPerSecond: positive },
@@ -45,12 +64,11 @@ const TABLE = {
   pickUp: { durationSeconds: positive, reachPixels: positive },
   doorway: { enterDurationSeconds: positive, insideDurationSeconds: positive },
   subway: {
-    // The window of the station has room for $999.99.
-    ticketPriceCents: wholeNumberBetween(1, 99999),
+    ticketPriceCents: price,
     purchaseDurationSeconds: positive,
     rideDurationSeconds: positive,
   },
-  bottles: { carryLimit: count },
+  bottles: { carryLimit: count, refundCents: price },
   items: {
     coinsPerDay: atLeastOne,
     banknotesPerDay: atLeastOne,
@@ -66,6 +84,16 @@ const TABLE = {
     rest: percent,
     alcohol: percent,
   },
+  allNightStore: foodSeller,
+  foodShop: foodSeller,
+  wineShop: alcoholSeller,
+  liquorStore: alcoholSeller,
+  bar: alcoholSeller,
+  snackBar: foodSeller,
+  allNightSnackBar: foodSeller,
+  restaurant: foodSeller,
+  soupKitchen: hours,
+  pawnShop: { ...hours, ticketCents: price },
 } satisfies Table;
 
 export type Config = ValuesOf<typeof TABLE>;

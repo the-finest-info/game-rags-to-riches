@@ -8,13 +8,15 @@ import {
 } from "../rules/cities";
 import type { GameState } from "../rules/game";
 import { distance, LINE_LENGTH, VIEW_WIDTH, wrap } from "../rules/map";
-import { isDaytime } from "../rules/time";
+import { isOpen } from "../rules/places";
+import { isDaytime, type TimeState } from "../rules/time";
 import { drawCharacter } from "./character";
 import { textWidth } from "./font";
 import { fronts } from "./fronts";
 import { itemSprites } from "./items";
 import { daytime, night } from "./palette";
-import { drawClosedDoor, GROUND_Y, write } from "./parts";
+import { drawClosedDoor, drawDoorway, GROUND_Y, write } from "./parts";
+import { drawPlaceBoards } from "./place";
 import { drawSprite, type Fill } from "./sprite";
 import { drawStation } from "./station";
 
@@ -108,13 +110,6 @@ export function createStreetView(
     fill(palette.glass, x + 2, y + 2, width - 4, height - 4);
   };
 
-  /** The door leaf is open to the inside, light falls out. */
-  const drawDoorway = (x: number, width: number) => {
-    fill(palette.frame, x, GROUND_Y - 44, width, 44);
-    fill(palette.doorLight, x + 2, GROUND_Y - 42, width - 4, 42);
-    fill(palette.door, x + 2, GROUND_Y - 42, 3, 42);
-  };
-
   const drawSmallWindows = (
     left: number,
     right: number,
@@ -128,7 +123,11 @@ export function createStreetView(
     }
   };
 
-  const drawFront = (left: number, { id, width, doorway }: Building) => {
+  const drawFront = (
+    left: number,
+    { id, width, doorway }: Building,
+    time: TimeState,
+  ) => {
     const front = fronts[id];
     const { wall, trim } = palette.walls[id];
     const right = left + width;
@@ -144,20 +143,25 @@ export function createStreetView(
       drawSmallWindows(left + 14, right - 10, top + 8, GROUND_Y - 48);
       drawSmallWindows(left + 14, door - 8, GROUND_Y - 38, GROUND_Y - 12);
     } else {
-      drawSmallWindows(left + 14, right - 10, top + 6, GROUND_Y - 64);
+      // The board with the hours of a place needs the room of the windows.
+      const bottom = GROUND_Y - (doorway ? 82 : 64);
+      drawSmallWindows(left + 14, right - 10, top + 6, bottom);
       const signWidth = textWidth(front.sign, 2) + 12;
       fill(palette.sign, left + 12, GROUND_Y - 62, signWidth, 15);
       write(fill, palette, front.sign, left + 18, GROUND_Y - 59);
       drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
     }
     if (doorway) {
-      drawDoorway(door, doorway.width);
+      drawPlaceBoards(fill, palette, doorway.place, config, left + 12);
+    }
+    if (doorway && isOpen(doorway.place, time, config)) {
+      drawDoorway(fill, palette, door);
     } else {
       drawClosedDoor(fill, palette, door);
     }
   };
 
-  const drawCity = (left: number, city: City) => {
+  const drawCity = (left: number, city: City, time: TimeState) => {
     // The yards between the buildings.
     fill(palette.yardWall, left, GROUND_Y - 34, city.length, 34);
     repeat(left, left + city.length, 16, (x) =>
@@ -166,7 +170,7 @@ export function createStreetView(
     for (const building of city.buildings) {
       const { x, width } = building;
       if (left + x < VIEW_WIDTH && left + x + width > 0) {
-        drawFront(left + x, building);
+        drawFront(left + x, building, time);
       }
     }
     const { x, width } = city.station;
@@ -203,7 +207,7 @@ export function createStreetView(
       let start = 0;
       for (const city of cities) {
         const land = start + city.length;
-        place(start, city.length, (left) => drawCity(left, city));
+        place(start, city.length, (left) => drawCity(left, city, time));
         place(land, city.openLand.length, (left) =>
           drawOpenLand(left, city.openLand),
         );

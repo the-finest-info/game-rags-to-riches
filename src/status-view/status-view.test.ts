@@ -116,7 +116,25 @@ describe("createStatusView", () => {
     const state = startGame(testConfig, seededRandom());
     view.update({ ...state, time: { day: 3, hour, elapsedMs: 0 } });
     expect(text(".clock")).toBe(expected);
-    expect(text(".day")).toBe("Day 3");
+    expect(text(".day")).toBe("Day 3, Wednesday");
+  });
+
+  it("shows every day of the week", () => {
+    const state = startGame(testConfig, seededRandom());
+    const days = Array.from({ length: 8 }, (_, i) => {
+      view.update({ ...state, time: { ...state.time, day: i + 1 } });
+      return text(".day");
+    });
+    expect(days).toEqual([
+      "Day 1, Monday",
+      "Day 2, Tuesday",
+      "Day 3, Wednesday",
+      "Day 4, Thursday",
+      "Day 5, Friday",
+      "Day 6, Saturday",
+      "Day 7, Sunday",
+      "Day 8, Monday",
+    ]);
   });
 
   it("keeps showing everything while the character is inside", () => {
@@ -127,7 +145,8 @@ describe("createStatusView", () => {
       kind: "inside",
       elapsedMs: 0,
       durationMs: 2000,
-      buildingId: "blueFlats",
+      place: "allNightStore",
+      traded: true,
     } as const;
     const inside = { ...state, character: { ...state.character, activity } };
     view.update(inside);

@@ -5,6 +5,8 @@ test("the character buys a ticket at the station", async ({ page }) => {
   await changeConfig(page, {
     subway: { ticketPriceCents: 150, purchaseDurationSeconds: 0.2 },
     walking: { speedPixelsPerSecond: 100 },
+    // The store on the way is closed.
+    allNightStore: { opensAt: 20, closesAt: 21 },
     // Without a ticket the doors on the way do not let the character in.
     start: { tickets: 0 },
   });

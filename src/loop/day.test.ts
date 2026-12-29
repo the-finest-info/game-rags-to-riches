@@ -40,10 +40,10 @@ it("shows the hours of a whole day", () => {
   }
 
   expect(shown).toHaveLength(25);
-  expect(shown[0]).toBe("Day 1 7:00 am");
-  expect(shown[5]).toBe("Day 1 12:00 pm");
-  expect(shown[13]).toBe("Day 1 8:00 pm");
-  expect(shown[17]).toBe("Day 1 12:00 am");
-  expect(shown[23]).toBe("Day 1 6:00 am");
-  expect(shown[24]).toBe("Day 2 7:00 am");
+  expect(shown[0]).toBe("Day 1, Monday 7:00 am");
+  expect(shown[5]).toBe("Day 1, Monday 12:00 pm");
+  expect(shown[13]).toBe("Day 1, Monday 8:00 pm");
+  expect(shown[17]).toBe("Day 1, Monday 12:00 am");
+  expect(shown[23]).toBe("Day 1, Monday 6:00 am");
+  expect(shown[24]).toBe("Day 2, Tuesday 7:00 am");
 });
