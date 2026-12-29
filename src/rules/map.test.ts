@@ -78,8 +78,11 @@ describe("doorwayAt", () => {
 
   it("finds nothing at a closed door and on open land", () => {
     const closed = south.buildings.find(({ id }) => id === "laundry");
-    expect(closed?.doorway).toBeUndefined();
-    for (let x = closed?.x ?? 0; x < 940; x++) {
+    if (!closed) {
+      throw new Error("there is no laundry");
+    }
+    expect(closed.doorway).toBeUndefined();
+    for (let x = closed.x; x < closed.x + closed.width; x++) {
       expect(doorwayAt(x)).toBeUndefined();
     }
     expect(doorwayAt(south.length + 10)).toBeUndefined();

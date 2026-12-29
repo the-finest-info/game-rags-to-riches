@@ -85,7 +85,9 @@ describe("entering a doorway", () => {
 
 describe("a visit", () => {
   it("lasts as long as configured, whatever the player presses", () => {
-    const begun = play(gameAt(BESIDE), enter);
+    // Within reach, so that a pick-up would be possible.
+    const coin: Item = { id: 100, kind: "coin", x: DOOR };
+    const begun = play(gameAt(BESIDE, coin), enter);
     const actions: Actions = { ...everything, walk: "left" };
     const goingIn = play(begun, actions, ENTER - 1);
     expect(kind(goingIn)).toBe("entering");
@@ -105,6 +107,8 @@ describe("a visit", () => {
     const last = play(inside, actions, INSIDE - 1);
     expect(kind(last)).toBe("inside");
     expect(last.character).toMatchObject({ x: DOOR, facing: "right" });
+    expect(last.items).toEqual([coin]);
+    expect(last.player).toEqual(begun.player);
   });
 
   it("ends at the same doorway without a control", () => {

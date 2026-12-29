@@ -26,7 +26,7 @@ test("the character goes into a building and comes out again", async ({
 }) => {
   // The visit is longer than an hour, and the night is far away.
   await changeConfig(page, {
-    time: { daytimeHourSeconds: 2 },
+    time: { daytimeHourSeconds: 1 },
     doorway: { enterDurationSeconds: 0.3, insideDurationSeconds: 3 },
   });
   await page.goto("/");
@@ -48,6 +48,11 @@ test("the character goes into a building and comes out again", async ({
   const before = await clock.textContent();
   await expect(page.locator(".city")).toHaveText("South City");
 
-  await expect.poll(() => characterIsSeen(page)).toBe(true);
-  expect(await clock.textContent()).not.toBe(before);
+  // The clock goes on while the character is still inside.
+  await expect(clock).not.toHaveText(before ?? "");
+  expect(await characterIsSeen(page)).toBe(false);
+
+  await expect
+    .poll(() => characterIsSeen(page), { intervals: [100], timeout: 10_000 })
+    .toBe(true);
 });
