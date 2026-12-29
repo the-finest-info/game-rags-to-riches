@@ -71,8 +71,8 @@ export const daytime: Palette = {
     wines: { wall: "#75719b", trim: "#625e85" },
     florist: { wall: "#b38597", trim: "#9a7081" },
     depot: { wall: "#7d6a58", trim: "#695848" },
-    shoes: { wall: "#b98a4a", trim: "#9e743c" },
     greyFlats: { wall: "#898592", trim: "#74707d" },
+    cornerStore: { wall: "#7f8a5a", trim: "#6b754b" },
     hardware: { wall: "#9a6a3c", trim: "#825830" },
 
     petrol: { wall: "#b9584c", trim: "#9d4b41" },
