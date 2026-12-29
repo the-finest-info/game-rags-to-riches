@@ -30,14 +30,16 @@ fronts that stand on the street already:
 
 |South |`junkyard`, `butcher`, `foodShop`, `allNightStore`, `hostel`, `restaurant`, `pawnShop`, `wineShop`,
 `soupKitchen`, `hostel`, `allNightStore`
-|West |`snackBar`, `barber`, `liquorStore`, `restaurant`, `westRooms`, `pawnShop`, `westFlat`, `bar`
-|East |`hostel`, `allNightSnackBar`, `restaurant`, `eastRooms`
+|West |`snackBar`, `barber`, `liquorStore`, `restaurant`, `westRooms`, `pawnShop`, `westFlat`, `allNightSnackBar`, `bar`
+|East |`restaurant`, `hostel`, `allNightSnackBar`, `eastRooms`
 |North |`restaurant`, `northLoft`
 |===
 
 * The junkyard is at the left end of South City, the butcher is the second house and the food shop, which buys the bottles by
   day, the third one. The first store open all night is the fourth house, the second one the last but one.
-* To the right of the station, one or two fronts without a doorway stand between two places, so that the places are spread evenly.
+* In South City to the right of the station, one or two fronts without a doorway stand between two places, so that the places are spread evenly.
+  The same holds for West City. In East City the restaurant is to the left of the station and the other three places stand to the right of
+  it, about three or four widths of the picture apart.
 * A place is at least 200 pixels wide, so that its signs fit (<<TS-5.4>>). Neighbours without a doorway give way;
   the length of a city stays the same.
 * Each kind has a group of its own name in the configuration. All groups have these keys; the others are in
@@ -65,6 +67,6 @@ Checked by unit tests of `isOpen`: the hours of opening and closing and the one 
 midnight and past 7 am; opening at 7 am; never closing with five
 open days on Monday at 7 am, in the night to Saturday and on Saturday at 7 am; Friday to Saturday and Sunday to
 Monday, also for hours past midnight; day 1 at 7 am with hours that began the day before; and of the map: the kinds
-in each city as in <<FR-5.1>>, the ways between the places of South City and the positions of its two
-stores open all night, width and doorway of each place, no overlap, unchanged lengths. A test of the delivered configuration compares
+in each city as in <<FR-5.1>>, the ways between the places of South, West and East City and to those open
+all night, the positions of the two stores open all night in South City, width and doorway of each place, no overlap, unchanged lengths. A test of the delivered configuration compares
 the hours with <<FR-5.2>>.
