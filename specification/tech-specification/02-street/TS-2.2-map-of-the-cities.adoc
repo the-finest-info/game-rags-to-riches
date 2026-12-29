@@ -1,7 +1,8 @@
 [[TS-2.2]]
 === TS-2.2 Map of the cities
 
-Implements <<FR-2.5>> and <<FR-2.3>>. Function <<LF-3>>, block Rules (`src/rules/map.ts`).
+Implements <<FR-2.5>> and <<FR-2.3>>. Function <<LF-3>>, block Rules (`src/rules/map.ts`,
+the content in `src/rules/cities.ts`).
 
 [source,typescript]
 ----
