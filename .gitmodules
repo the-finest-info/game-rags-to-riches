@@ -1,0 +1,4 @@
+[submodule "material"]
+	path = material
+	url = ../game-rags-to-riches-material.git
+	branch = main

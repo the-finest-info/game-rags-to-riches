@@ -4,7 +4,7 @@ Reference material: what the manual of the original says about *Rags to Riches*,
 reading; every gameplay statement is kept, the wording is not. It is evidence about the original,
 not yet a need for the remake.
 
-- Scan: [02-original-manual.pdf](02-original-manual.pdf), pages 1–3, from
+- Scan: `material/original-manual.pdf` (private submodule), pages 1–3, from
   <https://mocagh.org/miscgame/entertain3-manual2.pdf>. Open it only to check the wording.
 - Publication: Valueware "The Entertainer 3", User's Manual; © 1985 Melody Hall Publishing Corp.,
   Northbrook, IL. All rights reserved.
