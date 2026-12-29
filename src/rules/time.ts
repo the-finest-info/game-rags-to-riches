@@ -10,6 +10,8 @@ export interface TimeState {
   readonly hour: number;
   /** Real time spent in this hour. */
   readonly elapsedMs: number;
+  /** Real time since the start of the game, without sleep; for animations. */
+  readonly playedMs: number;
 }
 
 /** A day begins at this hour. */
@@ -17,7 +19,7 @@ export const MORNING = 7;
 const EVENING = 20;
 
 export function startTime(): TimeState {
-  return { day: 1, hour: MORNING, elapsedMs: 0 };
+  return { day: 1, hour: MORNING, elapsedMs: 0, playedMs: 0 };
 }
 
 export function isDaytime(hour: number): boolean {
@@ -43,12 +45,15 @@ export function weekday(day: number): number {
 
 /** The only place where an hour changes; a new day begins at 7 am and brings new items. */
 function passHour(state: GameState, config: Config, random: Random): GameState {
-  const { day, hour, elapsedMs } = state.time;
-  const next = (hour + 1) % 24;
+  const { time } = state;
+  const next = (time.hour + 1) % 24;
   if (next !== MORNING) {
-    return { ...state, time: { day, hour: next, elapsedMs } };
+    return { ...state, time: { ...time, hour: next } };
   }
-  const morning = { ...state, time: { day: day + 1, hour: next, elapsedMs } };
+  const morning = {
+    ...state,
+    time: { ...time, day: time.day + 1, hour: next },
+  };
   return placeItems(morning, config, random);
 }
 
@@ -58,7 +63,8 @@ export function stepTime(
   random: Random,
   stepMs: number,
 ): GameState {
-  let now = state;
+  const playedMs = state.time.playedMs + stepMs;
+  let now: GameState = { ...state, time: { ...state.time, playedMs } };
   let msLeft = stepMs;
   // A step can pass several hours, each with a length of its own.
   while (msLeft > 0) {

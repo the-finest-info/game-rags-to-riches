@@ -166,6 +166,9 @@
     "durationSeconds": 2,
     "foodLeft": 10
   },
+  "drunk": {
+    "aboveAlcohol": 0
+  },
   "runDown": {
     "fullFoodHours": 24,
     "fullRestHours": 32,
