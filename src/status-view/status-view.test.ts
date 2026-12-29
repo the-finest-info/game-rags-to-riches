@@ -72,11 +72,12 @@ describe("createStatusView", () => {
     const state = startGame(testConfig, seededRandom());
     view.update({
       ...state,
-      player: { ...state.player, diplomaSteps: 2, degreeSteps: 1 },
+      player: { ...state.player, bones: 7, diplomaSteps: 2, degreeSteps: 1 },
     });
     expect(text(".money")).toBe("Money $2.00");
     expect(text(".bottles")).toBe("Bottles 1");
     expect(text(".tickets")).toBe("Subway tickets 3");
+    expect(text(".bones")).toBe("Bones 7");
     expect(text(".high-school")).toBe("High school 2");
     expect(text(".college")).toBe("College 1");
   });

@@ -145,6 +145,7 @@ describe("createStreetView", () => {
     ["at its edge", south.length],
     ["at a doorway", 914],
     ["at a pawn shop", 2050],
+    ["at the junkyard", 200],
     ["at a sign", south.length + 100],
     ["at the station", south.station.x + 160],
   ])("draws everything %s in the colours of the night", (_, x) => {
@@ -520,6 +521,9 @@ describe("createStreetView", () => {
     restaurant: ["7AM-10PM", "MEAL $4"],
     soupKitchen: ["11AM-3PM", "FREE SOUP"],
     pawnShop: ["MON-FRI 9AM-5PM", "WE BUY TICKETS", "$1.70 EACH"],
+    barber: ["9AM-8PM", "HAIRCUT $4.20"],
+    butcher: ["MON-FRI 9AM-5PM", "4 BONES $1.40"],
+    junkyard: ["24 HOURS", "BONE FOR 3 BOTTLES"],
   };
 
   const shops = places.flatMap(({ name, start, buildings }) =>
@@ -582,12 +586,16 @@ describe("createStreetView", () => {
 
   it("has room for the largest prices", () => {
     const priceCents = 99999;
-    const { bottles, foodShop, pawnShop, bar } = testConfig;
+    const { bottles, foodShop, pawnShop, bar, barber, butcher, junkyard } =
+      testConfig;
     const config = {
       ...testConfig,
       bottles: { ...bottles, refundCents: priceCents },
       foodShop: { ...foodShop, priceCents },
       bar: { ...bar, priceCents },
+      barber: { ...barber, priceCents },
+      butcher: { ...butcher, priceCents, bones: 99 },
+      junkyard: { ...junkyard, bottles: 99 },
       pawnShop: { ...pawnShop, ticketCents: priceCents },
     };
     const offers = (place: PlaceKind) => boardsOf(place, 12, config).slice(1);
@@ -596,9 +604,157 @@ describe("createStreetView", () => {
       shapes("BOTTLES $999.99", "SNACK $999.99"),
     );
     expect(offers("bar")).toEqual(shapes("DRINK $999.99"));
+    expect(offers("barber")).toEqual(shapes("HAIRCUT $999.99"));
+    expect(offers("butcher")).toEqual(shapes("99 BONES $999.99"));
+    expect(offers("junkyard")).toEqual(shapes("BONE FOR 99 BOTTLES"));
     expect(offers("pawnShop")).toEqual(
       shapes("WE BUY TICKETS", "$999.99 EACH"),
     );
+  });
+
+  it("writes a single bone and bottle", () => {
+    const { butcher, junkyard } = testConfig;
+    const config = {
+      ...testConfig,
+      butcher: { ...butcher, bones: 1 },
+      junkyard: { ...junkyard, bottles: 1 },
+    };
+    const offer = (place: PlaceKind) => boardsOf(place, 12, config)[1];
+    expect(offer("butcher")).toEqual(shapeOfText("1 BONE $1.40"));
+    expect(offer("junkyard")).toEqual(shapeOfText("BONE FOR 1 BOTTLE"));
+  });
+
+  /** Every pixel in one of some colours as "x,y", from the middle of the picture. */
+  function pixelsOf(
+    recording: ReturnType<typeof draw>,
+    ...colours: readonly string[]
+  ): string[] {
+    const pixels: string[] = [];
+    for (let y = 0; y < VIEW_HEIGHT; y++) {
+      for (let x = 0; x < VIEW_WIDTH; x++) {
+        if (colours.includes(recording.at(x, y) ?? "")) {
+          pixels.push(`${x - middle},${y}`);
+        }
+      }
+    }
+    return pixels;
+  }
+
+  const visit = { elapsedMs: 0, durationMs: 1000 };
+  it.each(
+    [
+      ["standing", { kind: "standing" }],
+      ["walking", { kind: "walking" }],
+      ["beginning to bend", pickingUp(0)],
+      ["bending down", pickingUp(300)],
+      ["going in", { ...visit, kind: "entering", place: "barber" }],
+      ["boarding", { ...visit, kind: "boarding", to: "West City" }],
+      ["buying", { ...visit, kind: "buying" }],
+    ].flatMap(([name, activity]) =>
+      palettes.map((time) => ({ name, activity, ...time })),
+    ) as {
+      name: string;
+      activity: GameState["character"]["activity"];
+      hour: number;
+      palette: typeof daytime;
+    }[],
+  )(
+    "shows with a haircut less hair and more skin while $name at $hour o'clock",
+    ({ activity, hour, palette }) => {
+      const drawWith = (haircutDays: number) => {
+        const start = { ...testConfig.start, haircutDays };
+        return draw(1100, { activity }, hour, { ...testConfig, start });
+      };
+      const { hair, skin, cap, scarf, coat, coatShade, trousers, boots } =
+        palette;
+      const [bearded, shaven] = [0, 1].map((days) => {
+        const recording = drawWith(days);
+        return {
+          hair: pixelsOf(recording, hair),
+          skin: pixelsOf(recording, skin),
+          clothes: [cap, scarf, coat, coatShade, trousers, boots].map(
+            (colour) => pixelsOf(recording, colour),
+          ),
+        };
+      });
+      expect(shaven.hair.length).toBeGreaterThan(0);
+      expect(shaven.hair.length).toBeLessThan(bearded.hair.length);
+      expect(shaven.skin.length).toBeGreaterThan(bearded.skin.length);
+      expect(shaven.clothes).toEqual(bearded.clothes);
+    },
+  );
+
+  describe("the junkyard", () => {
+    const [{ x, width }] = shops.filter(({ place }) => place === "junkyard");
+    const door = x + width - 26;
+    type Activity = GameState["character"]["activity"];
+    const entering = (elapsedMs: number): Activity => ({
+      kind: "entering",
+      elapsedMs,
+      durationMs: 1000,
+      place: "junkyard",
+    });
+    const inside = (elapsedMs: number, traded: boolean): Activity => ({
+      kind: "inside",
+      elapsedMs,
+      durationMs: 2000,
+      place: "junkyard",
+      traded,
+    });
+    const times = Array.from({ length: 10 }, (_, i) => i * 100);
+
+    it.each(palettes)("has a dog at $hour o'clock", ({ hour, palette }) => {
+      const see = (activity: Activity) => {
+        const recording = draw(door, { activity }, hour);
+        return {
+          dog: pixelsOf(recording, palette.dog),
+          bone: pixelsOf(recording, palette.bone),
+        };
+      };
+      // Neither before nor after a visit, nor while somebody is in another place.
+      for (const activity of [
+        { kind: "standing" },
+        { kind: "walking" },
+        { ...inside(0, false), place: "foodShop" },
+      ] as Activity[]) {
+        expect(see(activity)).toEqual({ dog: [], bone: [] });
+      }
+
+      const pictures = (activities: Activity[]) =>
+        new Set(activities.map((activity) => JSON.stringify(see(activity))));
+      const barking = pictures(times.map(entering));
+      expect(barking.size).toBe(2);
+      expect(pictures(times.map((ms) => inside(ms, false)))).toEqual(barking);
+      const [first] = [...barking].map(
+        (picture) => JSON.parse(picture) as ReturnType<typeof see>,
+      );
+      expect(first.dog.length).toBeGreaterThan(50);
+      expect(first.bone).toEqual([]);
+
+      const quiet = pictures(times.map((ms) => inside(ms, true)));
+      expect(quiet.size).toBe(1);
+      const { dog, bone } = see(inside(0, true));
+      expect(dog.length).toBeGreaterThan(50);
+      expect(bone.length).toBeGreaterThan(0);
+    });
+
+    it("has a gate that is open or closed", () => {
+      const junkyard = { opensAt: 9, closesAt: 22, openDays: 7 };
+      const gateAt = (hour: number) => {
+        const config = {
+          ...testConfig,
+          junkyard: { ...testConfig.junkyard, ...junkyard },
+        };
+        const recording = draw(door + 40, {}, hour, config);
+        return recording.at(middle - 40, GROUND_Y - 30);
+      };
+      expect([8, 9, 21, 22].map(gateAt)).toEqual([
+        daytime.door,
+        daytime.doorLight,
+        night.doorLight,
+        night.door,
+      ]);
+    });
   });
 
   it("closes the doorway of a shop at its closing time", () => {

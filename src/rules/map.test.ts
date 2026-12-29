@@ -214,14 +214,16 @@ describe("the map", () => {
     );
     expect(places).toEqual([
       [
+        "junkyard",
         "foodShop",
         "allNightStore",
         "restaurant",
         "pawnShop",
         "soupKitchen",
         "wineShop",
+        "butcher",
       ],
-      ["snackBar", "liquorStore", "restaurant", "pawnShop", "bar"],
+      ["snackBar", "barber", "liquorStore", "restaurant", "pawnShop", "bar"],
       ["allNightSnackBar", "restaurant"],
       ["restaurant"],
     ]);

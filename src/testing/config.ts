@@ -29,6 +29,8 @@ export const testConfig: Config = {
     food: 25,
     rest: 40,
     alcohol: 5,
+    bones: 1,
+    haircutDays: 0,
   },
   allNightStore: { ...always, priceCents: 100, food: 20 },
   foodShop: { ...regular, priceCents: 110, food: 15 },
@@ -52,4 +54,13 @@ export const testConfig: Config = {
   },
   soupKitchen: { opensAt: 11, closesAt: 15, openDays: 7 },
   pawnShop: { ...regular, ticketCents: 170 },
+  barber: {
+    opensAt: 9,
+    closesAt: 20,
+    openDays: 7,
+    priceCents: 420,
+    haircutDays: 3,
+  },
+  butcher: { ...regular, priceCents: 140, bones: 4 },
+  junkyard: { ...always, bottles: 3 },
 };

@@ -23,7 +23,15 @@ const FOOD = [
   "restaurant",
 ] as const;
 const ALCOHOL = ["wineShop", "liquorStore", "bar"] as const;
-const PLACES = [...FOOD, ...ALCOHOL, "soupKitchen", "pawnShop"] as const;
+const PLACES = [
+  ...FOOD,
+  ...ALCOHOL,
+  "soupKitchen",
+  "pawnShop",
+  "barber",
+  "butcher",
+  "junkyard",
+] as const;
 
 /** Expects one problem for each wrong value of a key and for a missing one. */
 function checkKey(
@@ -88,6 +96,11 @@ describe("checkConfig", () => {
     ["start", "food", [-1, 101, "1"], "from 0 to 100"],
     ["start", "rest", [-1, 101, "1"], "from 0 to 100"],
     ["start", "alcohol", [-1, 101, "1"], "from 0 to 100"],
+    ["start", "bones", [-1, 0.5, "1"], "whole number"],
+    ["start", "haircutDays", [-1, 0.5, "1"], "whole number"],
+    ["barber", "haircutDays", [0, 0.5, "1"], "at least 1"],
+    ["butcher", "bones", [0, 100, 0.5, "1"], "from 1 to 99"],
+    ["junkyard", "bottles", [0, 100, 0.5, "1"], "from 1 to 99"],
     ["bottles", "refundCents", [0, 100000, 0.5, "1"], "from 1 to 99999"],
     ["pawnShop", "ticketCents", [0, 100000, 0.5, "1"], "from 1 to 99999"],
   ] as const)("checks %s.%s", (group, key, wrong, expected) => {
@@ -100,9 +113,12 @@ describe("checkConfig", () => {
     checkKey(place, "openDays", [0, 8, 0.5, "1"], "from 1 to 7");
   });
 
-  it.each([...FOOD, ...ALCOHOL])("checks the price of %s", (place) => {
-    checkKey(place, "priceCents", [0, 100000, 0.5, "1"], "from 1 to 99999");
-  });
+  it.each([...FOOD, ...ALCOHOL, "barber", "butcher"] as const)(
+    "checks the price of %s",
+    (place) => {
+      checkKey(place, "priceCents", [0, 100000, 0.5, "1"], "from 1 to 99999");
+    },
+  );
 
   it("checks what food and drinks bring", () => {
     const wrong = [0, 100.5, "1"];
@@ -129,6 +145,8 @@ describe("checkConfig", () => {
       food: 0,
       rest: 100,
       alcohol: 0,
+      bones: 0,
+      haircutDays: 0,
     };
     expect(problemsOf({ ...valid, start })).toEqual([]);
   });
@@ -237,6 +255,9 @@ describe("the delivered file", () => {
       ["bar", 20, 7, 7],
       ["soupKitchen", 11, 15, 7],
       ["pawnShop", 9, 17, 5],
+      ["barber", 9, 20, 7],
+      ["butcher", 9, 17, 5],
+      ["junkyard", 0, 0, 7],
     ]);
   });
 
@@ -248,6 +269,14 @@ describe("the delivered file", () => {
     expect(prices).toEqual([100, 100, 100, 100, 400, 200, 200, 200]);
     expect(config.bottles.refundCents).toBe(20);
     expect(config.pawnShop.ticketCents).toBe(200);
+  });
+
+  it("has the required haircut, bones and bottles", () => {
+    const { barber, butcher, junkyard, start } = checkConfig(json);
+    expect(barber).toMatchObject({ priceCents: 400, haircutDays: 4 });
+    expect(butcher).toMatchObject({ priceCents: 100, bones: 5 });
+    expect(junkyard.bottles).toBe(5);
+    expect(start).toMatchObject({ bones: 1, haircutDays: 0 });
   });
 
   it("makes a meal bring more than four snacks", () => {
