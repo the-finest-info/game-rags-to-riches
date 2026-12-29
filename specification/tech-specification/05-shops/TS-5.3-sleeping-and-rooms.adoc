@@ -41,9 +41,10 @@ next row
   of the rent counts as the first one, and nothing has to change when a room ends.
 * Sleeping lasts `sleep.durationSeconds`; nothing the player does counts meanwhile. The time of the game stands still in this
   activity: `step` leaves out the advance of the time, so that 7 am cannot come by itself while the character sleeps.
-* In the step in which sleeping ends, `restPerHour` times `hoursUntilMorning` is added to the rest, up to 100. Then
+* In the step in which sleeping ends, `restPerHour` times `hoursUntilMorning` is added to the rest, up to 100; food and alcohol
+  fall (<<TS-6.1>>). Then
   `skipToMorning` calls `passHour` (<<TS-2.1>>) until it is 7 am and sets the time spent in the hour to 0. After that a held direction already moves the character
-  from the middle of the same doorway.
+  from the middle of the same doorway, unless the game is over (<<TS-6.3>>).
 * `hoursUntilMorning` is the part left of the current hour plus the whole hours after it.
 
 [cols="3,2,3"]

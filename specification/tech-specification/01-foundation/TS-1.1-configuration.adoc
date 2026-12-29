@@ -27,6 +27,7 @@ subway
 |`items.coinCents`, `items.banknoteCents` |integer ≥ 1 |value of a coin and of a banknote
 |the groups of the places, `sleep`, `bottles.refundCents`, `start.bones`, `start.haircutDays`
 |see there |<<TS-5.1>>, <<TS-5.2>>, <<TS-5.3>>
+|`runDown`, `sleep.foodLeft`, `drunk` |see there |<<TS-6.1>>, <<TS-6.2>>
 |`start.moneyCents`, `start.bottles`, `start.tickets` |integer ≥ 0 |what the player owns at the start
 |`start.food`, `start.rest`, `start.alcohol` |number 0 to 100 |values at the start, in percent
 |===

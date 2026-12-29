@@ -20,7 +20,7 @@ the street shows, e.g. a price. Stations, the character at them and the ride are
   and lit; other doors are closed (<<TS-5.4>>).
 * The character has pictures for standing, walking, bending down and up again (from `elapsedMs` and
   `durationMs`) and going
-  in, seen from behind. Inside, it is not drawn.
+  in, seen from behind. Inside, it is not drawn. A drunk one leans (<<TS-6.2>>).
 * All pictures are made for this project and kept as pixel data in the code; no file of the original is
   used. The build delivers only what the page loads and the files of `public/`, never `specification/`.
 

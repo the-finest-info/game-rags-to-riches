@@ -28,7 +28,7 @@ interface PlayerState {
 
 interface Actions {
   readonly walk: 'left' | 'right' | null;               // held
-  readonly presses: ReadonlySet<'pickUp' | 'enter'>; // once per key press
+  readonly presses: ReadonlySet<Press>; // 'pickUp', 'enter', 'newGame' (TS-6.3); once per key press
 }
 
 type Random = () => number;           // 0 inclusive to 1 exclusive
@@ -41,7 +41,7 @@ function step(state: GameState, actions: Actions, config: Config, random: Random
   steps brings no rounding errors. It is no value of the game mechanics: speeds and durations are given
   in seconds and do not depend on it.
 * `startGame` takes the `start` values from the configuration; the steps to diploma and degree are 0. Haircut and rooms at the start: <<TS-5.2>>.
-* A step first advances the time, except while the character sleeps (<<TS-5.3>>), then the character. It returns a new state and leaves the old one
+* When the game is over, a step changes nothing or starts a new game (<<TS-6.3>>). Otherwise it first advances the time, except while the character sleeps (<<TS-5.3>>), then the character. It returns a new state and leaves the old one
   unchanged.
 * A press that does not fit the activity of the character has no effect and is used up.
 * The names of the actions are those of the game; the rules know no keys.

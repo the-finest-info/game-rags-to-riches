@@ -1,0 +1,22 @@
+[[FR-6.1]]
+=== FR-6.1 Hunger and tiredness
+
+The game shall let food and rest run down while time passes.
+
+.Acceptance criteria
+. Food and rest are two values of their own, each from empty to full. Each falls evenly with the time of the game in
+  every situation in which time passes, e.g. while the character walks, stands, picks up an item, buys a ticket, is on a
+  quick visit or rides the subway, unless a requirement states otherwise.
+. How much each of them falls in an hour of the game is configurable; it is the same in the daytime and at night.
+. While the character sleeps (<<FR-5.11>>, <<FR-5.12>>), the rest rises instead. The food falls for the hours slept as on
+  the street, but sleep alone never empties it: a small, configurable remainder is left in the morning. Food that is
+  already below the remainder stays as it is.
+. Neither value falls below empty.
+. With the defaults full food lasts 24 hours. Full rest lasts longer than a day, so that the character can stay up late, but
+  whoever wakes up at 7 am with full rest and skips the next night has none left before 8 pm of the following evening.
+. With the defaults the food of the start of a game is not yet empty when the soup kitchen opens for the first time
+  (<<FR-5.2>>), and the rest is not yet empty at 8 pm of day 1, without eating or sleeping before.
+. With the defaults the remainder after a night lasts for at least an hour.
+
+Stakeholder need:: SPEC.md §1.1, §1.4, §1.6, §2.7, §3.7, §4.19, §5.15, §7.1, §7.7, §7.8 +
+Effort:: 4 h

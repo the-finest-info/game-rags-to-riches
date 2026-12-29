@@ -2,7 +2,7 @@
 === ADR-2 The status display is HTML
 
 Status:: Accepted (0.1.0) +
-Motivated by:: <<FR-2.4>>, <<FR-2.5>>
+Motivated by:: <<FR-2.4>>, <<FR-2.5>>, <<FR-6.4>>
 
 .Context
 The display shows numbers, meters and a clock at the bottom of the screen; the screen also names the
@@ -11,6 +11,7 @@ same picture.
 
 .Decision
 The status display, with the name of the city, consists of HTML elements below the canvas.
+The message at the end of the game is an HTML element as well and lies over the canvas.
 
 .Alternatives
 * Drawing it on the canvas: closer to the look of the original, but neither tests nor screen readers

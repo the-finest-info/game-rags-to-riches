@@ -1,0 +1,16 @@
+== Survival
+
+What keeps the character alive: food, rest and alcohol run down while time passes, alcohol makes drunk, and the
+game is over when nothing is left to live on.
+
+Not part of this chapter: how the player raises these values (<<FR-5.5>>, <<FR-5.6>>, <<FR-5.11>>,
+<<FR-5.12>>), how work and school lower them, that jobs refuse a drunk player, winning the game, and the
+instructions at its start.
+
+include::FR-6.1-hunger-and-tiredness.adoc[]
+
+include::FR-6.2-alcohol-wears-off.adoc[]
+
+include::FR-6.3-being-drunk.adoc[]
+
+include::FR-6.4-end-of-the-game.adoc[]

@@ -1,0 +1,10 @@
+== Survival
+
+Three increments in this order. Until the last one, empty values have no consequence. The blackbox tests work as in the chapter
+Street.
+
+include::US-4.1-hunger-tiredness-and-alcohol.adoc[]
+
+include::US-4.2-drunk-character.adoc[]
+
+include::US-4.3-end-and-new-game.adoc[]

@@ -7,8 +7,8 @@ The game shall let the player sleep until the morning in a place that is paid fo
 . When the player enters at night (<<FR-2.7>>) and has the money, by default $2, the player pays and sleeps.
 . The character is seen from behind going in. While it sleeps, the street is not visible; the status display stays
   visible. After a short, configurable real time it is 7 am, and the character is at the same door and can walk or
-  enter again. The player needs no control for it and cannot stop or shorten the sleep.
-. Apart from the rest, everything that depends on the time of the game has changed as if the night had passed on the street: the
+  enter again, unless the game is over then (<<FR-6.4>>). The player needs no control for it and cannot stop or shorten the sleep.
+. Apart from the rest and the remainder of food (<<FR-6.1>>), everything that depends on the time of the game has changed as if the night had passed on the street: the
   day, new items (<<FR-2.2>>), and what a requirement ties to the time.
 . The rest does not fall during the sleep, but rises in proportion to the time of the game slept, up to its maximum;
   how fast is configurable. With the default, a night from 8 pm to 7 am fills it completely.
