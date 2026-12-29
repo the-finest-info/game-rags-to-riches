@@ -45,10 +45,11 @@ function draw(
   x: number,
   character: Partial<GameState["character"]> = {},
   hour = 12,
+  config = testConfig,
 ) {
   const recording = recordingCanvas();
-  const state = startGame(testConfig, seededRandom());
-  createStreetView(recording.canvas).draw({
+  const state = startGame(config, seededRandom());
+  createStreetView(recording.canvas, config).draw({
     ...state,
     time: { ...state.time, hour },
     character: { ...state.character, x, ...character },
@@ -65,7 +66,7 @@ describe("createStreetView", () => {
 
   it("fails without a drawing context", () => {
     const canvas = { getContext: () => null } as unknown as HTMLCanvasElement;
-    expect(() => createStreetView(canvas)).toThrow();
+    expect(() => createStreetView(canvas, testConfig)).toThrow();
   });
 
   it("draws the front of a building where the map places it", () => {
@@ -129,7 +130,7 @@ describe("createStreetView", () => {
 
   it("uses the night palette from 8 pm to 7 am", () => {
     const { canvas, at } = recordingCanvas();
-    const view = createStreetView(canvas);
+    const view = createStreetView(canvas, testConfig);
     const state = startGame(testConfig, seededRandom());
     for (let hour = 0; hour < 24; hour++) {
       view.draw({ ...state, time: { ...state.time, hour } });
@@ -143,6 +144,7 @@ describe("createStreetView", () => {
     ["at its edge", south.length],
     ["at a doorway", 734],
     ["at a sign", south.length + 100],
+    ["at the station", south.station.x + 160],
   ])("draws everything %s in the colours of the night", (_, x) => {
     const { walls, ...others } = night;
     const colours = new Set([
@@ -155,7 +157,7 @@ describe("createStreetView", () => {
 
   it("goes back to the daytime palette on the same canvas", () => {
     const { canvas, at } = recordingCanvas();
-    const view = createStreetView(canvas);
+    const view = createStreetView(canvas, testConfig);
     const state = startGame(testConfig, seededRandom());
     view.draw({ ...state, time: { ...state.time, hour: 6 } });
     expect(at(0, 0)).toBe(night.sky);
@@ -167,7 +169,7 @@ describe("createStreetView", () => {
   function drawItem(kind: ItemKind, x: number, itemX: number): string[] {
     const { canvas, at } = recordingCanvas();
     const state = startGame(testConfig, seededRandom());
-    createStreetView(canvas).draw({
+    createStreetView(canvas, testConfig).draw({
       ...state,
       items: [{ id: 1, kind, x: itemX }],
       character: { ...state.character, x },
@@ -354,7 +356,7 @@ describe("createStreetView", () => {
 
   it("draws the front of every building", () => {
     const { canvas, at } = recordingCanvas();
-    const view = createStreetView(canvas);
+    const view = createStreetView(canvas, testConfig);
     const state = startGame(testConfig, seededRandom());
     for (const { start, buildings } of places) {
       for (const { id, x } of buildings) {
@@ -409,5 +411,128 @@ describe("createStreetView", () => {
     const lower = text.filter(([, y]) => y >= top + 10);
     expect(shape(upper)).toEqual(shapeOfText(`← ${left.toUpperCase()}`));
     expect(shape(lower)).toEqual(shapeOfText(`${right.toUpperCase()} →`));
+  });
+
+  const stations = places.map(({ name, start, station }) => ({
+    ...station,
+    name,
+    start: start + station.x,
+  }));
+
+  /** The shape of all text inside an area; x is from the middle of the picture. */
+  function textIn(
+    recording: ReturnType<typeof draw>,
+    colour: string,
+    area: { x: number; width: number; top: number; bottom: number },
+  ): string[] {
+    const text: [number, number][] = [];
+    for (let y = area.top; y < area.bottom; y++) {
+      for (let x = area.x; x < area.x + area.width; x++) {
+        if (recording.at(middle + x, y) === colour) {
+          text.push([x, y]);
+        }
+      }
+    }
+    return shape(text);
+  }
+
+  const palettes = [
+    { hour: 12, palette: daytime },
+    { hour: 22, palette: night },
+  ];
+
+  it.each(
+    stations.flatMap((station) =>
+      palettes.map((time) => ({ ...station, ...time })),
+    ),
+  )(
+    "draws the station in $name at $hour o'clock",
+    ({ name, start, window, doors, hour, palette }) => {
+      for (const { to, x, width } of doors) {
+        const label = to.replace(" City", "").toUpperCase();
+        // The character stands beside the door and does not cover it.
+        const recording = draw(start + x + width + 10, {}, hour);
+        const left = -width - 10;
+        const rows = Array.from({ length: 40 }, (_, i) => GROUND_Y - 1 - i);
+        const colours = rows.map((y) => recording.at(middle + left + 10, y));
+        const open = to !== name;
+        expect(colours.includes(palette.stairs), to).toBe(open);
+        expect(colours.includes(palette.stairwell), to).toBe(open);
+        expect(colours.includes(palette.door), to).toBe(!open);
+        expect(colours).not.toContain(palette.doorLight);
+        expect(
+          textIn(recording, palette.signText, {
+            x: left - 9,
+            width: width + 18,
+            top: GROUND_Y - 62,
+            bottom: GROUND_Y - 44,
+          }),
+          to,
+        ).toEqual(shapeOfText(label));
+      }
+
+      const recording = draw(start + window.x + window.width + 20, {}, hour);
+      const left = -window.width - 20;
+      const glass = recording.at(middle + left + 10, GROUND_Y - 36);
+      expect(glass).toBe(palette.doorLight);
+      // Unlike a doorway it does not reach the ground.
+      expect(recording.at(middle + left + 10, GROUND_Y - 1)).not.toBe(glass);
+      expect(
+        textIn(recording, palette.signText, {
+          x: left,
+          width: window.width,
+          top: GROUND_Y - 78,
+          bottom: GROUND_Y - 62,
+        }),
+      ).toEqual(shapeOfText("TICKET"));
+
+      const middleOfDoors = draw(start + 96, {}, hour);
+      expect(
+        textIn(middleOfDoors, palette.signText, {
+          x: -60,
+          width: 120,
+          top: GROUND_Y - 86,
+          bottom: GROUND_Y - 66,
+        }),
+      ).toEqual(shapeOfText("SUBWAY"));
+    },
+  );
+
+  it.each([
+    [200, "$2"],
+    [50, "$0.50"],
+    [1234, "$12.34"],
+    [99999, "$999.99"],
+  ])("shows a price of %d cents as %s at the window", (cents, expected) => {
+    const subway = { ...testConfig.subway, ticketPriceCents: cents };
+    const [{ start, window }] = stations;
+    const recording = draw(start + window.x + window.width + 20, {}, 12, {
+      ...testConfig,
+      subway,
+    });
+    const price = textIn(recording, daytime.signText, {
+      x: -window.width - 20,
+      width: window.width,
+      top: GROUND_Y - 62,
+      bottom: GROUND_Y - 46,
+    });
+    expect(price).toEqual(shapeOfText(expected));
+  });
+
+  it("shows the character from behind on the pavement while it buys", () => {
+    const buying = (elapsedMs: number, facing: "left" | "right" = "right") =>
+      characterPixels(
+        facing,
+        { kind: "buying", elapsedMs, durationMs: 1000 },
+        stations[0].start + stations[0].window.x + 20,
+      );
+    const entering = characterPixels("right", {
+      kind: "entering",
+      elapsedMs: 0,
+      durationMs: 1000,
+      buildingId: "blueFlats",
+    });
+    expect(buying(0)).toEqual(entering);
+    expect(buying(990, "left")).toEqual(entering);
   });
 });

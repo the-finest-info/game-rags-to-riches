@@ -6,6 +6,7 @@ export const testConfig: Config = {
   time: { daytimeHourSeconds: 10, nightHourSeconds: 4 },
   pickUp: { durationSeconds: 0.6, reachPixels: 10 },
   doorway: { enterDurationSeconds: 1, insideDurationSeconds: 2 },
+  subway: { ticketPriceCents: 150, purchaseDurationSeconds: 1 },
   bottles: { carryLimit: 5 },
   items: {
     coinsPerDay: 6,

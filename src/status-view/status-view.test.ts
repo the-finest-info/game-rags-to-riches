@@ -48,7 +48,7 @@ describe("createStatusView", () => {
       expect(help).toContain(key.label);
       expect(help).toContain(key.help);
     }
-    expect(help).toBe("← → walk, ↑ go in, Space pick up");
+    expect(help).toBe("← → walk, ↑ go in or buy, Space pick up");
   });
 
   it("leaves an unchanged element alone", () => {

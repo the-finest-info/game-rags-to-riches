@@ -30,7 +30,7 @@ test("the character goes into a building and comes out again", async ({
     doorway: { enterDurationSeconds: 0.3, insideDurationSeconds: 3 },
   });
   await page.goto("/");
-  await expect(page.locator(".keys")).toContainText("↑ go in");
+  await expect(page.locator(".keys")).toContainText("↑ go in or buy");
   await expect.poll(() => characterIsSeen(page)).toBe(true);
 
   await page.keyboard.down("ArrowLeft");

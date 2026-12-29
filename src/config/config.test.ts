@@ -47,6 +47,8 @@ describe("checkConfig", () => {
     ["pickUp", "reachPixels", [0, -1, "1"], "greater than 0"],
     ["doorway", "enterDurationSeconds", [0, -1, "1"], "greater than 0"],
     ["doorway", "insideDurationSeconds", [0, -1, "1"], "greater than 0"],
+    ["subway", "ticketPriceCents", [0, 100000, 0.5, "1"], "from 1 to 99999"],
+    ["subway", "purchaseDurationSeconds", [0, -1, "1"], "greater than 0"],
     ["bottles", "carryLimit", [-1, 0.5, "1"], "at least 0"],
     ["items", "coinsPerDay", [0, 0.5, "1"], "at least 1"],
     ["items", "banknotesPerDay", [0, 0.5, "1"], "at least 1"],
@@ -79,6 +81,11 @@ describe("checkConfig", () => {
       alcohol: 0,
     };
     expect(problemsOf({ ...valid, start })).toEqual([]);
+  });
+
+  it.each([1, 99999])("allows a ticket for %d cents", (ticketPriceCents) => {
+    const subway = { ...valid.subway, ticketPriceCents };
+    expect(problemsOf({ ...valid, subway })).toEqual([]);
   });
 
   it("refuses more bottles at the start than the player can carry", () => {
@@ -157,6 +164,10 @@ describe("the delivered file", () => {
 
   it("lets the player carry five bottles", () => {
     expect(checkConfig(json).bottles.carryLimit).toBe(5);
+  });
+
+  it("sells a ticket for two dollars", () => {
+    expect(checkConfig(json).subway.ticketPriceCents).toBe(200);
   });
 
   it("has a shorter hour at night than in the daytime", () => {
