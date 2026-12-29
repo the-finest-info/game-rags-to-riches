@@ -1,0 +1,11 @@
+== Shops
+
+Three increments in this order. Each adds the kinds of places it implements, with their buildings on the map, their
+groups in the configuration file (<<TS-1.1>>) and their checks; a building gets its doorway only then. The blackbox tests work as in the
+chapter Street.
+
+include::US-3.1-trade-in-shops.adoc[]
+
+include::US-3.2-barber-butcher-and-junkyard.adoc[]
+
+include::US-3.3-sleep-and-rent-rooms.adoc[]
