@@ -1,0 +1,15 @@
+[[FR-5.4]]
+=== FR-5.4 Sell bottles
+
+The game shall let the player sell bottles in the 24-hour store, the 24-hour liquor store, the food
+shop and the wine shop.
+
+.Acceptance criteria
+. When the player enters such a place with at least one bottle, the visit sells all bottles the player carries: the
+  number of bottles falls to zero and the money rises by the price of each.
+. A bottle brings $0.20 by default.
+. That visit sells nothing to the player; only whoever enters without a bottle buys there (<<FR-5.5>>,
+  <<FR-5.6>>).
+
+Stakeholder need:: SPEC.md §4 (Buildings), §4.21, §13.1, §13.10, §13.11, §13.13 +
+Effort:: 2 h

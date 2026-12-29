@@ -1,0 +1,12 @@
+== Shops
+
+The design of the places where the player trades, eats and sleeps: places on the map with their opening
+hours, visits with their trades, sleeping, and how all of it is shown.
+
+include::TS-5.1-places-and-opening-hours.adoc[]
+
+include::TS-5.2-visits-and-trades.adoc[]
+
+include::TS-5.3-sleeping-and-rooms.adoc[]
+
+include::TS-5.4-places-in-the-views.adoc[]

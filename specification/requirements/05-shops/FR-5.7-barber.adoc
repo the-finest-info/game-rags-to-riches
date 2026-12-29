@@ -1,0 +1,14 @@
+[[FR-5.7]]
+=== FR-5.7 Barber
+
+The game shall let the player get a shave and haircut, which lasts for some days.
+
+.Acceptance criteria
+. A visit to the barber costs $4 by default; afterwards the player has a haircut.
+. The figure shows on the street whether the player has a haircut, in the daytime and at night.
+. The haircut lasts for a configurable number of days, by default four, the day of the visit included: one from day 1
+  wears off at 7 am on day 5. A visit before that starts the days anew.
+. Whether the player has a haircut at the start of a game is configurable; by default they have none.
+
+Stakeholder need:: SPEC.md §1.6, §2.10, §4.24, §4.32, §8.7, §13.6, §13.13, §13.16 +
+Effort:: 4 h

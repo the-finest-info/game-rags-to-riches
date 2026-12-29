@@ -5,3 +5,4 @@
 3. The butcher is open 9:00–17:00, Monday to Friday; closed on weekends. The
    hours are defaults (§1.4).
 4. The butcher is not a regular shop; it does not sell food, alcohol or other items.
+5. Five bones cost $1. The player can own any number of them.

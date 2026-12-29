@@ -1,0 +1,12 @@
+[[FR-5.6]]
+=== FR-5.6 Alcohol
+
+The game shall let the player raise the alcohol by drinking.
+
+.Acceptance criteria
+. A visit to the wine shop, the 24-hour liquor store or the bar buys a drink, by default for $2, and raises the
+  alcohol.
+. The alcohol never rises above its maximum.
+
+Stakeholder need:: SPEC.md §4 (Buildings), §4.20, §7.2, §13.4, §13.13 +
+Effort:: 2 h

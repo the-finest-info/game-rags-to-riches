@@ -1,0 +1,19 @@
+[[FR-5.3]]
+=== FR-5.3 Trade by entering
+
+The game shall make one trade by itself when the player enters an open place, without a menu.
+
+.Acceptance criteria
+. A visit makes at most one trade: the one its requirement names (<<FR-5.4>> to <<FR-5.12>>). It is a quick visit
+  (<<FR-2.3>>), except when the character sleeps (<<FR-5.11>>, <<FR-5.12>>).
+. The trade is made whenever the player has the money or the goods for it, also when the player gains nothing
+  from it, e.g. food with full food. Exceptions are the junkyard (<<FR-5.10>>) and a room that is already rented
+  (<<FR-5.12>>).
+. Without the money or the goods nothing is traded; the character goes in and comes out all the same.
+. The trade takes effect as soon as the character has gone in; the status display shows it at once (<<FR-2.4>>).
+. Holding the control to enter makes one visit only; the next one needs a new use of the control.
+. Configurable are all prices, the number of bones and of bottles in a trade, and how much food, alcohol and rest
+  the player gains.
+
+Stakeholder need:: SPEC.md §1.4, §5.12, §5.13, §5.14, §13.10 +
+Effort:: 4 h

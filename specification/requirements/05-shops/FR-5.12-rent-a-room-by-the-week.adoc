@@ -1,0 +1,25 @@
+[[FR-5.12]]
+=== FR-5.12 Rent a room by the week
+
+The game shall let the player rent a room for a week and sleep there without paying again.
+
+.Acceptance criteria
+. When the player enters a house with rooms, has no room there and has the money, the player pays the rent for one
+  week in advance and has a room there. By default the rent is $10 and $20 in West City, $20 in
+  East City and $40 in North City.
+. The room is the player's for seven nights, the first being the night of the day on which it is rented: rented on day
+  1, also at night before 7 am, it ends at 7 am on day 8. Whoever enters after that rents anew.
+. When the player enters a house where they have a room at night (<<FR-2.7>>), they sleep there until
+  7 am as in <<FR-5.11>>, but pay nothing. Renting at night includes sleeping in the same visit.
+. In the daytime both renting and entering a house where the player has a room are quick visits without sleep; the
+  latter costs nothing.
+. The player can have a room in several houses at the same time.
+. The street shows at each house, in the daytime and at night, whether the player has a room there and how many nights are left.
+. A night that is not spent in the room is lost; no money is paid back.
+. Whoever has neither a room nor the money for the rent comes out after a quick visit without having slept.
+. With the defaults an hour of sleep brings as much rest in the cheapest room as in a place for one night
+  (<<FR-5.11>>), and more in a dearer room.
+
+Stakeholder need:: SPEC.md §4 (Buildings), §5.15, §13.5, §17.1, §17.2, §17.3, §17.4, §17.6, §17.7, §17.8,
+§17.10 +
+Effort:: 6 h

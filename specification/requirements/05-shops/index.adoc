@@ -1,0 +1,31 @@
+== Shops
+
+What the player can do in buildings during a day in the city: selling, buying, eating, getting a haircut
+and sleeping.
+
+Not part of this chapter: the bank, jobs, school and college, how food, rest and alcohol run down and what
+being drunk means, and the enemies, including the police and hiding from a chase.
+
+include::FR-5.1-places-in-the-cities.adoc[]
+
+include::FR-5.2-opening-hours.adoc[]
+
+include::FR-5.3-trade-by-entering.adoc[]
+
+include::FR-5.4-sell-bottles.adoc[]
+
+include::FR-5.5-food.adoc[]
+
+include::FR-5.6-alcohol.adoc[]
+
+include::FR-5.7-barber.adoc[]
+
+include::FR-5.8-pawn-shop.adoc[]
+
+include::FR-5.9-butcher.adoc[]
+
+include::FR-5.10-junkyard.adoc[]
+
+include::FR-5.11-sleep-for-the-night.adoc[]
+
+include::FR-5.12-rent-a-room-by-the-week.adoc[]

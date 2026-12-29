@@ -1,0 +1,12 @@
+[[FR-5.8]]
+=== FR-5.8 Pawn shop
+
+The game shall let the player sell subway tickets in the pawn shops.
+
+.Acceptance criteria
+. When the player enters with at least one ticket, the visit sells one ticket: the number of tickets falls by one
+  and the money rises, by default by $2.
+. The pawn shop sells nothing to the player.
+
+Stakeholder need:: SPEC.md §4 (Buildings), §14.1, §14.2, §14.5 +
+Effort:: 1 h

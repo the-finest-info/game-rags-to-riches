@@ -1,0 +1,74 @@
+[[TS-5.2]]
+=== TS-5.2 Visits and trades
+
+Implements <<FR-5.3>>, <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.7>>, <<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>> and <<NFR-2>>.
+Functions <<LF-2>>, <<LF-5>>, <<LF-6>>, <<LF-10>> and <<LF-11>>, blocks Rules (`src/rules/trades.ts`, called by
+`src/rules/character.ts`) and Configuration. Extends <<TS-1.1>>, <<TS-1.2>> and <<TS-2.3>>.
+
+[source,typescript]
+----
+interface PlayerState {                // in addition to TS-1.2
+  readonly bones: number;
+  readonly haircutUntilDay: number;    // the first day without the haircut
+  readonly roomUntilDay: Readonly<Partial<Record<RoomKind, number>>>; // TS-5.3
+}
+
+type ShopKind = Exclude<PlaceKind, 'hostel' | RoomKind>; // where nobody sleeps
+
+/** The player after the trade, or nothing if none is made. */
+function trade(place: ShopKind, state: GameState, config: Config): PlayerState | undefined;
+function hasHaircut(state: GameState): boolean;
+----
+
+_Enter_ at a doorway begins the visit only if the place is open (<<TS-5.1>>); otherwise the press has no effect, and a
+held direction goes on moving the character in the same step. The activity _entering_ stays as in <<TS-2.3>>. In
+the step in which it ends, `trade` is called once, and _inside_ begins; a place to sleep calls `goToRoom` instead
+(<<TS-5.3>>). It keeps in `traded: boolean` whether a trade
+was made, for the view. The place is not asked again whether it is open.
+
+[cols="3,3,4"]
+|===
+|Place |Condition, checked in this order |Trade
+
+.2+|`allNightStore`, `foodShop`, `wineShop`, `liquorStore`
+|at least one bottle |all bottles for `bottles.refundCents` each
+|money of at least `priceCents` |as below for food or alcohol
+
+|`allNightStore`, `foodShop`, `snackBar`, `allNightSnackBar`, `restaurant`
+|money of at least `priceCents` |`priceCents` for `food`
+
+|`soupKitchen` |none |food becomes 100
+|`wineShop`, `liquorStore`, `bar` |money of at least `priceCents` |`priceCents` for `alcohol`
+|`barber` |money of at least `priceCents` |`priceCents` for a haircut: `haircutUntilDay` becomes the current day plus
+`haircutDays`
+|`pawnShop` |at least one ticket |one ticket for `ticketCents`
+|`butcher` |money of at least `priceCents` |`priceCents` for `bones`
+|`junkyard` |at least one bone and fewer bottles than `bottles.carryLimit` |one bone for `bottles`, up to the limit
+|`hostel`, rooms |<<TS-5.3>> |<<TS-5.3>>
+|===
+
+* Food and alcohol are added and cut off at 100. Full values do not prevent a trade.
+* `hasHaircut` holds while the current day is before `haircutUntilDay`; nothing has to change at 7 am.
+* `startGame` sets `haircutUntilDay` to 1 plus `start.haircutDays` and begins without rooms.
+
+Keys of the groups named after the places, in addition to the hours:
+
+[cols="3,2,3"]
+|===
+|Key |Type |Meaning
+
+|`priceCents` of each place that sells something |integer 1 to 99,999 |price of the trade
+|`food` of the places that sell food |number > 0, at most 100 |gain in percent
+|`alcohol` of the places that sell alcohol |number > 0, at most 100 |gain in percent
+|`barber.haircutDays` |integer ≥ 1 |days a haircut lasts, the first one included
+|`pawnShop.ticketCents`, `bottles.refundCents` |integer 1 to 99,999 |what a ticket and a bottle bring
+|`butcher.bones`, `junkyard.bottles` |integer 1 to 99 |number in one trade; the limit keeps it readable
+|`start.bones`, `start.haircutDays` |integer ≥ 0 |bones at the start; days the haircut at the start lasts, 0 for none
+|===
+
+Checked by unit tests for each row of the first table: exactly enough and one cent less, the order of bottles and
+buying, full values, one of several tickets, a bottle limit partly and completely used, configured numbers; a closed place with
+and without a held direction; closing time while going in; one trade a visit, also when _enter_ is held; the haircut on its last day and on the
+morning after, and renewed before that; the start with and without a haircut. A test of the delivered configuration checks the defaults of the
+requirements, also that a meal brings more than four snacks. A blackbox test sells bottles, buys food and reads
+money, bottles and food.

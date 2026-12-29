@@ -20,8 +20,10 @@ interface TimeState {
 * `isDaytime(hour)` holds from 7 to 19. It selects `time.daytimeHourSeconds` or `time.nightHourSeconds`.
 * `passHour(state, config, random)` returns the new state and is the only place where an hour changes. When 7 am is reached, it raises the day and
   places the items of the new day (<<TS-2.4>>). Later rules that depend on the hour join here, and time
-  that is skipped calls it once for every hour.
+  that is skipped calls it once for every hour (<<TS-5.3>>).
+* `weekday(day)` returns the day of the week; day 1 is a Monday, day 0 a Sunday.
 
 Checked by unit tests: length of an hour in the daytime, at night and across 8 pm and 7 am, also when
-an hour is shorter than a step; the clock goes on in every activity of the character; the day
+an hour is shorter than a step; the clock goes on in every activity of the character except sleeping; the days of
+the week over more than a week; the day
 changes at 7 am and not at midnight; a whole day takes the sum of its hours.

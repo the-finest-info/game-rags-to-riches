@@ -4,15 +4,16 @@
 The game shall show the player's state and the time of day at the bottom of the screen.
 
 .Acceptance criteria
-. The display shows money, bottles, subway tickets, food, rest, alcohol, the number of the day and
-  a clock; every value is marked by a label or symbol.
+. The display shows money, bottles, subway tickets, bones, food, rest, alcohol, the number of the day,
+  the day of the week and a clock; every value is marked by a label or symbol.
 . The display shows how many steps towards the high school diploma and towards the college degree
   the player has reached, each marked by a label or symbol.
 . The clock shows the time of day so that morning and evening cannot be confused.
 . The display is visible on the street and inside buildings.
 . When a value changes, the display shows the new value without an action of the player.
 . The clock advances on the street and inside buildings, whether the character walks or stands
-  still. When it reaches 7 am, the number of the day rises by one; at midnight it does not change.
+  still; a requirement can state that it jumps ahead. Day 1 is a Monday. At 7 am the number of the day rises by one
+  and the next day of the week begins; at midnight neither changes.
 
-Stakeholder need:: SPEC.md §1.1, §2.11, §2.12, §3.2, §3.14, §5.10, §5.12, §5.18, §6.1, §7.1, §7.2 +
+Stakeholder need:: SPEC.md §1.1, §2.11, §2.12, §3.2, §3.14, §4.16, §5.10, §5.11, §5.12, §5.18, §5.19, §6.1, §7.1, §7.2 +
 Effort:: 4 h

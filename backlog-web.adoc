@@ -9,3 +9,5 @@ implements.
 include::specification/backlog/01-street/index.adoc[]
 
 include::specification/backlog/02-subway/index.adoc[]
+
+include::specification/backlog/03-shops/index.adoc[]

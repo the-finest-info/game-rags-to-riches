@@ -1,0 +1,32 @@
+[[FR-5.2]]
+=== FR-5.2 Opening hours
+
+The game shall let the player into a place only during its opening hours.
+
+.Acceptance criteria
+. When a place is closed, the control to enter has no effect at its door, whatever the reason to enter.
+. The street shows whether a place is open or closed, in the daytime and at night, and a sign tells the
+  opening hours, as they are configured, of every place that is not always open, and the days if it is not open
+  every day.
+. A visit that has begun is not cut short when the place closes.
+. The opening hours and days of every kind of place are configurable. By default they are:
++
+[cols="3,2,3"]
+|===
+|Place |Hours |Days
+
+|Food shop, wine shop, pawn shop, butcher |9 am to 5 pm |Monday to Friday
+|24-hour store, 24-hour liquor store, 24-hour snack bar, junkyard, houses with rooms by the week |always |every day
+|Snack bar in West City, places to eat |7 am to 10 pm |every day
+|Soup kitchen |11 am to 3 pm |every day
+|Barber |9 am to 8 pm |every day
+|Bar |8 pm to 7 am |every day
+|Places to sleep for the night |8 pm to 7 am |every day
+|===
+. A place is open from its opening time on and closed from its closing time on: at 5 pm sharp a shop that closes at
+  5 pm is closed.
+. A day of the week lasts from 7 am to 7 am (<<FR-2.4>>). Opening hours that go past 7 am belong to the day on which
+  they begin.
+
+Stakeholder need:: SPEC.md §1.4, §4 (Buildings), §5.11, §13.7, §13.8, §13.9, §13.14, §14.3, §15.3, §16.2 +
+Effort:: 6 h

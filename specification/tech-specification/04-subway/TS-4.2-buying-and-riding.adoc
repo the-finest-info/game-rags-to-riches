@@ -1,7 +1,7 @@
 [[TS-4.2]]
 === TS-4.2 Buying and riding
 
-Implements <<FR-4.2>> and <<FR-4.3>>. Functions <<LF-2>> and <<LF-6>>, block Rules (`src/rules/subway.ts`,
+Implements <<FR-4.2>> and <<FR-4.3>>. Functions <<LF-2>>, <<LF-6>> and <<LF-11>>, block Rules (`src/rules/subway.ts`,
 called by `src/rules/character.ts`), concepts State and Views and Held Keys and Single Actions. Extends
 <<TS-2.3>>.
 

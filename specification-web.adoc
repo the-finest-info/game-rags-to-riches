@@ -10,4 +10,6 @@ include::specification/requirements/02-street/index.adoc[]
 
 include::specification/requirements/04-subway/index.adoc[]
 
+include::specification/requirements/05-shops/index.adoc[]
+
 include::specification/requirements/03-constraints/index.adoc[]

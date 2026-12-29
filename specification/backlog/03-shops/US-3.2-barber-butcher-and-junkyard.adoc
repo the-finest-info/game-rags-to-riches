@@ -1,0 +1,38 @@
+[[US-3.2]]
+=== US-3.2 Barber, butcher and junkyard
+
+Effort:: 12 h +
+Traces to:: <<TS-1.1>>, <<TS-1.2>>, <<TS-2.2>>, <<TS-2.3>>, <<TS-2.6>>, <<TS-5.1>>, <<TS-5.2>>, <<TS-5.4>>, <<FR-2.4>>, <<FR-5.1>>,
+<<FR-5.7>>, <<FR-5.9>>, <<FR-5.10>>
+
+As a player, I want to get a haircut and to swap bones for bottles at the junkyard, so that I look decent and
+earn some money without a job.
+
+.Acceptance criteria
+. The barber is in West City, the butcher and the junkyard are in South City, with boards and opening hours like the
+  other places.
+. At the start the figure is bearded with long hair, unless `config.json` says otherwise. After a visit to the barber it is
+  shaven with short hair, in every movement, until the haircut wears off at 7 am.
+. The butcher sells bones; the status display shows their number.
+. The junkyard is a fence with a gate. When the character goes in, a dog looks over the fence and barks. With a bone and room for bottles one
+  bone is gone, the dog is quiet with the bone in its mouth, and the bottles have risen, at most to the limit.
+. Without a bone, or with as many bottles as the limit, the dog barks until the character is out, and nothing changes. The dog is seen
+  only during a visit.
+. All of this can be made out in the daytime and at night.
+
+.Technical tasks
+. Configuration: the groups `barber`, `butcher` and `junkyard`; `start.bones` and `start.haircutDays`.
+. Rules: the three buildings; `bones` and `haircutUntilDay` of the player; `hasHaircut`; the three trades.
+. Street view: two heads of the character, the junkyard with its dog.
+. Status view: the bones.
+
+.Test criteria
+* Unit test: `checkConfig` for every new key and the defaults of the requirements; the kinds on the map and in no other city;
+  the three trades with configured numbers, exactly enough and one cent less, no bone, limit partly and completely used, more bottles than the limit; the haircut
+  on its last day, on the morning after and renewed before; the start with and without a haircut.
+* Component test: on a recording canvas in both palettes the boards of the barber, butcher and junkyard, also with the largest prices and
+  numbers inside the front; both heads standing, walking, bending down and from behind; the junkyard with its gate open and closed;
+  the dog before the visit, while going in, inside with and without a trade and after the visit, two pictures of barking;
+  contrast of boards, dog and heads; the bones in the status view.
+* Integration test: none, no path between the blocks that <<US-3.1>> does not test.
+* Blackbox test: the character starts with a bone, visits the junkyard, and bones and bottles are read before and after.

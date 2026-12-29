@@ -13,3 +13,7 @@
    and the player has a room for it.
 7. The player can have several rooms at the same time, e.g. in two cities. They can sleep in only one of
    them each night, but each is a safe place to stay.
+8. Rooms by the week are in West, East and North City, not in South City, because they need a good pay.
+9. The longer the player sleeps, the more rest it brings; a full night from 20:00 on fills it.
+10. A week is seven nights. The rent is $10 and $20 in West City, $20 in East City and $40 in North City. A dearer room
+    brings more rest for the same sleep, and the house shows how many nights are left.

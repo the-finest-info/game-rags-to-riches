@@ -1,0 +1,12 @@
+[[FR-5.9]]
+=== FR-5.9 Butcher
+
+The game shall let the player buy bones from the butcher.
+
+.Acceptance criteria
+. A visit buys five bones for $1 by default.
+. The status display shows the number of bones (<<FR-2.4>>). The number the player can own is not limited.
+. The butcher sells nothing else and buys nothing.
+
+Stakeholder need:: SPEC.md §4.16, §15.1, §15.4, §15.5 +
+Effort:: 2 h

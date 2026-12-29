@@ -16,3 +16,4 @@
    player has a bone and enters the junkyard.
 10. The limit for bottles (§5.7) holds here as well: the bottles are filled up to the limit, and the rest is
     lost. Whoever is already at the limit keeps the bone and gets nothing.
+11. The barking is seen, not heard, as long as the game has no sound.

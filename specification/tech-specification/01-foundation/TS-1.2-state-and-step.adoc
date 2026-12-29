@@ -23,6 +23,7 @@ interface PlayerState {
   readonly alcohol: number;
   readonly diplomaSteps: number;      // days at school so far
   readonly degreeSteps: number;
+  // bones, haircut and rooms: TS-5.2
 }
 
 interface Actions {
@@ -39,8 +40,8 @@ function step(state: GameState, actions: Actions, config: Config, random: Random
 * `step` advances the game by `STEP_MS`, a constant of the rules: 10 ms, a whole number, so that adding up
   steps brings no rounding errors. It is no value of the game mechanics: speeds and durations are given
   in seconds and do not depend on it.
-* `startGame` takes the `start` values from the configuration; the steps to diploma and degree are 0.
-* A step first advances the time, then the character. It returns a new state and leaves the old one
+* `startGame` takes the `start` values from the configuration; the steps to diploma and degree are 0. Haircut and rooms at the start: <<TS-5.2>>.
+* A step first advances the time, except while the character sleeps (<<TS-5.3>>), then the character. It returns a new state and leaves the old one
   unchanged.
 * A press that does not fit the activity of the character has no effect and is used up.
 * The names of the actions are those of the game; the rules know no keys.
