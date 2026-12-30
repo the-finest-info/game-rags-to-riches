@@ -59,6 +59,8 @@ export interface Palette {
   readonly suitShade: string;
   /** Club and briefcase. */
   readonly leather: string;
+  /** All that is white on them. */
+  readonly gloves: string;
 }
 
 export const daytime: Palette = {
@@ -188,6 +190,7 @@ export const daytime: Palette = {
   suit: "#8b9097",
   suitShade: "#5c6169",
   leather: "#5b321a",
+  gloves: "#f6ecd2",
 };
 
 type Tint = readonly [red: number, green: number, blue: number];
@@ -259,4 +262,5 @@ export const night: Palette = {
   suit: tint(daytime.suit, LANTERN),
   suitShade: tint(daytime.suitShade, LANTERN),
   leather: tint(daytime.leather, LANTERN),
+  gloves: tint(daytime.gloves, LANTERN),
 };

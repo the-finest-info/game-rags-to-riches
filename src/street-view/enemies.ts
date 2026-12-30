@@ -120,7 +120,7 @@ const SHARED: Sprite["colours"] = {
   s: "skin",
   k: "hair",
   b: "boots",
-  w: "bottleLabel",
+  w: "gloves",
 };
 
 const bodies: Readonly<Record<EnemyKind, Sprite>> = {

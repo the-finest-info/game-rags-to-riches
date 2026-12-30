@@ -704,6 +704,20 @@ describe("chasing, giving up, hiding and removal", () => {
     ]);
   });
 
+  it("passes in its direction although the character moves to the middle of the doorway", () => {
+    const middle = doorOf("allNightStore");
+    // The robber is between the character and the middle.
+    const start = game({
+      x: middle - 11,
+      enemies: [enemy("robber", middle - 1, "left", "chasing")],
+    });
+    const entered = play(start, enter, 1);
+    expect(entered.character.x).toBe(middle);
+    expect(entered.enemies[0].mode).toBe("passing");
+    expect(entered.enemies[0].facing).toBe("left");
+    expect(entered.enemies[0].x).toBeLessThan(middle - 1);
+  });
+
   it("hides in a station door, clears enemies when the street is not visible, and refuses closed shops", () => {
     const { openDoorX } = stationOf("South City");
     const atStation = game({
@@ -869,6 +883,24 @@ describe("robber and tax collector catching", () => {
     expect(caughtLate.player.moneyCents).toBe(0);
     expect(caughtLate.player.bottles).toBe(1);
     expect(caughtLate.items).toEqual([]);
+
+    // Money that is handed over already is taken as well.
+    const banknote = game({
+      x: 2000,
+      player: { moneyCents: 200 },
+      items: [{ id: 9, kind: "banknote", x: 2000 }],
+      enemies: [enemy("robber", 1978, "right", "chasing")],
+    });
+    const caughtRich = play(play(banknote, pickUp, 1), none, PICK_UP_HALF + 10);
+    expect(caughtRich.player.moneyCents).toBe(0);
+    expect(caughtRich.items).toEqual([]);
+    expect(caughtRich.news.items).toEqual([
+      {
+        kind: "robbed",
+        by: "robber",
+        cents: 200 + config.items.banknoteCents,
+      },
+    ]);
 
     // Buying a ticket: ticket is not bought and all cash is taken.
     const { windowX } = stationOf("South City");

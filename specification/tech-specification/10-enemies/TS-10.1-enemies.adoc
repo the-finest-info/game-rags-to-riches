@@ -43,7 +43,7 @@ function stepEnemies(state: GameState, config: Config, stepMs: number): GameStat
   appears on the other side.
 * `stepEnemies`:
 .. If the street is not visible (<<TS-7.3>>), there are no enemies any more.
-.. `chasedMs` of a _chasing_ enemy grows by `stepMs`. The enemy becomes _passing_ if the character is not exposed; otherwise _leaving_, facing away from the character, if it is not wanted any more or if `chasedMs` has reached `enemies.chaseSeconds`.
+.. `chasedMs` of a _chasing_ enemy grows by `stepMs`. The enemy becomes _passing_, with its direction, if the character is not exposed; otherwise _leaving_, facing away from the character, if it is not wanted any more or if `chasedMs` has reached `enemies.chaseSeconds`.
    A _passing_ enemy becomes _leaving_, with its direction, if it is not wanted any more.
 .. A _chasing_ enemy turns to the character; all enemies move by their speed in the direction they face. The end of the line is no obstacle.
 .. An enemy that is not _leaving_, not farther than `CATCH_PIXELS` from an exposed character and wanted catches it. They catch in the order of the list; whoever catches second finds the state that the first one left.

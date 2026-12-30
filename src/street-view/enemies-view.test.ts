@@ -285,6 +285,28 @@ describe("enemies in the street view", () => {
     expect(legShapes.size).toBe(2);
   });
 
+  it.each(palettes)("writes TAX above the tax collector in $name", (time) => {
+    const { hour, palette } = time;
+    const base = draw(1000, { character: { activity: hidden }, hour });
+    const shown = draw(1000, {
+      character: { activity: hidden },
+      hour,
+      enemies: [
+        {
+          kind: "taxCollector",
+          x: 1000,
+          facing: "left",
+          mode: "chasing",
+          chasedMs: 0,
+        },
+      ],
+    });
+    const letters = diff(base, shown)
+      .filter(({ colour }) => colour === palette.signText)
+      .map(({ x, y }) => [x, y] as const);
+    expect(shape(letters)).toEqual(shapeOfText("TAX"));
+  });
+
   it("draws enemies in front of the character", () => {
     const base = draw(1000, { character: { activity: hidden } });
     const enemyOnly = draw(1000, {

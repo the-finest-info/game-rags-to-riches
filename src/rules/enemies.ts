@@ -89,10 +89,6 @@ export function sendEnemies(
   return { ...state, enemies };
 }
 
-function opposite(direction: Direction): Direction {
-  return direction === "left" ? "right" : "left";
-}
-
 function moveEnemy(
   enemy: Enemy,
   state: GameState,
@@ -104,17 +100,19 @@ function moveEnemy(
   if (mode === "chasing") {
     chasedMs += stepMs;
     const way = distance(enemy.x, state.character.x);
-    if (way !== 0) {
-      facing = way > 0 ? "right" : "left";
-    }
     if (!isExposed(state.character.activity)) {
+      // Keeps its direction, also if the character has moved to the middle of the doorway.
       mode = "passing";
-    } else if (
-      !isWanted(kind, state) ||
-      chasedMs >= config.enemies.chaseSeconds * 1000
-    ) {
-      mode = "leaving";
-      facing = way === 0 ? facing : opposite(facing);
+    } else {
+      if (
+        !isWanted(kind, state) ||
+        chasedMs >= config.enemies.chaseSeconds * 1000
+      ) {
+        mode = "leaving";
+      }
+      if (way !== 0) {
+        facing = way > 0 === (mode === "chasing") ? "right" : "left";
+      }
     }
   } else if (mode === "passing" && !isWanted(kind, state)) {
     mode = "leaving";
