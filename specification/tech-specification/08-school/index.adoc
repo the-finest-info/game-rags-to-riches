@@ -1,0 +1,5 @@
+== School and College
+
+The design of learning. It uses the time at work and the news of the chapter Work.
+
+include::TS-8.1-learning.adoc[]

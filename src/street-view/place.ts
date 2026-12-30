@@ -28,6 +28,27 @@ function hoursText(place: DoorwayKind, config: Config): string {
   return `${days} ${hours}`;
 }
 
+/** When a day at school ends. */
+function endText({
+  startsAt,
+  hours,
+}: {
+  readonly startsAt: number;
+  readonly hours: number;
+}): string {
+  return hourText((startsAt + hours) % 24);
+}
+
+/** What the player has to have, on a board of its own. */
+function conditionTexts(place: DoorwayKind): readonly string[] {
+  return place === "college" ? ["HIGH SCHOOL"] : [];
+}
+
+/** The upper edge of the highest board; the windows of the wall end above it. */
+export function boardsTop(place: DoorwayKind): number {
+  return GROUND_Y - 82 - conditionTexts(place).length * 15;
+}
+
 function numberOf(count: number, what: string): string {
   return `${count} ${what}${count === 1 ? "" : "S"}`;
 }
@@ -80,6 +101,12 @@ function offerTexts(
         ? ["YOUR ROOM", numberOf(nights, "NIGHT")]
         : [sale("WEEK", config[place])];
     }
+    case "highSchool":
+      return ["FREE", `TO ${endText(config.highSchool)}`];
+    case "college": {
+      const { title, priceCents } = config.college;
+      return [title, `${priceText(priceCents)} TO ${endText(config.college)}`];
+    }
     case "petrol":
     case "carpets":
     case "danceHall":
@@ -91,7 +118,7 @@ function offerTexts(
   }
 }
 
-/** The hours above the name of a place and its offers in the window, from a column to the right. */
+/** Conditions and hours above the name of a place and its offers in the window, from a column to the right. */
 export function drawPlaceBoards(
   fill: Fill,
   palette: Palette,
@@ -107,6 +134,10 @@ export function drawPlaceBoards(
       write(fill, palette, line, left + 6, top + 2 + index * 15),
     );
   };
+  const conditions = conditionTexts(place);
+  if (conditions.length > 0) {
+    drawLines(conditions, boardsTop(place));
+  }
   drawLines([hoursText(place, config)], GROUND_Y - 80);
   drawLines(offerTexts(place, state, config), GROUND_Y - 42);
 }

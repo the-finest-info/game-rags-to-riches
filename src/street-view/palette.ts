@@ -82,7 +82,7 @@ export const daytime: Palette = {
     cinema: { wall: "#8f3f4c", trim: "#7a3641" },
     liquor: { wall: "#7a5f8f", trim: "#68517a" },
     noodles: { wall: "#578879", trim: "#4b7467" },
-    tiles: { wall: "#a9724f", trim: "#906143" },
+    highSchool: { wall: "#a9724f", trim: "#906143" },
     motel: { wall: "#917963", trim: "#7b6754" },
     gym: { wall: "#6d7f66", trim: "#5d6c57" },
     pawnbroker: { wall: "#5381ad", trim: "#466e93" },
@@ -95,7 +95,7 @@ export const daytime: Palette = {
     sandFlats: { wall: "#b99c70", trim: "#9d855f" },
     keys: { wall: "#6f7d8c", trim: "#5e6a77" },
 
-    school: { wall: "#a65f49", trim: "#8d513e" },
+    college: { wall: "#a65f49", trim: "#8d513e" },
     grill: { wall: "#748458", trim: "#62714a" },
     library: { wall: "#7a6440", trim: "#685536" },
     copies: { wall: "#8d8fae", trim: "#787a94" },

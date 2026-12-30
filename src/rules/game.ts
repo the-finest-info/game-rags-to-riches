@@ -9,6 +9,7 @@ import type { RoomKind } from "./cities";
 import { type Item, placeItems } from "./items";
 import type { JobsDone } from "./jobs";
 import { type News, NO_NEWS, stepNews } from "./news";
+import { type Learned, NOTHING_LEARNED } from "./school";
 import { isOver } from "./survival";
 import { startTime, stepTime, type TimeState } from "./time";
 
@@ -32,9 +33,11 @@ export interface PlayerState {
   readonly roomUntilDay: Readonly<Partial<Record<RoomKind, number>>>;
   /** Irregular jobs of the last day on which one was done. */
   readonly jobsDone: JobsDone;
-  /** Days at school so far. */
+  /** Days at the high school so far. */
   readonly diplomaSteps: number;
+  /** Weeks at the college that count. */
   readonly degreeSteps: number;
+  readonly learned: Learned;
 }
 
 /** Returns a number from 0 inclusive to 1 exclusive. */
@@ -73,8 +76,7 @@ export function startGame(config: Config, random: Random): GameState {
       haircutUntilDay: time.day + haircutDays,
       roomUntilDay: {},
       jobsDone: { day: time.day, jobs: [] },
-      diplomaSteps: 0,
-      degreeSteps: 0,
+      learned: NOTHING_LEARNED,
     },
     news: NO_NEWS,
   };

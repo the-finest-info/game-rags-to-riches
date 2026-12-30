@@ -27,8 +27,10 @@ export type PlaceKind =
 export type JobPlace =
   "petrol" | "carpets" | "danceHall" | "library" | "theatre";
 
+export type SchoolKind = "highSchool" | "college";
+
 /** What the player finds behind a doorway. */
-export type DoorwayKind = PlaceKind | JobPlace;
+export type DoorwayKind = PlaceKind | JobPlace | SchoolKind;
 
 export interface Doorway {
   /** From the start of the building. */
@@ -123,7 +125,7 @@ const westBuildings = [
   { id: "cinema", x: 960, width: 320 },
   place("liquor", 1280, 200, "liquorStore"),
   place("noodles", 1800, 200, "restaurant"),
-  { id: "tiles", x: 2000, width: 200 },
+  place("highSchool", 2000, 200, "highSchool"),
   place("motel", 2200, 340, "westRooms"),
   { id: "gym", x: 2540, width: 240 },
   place("pawnbroker", 2780, 200, "pawnShop"),
@@ -138,7 +140,7 @@ const westBuildings = [
 ] as const satisfies readonly Building<string>[];
 
 const eastBuildings = [
-  { id: "school", x: 0, width: 400 },
+  place("college", 0, 400, "college"),
   place("grill", 400, 200, "restaurant"),
   place("library", 600, 320, "library"),
   { id: "copies", x: 1260, width: 180 },

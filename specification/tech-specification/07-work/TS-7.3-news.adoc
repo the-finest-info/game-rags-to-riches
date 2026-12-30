@@ -32,9 +32,9 @@ function isStreetVisible(state: GameState): boolean;         // not riding, slee
 |Item, reason |Text
 
 |`refused` |one line for each reason:
-|`late` |"No work now: look at the hours."
-|`noHaircut` |"No work without a haircut."
-|`drunk` |"No work for drunks."
+|`late` |"Too late or too early: look at the hours."
+|`noHaircut` |"Not without a haircut."
+|`drunk` |"Not while you are drunk."
 |`doneToday` |"You have done this job today."
 |`hardDone` |"One hard job a day is enough."
 |`noDiploma` |"You need the high school diploma."

@@ -12,7 +12,7 @@ let view: StatusView;
 
 beforeEach(() => {
   container = document.createElement("div");
-  view = createStatusView(container, KEYS);
+  view = createStatusView(container, KEYS, testConfig);
 });
 
 function at(x: number): GameState {
@@ -80,8 +80,8 @@ describe("createStatusView", () => {
     expect(text(".bottles")).toBe("Bottles 1");
     expect(text(".tickets")).toBe("Subway tickets 3");
     expect(text(".bones")).toBe("Bones 7");
-    expect(text(".high-school")).toBe("High school 2");
-    expect(text(".college")).toBe("College 1");
+    expect(text(".high-school")).toBe("High school 2/5");
+    expect(text(".college")).toBe("College 1/3");
   });
 
   it.each([

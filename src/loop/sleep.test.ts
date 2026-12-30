@@ -12,7 +12,7 @@ import { runLoop } from "./loop";
 /** Plays from 8 pm to the morning at the door of a hostel; returns the items and what was shown. */
 function playNight(isSleeping: boolean) {
   const container = document.createElement("div");
-  const view = createStatusView(container, KEYS);
+  const view = createStatusView(container, KEYS, config);
   const keyboard = createKeyboard(window);
   const random = seededRandom();
   const browser = fakeFrames();

@@ -17,3 +17,5 @@ include::specification/tech-specification/05-shops/index.adoc[]
 include::specification/tech-specification/06-survival/index.adoc[]
 
 include::specification/tech-specification/07-work/index.adoc[]
+
+include::specification/tech-specification/08-school/index.adoc[]

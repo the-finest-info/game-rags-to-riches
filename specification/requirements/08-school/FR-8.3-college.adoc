@@ -1,0 +1,20 @@
+[[FR-8.3]]
+=== FR-8.3 College
+
+The game shall give the player the college degree after some weeks at the college.
+
+.Acceptance criteria
+. Only a player with the high school diploma can go to the college.
+. Every day costs a price, by default $20, paid when the day begins. Whoever does not have the money cannot learn on that day.
+. A week is a step towards the degree if the player has missed no more than a configurable number of its days from Monday to Friday, by default one. Days before the first visit count as missed. The number of steps is
+  configurable, by default three; the weeks need not follow each other.
+. The step is counted when the day at the college ends on Friday, also when the player is not there then. It is not counted before then, even if the player has been there on enough days.
+. The game tells the player on Friday, if they were at the college in this week, whether the week counts.
+. The status display shows the steps reached and the steps needed, and in a week with a visit how many of its days the player has been there.
+. The game tells the player when the last step brings the degree. Whoever has it cannot go to the college any more.
+. The degree has a name, which the sign shows; it is configurable, as are price, hours, and the food and rest that a day takes.
+
+NOTE: Open: the price of $20 a day. The original takes $100 a day for three days (SPEC.md §4.23); 15 days for $20 cost the same in total.
+
+Stakeholder need:: SPEC.md §4.23, §5.18, §9.2, §9.4, §9.5, §9.6, §9.7 +
+Effort:: 5 h

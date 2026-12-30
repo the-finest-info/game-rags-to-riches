@@ -1,6 +1,6 @@
 import type { Config } from "../config/config";
 import type { Inside } from "./character";
-import type { PlaceKind, RoomKind } from "./cities";
+import type { DoorwayKind, PlaceKind, RoomKind } from "./cities";
 import type { GameState, PlayerState } from "./game";
 
 /** A place where nobody sleeps. */
@@ -112,7 +112,7 @@ export function trade(
 /** Begins to be inside, with the player after a trade, if one was made. */
 export function goInside(
   state: GameState,
-  place: PlaceKind,
+  place: DoorwayKind,
   player: PlayerState | undefined,
   config: Config,
 ): GameState {

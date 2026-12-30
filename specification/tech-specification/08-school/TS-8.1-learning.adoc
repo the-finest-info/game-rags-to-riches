@@ -1,0 +1,72 @@
+[[TS-8.1]]
+=== TS-8.1 Learning
+
+Implements <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>, <<FR-2.4>> and <<NFR-2>>. Functions <<LF-1>>, <<LF-3>>, <<LF-6>>, <<LF-8>>, <<LF-9>>, <<LF-10>> and <<LF-12>>, blocks Rules (`src/rules/school.ts`, called by
+`src/rules/character.ts` and `src/rules/time.ts`; `src/rules/cities.ts`, `src/rules/places.ts`), Configuration, Street view and Status view. Extends <<TS-7.1>>, <<TS-7.2>> and <<TS-7.3>>.
+
+[source,typescript]
+----
+type SchoolKind = 'highSchool' | 'college';            // cities.ts; one more part of DoorwayKind
+// Working.job (TS-7.2) becomes JobName | SchoolKind
+
+type Refusal = …                                       // TS-7.2, in addition and in this order after 'drunk':
+  | 'noDiploma' | 'noMoney' | 'learnedToday' | 'hasDiploma' | 'hasDegree';
+
+interface PlayerState {                                // in addition; diplomaSteps and degreeSteps: TS-1.2
+  readonly learned: {
+    readonly onDay: Readonly<Record<SchoolKind, number>>; // the last day there, 0 for none
+    readonly collegeDays: number;                      // of this week, 0 to 5
+  };
+}
+
+type NewsItem = …                                      // TS-7.3, in addition:
+  | { readonly kind: 'learned'; readonly school: SchoolKind } // diploma or degree reached
+  | { readonly kind: 'week'; readonly counts: boolean };
+
+function schoolRefusals(school: SchoolKind, state: GameState, config: Config): readonly Refusal[];
+function goToSchool(school: SchoolKind, state: GameState, config: Config): GameState;
+function passSchoolHour(state: GameState, config: Config): GameState; // called by passHour after the hour has changed
+function hoursUntil(time: TimeState, hour: number, config: Config): number; // time.ts; with fractions, more than 0 and at most 24
+----
+
+* The high school takes the place of the front `tiles` in West City, as `highSchool`; the front `school` at the left end of East City becomes `college`. Both get a doorway of the kind of the same name and are at least 116 pixels high.
+* `openingHours` returns `startsAt`, the hour `onTimeHours` later (modulo 24), and five days.
+* When _entering_ ends, `goToSchool` runs once. With a refusal, _inside_ begins with `traded` false and the news tell all of them as `refused`. Otherwise the price of the college is paid and _working_ begins with the school as its job.
+* `schoolRefusals`: `late` if `isOpen` does not hold, `drunk`, for the college `noDiploma` and `noMoney`, `learnedToday` if `onDay` of this school is the current day, `hasDiploma` at the high school or `hasDegree` at the college. `hasDiploma` and
+  `hasDegree` leave out every other reason. The player has them when the steps reach `highSchool.steps` and `college.steps`.
+* _working_ ends as in <<TS-7.2>>, over the hours from now to the end of the day at the school, with the full `food` and `rest` of the school. If the game does not end, before the time is skipped `onDay` is set, and `diplomaSteps` rises by one at the high school or
+  `collegeDays` at the college. If `diplomaSteps` has reached `highSchool.steps`, the news tell `learned` after the time is skipped.
+* `passSchoolHour`, after each change of the hour:
+.. If the game is over (<<TS-6.3>>), nothing.
+.. On Friday, which lasts until 7 am, at the hour at which the day at the college ends (modulo 24): if `collegeDays` is above 0, the week counts if it is at least 5 minus `college.missedDays`. If it counts and the player does not have the degree yet, `degreeSteps` rises by one. The news tell
+   `week`, and `learned` after it if this week brings the last step.
+.. On Monday at 7 am `collegeDays` becomes 0.
+* `startGame` sets `onDay` and `collegeDays` to 0; `start.diplomaSteps` and `start.degreeSteps` give the steps at the start.
+
+[cols="3,2,3"]
+|===
+|Key |Type |Meaning
+
+|`highSchool`, `college`: `startsAt` |integer 7 to 22 |hour at which the day begins
+|`hours` |integer 1 to 12; `startsAt` plus `hours` is less than 31 |until the end of the day
+|`onTimeHours` |integer 1 to 12, not more than `hours` |how long the player is on time
+|`steps` |integer 1 to 99 |days for the diploma, weeks for the degree
+|`food`, `rest` |number 0 to 100 |what a day takes, in percent
+|`college.priceCents` |integer 1 to 99,999 |price of a day
+|`college.missedDays` |integer 0 to 4 |days of a week that can be missed
+|`college.title` |as in <<TS-7.1>>, up to 14 letters |name of the degree
+|`start.diplomaSteps`, `start.degreeSteps` |integer ≥ 0 |steps at the start
+|===
+
+The boards: above the front's sign the hours of `openingHours`; below it at the high school FREE and TO 3PM, at the college the title of the degree and e.g. $20 TO 6PM. The college has a further board HIGH SCHOOL above the hours, like a regular job (<<TS-7.1>>). The signs of the fronts are HIGH SCHOOL and COLLEGE.
+
+`createStatusView(container, keys, config)` shows "High school 2/5" and "College 1/3"; in a week with days at the college, "College 1/3, 4 days" (or "1 day"). Steps above the needed ones are shown as they are.
+
+News: `noDiploma` "You need the high school diploma."; `noMoney` "You do not have the money."; `learnedToday` "Come back tomorrow."; `hasDiploma` "You have the diploma already."; `hasDegree` "You have the degree already.";
+`learned` "You have the high school diploma!" or "You have the college degree!"; `week` "This week at college counts." or "This week at college does not count." The texts of `late`, `noHaircut` and `drunk` become fit for both: "Too late or too early: look at the hours.",
+"Not without a haircut.", "Not while you are drunk."
+
+Checked by unit tests: each refusal alone and together, and both that leave out the others; exactly enough money and one cent less; on time in the first and the last moment, in too late; the values, the clock and the steps after a day, begun in the middle of the hour; the end
+of the game while learning, without a step and with the price paid; the last step and the news; both schools on one day if the hours allow it; the week with five, four and three days, begun on Tuesday and on Wednesday, with Friday missed; the count on Friday in every activity, never twice; Monday at 7 am;
+days in two weeks that do not add up; the start with diploma or degree; the configuration, the delivered one against the defaults and against the ways on foot of <<FR-8.1>>; `hoursUntil`. By component tests: the boards, the lines of the status view, the news. A blackbox test goes to the high school for the last
+missing day and reads the news, the clock and the steps.

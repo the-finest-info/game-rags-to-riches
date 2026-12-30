@@ -109,15 +109,15 @@ describe("createProfileView", () => {
   });
 
   it.each<[string, JobPlace, number, Partial<PlayerState>, string]>([
-    ["late", "petrol", 17, {}, "No work now: look at the hours."],
+    ["late", "petrol", 17, {}, "Too late or too early: look at the hours."],
     [
       "noHaircut",
       "petrol",
       12,
       { haircutUntilDay: 1 },
-      "No work without a haircut.",
+      "Not without a haircut.",
     ],
-    ["drunk", "petrol", 12, { alcohol: 20 }, "No work for drunks."],
+    ["drunk", "petrol", 12, { alcohol: 20 }, "Not while you are drunk."],
     [
       "doneToday",
       "petrol",
@@ -152,9 +152,9 @@ describe("createProfileView", () => {
       "BUILD STAGES",
       "5 hours, $16.00, hard job",
       "Takes 36% food and 34% rest",
-      "No work now: look at the hours.",
-      "No work without a haircut.",
-      "No work for drunks.",
+      "Too late or too early: look at the hours.",
+      "Not without a haircut.",
+      "Not while you are drunk.",
       "One hard job a day is enough.",
       "↓ leave",
     ]);
@@ -164,7 +164,7 @@ describe("createProfileView", () => {
     view.update(readingGame("petrol", { hour: 16 }));
     expect(lines()[3]).toBe("↑ take the job");
     view.update(readingGame("petrol", { hour: 17 }));
-    expect(lines()[3]).toBe("No work now: look at the hours.");
+    expect(lines()[3]).toBe("Too late or too early: look at the hours.");
   });
 
   const timed = { elapsedMs: 0, durationMs: 1000 };

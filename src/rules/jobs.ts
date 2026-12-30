@@ -1,6 +1,6 @@
 import type { Config } from "../config/config";
 import type { CharacterState } from "./character";
-import type { JobPlace } from "./cities";
+import type { JobPlace, SchoolKind } from "./cities";
 import type { GameState, PlayerState, Random } from "./game";
 import { isOpen } from "./places";
 import { EMPTY_BELOW, isDrunk, runDown, without } from "./survival";
@@ -9,8 +9,18 @@ import { hasHaircut } from "./trades";
 
 export type JobName = Config["workplaces"][JobPlace];
 
-/** Why the player does not get a job. */
-export type Refusal = "late" | "noHaircut" | "drunk" | "doneToday" | "hardDone";
+/** Why the player does not get a job or cannot learn. */
+export type Refusal =
+  | "late"
+  | "noHaircut"
+  | "drunk"
+  | "doneToday"
+  | "hardDone"
+  | "noDiploma"
+  | "noMoney"
+  | "learnedToday"
+  | "hasDiploma"
+  | "hasDegree";
 
 export interface JobsDone {
   /** The other days do not matter any more. */
@@ -24,10 +34,13 @@ export interface Reading {
   readonly place: JobPlace;
 }
 
-/** The time of the game stands still until the work is over. */
+/** What the character does while the time of the game stands still. */
+export type Occupation = JobName | SchoolKind;
+
+/** Being at work or at school; the time of the game stands still until it is over. */
 export interface Working {
   readonly kind: "working";
-  readonly job: JobName;
+  readonly job: Occupation;
   readonly elapsedMs: number;
   readonly durationMs: number;
 }
@@ -56,7 +69,7 @@ export function refusals(
   ];
 }
 
-export function startWork(job: JobName, config: Config): Working {
+export function startWork(job: Occupation, config: Config): Working {
   return {
     kind: "working",
     job,

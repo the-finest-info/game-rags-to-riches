@@ -36,6 +36,8 @@ Built with agent-skills v0.11.0.
   reached; N starts a new game (<<US-4.3>>, <<FR-6.4>>).
 * Earn money with irregular jobs in West and East City, with a haircut and sober. The profile of a job tells its hours, its pay and what it takes. Jobs and their
   places are set in `config.json`, which now also has texts and truth values (<<US-5.1>>, <<FR-7.1>>, <<FR-7.2>>, <<FR-7.3>>, <<FR-7.4>>).
+* Get the high school diploma in West City and the college degree in East City. Whoever is on time and sober learns until the end of the day; on Friday the
+  game tells whether the week at the college counts. Hours, steps and the price are set in `config.json` (<<US-6.1>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>).
 
 === Fixes
 

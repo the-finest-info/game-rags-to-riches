@@ -12,7 +12,7 @@ import { runLoop } from "./loop";
 
 it("a press of the arrow up at a door leads to another city", () => {
   const container = document.createElement("div");
-  const view = createStatusView(container, KEYS);
+  const view = createStatusView(container, KEYS, config);
   const keyboard = createKeyboard(window);
   const random = seededRandom();
   const browser = fakeFrames();

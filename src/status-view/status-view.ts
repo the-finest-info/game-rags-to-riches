@@ -1,4 +1,5 @@
-import type { GameState } from "../rules/game";
+import type { Config } from "../config/config";
+import type { GameState, PlayerState } from "../rules/game";
 import { cityAt } from "../rules/map";
 import { moneyText } from "./money-text";
 import { clockText, dayText } from "./time-text";
@@ -31,6 +32,7 @@ function keyHelp(keys: readonly KeyHelp[]): string {
 export function createStatusView(
   container: HTMLElement,
   keys: readonly KeyHelp[],
+  config: Config,
 ): StatusView {
   const page = container.ownerDocument;
 
@@ -96,10 +98,22 @@ export function createStatusView(
       setFood(player.food);
       setRest(player.rest);
       setAlcohol(player.alcohol);
-      setHighSchool(String(player.diplomaSteps));
-      setCollege(String(player.degreeSteps));
+      setHighSchool(`${player.diplomaSteps}/${config.highSchool.steps}`);
+      setCollege(collegeText(player, config));
     },
   };
+}
+
+/** E.g. "1/3, 4 days"; the days are those of this week. */
+function collegeText(
+  { degreeSteps, learned: { collegeDays } }: PlayerState,
+  { college }: Config,
+): string {
+  const steps = `${degreeSteps}/${college.steps}`;
+  if (collegeDays === 0) {
+    return steps;
+  }
+  return `${steps}, ${collegeDays} ${collegeDays === 1 ? "day" : "days"}`;
 }
 
 function textSetter(element: HTMLElement): (text: string) => void {

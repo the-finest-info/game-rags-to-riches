@@ -1,12 +1,15 @@
 import type { Config } from "../config/config";
+import type { SchoolKind } from "./cities";
 import type { GameState } from "./game";
 import type { Refusal } from "./jobs";
 
 /** What the game tells the player over the street. */
-export interface NewsItem {
-  readonly kind: "refused";
-  readonly reasons: readonly Refusal[];
-}
+export type NewsItem =
+  | { readonly kind: "refused"; readonly reasons: readonly Refusal[] }
+  /** The diploma or the degree is reached. */
+  | { readonly kind: "learned"; readonly school: SchoolKind }
+  /** Whether a week at the college is a step to the degree. */
+  | { readonly kind: "week"; readonly counts: boolean };
 
 export interface News {
   readonly items: readonly NewsItem[];

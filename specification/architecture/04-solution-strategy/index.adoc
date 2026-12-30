@@ -11,7 +11,7 @@ The logical functions, the functional requirements they serve and the principle 
 LF-1 Keep the time of the game
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.4>>, <<FR-2.6>>, <<FR-2.7>>, <<FR-4.2>>, <<FR-4.3>>,
 <<FR-5.2>>, <<FR-5.7>>, <<FR-5.11>>, <<FR-5.12>>,
-<<FR-6.1>>, <<FR-6.2>>, <<FR-6.4>>, <<FR-7.3>>, <<FR-7.6>>, <<FR-7.7>>
+<<FR-6.1>>, <<FR-6.2>>, <<FR-6.4>>, <<FR-7.3>>, <<FR-7.6>>, <<FR-7.7>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>
 |Fixed time steps, independent of the drawing (<<ADR-4>>); each step advances the clock
 at the rate of the time of day; skipped time passes through it hour by hour
 
@@ -19,14 +19,14 @@ at the rate of the time of day; skipped time passes through it hour by hour
 [[LF-2]]
 LF-2 Move the player character
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>, <<FR-5.11>>, <<FR-5.12>>,
-<<FR-6.4>>, <<FR-7.3>>, <<FR-7.4>>
+<<FR-6.4>>, <<FR-7.3>>, <<FR-7.4>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>
 |The character is always in exactly one activity, e.g. walking, bending down, being inside a
 building or riding the subway; the activity decides which actions of the player count (<<ADR-3>>)
 
 |
 [[LF-3]]
 LF-3 Lay out the cities
-|<<FR-2.1>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-4.1>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.1>>, <<FR-7.1>>
+|<<FR-2.1>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-4.1>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.1>>, <<FR-7.1>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>
 |One closed line of positions through all cities and the open land between them; buildings,
 doorways and subway stations have a place on it
 
@@ -39,7 +39,7 @@ LF-4 Offer items and hand them over
 |
 [[LF-5]]
 LF-5 Let the character into buildings and out again
-|<<FR-2.3>>, <<FR-5.2>>, <<FR-5.3>>, <<FR-5.11>>, <<FR-5.12>>, <<FR-7.1>>, <<FR-7.2>>
+|<<FR-2.3>>, <<FR-5.2>>, <<FR-5.3>>, <<FR-5.11>>, <<FR-5.12>>, <<FR-7.1>>, <<FR-7.2>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>
 |Being inside is an activity of the character; the street and the time go on unchanged. A closed place lets nobody in;
 sleeping skips the time until the morning
 
@@ -48,7 +48,7 @@ sleeping skips the time until the morning
 LF-6 Keep the state of the player
 |<<FR-2.2>>, <<FR-2.4>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.7>>,
 <<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>,
-<<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>, <<FR-6.4>>, <<FR-7.3>>, <<FR-7.5>>, <<FR-7.7>>
+<<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>, <<FR-6.4>>, <<FR-7.3>>, <<FR-7.5>>, <<FR-7.7>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>
 |One state of the game, changed by the rules only (<<ADR-3>>)
 
 |
@@ -63,14 +63,14 @@ LF-7 Understand what the player wants
 LF-8 Show the street
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>>, <<FR-4.1>>, <<FR-4.2>>, <<FR-4.3>>,
 <<FR-5.1>>, <<FR-5.2>>, <<FR-5.7>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>,
-<<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.6>>
+<<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.6>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>
 |A canvas of low resolution, scaled up with sharp pixels (<<ADR-1>>)
 
 |
 [[LF-9]]
 LF-9 Show the state and the name of the city
 |<<FR-2.4>>, <<FR-2.5>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>, <<FR-5.9>>,
-<<FR-6.1>>, <<FR-6.2>>, <<FR-6.4>>, <<FR-7.2>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>
+<<FR-6.1>>, <<FR-6.2>>, <<FR-6.4>>, <<FR-7.2>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>
 |HTML elements below the street; what the game tells or asks lies over it (<<ADR-2>>)
 
 |
@@ -79,7 +79,7 @@ LF-10 Provide the values of the game mechanics
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.7>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.2>>, <<FR-5.3>>,
 <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.7>>, <<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>,
 <<FR-5.12>>,
-<<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>
+<<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>
 |A JSON file, loaded and checked at the start (<<ADR-5>>)
 
 |
@@ -91,9 +91,9 @@ LF-11 Trade
 
 |
 [[LF-12]]
-LF-12 Give work and pay for it
-|<<FR-7.1>>, <<FR-7.2>>, <<FR-7.3>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>
-|A job is a set of values in the configuration; one rule decides whether the player gets it and names all reasons if not. What
+LF-12 Give work and education
+|<<FR-7.1>>, <<FR-7.2>>, <<FR-7.3>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>
+|A job or a school is a set of values in the configuration; one rule decides whether the player gets in and names all reasons if not. What
 depends on the calendar, e.g. a missed day or the salary, happens when its hour passes, whatever the player does then
 |===
 
