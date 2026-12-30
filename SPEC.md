@@ -21,6 +21,7 @@ to statement `m` in it.
 - [§16 Junkyard](specification/stakeholder/16-junkyard.md)
 - [§17 Rooms](specification/stakeholder/17-rooms.md)
 - [§18 Starting a Game](specification/stakeholder/18-start.md)
+- [§19 Pedestrians](specification/stakeholder/19-npc.md)
 
 ## Evidence about the Original
 

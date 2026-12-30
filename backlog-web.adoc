@@ -23,3 +23,5 @@ include::specification/backlog/07-bank/index.adoc[]
 include::specification/backlog/08-enemies/index.adoc[]
 
 include::specification/backlog/09-start/index.adoc[]
+
+include::specification/backlog/10-pedestrians/index.adoc[]

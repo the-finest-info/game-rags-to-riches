@@ -6,7 +6,7 @@ The game shall let the player continue after the page was closed.
 .Acceptance criteria
 . The browser saves the game every morning from day 2 on at 7 am, or as soon after it as the character stands or walks on the street. There is one saved game; a new one replaces it.
 . If there is a saved game, the title screen (<<FR-11.1>>) names its day and the key that continues it.
-. The game goes on exactly as it was saved, with the place, the clock, all values, the items and the enemies. The values of the configuration are those of the file at that time.
+. The game goes on exactly as it was saved, with the place, the clock, all values, the items and the enemies, but with new pedestrians (<<FR-12.1>>). The values of the configuration are those of the file at that time.
 . What happened after the last save is lost when the page is closed.
 . The saved game is deleted when the game is over or won (<<FR-6.4>>, <<FR-9.3>>). A new game started from the title screen leaves it until the next morning or the end of the new game, in case the key was pressed by mistake.
 . A saved game that is damaged or comes from a version of the game that cannot be continued is not offered.

@@ -1,0 +1,5 @@
+== Pedestrians
+
+The design of the pedestrians.
+
+include::TS-12.1-pedestrians.adoc[]

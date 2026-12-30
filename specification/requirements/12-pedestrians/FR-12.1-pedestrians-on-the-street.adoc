@@ -1,0 +1,18 @@
+[[FR-12.1]]
+=== FR-12.1 Pedestrians on the street
+
+The game shall let pedestrians walk along the street.
+
+.Acceptance criteria
+. A pedestrian comes in at the left edge of the picture and walks to the right, or at the right edge and walks to the left, at its own constant speed, and is gone when it is out of the picture. The speed is random within configurable limits, by default 25 to 75 pixels a second, so that some are slower and
+  some faster than the character.
+. How many there are at most depends on the hour and the city and comes from a configurable table with a number from 0 to 4 for each hour of the day and each city. The defaults are those of SPEC.md §19.13. While there are fewer, new ones come in one after another, after a random time with a
+  configurable average.
+. When the number falls, or the character comes to a city with a lower one, nobody vanishes; those who are there walk on.
+. Pedestrians come in only where the street just outside the picture belongs to a city, not on open land. Whoever is there already walks on across the open land.
+. Pedestrians have no effect on the character, the enemies, the items or the values of the player, and none of these has an effect on them.
+. Pedestrians walk on as long as the street is visible, also during a short visit to a building, at the ticket window or in jail. After a stay in which it is not, e.g. sleep, work, school, the bank or a ride, new ones come in.
+. Pedestrians are not part of the saved game (<<FR-11.2>>).
+
+Stakeholder need:: SPEC.md §4.13, §4.14, §19.1, §19.2, §19.3, §19.6, §19.13, §19.14, §19.15, §19.16 +
+Effort:: 5 h

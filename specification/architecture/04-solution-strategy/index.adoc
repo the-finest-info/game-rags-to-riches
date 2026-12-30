@@ -66,7 +66,7 @@ LF-7 Understand what the player wants
 LF-8 Show the street
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>>, <<FR-4.1>>, <<FR-4.2>>, <<FR-4.3>>,
 <<FR-5.1>>, <<FR-5.2>>, <<FR-5.7>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>,
-<<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.6>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>, <<FR-9.1>>, <<FR-10.1>>, <<FR-10.4>>
+<<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.6>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>, <<FR-9.1>>, <<FR-10.1>>, <<FR-10.4>>, <<FR-12.1>>, <<FR-12.2>>
 |A canvas of low resolution, scaled up with sharp pixels (<<ADR-1>>)
 
 |
@@ -84,7 +84,7 @@ LF-10 Provide the values of the game mechanics
 <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.7>>, <<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>,
 <<FR-5.12>>,
 <<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>,
-<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.4>>, <<FR-11.1>>, <<FR-11.2>>
+<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.4>>, <<FR-11.1>>, <<FR-11.2>>, <<FR-12.1>>, <<FR-12.2>>
 |A JSON file, loaded and checked at the start (<<ADR-5>>)
 
 |
@@ -104,15 +104,15 @@ depends on the calendar, e.g. a missed day or the salary, happens when its hour 
 
 |
 [[LF-13]]
-LF-13 Move the enemies
-|<<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>, <<FR-10.4>>
-|Every step moves them after the character and decides from the state alone whom they chase and catch; chance only decides whether and on which side one appears
+LF-13 Move the enemies and the pedestrians
+|<<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>, <<FR-10.4>>, <<FR-12.1>>, <<FR-12.2>>
+|Every step moves both after the character. The state alone decides whom an enemy chases and catches; chance only decides whether and on which side one appears. A pedestrian gets everything by chance when it comes in and then walks straight on
 
 |
 [[LF-14]]
 LF-14 Keep the game between two visits
-|<<FR-11.2>>
-|The state of the game is plain data; as a whole it is written to the storage of the browser every morning and read back when the page is loaded (<<ADR-6>>)
+|<<FR-11.2>>, <<FR-12.1>>
+|The state of the game is plain data; it is written to the storage of the browser every morning, without the pedestrians, and read back when the page is loaded (<<ADR-6>>)
 |===
 
 <<NFR-1>> constrains <<LF-7>>, the keyboard is the only source of actions, and <<LF-9>>, which also

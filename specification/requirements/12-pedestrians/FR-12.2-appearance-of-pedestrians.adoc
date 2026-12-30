@@ -1,0 +1,17 @@
+[[FR-12.2]]
+=== FR-12.2 Appearance of pedestrians
+
+The game shall show pedestrians as different people who fit the city.
+
+.Acceptance criteria
+. A pedestrian walks on one of four lines, two higher and two lower in the picture than the line of the character; enemies stay on the line of the character. Figures on a lower line cover those on a higher one. It does not matter which of them is taller; the taller one can be seen behind the shorter one.
+. A pedestrian is up to a configurable number of pixels, 0 to 4 and by default 4, taller or shorter than the character.
+. There are six appearances: homeless, blue-collar, casual, business, nightlife and punk. Each city has configurable shares, which add up to 100%; the defaults are those of SPEC.md §19.9. The city in which a pedestrian appears counts.
+. Sex, skin, colour and length of the hair, and the colours of the clothes are random; some men have a beard.
+. Women and men of the nightlife are bold in South City, in loud colours, with a short skirt and high boots or an open shirt, dressed for a party in West and East City, and in evening dress in North City. All are dressed; nothing is explicit.
+. Everything about a pedestrian stays the same until it is gone.
+. Pedestrians can be told apart from the three kinds of enemies and from the character, in the daytime and at night. Their clothes never have the black of the robber or the blue of the police.
+. Items on the street stay visible in front of the pedestrians.
+
+Stakeholder need:: SPEC.md §4.14, §19.4, §19.5, §19.7, §19.8, §19.9, §19.10, §19.11, §19.12 +
+Effort:: 8 h

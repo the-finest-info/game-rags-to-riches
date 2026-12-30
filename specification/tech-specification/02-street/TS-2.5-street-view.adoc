@@ -13,7 +13,7 @@ the street shows, e.g. a price. Stations, the character at them and the ride are
 * The character is in the middle of the picture; its position is rounded to whole pixels once and
   wrapped, and everything else is drawn relative to it, on whole pixels too. Positions pass through `distance` (<<TS-2.2>>), so that the end of
   the line cannot be seen.
-* Order of drawing: sky, open land and fronts, doorways and signs, pavement, items, character.
+* Order of drawing: sky, open land and fronts, doorways and signs, pavement, figures, items; the order of the figures is described in <<TS-12.1>>.
 * All colours come from a palette with one set for daytime and one for night; `isDaytime` (<<TS-2.1>>)
   selects it.
 * Coin, banknote and bottle differ in shape, not only in colour. The doorway of an open place is open

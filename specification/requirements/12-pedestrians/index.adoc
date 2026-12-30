@@ -1,0 +1,9 @@
+== Pedestrians
+
+Who else walks along the street.
+
+A pedestrian is a harmless figure on the street. Pedestrians make the street lively and distract from the enemies (<<FR-10.1>>).
+
+include::FR-12.1-pedestrians-on-the-street.adoc[]
+
+include::FR-12.2-appearance-of-pedestrians.adoc[]
