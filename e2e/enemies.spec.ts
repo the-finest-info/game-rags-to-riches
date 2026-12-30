@@ -57,8 +57,10 @@ test("the police bring a player without a haircut to the South City jail, and th
   page,
 }) => {
   await changeConfig(page, {
-    walking: { speedPixelsPerSecond: 500 },
-    time: { daytimeHourSeconds: 3, nightHourSeconds: 3 },
+    // Slow enough to hit the first door of the station, the one to North City.
+    walking: { speedPixelsPerSecond: 140 },
+    // Long enough to reach the station before the next policeman comes.
+    time: { daytimeHourSeconds: 6, nightHourSeconds: 6 },
     doorway: { enterDurationSeconds: 0.01, insideDurationSeconds: 0.1 },
     subway: { rideDurationSeconds: 0.1 },
     // Close the 24-hour store before the station so riding north enters the station first.
