@@ -1,0 +1,23 @@
+[[US-5.2]]
+=== US-5.2 Regular jobs
+
+Effort:: 18 h +
+Traces to:: <<TS-7.1>>, <<TS-7.3>>, <<TS-7.4>>, <<TS-5.1>>, <<FR-2.4>>, <<FR-5.1>>, <<FR-6.4>>, <<FR-7.1>>, <<FR-7.2>>, <<FR-7.3>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>
+
+As a player with a diploma, I want a regular job with a career, so that I earn a good salary.
+
+.Acceptance criteria
+. North City has the four places of regular jobs near the station, with hours, pay, education and the days needed in the job before on their boards, a snack bar that is open all night, and two places to eat.
+. Whoever goes in on time and meets the conditions has the job and works until its end. Otherwise the game says every reason, and the job they have stays.
+. The second missed day in a week, or coming drunk to the own job, leads to the dismissal; the job is blocked until Monday, which its board shows.
+. The salary comes on Friday when the work ends, wherever the player is, or with the dismissal.
+. The status display shows the job, the days worked and needed, the missed days and the unpaid salary. News tell a missed day, a dismissal, a salary and the next job.
+. The delivered jobs are those of <<FR-7.5>>.
+
+.Technical tasks
+. Configuration: the groups of the four jobs and `regularWork`.
+. Rules: North City; `career.ts`; the call in `passHour`; the end of a day at work.
+. Status view: the line of the job, one row more; the texts of the news. Street view: the boards; fronts and colours.
+
+.Test criteria
+* The tests of <<TS-7.1>> for the regular jobs and of <<TS-7.4>>, the items of the regular jobs in <<TS-7.3>>, and the ways of <<FR-5.1>> in North City.

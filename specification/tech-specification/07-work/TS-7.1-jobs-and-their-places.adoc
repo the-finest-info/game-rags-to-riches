@@ -20,8 +20,9 @@ function isOpen(place: DoorwayKind, time: TimeState, config: Config): boolean; /
 
 * The fronts with the names of the irregular places stand on the street already; each gets a doorway. In North City the front `shipping`
   becomes the place of `packer`, `insurance` of `clerk`, `tradeHall` of `manager` and `glassTower` of `director`.
-* In North City these four stand on both sides of the station, all doorways from 230 to 1,470 pixels, so that a ride from the other cities is in time. The house
-  with rooms follows, then the new `allNightSnackBar` near the middle of the city, and the `restaurant` moves to the right of it, so that every way of <<FR-5.1>>
+* In North City these four stand on both sides of the station, all doorways from 230 to 1,470 pixels, so that a ride from the other cities is in time. A new
+  `restaurant` stands next to them, so that the player can eat before work; the house
+  with rooms follows, then the new `allNightSnackBar` near the middle of the city. The old `restaurant` moves to the right of it, so that every way of <<FR-5.1>>
   is short enough.
 * `Entering.place` and `Inside.place` (<<TS-5.2>>) widen to `DoorwayKind`.
 * `openingHours` returns the group of the place itself; for an irregular place the one of the job that `workplaces` names; for a regular job
