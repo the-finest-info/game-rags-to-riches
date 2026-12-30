@@ -1,0 +1,21 @@
+[[US-9.3]]
+=== US-9.3 Play online
+
+Effort:: 8 h +
+Traces to:: <<TS-11.2>>, <<NFR-5>>, <<FR-11.2>>
+
+As a player, I want to open the game on a web page and choose a version, so that I can play without installing anything.
+
+.Acceptance criteria
+. The start page lists the latest build and all releases; each can be played with one click.
+. A new release and a new state of `main` appear by themselves.
+. Each version keeps its own saved game.
+
+.Technical tasks
+. Storage: the key for a folder; `main.ts`.
+. Scripts: `start-page.ts`, `build-site.sh`; tests and types for the folder `scripts`; the picture is `src/status-view/title.png`.
+. Workflow `pages.yml`; GitHub Pages switched on for the repository.
+. README and release notes.
+
+.Test criteria
+* The tests of <<TS-11.2>>.

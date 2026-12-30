@@ -1,0 +1,52 @@
+[[TS-11.2]]
+=== TS-11.2 Online versions
+
+Implements <<NFR-5>> and <<FR-11.2>>. Function <<LF-14>>, block Storage (`src/storage/saved-game.ts`). Outside the blocks of the game: `scripts/build-site.sh`, `scripts/start-page.ts`, `.github/workflows/pages.yml`. Extends <<TS-1.5>> and <<TS-11.1>>.
+
+[source,typescript]
+----
+// saved-game.ts
+function saveKeyOf(path: string): string;  // path: location.pathname
+function createSavedGame(storage: () => Storage, config: Config, key?: string): SavedGame; // key: SAVE_KEY if left out
+
+// start-page.ts
+interface Release {
+  readonly tagName: string;
+  readonly isDraft: boolean;
+  readonly isPrerelease: boolean;
+  readonly publishedAt: string;            // ISO 8601, UTC
+  readonly assets: readonly string[];      // names of the attached files
+}
+interface Site {
+  readonly repository: string;             // owner/name
+  readonly commit: string;                 // of the latest build, short
+  readonly date: string;                   // of this commit, YYYY-MM-DD
+}
+function playableReleases(releases: readonly Release[]): readonly Release[];
+function startPage(releases: readonly Release[], site: Site): string; // the whole HTML document
+----
+
+*Saved game.* All versions on the page share one storage of the browser. `saveKeyOf` takes the folder of the path, up to and including its last `/`. For `/` and for a path without a `/` it returns `SAVE_KEY`, so that a game at the top of an address goes on with its saved game of before; for any other folder `SAVE_KEY`, a colon and the folder, so that `/a/` and `/a/index.html` have the same key. `main.ts` passes the key
+for `location.pathname`. GitHub Pages redirects a folder without a `/` at its end. Version 1.0.0-rc1 always uses `SAVE_KEY` and so stays apart from all others on the page.
+
+*Releases.* The version is the tag without its `v`. `playableReleases` keeps a release if it is no draft, if its tag is `v<major>.<minor>.<patch>` with an optional `-` and letters, digits, dots and hyphens, and if `rags-to-riches-<version>.zip` is among its assets. A tag with `+build` is not supported. The result is sorted by `publishedAt`, the newest first.
+
+*Start page.* `startPage` shows the `playableReleases` only; their tags, the commit, the repository and the dates have no character that HTML needs to escape.
+
+* `latest` comes first, with the link "Play" to `latest/`, the word "unfinished", the commit and the date.
+* Each release has its tag, the first ten characters of `publishedAt`, the word "pre-release" if it is one, and the links "Play" to `<tag>/`, "Release notes" to `https://github.com/<repository>/releases/tag/<tag>` and "Download" to `https://github.com/<repository>/releases/download/<tag>/rags-to-riches-<version>.zip`.
+* Without a release, the page says "No release yet."
+* It has the picture `title.png` with the alternative text "Rags to Riches", one level 1 heading, `lang="en"`, a title, and its style in the page; no script.
+
+*Commands.* Importing the module does nothing else. Run by Node.js, `start-page.ts tags <releases.json>` prints the tags of the `playableReleases`, one per line, and `start-page.ts page <releases.json> <repository> <commit> <date>` prints the page.
+
+*Site.* `scripts/build-site.sh <releases.json> <folder of the zip files> <latest build> <repository> <commit> <date>` creates `site/` anew: `latest/`; for each tag the content of `rags-to-riches-<version>/game/` from `rags-to-riches-<version>.zip` in `<tag>/`; `title.png` from `src/status-view/`; `index.html`. It fails if a zip file is missing or a folder has no `index.html`, so that no link leads nowhere.
+
+*Workflow.* `pages.yml` runs after a push to `main`, by hand, and after a run of the workflow `release`, then only if it was successful. A release published by a workflow starts no other workflow, therefore it waits for the run. A release that is changed or deleted by hand shows with the next run: such an event would run for the tag, but only `main` may deploy.
+
+* It checks out `main`, builds the game and reads all releases, page by page, from the interface of GitHub.
+* For each tag it downloads the zip file and `checksums.txt` into a folder of its own and compares the line of the zip file; a missing line or a wrong sum ends the run.
+* It builds the site and deploys it as a whole with the actions of GitHub, in the environment `github-pages`. GitHub Pages is set to deploy from GitHub Actions.
+* The rights are `contents: read`, `pages: write` and `id-token: write`, which the deployment needs to identify itself. Only one run deploys at a time, and none is cancelled.
+
+Checked by unit tests of `saveKeyOf`, of `createSavedGame` with two keys on one storage, also saving and removing, of `playableReleases`: order, drafts, wrong tags, no zip file, and of `startPage`: pre-releases, links, another repository, no release, `latest`, no script. A blackbox test opens the build in two folders of one address: the game saved in one is not offered in the other. After the first deployment the page is opened once, and `latest` and a release are started.

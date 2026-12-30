@@ -1,0 +1,14 @@
+[[NFR-5]]
+=== NFR-5 Playable online
+
+Every release and the latest build shall be playable on the GitHub Pages of the repository.
+
+.Acceptance criteria
+. Every published release with a zip file for players, also a pre-release, has a folder named after its tag. It holds the game from the zip file of the release (<<NFR-4>>), unchanged. Later releases do not remove it.
+. The folder `latest` holds the build of the branch `main`. It is renewed after every merge. Open pull requests and other branches are not published.
+. A start page with the picture of the title screen lists `latest`, marked as unfinished and with a link to play, and all these releases by the date of their publication, the newest first. Each release has links to play, to its release notes and to the download, and a pre-release is marked as such.
+. A release appears on the page without a manual step after the release workflow has published it.
+. The README names the page as the first way to play and the zip file as the way to play offline.
+
+Stakeholder constraint:: SPEC.md §20.1, §20.2, §20.3, §20.4, §20.6 +
+Effort:: 5 h

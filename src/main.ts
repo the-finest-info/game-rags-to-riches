@@ -11,7 +11,7 @@ import { createNewsView } from "./status-view/news-view";
 import { createProfileView } from "./status-view/profile-view";
 import { createStatusView } from "./status-view/status-view";
 import { createTitleView } from "./status-view/title-view";
-import { createSavedGame } from "./storage/saved-game";
+import { createSavedGame, saveKeyOf } from "./storage/saved-game";
 import { createStreetView, VIEW_HEIGHT } from "./street-view/street-view";
 
 const STATUS_HEIGHT = 56;
@@ -55,7 +55,11 @@ async function start(): Promise<void> {
   scalePage();
   window.addEventListener("resize", scalePage);
 
-  const savedGame = createSavedGame(() => window.localStorage, config);
+  const savedGame = createSavedGame(
+    () => window.localStorage,
+    config,
+    saveKeyOf(window.location.pathname),
+  );
   const saved = savedGame.load();
   const title = createTitleView(find<HTMLElement>("#title"), KEYS, config);
   title.show(saved);

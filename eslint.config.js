@@ -8,6 +8,7 @@ export default tseslint.config(
       "dist",
       "dist-docs",
       "release",
+      "site",
       "coverage",
       "playwright-report",
       "test-results",
