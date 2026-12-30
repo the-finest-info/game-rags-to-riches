@@ -8,6 +8,15 @@ export const SAVE_KEY = "rags-to-riches.saved-game";
 /** Raise it when a state saved before does not fit the rules or the map any more. */
 export const SAVE_VERSION = 1;
 
+/** Pedestrians are not worth saving; new ones come soon. */
+type SavedState = Omit<GameState, "pedestrians">;
+
+function withoutPedestrians(state: GameState): SavedState {
+  const { pedestrians, ...saved } = state;
+  void pedestrians;
+  return saved;
+}
+
 export interface SavedGame {
   /** Null if there is none that can be continued. */
   load(): GameState | null;
@@ -15,7 +24,7 @@ export interface SavedGame {
   update(state: GameState): void;
 }
 
-function isOnStreet({ character }: GameState): boolean {
+function isOnStreet({ character }: SavedState): boolean {
   const { kind } = character.activity;
   return kind === "standing" || kind === "walking";
 }
@@ -60,14 +69,16 @@ export function createSavedGame(
   const read = (text: string): GameState | null => {
     const sample = {
       version: SAVE_VERSION,
-      state: startGame(config, Math.random),
+      state: withoutPedestrians(startGame(config, Math.random)),
     };
     const saved: unknown = JSON.parse(text);
     if (!fits(saved, sample)) {
       return null;
     }
     const { version, state } = saved as typeof sample;
-    return version === SAVE_VERSION && isOnStreet(state) ? state : null;
+    return version === SAVE_VERSION && isOnStreet(state)
+      ? { ...state, pedestrians: [] }
+      : null;
   };
 
   /** The hours can have become shorter since the game was saved. */
@@ -103,7 +114,10 @@ export function createSavedGame(
         return;
       }
       savedDay = day;
-      const text = JSON.stringify({ version: SAVE_VERSION, state });
+      const text = JSON.stringify({
+        version: SAVE_VERSION,
+        state: withoutPedestrians(state),
+      });
       attempt((store) => store.setItem(SAVE_KEY, text));
     },
   };

@@ -12,6 +12,7 @@ import { type Item, placeItems } from "./items";
 import type { JobsDone } from "./jobs";
 import { type News, NO_NEWS, stepNews } from "./news";
 import { type Learned, NOTHING_LEARNED } from "./school";
+import { type Pedestrian, stepPedestrians } from "./pedestrians";
 import { hasEnded, isOver, isWon } from "./survival";
 import { startTime, stepTime, type TimeState } from "./time";
 
@@ -56,6 +57,8 @@ export interface GameState {
   readonly nextItemId: number;
   /** Who is on the street besides the character. */
   readonly enemies: readonly Enemy[];
+  /** Harmless; nothing else in the rules depends on them. */
+  readonly pedestrians: readonly Pedestrian[];
   readonly player: PlayerState;
   readonly news: News;
 }
@@ -80,6 +83,7 @@ export function startGame(config: Config, random: Random): GameState {
     items: [],
     nextItemId: 1,
     enemies: [],
+    pedestrians: [],
     player: {
       ...belongings,
       haircutUntilDay: time.day + haircutDays,
@@ -122,5 +126,6 @@ export function step(
   const isNewHour =
     later.time.hour !== seen.time.hour || later.time.day !== seen.time.day;
   const sent = isNewHour ? sendEnemies(after, config, random) : after;
-  return stepEnemies(sent, config, STEP_MS);
+  const moved = stepEnemies(sent, config, STEP_MS);
+  return stepPedestrians(moved, config, random, STEP_MS);
 }

@@ -154,7 +154,10 @@ describe("createSavedGame round-trip and continuation", () => {
 
     const raw = storage.getItem(SAVE_KEY);
     expect(raw).not.toBeNull();
-    expect(JSON.parse(raw!)).toEqual({ version: SAVE_VERSION, state });
+    // Pedestrians are not saved.
+    const { pedestrians, ...saved } = state;
+    expect(pedestrians).toEqual([]);
+    expect(JSON.parse(raw!)).toEqual({ version: SAVE_VERSION, state: saved });
 
     const loader = createSavedGame(() => storage, config);
     expect(loader.load()).toEqual(state);

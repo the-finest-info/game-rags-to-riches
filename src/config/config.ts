@@ -51,6 +51,15 @@ function oneOf<const T extends string>(names: readonly T[]): Rule<T> {
   };
 }
 
+/** A value for each hour of the day, from midnight on. */
+function perHour({ valid, expected }: Rule<number>): Rule<readonly number[]> {
+  return {
+    valid: (value): value is readonly number[] =>
+      Array.isArray(value) && value.length === 24 && value.every(valid),
+    expected: `a list of 24 values, each ${expected}`,
+  };
+}
+
 /** The font of the signs has these characters only. */
 function titleOf(most: number): Rule<string> {
   return {
@@ -142,6 +151,18 @@ const enemy = {
   /** That one appears at the beginning of an hour. */
   dayChancePercent: percent,
   nightChancePercent: percent,
+};
+const share = wholeNumberBetween(0, 100);
+const pedestriansOfCity = {
+  /** How many there are at most. */
+  perHour: perHour(wholeNumberBetween(0, 4)),
+  /** Shares of the appearances in percent. */
+  homeless: share,
+  blueCollar: share,
+  casual: share,
+  business: share,
+  nightlife: share,
+  punk: share,
 };
 const job = oneOf([
   "sweepFloors",
@@ -253,6 +274,18 @@ const TABLE = {
     food: percent,
     rest: percent,
   },
+  pedestrians: {
+    /** Average real time until the next one comes in. */
+    arrivalSeconds: positive,
+    slowestPixelsPerSecond: positive,
+    fastestPixelsPerSecond: positive,
+    /** Largest difference to the height of the character. */
+    heightPixels: wholeNumberBetween(0, 4),
+  },
+  southPedestrians: pedestriansOfCity,
+  westPedestrians: pedestriansOfCity,
+  eastPedestrians: pedestriansOfCity,
+  northPedestrians: pedestriansOfCity,
   regularWork: {
     onTimeHours: wholeNumberBetween(1, 12),
     /** So many in a week lead to the dismissal. */
@@ -353,6 +386,38 @@ export function checkConfig(json: unknown): Config {
   })) {
     if (day && regularWork && regularWork.onTimeHours > day.hours) {
       problems.push(`regularWork.onTimeHours must not exceed ${name}.hours`);
+    }
+  }
+  const {
+    pedestrians,
+    southPedestrians,
+    westPedestrians,
+    eastPedestrians,
+    northPedestrians,
+  } = config as Partial<Config>;
+  if (
+    pedestrians &&
+    pedestrians.slowestPixelsPerSecond > pedestrians.fastestPixelsPerSecond
+  ) {
+    problems.push(
+      "pedestrians.slowestPixelsPerSecond must not exceed pedestrians.fastestPixelsPerSecond",
+    );
+  }
+  for (const [name, city] of Object.entries({
+    southPedestrians,
+    westPedestrians,
+    eastPedestrians,
+    northPedestrians,
+  })) {
+    if (city) {
+      const { homeless, blueCollar, casual, business, nightlife, punk } = city;
+      const sum = homeless + blueCollar + casual + business + nightlife + punk;
+      // Not a number if a share is missing, which has been named above.
+      if (sum !== 100 && !Number.isNaN(sum)) {
+        problems.push(
+          `the shares of ${name} must add up to 100, but add up to ${sum}`,
+        );
+      }
     }
   }
   if (problems.length > 0) {

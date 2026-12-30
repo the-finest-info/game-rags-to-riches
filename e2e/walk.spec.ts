@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { changeConfig, openGame } from "./config";
 
 test("the character walks while the key is held", async ({ page }) => {
+  // People walking past would change the picture.
+  await changeConfig(page, {});
   await openGame(page);
   await expect(page.locator(".city")).toHaveText("South City");
   await expect(page.locator(".keys")).toContainText("← → walk");

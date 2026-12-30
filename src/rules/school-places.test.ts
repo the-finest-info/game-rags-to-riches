@@ -130,9 +130,17 @@ describe("schools on the map", () => {
 });
 
 describe("ways on foot with the delivered configuration", () => {
-  const delivered = checkConfig(
+  const file = checkConfig(
     JSON.parse(readFileSync("public/config.json", "utf8")),
   );
+  const nobody = { dayChancePercent: 0, nightChancePercent: 0 };
+  /** Without enemies: only the length of the way counts here. */
+  const delivered: Config = {
+    ...file,
+    robber: { ...file.robber, ...nobody },
+    police: { ...file.police, ...nobody },
+    taxCollector: { ...file.taxCollector, ...nobody },
+  };
 
   function reachesOnTime(fromX: number, school: SchoolKind): boolean {
     const [target] = doorsOf(school);

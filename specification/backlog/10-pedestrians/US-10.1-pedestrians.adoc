@@ -1,0 +1,23 @@
+[[US-10.1]]
+=== US-10.1 Pedestrians
+
+Effort:: 13 h +
+Traces to:: <<TS-12.1>>, <<FR-12.1>>, <<FR-12.2>>
+
+As a player, I want other people on the street, so that the cities feel alive and I have to look twice to see an enemy.
+
+.Acceptance criteria
+. Pedestrians walk through the picture in both directions, in front of and behind the character, and do nothing.
+. Their number fits the hour and the city, their clothes fit the city.
+. They differ in height, speed, sex, skin, hair and colours.
+. Enemies can still be recognised.
+
+.Technical tasks
+. Configuration: the groups of the pedestrians, lists of numbers.
+. Rules: `pedestrians.ts`, the call in `step`.
+. Street view: `pedestrians.ts`, `people-colours.ts`, the order of drawing.
+. Storage: the saved game without pedestrians.
+. Existing tests: `src/testing/config.ts` and the helper of the blackbox tests empty the street where pedestrians are not the subject; the saved text has none.
+
+.Test criteria
+* The tests of <<TS-12.1>>.

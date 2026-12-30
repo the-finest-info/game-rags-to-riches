@@ -12,19 +12,19 @@ export type Fill = (
 ) => void;
 
 /** A picture as rows of letters, each letter a colour; "." and letters without a colour are nothing. */
-export interface Sprite {
+export interface Sprite<C extends string = Colour> {
   readonly rows: readonly string[];
-  readonly colours: Readonly<Record<string, Colour | undefined>>;
+  readonly colours: Readonly<Record<string, C | undefined>>;
 }
 
 /**
  * Draws a sprite with its middle at x and its last row above bottom. A leaning one stands on its last
  * row, and its first row is moved by lean, to the left if that is negative.
  */
-export function drawSprite(
+export function drawSprite<C extends string = Colour>(
   fill: Fill,
-  { rows, colours }: Sprite,
-  palette: Palette,
+  { rows, colours }: Sprite<C>,
+  palette: Readonly<Record<C, string>>,
   x: number,
   bottom: number,
   mirrored = false,
