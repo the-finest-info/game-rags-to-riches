@@ -1,0 +1,12 @@
+== Work
+
+The design of jobs: what they are and where, irregular jobs with their profile, news to the player, and regular jobs with career,
+missed days and salary.
+
+include::TS-7.1-jobs-and-their-places.adoc[]
+
+include::TS-7.2-irregular-jobs.adoc[]
+
+include::TS-7.3-news.adoc[]
+
+include::TS-7.4-regular-jobs.adoc[]

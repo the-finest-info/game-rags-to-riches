@@ -1,0 +1,56 @@
+[[TS-7.2]]
+=== TS-7.2 Irregular jobs and the time at work
+
+Implements <<FR-7.2>>, <<FR-7.3>>, <<FR-7.4>> and <<NFR-1>>. Functions <<LF-1>>, <<LF-2>>, <<LF-7>>, <<LF-9>> and <<LF-12>>, blocks Rules (`src/rules/jobs.ts`,
+`src/rules/time.ts`, called by `src/rules/character.ts`), Input, Street view and Status view (`src/status-view/profile-view.ts`), concept Time of the Game and Time Steps. Extends
+<<TS-1.2>>, <<TS-1.3>>, <<TS-2.3>> and <<TS-6.1>>.
+
+[source,typescript]
+----
+type Refusal = 'late' | 'noHaircut' | 'drunk' | 'doneToday' | 'hardDone'
+  | 'noDiploma' | 'noDegree' | 'fewDays' | 'workedToday' | 'blocked'; // the last five: TS-7.4
+
+interface PlayerState {                // in addition to TS-1.2 and TS-5.2
+  readonly jobsDone: { readonly day: number; readonly jobs: readonly JobName[] };
+}
+
+type Reading = { readonly kind: 'reading'; readonly place: JobPlace };  // looking at the profile
+type Working = { readonly kind: 'working'; readonly job: JobName | CareerJob;
+  readonly elapsedMs: number; readonly durationMs: number };
+
+type Press = 'pickUp' | 'enter' | 'newGame' | 'leave';
+
+function refusals(place: JobPlace, state: GameState, config: Config): readonly Refusal[];
+function skipHours(state: GameState, hours: number, config: Config, random: Random): GameState;
+----
+
+* `startGame` sets `jobsDone` to day 1 without jobs.
+* When _entering_ ends at an irregular place, _reading_ begins; it has no end of its own, and the time of the game goes on.
+* `refusals` is derived in every step and picture: `late` if `isOpen` does not hold, `noHaircut`, `drunk`, `doneToday` if
+  the job is in `jobsDone` of the current day, `hardDone` if it is hard and another hard one is. All that apply are returned in the order of
+  the type; `doneToday` leaves out `hardDone`.
+* In _reading_ the press _enter_ begins _working_ if there is no refusal, and has no effect otherwise. The new press _leave_ ends it: the character is
+  on the street, and a held direction moves it in the same step. If both come in one step, _leave_ counts. `KEYS` gets ↓ with the action _leave_; its entry has `isForProfile: true`; the
+  help of the status view leaves such keys out. `KeyHelp` gets the optional `isForProfile`.
+* _working_ lasts `work.durationSeconds`; the time of the game stands still as in sleep (<<TS-5.3>>). In the step in which it ends:
+.. The moment is calculated at which nothing would be left to live on: food and rest fall evenly by `food` and `rest` of the job over its hours, the alcohol as in
+   <<TS-6.1>>. If it is not after the end of the work, the time is skipped up to it, the values are those of that moment with the empty ones exactly 0, and the game is over; the character is _standing_, nothing is paid and
+   the job does not count as done. Values below `EMPTY_BELOW` (<<TS-6.1>>) at the end of the work count as empty here as well. A value of the job that is 0 takes nothing.
+.. Otherwise food, rest and alcohol fall, `payCents` is added to the money, the job is added to `jobsDone` of the day on which it began, and the time is skipped to the end. A held
+   direction then moves the character.
+* `skipHours` advances the clock by a number of hours with fractions, calls `passHour` for every full hour that is reached and changes no value of the player itself. The part of the hour already passed is kept as a
+  part, whatever the length of the hours; a rounding error of less than a billionth of an hour counts as a full one.
+
+The street view fills the picture with the dark colour of the ride while the character is _reading_ or _working_. `createProfileView(container, keys, config)` returns `update(state)`. Its container lies over the street like the one of
+<<TS-6.3>>, has the role `status` and is empty except while the character is _reading_ and the game is not over. It changes only when its text does. Its lines, each a `p`:
+
+. the title
+. "3 hours, $9.00, easy job" (or "1 hour", "hard job"); money as in the status view
+. "Takes 15% food and 15% rest"
+. "↑ take the job", or one line for each refusal in the texts of <<TS-7.3>>
+. "↓ leave"
+
+Checked by unit tests: each refusal alone and all together; taking at the first and in the last moment, and after the hours have ended while reading; a haircut and alcohol that run out while reading; _enter_ and _leave_ and both,
+_enter_ held since the street; the same easy job twice, a second hard one, both again on the next day after 7 am; pay, values and clock after the work, begun at a full hour and in the middle of one, across 8 pm; the job at two places; the end
+at work by food, by rest, with alcohol that lasts longer, and exactly at the end of the work; new items and a new day when the time is skipped across 7 am. By component tests: ↓; the profile with and without refusals, singular and
+plural, empty otherwise; the dark picture. A blackbox test takes a job and reads clock and money.

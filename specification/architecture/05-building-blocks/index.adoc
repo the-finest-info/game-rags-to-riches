@@ -12,7 +12,7 @@ The blocks of the game. Each has a folder of its own below `src/`; `src/main.ts`
 
 |Rules
 |the state of the game and everything that changes it: time, character, cities, items, buildings,
-subway, places and their trades, survival and the end of the game;
+subway, places and their trades, work, survival and the end of the game;
 knows neither the screen nor the keyboard nor the browser
 |the values of Configuration
 
@@ -26,8 +26,8 @@ knows neither the screen nor the keyboard nor the browser
 
 |Status view
 |shows the values of the player, the steps to diploma and degree, the day, the clock, the name of the
-city and the keys; tells the end of the game
-|the state of Rules, the keys of Input
+city and the keys; tells news and the end of the game, shows the profile of a job
+|the state of Rules, the keys of Input, the values of Configuration
 
 |Game loop
 |starts the game, or shows the error of Configuration and stops; turns real time into time steps, passes the actions to the rules and has the views
@@ -54,4 +54,5 @@ Rules never uses Input, a view or the game loop.
 |<<LF-9>> Show the state and the name of the city | | | | |x |
 |<<LF-10>> Provide the values of the game mechanics |x | | | | |
 |<<LF-11>> Trade | |x | | | |
+|<<LF-12>> Give work and pay for it | |x | | | |
 |===
