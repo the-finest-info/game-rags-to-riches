@@ -7,10 +7,7 @@ The game shall add interest to the money in the bank every day.
 . At 7 am, when a new day begins, the money in the bank grows by the interest rate; parts of a cent are lost. What the player does at that time makes no difference, and they need not
   be at the bank.
 . The interest stays in the bank and earns interest itself.
-. The interest rate is configurable, in steps of a hundredth of a percent; it can be 0. The default is 3% a day.
+. The interest rate is configurable, in steps of a hundredth of a percent; it can be 0. The default is 1% a day.
 
-NOTE: Open: the rate of 3%. The original pays a dividend on each $10,000, of an unknown amount (SPEC.md §4.29). A director who saves the whole salary needs for the goal about 40 weeks without interest, 20 with 1%, 11 with 3% and 8 with
-5%. A week takes several minutes of real time.
-
-Stakeholder need:: SPEC.md §11.2, §4.29 +
+Stakeholder need:: SPEC.md §4.29, §11.2, §11.3 +
 Effort:: 2 h
