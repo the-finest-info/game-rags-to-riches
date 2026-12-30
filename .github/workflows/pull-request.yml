@@ -21,3 +21,28 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:blackbox
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # A rehearsal of the release: a warning in the documentation would stop it after the tag is pushed.
+  package:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - uses: the-finest-info/release-actions/render-docs@297470ea458c0c02ba5e226c9d9cc9d117913c8d # v0.2.2
+        with:
+          version: 0.0.0-test
+      - run: scripts/package-release.sh 0.0.0-test dist dist-docs/html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zip-for-players
+          path: release/*.zip
+          if-no-files-found: error

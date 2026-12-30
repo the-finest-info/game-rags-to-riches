@@ -39,7 +39,7 @@ jobs:
         with:
           name: dist
           path: dist/
-          if-no-files-found: ignore
+          if-no-files-found: error
       # BDT: the results of the bdt task, for the reports of the docs job
       - uses: actions/upload-artifact@v7
         with:
@@ -84,10 +84,15 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
+      # The zip file for the players, with the build that has passed the blackbox tests
+      - run: scripts/package-release.sh "$VERSION" artifacts/dist artifacts/docs/html
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
       - uses: the-finest-info/release-actions/publish-release@297470ea458c0c02ba5e226c9d9cc9d117913c8d # v0.2.2
         with:
           version: ${{ needs.verify.outputs.version }}
           prerelease: ${{ needs.verify.outputs.prerelease }}
           assets: |
+            release/*.zip
             artifacts/docs/html/*.html
             artifacts/docs/*.zip

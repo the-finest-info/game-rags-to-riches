@@ -44,7 +44,7 @@ rags-to-riches is a remake of the C64 game *Rags to Riches* (1985). This file ho
 |---|---|
 | `.` (TypeScript, Vite) | [node-npm](.agents/skills/toolchain/node-npm/PROFILE.md) |
 
-The contract tasks are npm scripts in `package.json`; there is no `version` task (the version is the release tag) and no `dist` task (no release artifacts besides the documentation).
+The contract tasks are npm scripts in `package.json`; there is no `version` task (the version is the release tag) and no `dist` task: `dist/` is the build of Vite, and `scripts/package-release.sh` packs it with the README and the rendered documentation into the zip file of the release (TS-1.5).
 
 ### Cooperation of Claude and Gemini
 
