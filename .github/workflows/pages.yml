@@ -47,13 +47,14 @@ jobs:
             publishedAt: .published_at, assets: [.assets[].name]
           }' | jq -s . >build/releases.json
           tags=$(node scripts/start-page.ts tags build/releases.json)
-          for tag in $tags; do
+          while IFS= read -r tag; do
+            [[ -n "$tag" ]] || continue
             zip="rags-to-riches-${tag#v}.zip"
             folder="build/download/$tag"
             gh release download "$tag" --dir "$folder" --pattern "$zip" --pattern checksums.txt
-            (cd "$folder" && grep -F "  $zip" checksums.txt | sha256sum --check --strict)
+            (cd "$folder" && awk -v zip="$zip" '$2 == zip' checksums.txt | sha256sum --check --strict)
             mv "$folder/$zip" build/zips/
-          done
+          done <<<"$tags"
       - name: Build the site
         run: |
           scripts/build-site.sh build/releases.json build/zips dist "$GITHUB_REPOSITORY" \

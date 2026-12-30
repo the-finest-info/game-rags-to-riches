@@ -18,20 +18,21 @@ latest=$3
 page="$(dirname "$0")/start-page.ts"
 tags=$(node "$page" tags "$releases")
 
+[[ -f "$latest/index.html" ]] || fail "no built game in $latest"
 rm -rf site
 mkdir -p site/latest
 cp -R "$latest/." site/latest/
-[[ -f site/latest/index.html ]] || fail "no built game in $latest"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-for tag in $tags; do
+while IFS= read -r tag; do
+	[[ -n "$tag" ]] || continue
 	name="rags-to-riches-${tag#v}"
 	[[ -f "$zips/$name.zip" ]] || fail "$name.zip is missing in $zips"
 	unzip -q "$zips/$name.zip" "$name/game/*" -d "$work"
 	[[ -f "$work/$name/game/index.html" ]] || fail "no game in $name.zip"
 	mv "$work/$name/game" "site/$tag"
-done
+done <<<"$tags"
 
 cp "$(dirname "$0")/../src/status-view/title.png" site/
 node "$page" page "$releases" "$4" "$5" "$6" >site/index.html
