@@ -13,6 +13,9 @@ a web server.
 |Web server
 |delivers the built game and the configuration file (<<NFR-2>>)
 
+|Storage of the browser
+|keeps the saved game on the computer of the player (<<FR-11.2>>)
+
 |Operator
 |changes the configuration file on the web server between games (<<NFR-2>>)
 |===

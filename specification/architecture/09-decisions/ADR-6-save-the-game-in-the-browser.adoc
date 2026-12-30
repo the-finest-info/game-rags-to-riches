@@ -1,0 +1,25 @@
+[[ADR-6]]
+=== ADR-6 The game is saved in the local storage of the browser
+
+Status:: Accepted (0.1.0) +
+Motivated by:: <<FR-11.2>>
+
+.Context
+A game takes hours, more than one sitting. The game is a set of files on a web server and has neither accounts nor a server program
+(<<ADR-5>>).
+
+.Decision
+The whole state of the game is written as JSON, with a version number, into the local storage of the browser. A saved game with another version number is not
+continued.
+
+.Alternatives
+* A server with accounts: the game could be continued on another computer, but it needs a server program, logins and the protection of personal data.
+* IndexedDB: for large amounts of data; the state has a few kilobytes, and the access is more complicated.
+* A code that the player writes down, as in old games: needs no storage, but is long and has to be typed in.
+* Converting saved games of older versions: no game is lost with a new version, but every change of the state needs a conversion with tests.
+
+.Consequences
+* The saved game exists in one browser on one computer, and disappears when the player deletes the data of the page.
+* Players can change their saved game; there is nobody to cheat but themselves.
+* A new version of the game that changes the state ends the saved games.
+* The browser can refuse the storage; the game has to work without it.

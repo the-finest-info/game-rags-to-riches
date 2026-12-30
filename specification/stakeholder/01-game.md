@@ -12,8 +12,7 @@ What holds for the whole game.
    grow, the opening hours of the stores, the prices of food and haircuts, the wages of jobs, the cost
    of an education, the steps to a diploma and the amount of money needed to win.
 5. The configuration is a JSON file that is part of the game. An operator changes it, between games.
-6. The values at the start of a game are in the configuration file until the chapter about starting a
-   game is written.
+6. The values at the start of a game are in the configuration file ([§18](18-start.md)).
 7. The game contains no graphics, sounds or texts of the original.
 8. The game pauses while the player is in another browser tab.
 9. Agreed for the architecture: the street is drawn on a 2D canvas in a low resolution like the C64,

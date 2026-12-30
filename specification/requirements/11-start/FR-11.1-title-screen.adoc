@@ -1,0 +1,17 @@
+[[FR-11.1]]
+=== FR-11.1 Title screen
+
+The game shall begin with a title screen.
+
+.Acceptance criteria
+. After the page is loaded, the title screen covers the street and the status display. It shows a picture with the name of the game, the goal with the configured amount
+  (<<FR-9.3>>), the keys of the game and the key that starts a new game.
+. No time of the game passes and nothing happens in the game while the title screen is shown.
+. The key for a new game starts one, and the title screen disappears: day 1, a Monday, 7 am, in South City. What the player has then is configurable; by default it is $2 in cash, nothing in the bank, one bottle, one ticket, one bone, food 25 and rest 50
+  of 100, no alcohol, no haircut and no education.
+. Any other key has no effect, except the one of <<FR-11.2>>. A key pressed on the title screen does nothing in the game after it.
+. The picture has the look of an Amiga 1000 of 1985: 320 pixels wide, scaled up with sharp pixels, and at most 32 colours of the 4,096 of that computer.
+. The texts can be read on the picture and by a screen reader, which also learns the name of the game.
+
+Stakeholder need:: SPEC.md §1.2, §1.3, §1.6, §4.32, §18.1, §18.2, §18.3, §18.4 +
+Effort:: 5 h

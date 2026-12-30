@@ -32,6 +32,11 @@ While the tab is not visible, the game loop gives the rules no time steps, and t
 (<<FR-2.6>>). After a slow picture in a visible tab, it makes up a limited amount of time and drops the
 rest, so that the game does not rush ahead.
 
+=== Saved Game
+
+The state is plain data without functions or references between its parts, so that it can be written as JSON and read back as a whole. A continued game takes the values of the configuration
+that is loaded then.
+
 === Held Keys and Single Actions
 
 Walking lasts as long as its key is held. Picking up and entering happen once per key press:
@@ -45,7 +50,7 @@ its key, never the value; the rules get it from the configuration.
 
 === Testing
 
-* Rules and Configuration: unit tests without a browser.
+* Rules, Configuration and Storage: unit tests without a browser.
 * Input, Street view and Status view: component tests with a given state or key.
 * Game loop: integration tests with the real rules and a clock under the control of the test.
 * The game in the browser: blackbox tests of the critical journeys; they read the status view

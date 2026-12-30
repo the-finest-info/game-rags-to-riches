@@ -1,0 +1,24 @@
+[[US-9.1]]
+=== US-9.1 Title screen and saved game
+
+Effort:: 11 h +
+Traces to:: <<TS-11.1>>, <<FR-11.1>>, <<FR-11.2>>
+
+As a player, I want a title screen that starts a new game or continues the last one, so that I can begin when I am ready and need not play a whole game at once.
+
+.Acceptance criteria
+. The title screen shows the picture with the name, the goal, the keys and what can be started. The clock stands still until then.
+. N starts a new game.
+. The game is saved every morning; after loading the page again, C continues it from there.
+. The saved game is gone when the game is lost or won.
+
+.Technical tasks
+. The picture: `art/`, `src/status-view/title.png`.
+. Input: C and the marks of the keys. Rules: the name of the press.
+. Status view: `title-view.ts`, the page and its style.
+. Storage: `src/storage/saved-game.ts`.
+. Game loop: the start in `main.ts`.
+. Existing blackbox tests: a new game is started first.
+
+.Test criteria
+* The tests of <<TS-11.1>>.

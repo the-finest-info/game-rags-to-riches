@@ -1,0 +1,9 @@
+== Start
+
+How a game begins, and how it goes on after the page was closed.
+
+Not part of this chapter: the new game after the end (<<FR-6.4>>).
+
+include::FR-11.1-title-screen.adoc[]
+
+include::FR-11.2-saved-game.adoc[]

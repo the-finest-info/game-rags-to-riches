@@ -23,3 +23,5 @@ include::specification/tech-specification/08-school/index.adoc[]
 include::specification/tech-specification/09-bank/index.adoc[]
 
 include::specification/tech-specification/10-enemies/index.adoc[]
+
+include::specification/tech-specification/11-start/index.adoc[]
