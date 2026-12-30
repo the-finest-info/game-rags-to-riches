@@ -1,0 +1,24 @@
+[[US-8.1]]
+=== US-8.1 Enemies
+
+Effort:: 24 h +
+Traces to:: <<TS-10.1>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>, <<FR-10.4>>
+
+As a player, I want to be chased by enemies, so that the way through the cities is a danger that I can escape.
+
+.Acceptance criteria
+. Robbers and policemen appear in every city and tax collectors in North City; at night there are more robbers.
+. They chase the character. Going into an open building or a station and running away help.
+. Robber and tax collector take all cash; the money in the bank is safe.
+. The police bring whoever has no haircut to the jail in South City, where they stay behind bars for a short time.
+. The game tells what has happened.
+. Chances, speeds and times are set in `config.json`.
+
+.Technical tasks
+. Configuration: the groups `enemies`, `robber`, `police`, `taxCollector` and `jail`.
+. Rules: `enemies.ts`; the calls in `step`; the activity _jailed_; the jail in South City (`cities.ts`, `map.ts`); the news.
+. Street view: the pictures of the enemies and the jail. Status view: the texts of the news.
+. Existing tests: enemies switched off where they are not the subject.
+
+.Test criteria
+* The tests of <<TS-10.1>>.

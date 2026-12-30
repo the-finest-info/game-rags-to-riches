@@ -1,0 +1,13 @@
+== Enemies
+
+Who chases the player, how to escape, and what happens to those who do not.
+
+An enemy is a robber, a policeman or a tax collector. The character is on the street unless it is in a building or a station, on a ride or in jail; whoever stands at the ticket window is on the street.
+
+include::FR-10.1-enemies-on-the-street.adoc[]
+
+include::FR-10.2-escape-an-enemy.adoc[]
+
+include::FR-10.3-robber-and-tax-collector.adoc[]
+
+include::FR-10.4-police-and-jail.adoc[]

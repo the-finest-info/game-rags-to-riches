@@ -20,4 +20,6 @@ include::specification/requirements/08-school/index.adoc[]
 
 include::specification/requirements/09-bank/index.adoc[]
 
+include::specification/requirements/10-enemies/index.adoc[]
+
 include::specification/requirements/03-constraints/index.adoc[]

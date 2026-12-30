@@ -1,0 +1,71 @@
+[[TS-10.1]]
+=== TS-10.1 Enemies
+
+Implements <<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>, <<FR-10.4>>, <<NFR-2>> and <<NFR-3>>. Functions <<LF-1>>, <<LF-2>>, <<LF-3>>, <<LF-5>>, <<LF-6>>, <<LF-8>>, <<LF-9>>, <<LF-10>> and <<LF-13>>, blocks Rules (`src/rules/enemies.ts`, called by `src/rules/game.ts`; `src/rules/map.ts`, `src/rules/cities.ts`, `src/rules/character.ts`, `src/rules/news.ts`),
+Configuration, Street view (`src/street-view/enemies.ts`, `src/street-view/jail.ts`) and Status view (`src/status-view/news-view.ts`). Extends <<TS-1.2>>, <<TS-2.2>>, <<TS-2.3>> and <<TS-7.3>>.
+
+[source,typescript]
+----
+type EnemyKind = 'robber' | 'police' | 'taxCollector';
+
+interface Enemy {
+  readonly kind: EnemyKind;
+  readonly x: number;                  // middle, on the line
+  readonly facing: Direction;
+  readonly mode: 'chasing' | 'passing' | 'leaving'; // passing: has lost the character; leaving: harmless
+  readonly chasedMs: number;           // real time since it has appeared
+}
+
+interface GameState { readonly enemies: readonly Enemy[]; } // in addition; empty at the start
+
+type Jailed = { readonly kind: 'jailed'; readonly elapsedMs: number; readonly durationMs: number }; // an activity
+
+type NewsItem = /* as before */
+  | { readonly kind: 'robbed'; readonly by: 'robber' | 'taxCollector'; readonly cents: number }
+  | { readonly kind: 'jailed' };
+
+const CELL_X: number;                  // cities.ts: middle of the cell from the left end of the jail
+const JAIL_X: number;                  // map.ts: the same on the line, derived from the building `jail`
+const CATCH_PIXELS = 8;
+const EDGE = 176;                      // map.ts: from the character to where an enemy cannot be seen
+
+function isExposed(activity: CharacterState['activity']): boolean;
+function isWanted(kind: EnemyKind, state: GameState): boolean;
+function sendEnemies(state: GameState, config: Config, random: Random): GameState;
+function stepEnemies(state: GameState, config: Config, stepMs: number): GameState;
+----
+
+* `step` goes on as before (<<TS-1.2>>, <<TS-9.1>>). If the game has not ended after the character, `sendEnemies` runs if `stepTime` has changed the hour or the day in this step, then `stepEnemies`. Hours that are skipped in sleep, at work or at school send nobody.
+* `isExposed` holds while standing, walking, picking up and buying a ticket.
+* `isWanted`: `police` without a haircut; `robber` with cash above 0; `taxCollector` with cash above 0. All of them only while the character is in a city, `taxCollector` only in North City.
+* `sendEnemies` does nothing unless the character is exposed. Otherwise, for each kind in the order of the type that is not on the street and is wanted: with a chance of `dayChancePercent` or `nightChancePercent` of its group, after the hour that has begun, one appears
+  _chasing_ at the distance `EDGE`, facing the character. It takes one random number for the chance, but none if the chance is 0, then one for the side (below 0.5 left). If this position is not in the city of the character, it
+  appears on the other side.
+* `stepEnemies`:
+.. If the street is not visible (<<TS-7.3>>), there are no enemies any more.
+.. `chasedMs` of a _chasing_ enemy grows by `stepMs`. The enemy becomes _passing_ if the character is not exposed; otherwise _leaving_, facing away from the character, if it is not wanted any more or if `chasedMs` has reached `enemies.chaseSeconds`.
+   A _passing_ enemy becomes _leaving_, with its direction, if it is not wanted any more.
+.. A _chasing_ enemy turns to the character; all enemies move by their speed in the direction they face. The end of the line is no obstacle.
+.. An enemy that is not _leaving_, not farther than `CATCH_PIXELS` from an exposed character and wanted catches it. They catch in the order of the list; whoever catches second finds the state that the first one left.
+.. An enemy that does not chase and is farther than `EDGE` is removed.
+* Caught by robber or tax collector: `moneyCents` becomes 0, the news tell `robbed` with the kind and the amount, the enemy is _leaving_, the character _standing_. An item in the hand stays on the street.
+* Caught by the police: what the character was doing stops as well, and nobody else catches it in this step. The character stands at `JAIL_X`, facing right, and is _jailed_ for `jail.durationSeconds`; there are no enemies any more; the news tell `jailed`. _jailed_ ends like _inside_. The street is visible meanwhile.
+
+[cols="3,2,3"]
+|===
+|Key |Type |Meaning
+
+|`enemies.chaseSeconds` |number > 0 |real time after which an enemy gives up
+|group `robber`, `police`, `taxCollector`: `speedPixelsPerSecond` |number > 0 |speed
+|`dayChancePercent`, `nightChancePercent` |number 0 to 100 |chance that one appears at the beginning of an hour
+|`jail.durationSeconds` |number > 0 |real time behind bars
+|===
+
+In South City the front `greenFlats` becomes `jail`, with the sign CITY JAIL, a closed door and one large barred window, the cell, around `JAIL_X`, high enough for the whole character. The street view draws _jailed_ like _standing_, but only in the cell, behind its bars, and not on the pavement. Enemies are drawn on the pavement
+like the character, in front of it, in the pictures of their kind with two positions of the legs: the robber in black with a mask, the policeman in blue with a cap and a raised club, the tax collector in a grey suit with a briefcase and TAX above him. All pictures are made for this project.
+
+The news view (<<TS-7.3>>) shows `robbed` as "A robber took $12.00." or "The tax collector took $12.00." and `jailed` as "In jail: get a haircut.".
+
+Checked by unit tests: `checkConfig` for each key and the delivered values, also that the character is the fastest; each kind sent and not sent, by day and at night, with chance 0 and 100, at the end of a city, twice, in open land, while hidden, not in a jump of time; the chase from both sides, across the end of the line; giving up
+by time, by leaving the city, by a haircut, by spending the cash; hiding in each activity, coming out before and after the enemy has passed; the removal; being caught while standing, walking, picking up and buying, and not in any other activity; both catching in one step; the cash and what stays; jail from every city, its end, a held
+direction, the time that goes on and the end of the game there; no catch after the end; the new game. By component tests: the three pictures in both palettes, their contrast to walls and pavement, the cell with and without the character, the texts of the news. A blackbox test with a chance of 100% is robbed, another one goes to jail and comes out.

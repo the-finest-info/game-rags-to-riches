@@ -19,3 +19,5 @@ include::specification/backlog/05-work/index.adoc[]
 include::specification/backlog/06-school/index.adoc[]
 
 include::specification/backlog/07-bank/index.adoc[]
+
+include::specification/backlog/08-enemies/index.adoc[]
