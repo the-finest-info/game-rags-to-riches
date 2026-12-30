@@ -1,7 +1,7 @@
 [[ADR-1]]
 === ADR-1 The street is drawn on a 2D canvas without a game engine
 
-Status:: Accepted (0.1.0) +
+Status:: Accepted (1.0.0-rc1) +
 Motivated by:: <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>
 
 .Context

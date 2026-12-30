@@ -1,5 +1,7 @@
 == Start
 
-One increment. The blackbox tests work as in the chapter Street.
+Two increments. The blackbox tests work as in the chapter Street.
 
 include::US-9.1-title-screen-and-saved-game.adoc[]
+
+include::US-9.2-play-a-release.adoc[]

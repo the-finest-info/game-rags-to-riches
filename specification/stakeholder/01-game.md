@@ -19,3 +19,5 @@ What holds for the whole game.
    scaled up with sharp pixels; the status display is HTML below it; the rules of the game are
    separate from screen and keyboard; time advances in small fixed steps; the JSON file is loaded and
    checked at the start, and the game names a wrong value and does not start.
+10. Every release has the game as a zip file with the README and the documentation, so that it is complete
+    for the player. The README tells how to start the game.

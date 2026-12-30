@@ -1,7 +1,7 @@
 [[ADR-2]]
 === ADR-2 The status display is HTML
 
-Status:: Accepted (0.1.0) +
+Status:: Accepted (1.0.0-rc1) +
 Motivated by:: <<FR-2.4>>, <<FR-2.5>>, <<FR-6.4>>
 
 .Context

@@ -8,6 +8,7 @@ build
 test-report.adoc
 traceability-report.adoc
 dist-docs
+release
 .DS_Store
 .idea
 /*-web.html

@@ -1,0 +1,20 @@
+[[US-9.2]]
+=== US-9.2 Play a release
+
+Effort:: 3 h +
+Traces to:: <<TS-1.5>>, <<NFR-4>>
+
+As a player, I want to download one file with the game and its instructions, so that I can play without building anything.
+
+.Acceptance criteria
+. A release has a zip file with the game, the README, the documentation and the licences.
+. After unpacking it, the steps of the README start the game.
+
+.Technical tasks
+. Build: relative paths. Script: `scripts/package-release.sh`.
+. Workflows: the zip file in release and pull request.
+. README: start, keys, hints, values, content of the zip file.
+
+.Test criteria
+* The test of <<TS-1.5>>.
+* The zip file is unpacked and started once as the README says.

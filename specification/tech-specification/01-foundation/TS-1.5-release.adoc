@@ -1,0 +1,11 @@
+[[TS-1.5]]
+=== TS-1.5 Release
+
+Implements <<NFR-4>>. Outside the blocks of the game: `package.json`, `scripts/package-release.sh`, `.github/workflows/`.
+
+* `vite build --base ./` makes all paths in the build relative, so that the game runs from any folder.
+* `scripts/package-release.sh <version> <game> <documentation>` puts `game/`, `documentation/`, `README.md`, `COPYING` and `COPYING.LESSER` into the folder `rags-to-riches-<version>` of `release/rags-to-riches-<version>.zip`. It fails if the game or the documentation is missing.
+* The release workflow calls it in the job `publish` with the build that the blackbox tests have checked and with the files that the job `docs` has rendered, and attaches the zip file to the release.
+* The pull request workflow renders the documentation and packs the zip file as well, so that a mistake shows before a tag is pushed.
+
+Checked by a blackbox test: `index.html` of the build has no absolute path. The zip file of a pull request can be downloaded from its workflow run.

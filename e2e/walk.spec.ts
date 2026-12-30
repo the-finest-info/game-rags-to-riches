@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { changeConfig, openGame } from "./config";
 
@@ -73,4 +73,16 @@ test("the build holds only the game", () => {
     "index.js",
     "title.png",
   ]);
+});
+
+test("the build runs from any folder", () => {
+  const page = readFileSync("dist/index.html", "utf8");
+  const paths = [...page.matchAll(/(?:src|href)="([^"]*)"/g)].map(
+    ([, path]) => path,
+  );
+  const files = paths.filter((path) => !path.startsWith("data:"));
+  expect(files).toHaveLength(2);
+  for (const path of files) {
+    expect(path).toMatch(/^\.\//);
+  }
 });

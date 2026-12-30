@@ -1,7 +1,7 @@
 [[ADR-5]]
 === ADR-5 The configuration is loaded and checked at the start
 
-Status:: Accepted (0.1.0) +
+Status:: Accepted (1.0.0-rc1) +
 Motivated by:: <<NFR-2>>
 
 .Context
