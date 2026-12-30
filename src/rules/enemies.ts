@@ -1,9 +1,11 @@
 import type { Config } from "../config/config";
 import type { CharacterState, Direction } from "./character";
-import type { GameState, Random } from "./game";
+import type { City } from "./cities";
+import type { GameState, PlayerState, Random } from "./game";
 import { cityAt, distance, EDGE, JAIL_X, wrap } from "./map";
 import { isStreetVisible, tell } from "./news";
-import { isDaytime } from "./time";
+import { runDown } from "./survival";
+import { isDaytime, skipHours } from "./time";
 import { hasHaircut } from "./trades";
 
 export type Thief = "robber" | "taxCollector";
@@ -20,7 +22,7 @@ export interface Enemy {
   readonly chasedMs: number;
 }
 
-/** Being behind the bars. */
+/** Being behind the bars; the time of the game stands still until the character is out. */
 export interface Jailed {
   readonly kind: "jailed";
   readonly elapsedMs: number;
@@ -30,7 +32,8 @@ export interface Jailed {
 /** How near an enemy has to come to catch the character. */
 export const CATCH_PIXELS = 8;
 
-const KINDS: readonly EnemyKind[] = ["robber", "police", "taxCollector"];
+/** The police come first, because they keep robbers away. */
+const KINDS: readonly EnemyKind[] = ["police", "robber", "taxCollector"];
 
 /** Whether the character is on the street, where enemies can catch it. */
 export function isExposed({ kind }: CharacterState["activity"]): boolean {
@@ -44,17 +47,29 @@ export function isExposed({ kind }: CharacterState["activity"]): boolean {
 
 /** Whether the player has something to fear from an enemy of this kind. */
 export function isWanted(kind: EnemyKind, state: GameState): boolean {
-  const city = cityAt(state.character.x);
-  if (!city) {
+  return kind === "police" ? !hasHaircut(state) : state.player.moneyCents > 0;
+}
+
+/** Whether an enemy of this kind can appear among those who are on the street already. */
+function canAppear(
+  kind: EnemyKind,
+  city: City,
+  enemies: readonly Enemy[],
+  state: GameState,
+): boolean {
+  const isThere = (other: EnemyKind) =>
+    enemies.some((enemy) => enemy.kind === other);
+  if (isThere(kind)) {
     return false;
   }
-  if (kind === "police") {
-    return !hasHaircut(state);
+  switch (kind) {
+    case "police":
+      return true;
+    case "robber":
+      return !isThere("police") && isWanted(kind, state);
+    case "taxCollector":
+      return city.name === "North City" && isWanted(kind, state);
   }
-  return (
-    state.player.moneyCents > 0 &&
-    (kind === "robber" || city.name === "North City")
-  );
 }
 
 /** Lets enemies appear by chance at the beginning of an hour. */
@@ -64,7 +79,8 @@ export function sendEnemies(
   random: Random,
 ): GameState {
   const { character, time } = state;
-  if (!isExposed(character.activity)) {
+  const city = cityAt(character.x);
+  if (!city || !isExposed(character.activity)) {
     return state;
   }
   const enemies = [...state.enemies];
@@ -73,8 +89,7 @@ export function sendEnemies(
     const chance = isDaytime(time.hour) ? dayChancePercent : nightChancePercent;
     if (
       chance === 0 ||
-      enemies.some((enemy) => enemy.kind === kind) ||
-      !isWanted(kind, state) ||
+      !canAppear(kind, city, enemies, state) ||
       random() * 100 >= chance
     ) {
       continue;
@@ -82,9 +97,10 @@ export function sendEnemies(
     const left = wrap(character.x - EDGE);
     const right = wrap(character.x + EDGE);
     const [first, second] = random() < 0.5 ? [left, right] : [right, left];
-    const x = cityAt(first) === cityAt(character.x) ? first : second;
+    const x = cityAt(first) === city ? first : second;
     const facing = x === left ? "right" : "left";
-    enemies.push({ kind, x, facing, mode: "chasing", chasedMs: 0 });
+    const mode = isWanted(kind, state) ? "chasing" : "leaving";
+    enemies.push({ kind, x, facing, mode, chasedMs: 0 });
   }
   return { ...state, enemies };
 }
@@ -97,7 +113,14 @@ function moveEnemy(
 ): Enemy {
   const { kind } = enemy;
   let { facing, mode, chasedMs } = enemy;
-  if (mode === "chasing") {
+  const police = state.enemies.find((other) => other.kind === "police");
+  if (kind === "robber" && police) {
+    mode = "leaving";
+    const way = distance(enemy.x, police.x);
+    if (way !== 0) {
+      facing = way > 0 ? "left" : "right";
+    }
+  } else if (mode === "chasing") {
     chasedMs += stepMs;
     const way = distance(enemy.x, state.character.x);
     if (!isExposed(state.character.activity)) {
@@ -106,7 +129,7 @@ function moveEnemy(
     } else {
       if (
         !isWanted(kind, state) ||
-        chasedMs >= config.enemies.chaseSeconds * 1000
+        chasedMs >= config[kind].chaseSeconds * 1000
       ) {
         mode = "leaving";
       }
@@ -151,6 +174,27 @@ function jail(state: GameState, config: Config): GameState {
   return tell(jailed, { kind: "jailed" });
 }
 
+/** The end of the stay, with what its hours bring and take. */
+export function leaveJail(
+  state: GameState,
+  config: Config,
+  random: Random,
+): GameState {
+  const { character, player } = state;
+  const { hours, food, rest } = config.jail;
+  const fed: PlayerState = {
+    ...runDown(player, hours, config),
+    food: Math.min(player.food + food, 100),
+    rest: Math.min(player.rest + rest, 100),
+  };
+  const free: GameState = {
+    ...state,
+    character: { ...character, activity: { kind: "standing" } },
+    player: fed,
+  };
+  return skipHours(free, hours, config, random);
+}
+
 /** Moves the enemies after the character and lets them catch it. */
 export function stepEnemies(
   state: GameState,
@@ -184,8 +228,6 @@ export function stepEnemies(
   }
   return {
     ...now,
-    enemies: now.enemies.filter(
-      (enemy) => enemy.mode === "chasing" || farFrom(enemy) <= EDGE,
-    ),
+    enemies: now.enemies.filter((enemy) => farFrom(enemy) <= EDGE),
   };
 }

@@ -1,5 +1,7 @@
 == Enemies
 
-One increment. The blackbox tests work as in the chapter Street.
+Two increments: the enemies, and what the user changed after the first one. The blackbox tests work as in the chapter Street.
 
 include::US-8.1-enemies.adoc[]
+
+include::US-8.2-enemies-as-in-the-original.adoc[]

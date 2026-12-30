@@ -2,7 +2,7 @@ import type { Config } from "../config/config";
 import { type Banking, startBanking, stepBanking } from "./bank";
 import { finishWorkday, goToWork } from "./career";
 import type { DoorwayKind } from "./cities";
-import type { Jailed } from "./enemies";
+import { type Jailed, leaveJail } from "./enemies";
 import type { Actions, GameState, Random } from "./game";
 import { handOver, itemWithinReach } from "./items";
 import {
@@ -167,7 +167,7 @@ export function stepCharacter(
         character: { ...character, activity: { ...activity, elapsedMs } },
       };
     }
-    if (activity.kind === "inside" || activity.kind === "jailed") {
+    if (activity.kind === "inside") {
       return goOn(state);
     }
     if (activity.kind === "buying") {
@@ -178,6 +178,9 @@ export function stepCharacter(
     }
     if (activity.kind === "riding") {
       return goOn(arrive(state, activity.to));
+    }
+    if (activity.kind === "jailed") {
+      return goOnOrEnd(leaveJail(state, config, random));
     }
     if (activity.kind === "sleeping") {
       return goOnOrEnd(wakeUp(state, activity, config, random));

@@ -42,27 +42,31 @@ function checkKey(
 
 const wrongPositive = [0, -0.01, -5, "8", true, null, NaN, Infinity];
 const wrongPercent = [-0.01, -1, 100.01, 101, "10", true, null, NaN, Infinity];
+const wrongHours = [0, -1, 25, 4.5, "4", true, null, NaN, Infinity];
 
 describe("checkConfig for enemies and jail", () => {
   it("returns the enemy and jail values of a valid configuration", () => {
     expect(checkConfig(valid)).toEqual(valid);
   });
 
-  it("checks enemies.chaseSeconds and jail.durationSeconds", () => {
-    checkKey("enemies", "chaseSeconds", wrongPositive, "greater than 0");
+  it("checks the keys of jail", () => {
     checkKey("jail", "durationSeconds", wrongPositive, "greater than 0");
+    checkKey("jail", "hours", wrongHours, "from 1 to 24");
+    checkKey("jail", "food", wrongPercent, "from 0 to 100");
+    checkKey("jail", "rest", wrongPercent, "from 0 to 100");
   });
 
   it.each(["robber", "police", "taxCollector"] as const)(
     "checks the keys of %s",
     (kind) => {
       checkKey(kind, "speedPixelsPerSecond", wrongPositive, "greater than 0");
+      checkKey(kind, "chaseSeconds", wrongPositive, "greater than 0");
       checkKey(kind, "dayChancePercent", wrongPercent, "from 0 to 100");
       checkKey(kind, "nightChancePercent", wrongPercent, "from 0 to 100");
     },
   );
 
-  it.each(["enemies", "robber", "police", "taxCollector", "jail"] as const)(
+  it.each(["robber", "police", "taxCollector", "jail"] as const)(
     "names a missing or invalid %s group",
     (group) => {
       expect(problemsOf({ ...valid, [group]: undefined })).toEqual([
@@ -74,28 +78,36 @@ describe("checkConfig for enemies and jail", () => {
     },
   );
 
-  it("accepts boundary values and enemy speeds above the character speed", () => {
-    const edge = {
+  it("accepts boundary values, enemy speeds below and above character speed, and ignores a dropped enemies group", () => {
+    const low = {
       ...valid,
-      enemies: { chaseSeconds: 0.01 },
       robber: {
         speedPixelsPerSecond: 100,
+        chaseSeconds: 0.01,
         dayChancePercent: 0,
         nightChancePercent: 100,
       },
       police: {
         speedPixelsPerSecond: 0.5,
+        chaseSeconds: 100,
         dayChancePercent: 0.5,
         nightChancePercent: 99.5,
       },
       taxCollector: {
         speedPixelsPerSecond: 120,
+        chaseSeconds: 1,
         dayChancePercent: 100,
         nightChancePercent: 0,
       },
-      jail: { durationSeconds: 0.01 },
+      jail: { durationSeconds: 0.01, hours: 1, food: 0, rest: 0 },
     };
-    expect(problemsOf(edge)).toEqual([]);
+    expect(problemsOf(low)).toEqual([]);
+
+    const high = {
+      ...valid,
+      jail: { durationSeconds: 10, hours: 24, food: 100, rest: 100 },
+    };
+    expect(problemsOf(high)).toEqual([]);
   });
 });
 
@@ -108,18 +120,21 @@ describe("the delivered file for enemies and jail", () => {
   });
 
   it("sets the required defaults of FR-10.1, FR-10.2 and FR-10.4", () => {
-    expect(config.enemies.chaseSeconds).toBe(8);
-    expect(config.jail.durationSeconds).toBe(5);
+    expect(config.jail).toEqual({
+      durationSeconds: 5,
+      hours: 4,
+      food: 80,
+      rest: 50,
+    });
 
-    expect(config.robber.speedPixelsPerSecond).toBeLessThan(
-      config.walking.speedPixelsPerSecond,
-    );
-    expect(config.police.speedPixelsPerSecond).toBeLessThan(
-      config.walking.speedPixelsPerSecond,
-    );
-    expect(config.taxCollector.speedPixelsPerSecond).toBeLessThan(
-      config.walking.speedPixelsPerSecond,
-    );
+    const faster = config.walking.speedPixelsPerSecond + 5;
+    expect(config.robber.speedPixelsPerSecond).toBe(faster);
+    expect(config.police.speedPixelsPerSecond).toBe(faster);
+    expect(config.taxCollector.speedPixelsPerSecond).toBe(faster);
+
+    expect(config.robber.chaseSeconds).toBe(20);
+    expect(config.taxCollector.chaseSeconds).toBe(25);
+    expect(config.police.chaseSeconds).toBe(30);
 
     expect(config.robber.dayChancePercent).toBeGreaterThan(0);
     expect(config.robber.nightChancePercent).toBeGreaterThan(

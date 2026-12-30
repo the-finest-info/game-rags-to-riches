@@ -137,6 +137,8 @@ const careerJob = {
 };
 const enemy = {
   speedPixelsPerSecond: positive,
+  /** Real time after which it gives up. */
+  chaseSeconds: positive,
   /** That one appears at the beginning of an hour. */
   dayChancePercent: percent,
   nightChancePercent: percent,
@@ -240,12 +242,17 @@ const TABLE = {
   bank: { ...hours, interestPercent: interest },
   /** What the player has to own to win. */
   goal: { moneyCents: atLeastOne },
-  /** Real time after which an enemy gives up. */
-  enemies: { chaseSeconds: positive },
   robber: enemy,
   police: enemy,
   taxCollector: enemy,
-  jail: { durationSeconds: positive },
+  jail: {
+    durationSeconds: positive,
+    /** What the stay costs. */
+    hours: wholeNumberBetween(1, 24),
+    /** What it brings. */
+    food: percent,
+    rest: percent,
+  },
   regularWork: {
     onTimeHours: wholeNumberBetween(1, 12),
     /** So many in a week lead to the dismissal. */
