@@ -22,6 +22,7 @@ to statement `m` in it.
 - [§17 Rooms](specification/stakeholder/17-rooms.md)
 - [§18 Starting a Game](specification/stakeholder/18-start.md)
 - [§19 Pedestrians](specification/stakeholder/19-npc.md)
+- [§20 Playing Online](specification/stakeholder/20-online.md)
 
 ## Evidence about the Original
 

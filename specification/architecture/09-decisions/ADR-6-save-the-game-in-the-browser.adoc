@@ -22,4 +22,5 @@ continued.
 * The saved game exists in one browser on one computer, and disappears when the player deletes the data of the page.
 * Players can change their saved game; there is nobody to cheat but themselves.
 * A new version of the game that changes the state ends the saved games.
+* The browser keeps one storage for a whole address; versions in different folders need different keys (<<TS-11.2>>).
 * The browser can refuse the storage; the game has to work without it.

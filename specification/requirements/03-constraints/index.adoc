@@ -9,3 +9,5 @@ include::NFR-2-configurable-game-mechanics.adoc[]
 include::NFR-3-no-material-of-the-original.adoc[]
 
 include::NFR-4-complete-release.adoc[]
+
+include::NFR-5-playable-online.adoc[]
