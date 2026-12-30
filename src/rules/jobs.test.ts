@@ -354,8 +354,8 @@ describe("entering and reading the profile", () => {
     expect(play(drunk, enter, 1, sobering).character.activity.kind).toBe(
       "reading",
     );
-    // Half an hour (5000 ms in daytime) lowers alcohol by 5% to 10%, which is sober.
-    const sober = play(drunk, none, 500, sobering);
+    // Half an hour (5000 ms in daytime) lowers alcohol by 5% to 10%; one step more for the rounding.
+    const sober = play(drunk, none, 501, sobering);
     expect(refusals("petrol", sober, sobering)).toEqual([]);
     expect(play(sober, enter, 1, sobering).character.activity.kind).toBe(
       "working",

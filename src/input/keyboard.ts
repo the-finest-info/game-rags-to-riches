@@ -8,6 +8,8 @@ interface Key {
   readonly help: string;
   /** Has an effect only when the game is over. */
   readonly isForEnd?: boolean;
+  /** Has an effect only while a job is looked at. */
+  readonly isForProfile?: boolean;
   /** A direction counts as long as the key is held, a press once. */
   readonly action:
     { readonly walk: NonNullable<Actions["walk"]> } | { readonly press: Press };
@@ -22,6 +24,13 @@ export const KEYS: readonly Key[] = [
     label: "↑",
     help: "go in or buy",
     action: { press: "enter" },
+  },
+  {
+    name: "ArrowDown",
+    label: "↓",
+    help: "leave",
+    isForProfile: true,
+    action: { press: "leave" },
   },
   { name: " ", label: "Space", help: "pick up", action: { press: "pickUp" } },
   {

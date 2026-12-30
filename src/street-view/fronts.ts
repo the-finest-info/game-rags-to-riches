@@ -29,7 +29,7 @@ export const fronts: Readonly<Record<BuildingId, Front>> = {
   cornerStore: { height: 88, sign: "CORNER STORE" },
   hardware: { height: 90, sign: "TOOLS" },
 
-  petrol: { height: 70, sign: "GAS" },
+  petrol: { height: 86, sign: "GAS" },
   burgers: { height: 88, sign: "BURGERS" },
   brownFlats: { height: 112 },
   barber: { height: 90, sign: "BARBER" },

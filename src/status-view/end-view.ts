@@ -1,5 +1,6 @@
 import type { GameState } from "../rules/game";
 import { isOver } from "../rules/survival";
+import { createMessage } from "./message";
 import type { KeyHelp } from "./status-view";
 import { clockText, dayText } from "./time-text";
 
@@ -12,8 +13,7 @@ export function createEndView(
   container: HTMLElement,
   keys: readonly KeyHelp[],
 ): EndView {
-  // Screen readers read what appears in it.
-  container.setAttribute("role", "status");
+  const show = createMessage(container);
   const help = keys
     .filter(({ isForEnd }) => isForEnd)
     .map((key) => `Press ${key.label} for a ${key.help}.`);
@@ -31,22 +31,9 @@ export function createEndView(
     ];
   };
 
-  let shown = "";
   return {
     update(state) {
-      const lines = isOver(state) ? message(state) : [];
-      const text = lines.join("\n");
-      if (text === shown) {
-        return;
-      }
-      shown = text;
-      container.replaceChildren(
-        ...lines.map((line) => {
-          const element = container.ownerDocument.createElement("p");
-          element.textContent = line;
-          return element;
-        }),
-      );
+      show(isOver(state) ? message(state) : []);
     },
   };
 }

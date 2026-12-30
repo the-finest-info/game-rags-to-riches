@@ -35,6 +35,7 @@ describe("startGame with the start values", () => {
       roomUntilDay: {},
       diplomaSteps: 0,
       degreeSteps: 0,
+      jobsDone: { day: 1, jobs: [] },
     });
   });
 

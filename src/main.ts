@@ -6,6 +6,8 @@ import { fitScale } from "./loop/scale";
 import { startGame, step } from "./rules/game";
 import { VIEW_WIDTH } from "./rules/map";
 import { createEndView } from "./status-view/end-view";
+import { createNewsView } from "./status-view/news-view";
+import { createProfileView } from "./status-view/profile-view";
 import { createStatusView } from "./status-view/status-view";
 import { createStreetView, VIEW_HEIGHT } from "./street-view/street-view";
 
@@ -39,8 +41,12 @@ async function start(): Promise<void> {
     find<HTMLCanvasElement>("#street"),
     config,
   );
-  const statusView = createStatusView(find<HTMLElement>("#status"), KEYS);
-  const endView = createEndView(find<HTMLElement>("#end"), KEYS);
+  const views = [
+    createStatusView(find<HTMLElement>("#status"), KEYS),
+    createNewsView(find<HTMLElement>("#news")),
+    createProfileView(find<HTMLElement>("#profile"), KEYS, config),
+    createEndView(find<HTMLElement>("#end"), KEYS),
+  ];
   const keyboard = createKeyboard(window);
   scalePage();
   window.addEventListener("resize", scalePage);
@@ -58,8 +64,9 @@ async function start(): Promise<void> {
     },
     onDraw: () => {
       streetView.draw(state);
-      statusView.update(state);
-      endView.update(state);
+      for (const view of views) {
+        view.update(state);
+      }
     },
     onPause: () => keyboard.clear(),
   });

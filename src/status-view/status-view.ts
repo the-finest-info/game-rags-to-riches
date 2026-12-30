@@ -1,5 +1,6 @@
 import type { GameState } from "../rules/game";
 import { cityAt } from "../rules/map";
+import { moneyText } from "./money-text";
 import { clockText, dayText } from "./time-text";
 
 export interface KeyHelp {
@@ -7,21 +8,19 @@ export interface KeyHelp {
   readonly help: string;
   /** Has an effect only when the game is over. */
   readonly isForEnd?: boolean;
+  /** Has an effect only while a job is looked at. */
+  readonly isForProfile?: boolean;
 }
 
 export interface StatusView {
   update(state: GameState): void;
 }
 
-const dollars = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
 /** The keys of the game that goes on; those that do the same are together, e.g. "← → walk". */
 function keyHelp(keys: readonly KeyHelp[]): string {
   const labels = new Map<string, string[]>();
-  for (const { label, help } of keys.filter(({ isForEnd }) => !isForEnd)) {
+  const always = keys.filter((key) => !key.isForEnd && !key.isForProfile);
+  for (const { label, help } of always) {
     labels.set(help, [...(labels.get(help) ?? []), label]);
   }
   return [...labels]
@@ -90,7 +89,7 @@ export function createStatusView(
       setCity((!isRiding && cityAt(character.x)?.name) || "");
       setDay(dayText(time));
       setClock(clockText(time));
-      setMoney(dollars.format(player.moneyCents / 100));
+      setMoney(moneyText(player.moneyCents));
       setBottles(String(player.bottles));
       setBones(String(player.bones));
       setTickets(String(player.tickets));

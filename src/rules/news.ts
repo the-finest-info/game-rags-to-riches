@@ -1,0 +1,47 @@
+import type { Config } from "../config/config";
+import type { GameState } from "./game";
+import type { Refusal } from "./jobs";
+
+/** What the game tells the player over the street. */
+export interface NewsItem {
+  readonly kind: "refused";
+  readonly reasons: readonly Refusal[];
+}
+
+export interface News {
+  readonly items: readonly NewsItem[];
+  /** How long the last item has been seen. */
+  readonly shownMs: number;
+}
+
+export const NO_NEWS: News = { items: [], shownMs: 0 };
+
+export function tell(state: GameState, item: NewsItem): GameState {
+  return { ...state, news: { items: [...state.news.items, item], shownMs: 0 } };
+}
+
+export function isStreetVisible({ character }: GameState): boolean {
+  switch (character.activity.kind) {
+    case "riding":
+    case "sleeping":
+    case "reading":
+    case "working":
+      return false;
+    default:
+      return true;
+  }
+}
+
+/** Removes the news after their time; it does not run while they cannot be seen. */
+export function stepNews(
+  state: GameState,
+  config: Config,
+  stepMs: number,
+): GameState {
+  if (state.news.items.length === 0 || !isStreetVisible(state)) {
+    return state;
+  }
+  const shownMs = state.news.shownMs + stepMs;
+  const isSeen = shownMs >= config.news.durationSeconds * 1000;
+  return { ...state, news: isSeen ? NO_NEWS : { ...state.news, shownMs } };
+}

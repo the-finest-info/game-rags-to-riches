@@ -7,6 +7,8 @@ import {
 } from "./character";
 import type { RoomKind } from "./cities";
 import { type Item, placeItems } from "./items";
+import type { JobsDone } from "./jobs";
+import { type News, NO_NEWS, stepNews } from "./news";
 import { isOver } from "./survival";
 import { startTime, stepTime, type TimeState } from "./time";
 
@@ -28,6 +30,8 @@ export interface PlayerState {
   readonly haircutUntilDay: number;
   /** The first day without the room, for each house where one was rented. */
   readonly roomUntilDay: Readonly<Partial<Record<RoomKind, number>>>;
+  /** Irregular jobs of the last day on which one was done. */
+  readonly jobsDone: JobsDone;
   /** Days at school so far. */
   readonly diplomaSteps: number;
   readonly degreeSteps: number;
@@ -43,9 +47,10 @@ export interface GameState {
   readonly items: readonly Item[];
   readonly nextItemId: number;
   readonly player: PlayerState;
+  readonly news: News;
 }
 
-export type Press = "pickUp" | "enter" | "newGame";
+export type Press = "pickUp" | "enter" | "newGame" | "leave";
 
 /** What the player wants during one step. */
 export interface Actions {
@@ -67,9 +72,11 @@ export function startGame(config: Config, random: Random): GameState {
       ...belongings,
       haircutUntilDay: time.day + haircutDays,
       roomUntilDay: {},
+      jobsDone: { day: time.day, jobs: [] },
       diplomaSteps: 0,
       degreeSteps: 0,
     },
+    news: NO_NEWS,
   };
   return placeItems(state, config, random);
 }
@@ -84,9 +91,13 @@ export function step(
   if (isOver(state)) {
     return actions.presses.has("newGame") ? startGame(config, random) : state;
   }
-  // While the character sleeps, the clock stands still; waking up brings the morning.
-  const isSleeping = state.character.activity.kind === "sleeping";
-  const later = isSleeping ? state : stepTime(state, config, random, STEP_MS);
+  const seen = stepNews(state, config, STEP_MS);
+  // In sleep and at work the clock stands still; their end skips the time.
+  const { kind } = state.character.activity;
+  const later =
+    kind === "sleeping" || kind === "working"
+      ? seen
+      : stepTime(seen, config, random, STEP_MS);
   const next = stepCharacter(later, actions, config, random, STEP_MS);
   // In the last moment only what saves the character still counts, a trade or sleep.
   return isOver(later) && isOver(next) ? later : next;

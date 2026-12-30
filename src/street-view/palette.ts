@@ -97,7 +97,7 @@ export const daytime: Palette = {
 
     school: { wall: "#a65f49", trim: "#8d513e" },
     grill: { wall: "#748458", trim: "#62714a" },
-    library: { wall: "#b7ab8d", trim: "#9c9178" },
+    library: { wall: "#7a6440", trim: "#685536" },
     copies: { wall: "#8d8fae", trim: "#787a94" },
     dorms: { wall: "#93604e", trim: "#7d5242" },
     laboratory: { wall: "#a8b4b6", trim: "#8f999b" },

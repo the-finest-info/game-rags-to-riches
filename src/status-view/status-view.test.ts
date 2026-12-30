@@ -44,7 +44,9 @@ describe("createStatusView", () => {
 
   it("shows every key with what it does", () => {
     const help = container.querySelector(".keys")?.textContent;
-    for (const key of KEYS.filter(({ isForEnd }) => !isForEnd)) {
+    for (const key of KEYS.filter(
+      (one) => !one.isForEnd && !one.isForProfile,
+    )) {
       expect(help).toContain(key.label);
       expect(help).toContain(key.help);
     }

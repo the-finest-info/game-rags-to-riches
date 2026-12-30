@@ -8,6 +8,7 @@ import {
 } from "../rules/cities";
 import type { GameState } from "../rules/game";
 import { distance, LINE_LENGTH, VIEW_WIDTH, wrap } from "../rules/map";
+import { isStreetVisible } from "../rules/news";
 import { isOpen } from "../rules/places";
 import { isDaytime } from "../rules/time";
 import { drawCharacter } from "./character";
@@ -24,7 +25,7 @@ import { drawStation } from "./station";
 export const VIEW_HEIGHT = 152;
 const KERB_Y = 145;
 const FEET_Y = 144;
-/** What is seen during a ride and in sleep; both have neither day nor night. */
+/** What is seen while the street is not; it has neither day nor night. */
 const DARK = "#0e0f14";
 const MIDDLE = VIEW_WIDTH / 2;
 /** How far outside the picture the middle of a visible item can be. */
@@ -200,7 +201,7 @@ export function createStreetView(
     draw(state) {
       const { time, character, items } = state;
       const { activity } = character;
-      if (activity.kind === "riding" || activity.kind === "sleeping") {
+      if (!isStreetVisible(state)) {
         fill(DARK, 0, 0, VIEW_WIDTH, VIEW_HEIGHT);
         return;
       }

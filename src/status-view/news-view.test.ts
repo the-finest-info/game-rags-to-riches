@@ -12,7 +12,7 @@ let view: ReturnType<typeof createNewsView>;
 
 beforeEach(() => {
   container = document.createElement("div");
-  view = createNewsView(container, testConfig);
+  view = createNewsView(container);
 });
 
 function gameWith(
