@@ -18,7 +18,7 @@ import { itemSprites } from "./items";
 import { drawJunkyard } from "./junkyard";
 import { daytime, night } from "./palette";
 import { drawClosedDoor, drawDoorway, GROUND_Y, write } from "./parts";
-import { drawPlaceBoards } from "./place";
+import { boardsTop, drawPlaceBoards } from "./place";
 import { drawSprite, type Fill } from "./sprite";
 import { drawStation } from "./station";
 
@@ -141,7 +141,7 @@ export function createStreetView(
       drawSmallWindows(left + 14, right - 46, GROUND_Y - 38, GROUND_Y - 12);
     } else {
       // The board with the hours of a place needs the room of the windows.
-      const bottom = GROUND_Y - (doorway ? 82 : 64);
+      const bottom = doorway ? boardsTop(doorway.place) : GROUND_Y - 64;
       drawSmallWindows(left + 14, right - 10, top + 6, bottom);
       drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
     }

@@ -44,6 +44,11 @@ function conditionTexts(place: DoorwayKind): readonly string[] {
   return place === "college" ? ["HIGH SCHOOL"] : [];
 }
 
+/** The upper edge of the highest board; the windows of the wall end above it. */
+export function boardsTop(place: DoorwayKind): number {
+  return GROUND_Y - 82 - conditionTexts(place).length * 15;
+}
+
 function numberOf(count: number, what: string): string {
   return `${count} ${what}${count === 1 ? "" : "S"}`;
 }
@@ -131,7 +136,7 @@ export function drawPlaceBoards(
   };
   const conditions = conditionTexts(place);
   if (conditions.length > 0) {
-    drawLines(conditions, GROUND_Y - 82 - conditions.length * 15);
+    drawLines(conditions, boardsTop(place));
   }
   drawLines([hoursText(place, config)], GROUND_Y - 80);
   drawLines(offerTexts(place, state, config), GROUND_Y - 42);

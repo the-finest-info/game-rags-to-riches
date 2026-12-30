@@ -9,7 +9,7 @@ import { hasHaircut } from "./trades";
 
 export type JobName = Config["workplaces"][JobPlace];
 
-/** Why the player does not get a job. */
+/** Why the player does not get a job or cannot learn. */
 export type Refusal =
   | "late"
   | "noHaircut"

@@ -6,7 +6,7 @@ import { tell } from "./news";
 import { isOpen } from "./places";
 import { isDrunk, isOver } from "./survival";
 import { hoursUntil, MORNING, weekday } from "./time";
-import { buy, goInside } from "./trades";
+import { goInside } from "./trades";
 
 export interface Learned {
   /** The last day at each school, 0 for none. */
@@ -59,13 +59,17 @@ export function goToSchool(
   config: Config,
 ): GameState {
   const reasons = schoolRefusals(school, state, config);
-  const player =
-    school === "college" ? buy(state.player, config.college, {}) : state.player;
-  if (reasons.length > 0 || !player) {
+  if (reasons.length > 0) {
     const inside = goInside(state, school, undefined, config);
     return tell(inside, { kind: "refused", reasons });
   }
   const activity = startWork(school, config);
+  const { player: visitor } = state;
+  const { priceCents } = config.college;
+  const player =
+    school === "college"
+      ? { ...visitor, moneyCents: visitor.moneyCents - priceCents }
+      : visitor;
   return { ...state, player, character: { ...state.character, activity } };
 }
 
