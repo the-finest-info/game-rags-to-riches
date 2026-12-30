@@ -250,7 +250,16 @@ describe("the map", () => {
         "theatre",
         "eastRooms",
       ],
-      ["restaurant", "northLoft"],
+      [
+        "packer",
+        "clerk",
+        "director",
+        "manager",
+        "restaurant",
+        "northLoft",
+        "allNightSnackBar",
+        "restaurant",
+      ],
     ]);
   });
 

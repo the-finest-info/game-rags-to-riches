@@ -1,4 +1,5 @@
 import type { Config } from "../config/config";
+import { passCareerHour } from "./career";
 import type { GameState, Random } from "./game";
 import { placeItems } from "./items";
 import { passSchoolHour } from "./school";
@@ -46,7 +47,8 @@ export function weekday(day: number): number {
 
 /** The only place where an hour changes, with all that happens at an hour. */
 function passHour(state: GameState, config: Config, random: Random): GameState {
-  return passSchoolHour(changeHour(state, config, random), config);
+  const later = changeHour(state, config, random);
+  return passCareerHour(passSchoolHour(later, config), config);
 }
 
 /** A new day begins at 7 am and brings new items. */

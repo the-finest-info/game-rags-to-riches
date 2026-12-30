@@ -1,7 +1,8 @@
 import type { Config } from "../config/config";
+import { isBlocked, jobBefore } from "../rules/career";
 import type { DoorwayKind } from "../rules/cities";
 import type { GameState } from "../rules/game";
-import { openingHours } from "../rules/places";
+import { isCareerJob, openingHours } from "../rules/places";
 import { nightsLeft } from "../rules/rooms";
 import { textWidth } from "./font";
 import type { Palette } from "./palette";
@@ -28,7 +29,7 @@ function hoursText(place: DoorwayKind, config: Config): string {
   return `${days} ${hours}`;
 }
 
-/** When a day at school ends. */
+/** When a day at school or at work ends. */
 function endText({
   startsAt,
   hours,
@@ -39,18 +40,42 @@ function endText({
   return hourText((startsAt + hours) % 24);
 }
 
-/** What the player has to have, on a board of its own. */
-function conditionTexts(place: DoorwayKind): readonly string[] {
-  return place === "college" ? ["HIGH SCHOOL"] : [];
+function numberOf(count: number, what: string): string {
+  return `${count} ${what}${count === 1 ? "" : "S"}`;
+}
+
+/** What the player has to have, on a board of its own, at most two lines. */
+function conditionTexts(
+  place: DoorwayKind,
+  state: GameState,
+  config: Config,
+): readonly string[] {
+  if (place === "college") {
+    return ["HIGH SCHOOL"];
+  }
+  if (!isCareerJob(place)) {
+    return [];
+  }
+  if (isBlocked(place, state)) {
+    return ["BLOCKED TO MONDAY"];
+  }
+  const { needsDegree, daysBefore } = config[place];
+  const before = jobBefore(place);
+  return [
+    needsDegree ? "COLLEGE" : "HIGH SCHOOL",
+    ...(before && daysBefore > 0
+      ? [`${numberOf(daysBefore, "DAY")} ${config[before].title}`]
+      : []),
+  ];
 }
 
 /** The upper edge of the highest board; the windows of the wall end above it. */
-export function boardsTop(place: DoorwayKind): number {
-  return GROUND_Y - 82 - conditionTexts(place).length * 15;
-}
-
-function numberOf(count: number, what: string): string {
-  return `${count} ${what}${count === 1 ? "" : "S"}`;
+export function boardsTop(
+  place: DoorwayKind,
+  state: GameState,
+  config: Config,
+): number {
+  return GROUND_Y - 82 - conditionTexts(place, state, config).length * 15;
 }
 
 /** What the player gets or gives at a place, at most two lines. */
@@ -107,6 +132,13 @@ function offerTexts(
       const { title, priceCents } = config.college;
       return [title, `${priceText(priceCents)} TO ${endText(config.college)}`];
     }
+    case "packer":
+    case "clerk":
+    case "manager":
+    case "director": {
+      const { title, payCents } = config[place];
+      return [title, `${priceText(payCents)} TO ${endText(config[place])}`];
+    }
     case "petrol":
     case "carpets":
     case "danceHall":
@@ -134,9 +166,9 @@ export function drawPlaceBoards(
       write(fill, palette, line, left + 6, top + 2 + index * 15),
     );
   };
-  const conditions = conditionTexts(place);
+  const conditions = conditionTexts(place, state, config);
   if (conditions.length > 0) {
-    drawLines(conditions, boardsTop(place));
+    drawLines(conditions, boardsTop(place, state, config));
   }
   drawLines([hoursText(place, config)], GROUND_Y - 80);
   drawLines(offerTexts(place, state, config), GROUND_Y - 42);

@@ -1,5 +1,5 @@
 import type { Config } from "../config/config";
-import type { SchoolKind } from "./cities";
+import type { CareerJob, SchoolKind } from "./cities";
 import type { GameState } from "./game";
 import type { Refusal } from "./jobs";
 
@@ -9,7 +9,18 @@ export type NewsItem =
   /** The diploma or the degree is reached. */
   | { readonly kind: "learned"; readonly school: SchoolKind }
   /** Whether a week at the college is a step to the degree. */
-  | { readonly kind: "week"; readonly counts: boolean };
+  | { readonly kind: "week"; readonly counts: boolean }
+  /** The player was not at the regular job; so many days in this week. */
+  | { readonly kind: "missedDay"; readonly days: number }
+  | {
+      readonly kind: "dismissed";
+      readonly reason: "drunk" | "missedDays";
+      readonly job: CareerJob;
+    }
+  /** The salary. */
+  | { readonly kind: "paid"; readonly cents: number }
+  /** There have been enough days for the next step of the career. */
+  | { readonly kind: "nextJob"; readonly job: CareerJob };
 
 export interface News {
   readonly items: readonly NewsItem[];

@@ -1,8 +1,9 @@
 import type { Config } from "../config/config";
+import { jobAfter } from "../rules/career";
 import type { GameState, PlayerState } from "../rules/game";
 import { cityAt } from "../rules/map";
 import { moneyText } from "./money-text";
-import { clockText, dayText } from "./time-text";
+import { clockText, dayText, daysText } from "./time-text";
 
 export interface KeyHelp {
   readonly label: string;
@@ -83,6 +84,7 @@ export function createStatusView(
   const setAlcohol = addMeter("alcohol", "Alcohol");
   const setHighSchool = addValue("high-school", "High school");
   const setCollege = addValue("college", "College");
+  const setJob = addText("job");
   addText("keys")(keyHelp(keys));
 
   return {
@@ -100,6 +102,7 @@ export function createStatusView(
       setAlcohol(player.alcohol);
       setHighSchool(`${player.diplomaSteps}/${config.highSchool.steps}`);
       setCollege(collegeText(player, config));
+      setJob(jobText(player, config));
     },
   };
 }
@@ -113,7 +116,22 @@ function collegeText(
   if (collegeDays === 0) {
     return steps;
   }
-  return `${steps}, ${collegeDays} ${collegeDays === 1 ? "day" : "days"}`;
+  return `${steps}, ${daysText(collegeDays)}`;
+}
+
+/** E.g. "PACKER 3/5 days, 1 missed, $150.00 due"; the second number is what the next job needs. */
+function jobText({ career }: PlayerState, config: Config): string {
+  const { job, daysWorked, missedDays, salaryCents } = career;
+  if (!job) {
+    return "No job";
+  }
+  const next = jobAfter(job);
+  const needed = next ? config[next].daysBefore : 0;
+  const days =
+    needed > 0
+      ? `${daysWorked[job]}/${daysText(needed)}`
+      : daysText(daysWorked[job]);
+  return `${config[job].title} ${days}, ${missedDays} missed, ${moneyText(salaryCents)} due`;
 }
 
 function textSetter(element: HTMLElement): (text: string) => void {

@@ -262,5 +262,49 @@
     "title": "BUSINESS",
     "food": 42,
     "rest": 36
+  },
+  "packer": {
+    "title": "PACKER",
+    "startsAt": 8,
+    "hours": 7,
+    "payCents": 5000,
+    "food": 36,
+    "rest": 32,
+    "daysBefore": 0,
+    "needsDegree": false
+  },
+  "clerk": {
+    "title": "CLERK",
+    "startsAt": 8,
+    "hours": 8,
+    "payCents": 10000,
+    "food": 42,
+    "rest": 37,
+    "daysBefore": 5,
+    "needsDegree": false
+  },
+  "manager": {
+    "title": "MANAGER",
+    "startsAt": 8,
+    "hours": 9,
+    "payCents": 100000,
+    "food": 48,
+    "rest": 42,
+    "daysBefore": 5,
+    "needsDegree": true
+  },
+  "director": {
+    "title": "DIRECTOR",
+    "startsAt": 8,
+    "hours": 10,
+    "payCents": 500000,
+    "food": 54,
+    "rest": 47,
+    "daysBefore": 5,
+    "needsDegree": true
+  },
+  "regularWork": {
+    "onTimeHours": 1,
+    "missedDays": 2
   }
 }

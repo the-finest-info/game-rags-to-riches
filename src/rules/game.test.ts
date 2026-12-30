@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { testConfig as config } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { NO_CAREER } from "./career";
 import { type Actions, type GameState, startGame, step, STEP_MS } from "./game";
 import { LINE_LENGTH, START_X } from "./map";
 
@@ -35,6 +36,7 @@ describe("startGame with the start values", () => {
       roomUntilDay: {},
       jobsDone: { day: 1, jobs: [] },
       learned: { onDay: { highSchool: 0, college: 0 }, collegeDays: 0 },
+      career: NO_CAREER,
     });
   });
 

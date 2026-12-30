@@ -11,7 +11,7 @@ import { createProfileView } from "./status-view/profile-view";
 import { createStatusView } from "./status-view/status-view";
 import { createStreetView, VIEW_HEIGHT } from "./street-view/street-view";
 
-const STATUS_HEIGHT = 48;
+const STATUS_HEIGHT = 56;
 const VIEW = { width: VIEW_WIDTH, height: VIEW_HEIGHT + STATUS_HEIGHT };
 
 function find<T extends Element>(selector: string): T {
@@ -43,7 +43,7 @@ async function start(): Promise<void> {
   );
   const views = [
     createStatusView(find<HTMLElement>("#status"), KEYS, config),
-    createNewsView(find<HTMLElement>("#news")),
+    createNewsView(find<HTMLElement>("#news"), config),
     createProfileView(find<HTMLElement>("#profile"), KEYS, config),
     createEndView(find<HTMLElement>("#end"), KEYS),
   ];

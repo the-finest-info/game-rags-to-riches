@@ -1,6 +1,6 @@
 import type { Config } from "../config/config";
 import type { CharacterState } from "./character";
-import type { JobPlace, SchoolKind } from "./cities";
+import type { CareerJob, JobPlace, SchoolKind } from "./cities";
 import type { GameState, PlayerState, Random } from "./game";
 import { isOpen } from "./places";
 import { EMPTY_BELOW, isDrunk, runDown, without } from "./survival";
@@ -20,7 +20,11 @@ export type Refusal =
   | "noMoney"
   | "learnedToday"
   | "hasDiploma"
-  | "hasDegree";
+  | "hasDegree"
+  | "noDegree"
+  | "fewDays"
+  | "workedToday"
+  | "blocked";
 
 export interface JobsDone {
   /** The other days do not matter any more. */
@@ -35,7 +39,7 @@ export interface Reading {
 }
 
 /** What the character does while the time of the game stands still. */
-export type Occupation = JobName | SchoolKind;
+export type Occupation = JobName | SchoolKind | CareerJob;
 
 /** Being at work or at school; the time of the game stands still until it is over. */
 export interface Working {

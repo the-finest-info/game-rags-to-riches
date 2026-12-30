@@ -329,7 +329,7 @@ describe("careerRefusals", () => {
         "packer",
         gameAt(
           "packer",
-          at(SUNDAY, 8),
+          at(FRIDAY, 8),
           {},
           { blockedUntilDay: { ...emptyJobs, packer: MONDAY + 7 } },
         ),

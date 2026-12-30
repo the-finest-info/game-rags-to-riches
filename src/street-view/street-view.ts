@@ -126,7 +126,11 @@ export function createStreetView(
   };
 
   /** The front of a building without its door and boards. */
-  const drawWall = (left: number, { id, width, doorway }: Building) => {
+  const drawWall = (
+    left: number,
+    { id, width, doorway }: Building,
+    state: GameState,
+  ) => {
     const { height, sign } = fronts[id];
     const { wall, trim } = palette.walls[id];
     const right = left + width;
@@ -141,7 +145,9 @@ export function createStreetView(
       drawSmallWindows(left + 14, right - 46, GROUND_Y - 38, GROUND_Y - 12);
     } else {
       // The board with the hours of a place needs the room of the windows.
-      const bottom = doorway ? boardsTop(doorway.place) : GROUND_Y - 64;
+      const bottom = doorway
+        ? boardsTop(doorway.place, state, config)
+        : GROUND_Y - 64;
       drawSmallWindows(left + 14, right - 10, top + 6, bottom);
       drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
     }
@@ -157,7 +163,7 @@ export function createStreetView(
     if (doorway?.place === "junkyard") {
       drawJunkyard(fill, palette, left, width, height, character.activity);
     } else {
-      drawWall(left, building);
+      drawWall(left, building, state);
       if (doorway) {
         // Near the door of a wide house, so that both are seen together.
         boards = Math.max(boards, door - 150);
