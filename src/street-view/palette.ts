@@ -193,14 +193,14 @@ export const daytime: Palette = {
   gloves: "#f6ecd2",
 };
 
-type Tint = readonly [red: number, green: number, blue: number];
+export type Tint = readonly [red: number, green: number, blue: number];
 
 /** Moonlight takes most of the red and green away. */
 const MOONLIGHT: Tint = [0.3, 0.34, 0.55];
 /** Character, items and the texts of signs stay easier to see than the street. */
-const LANTERN: Tint = [0.7, 0.7, 0.8];
+export const LANTERN: Tint = [0.7, 0.7, 0.8];
 
-function tint(colour: string, factors: Tint): string {
+export function tint(colour: string, factors: Tint): string {
   const parts = factors.map((factor, index) => {
     const value = parseInt(colour.slice(1 + 2 * index, 3 + 2 * index), 16);
     return Math.round(value * factor)

@@ -21,6 +21,7 @@ import { drawJunkyard } from "./junkyard";
 import { daytime, night } from "./palette";
 import { drawClosedDoor, drawDoorway, GROUND_Y, write } from "./parts";
 import { boardsTop, drawPlaceBoards } from "./place";
+import { drawPedestrian } from "./pedestrians";
 import { drawSprite, type Fill } from "./sprite";
 import { drawStation } from "./station";
 
@@ -32,8 +33,14 @@ const DARK = "#0e0f14";
 const MIDDLE = VIEW_WIDTH / 2;
 /** How far outside the picture the middle of a visible item can be. */
 const ITEM_MARGIN = 8;
-/** The same for enemies; the tax collector has the widest picture. */
-const ENEMY_MARGIN = 20;
+/** The same for figures; the tax collector has the widest picture. */
+const FIGURE_MARGIN = 20;
+
+/** Someone on the street, with the height of the feet in the picture. */
+interface Figure {
+  readonly feet: number;
+  readonly draw: () => void;
+}
 
 export interface StreetView {
   draw(state: GameState): void;
@@ -216,13 +223,14 @@ export function createStreetView(
 
   return {
     draw(state) {
-      const { time, character, items, enemies } = state;
+      const { time, character, items, enemies, pedestrians } = state;
       const { activity } = character;
       if (!isStreetVisible(state)) {
         fill(DARK, 0, 0, VIEW_WIDTH, VIEW_HEIGHT);
         return;
       }
-      palette = isDaytime(time.hour) ? daytime : night;
+      const isDay = isDaytime(time.hour);
+      palette = isDay ? daytime : night;
       const camera = wrap(Math.round(character.x));
       /** Draws a part of the line on each side of the end of the line where it can be seen. */
       const place = (
@@ -257,25 +265,55 @@ export function createStreetView(
       fill(palette.kerb, 0, KERB_Y, VIEW_WIDTH, 2);
       fill(palette.road, 0, KERB_Y + 2, VIEW_WIDTH, VIEW_HEIGHT - KERB_Y - 2);
 
+      /** Middle of a figure in the picture, or nothing if it cannot be seen. */
+      const seenAt = (position: number): number | undefined => {
+        const x = MIDDLE + distance(camera, Math.round(position));
+        return x > -FIGURE_MARGIN && x < VIEW_WIDTH + FIGURE_MARGIN
+          ? x
+          : undefined;
+      };
+
+      const figures: Figure[] = [];
+      if (activity.kind !== "inside" && activity.kind !== "jailed") {
+        const isGoingIn =
+          activity.kind === "entering" || activity.kind === "boarding";
+        const done = isGoingIn ? activity.elapsedMs / activity.durationMs : 0;
+        const feet = FEET_Y - Math.round(done * (FEET_Y - GROUND_Y));
+        figures.push({
+          feet,
+          draw: () => drawCharacter(fill, state, config, palette, MIDDLE, feet),
+        });
+      }
+      for (const enemy of enemies) {
+        const x = seenAt(enemy.x);
+        if (x !== undefined) {
+          figures.push({
+            feet: FEET_Y,
+            draw: () => drawEnemy(fill, enemy, palette, x, FEET_Y),
+          });
+        }
+      }
+      for (const pedestrian of pedestrians) {
+        const x = seenAt(pedestrian.x);
+        const feet = FEET_Y + pedestrian.depth;
+        if (x !== undefined) {
+          figures.push({
+            feet,
+            draw: () => drawPedestrian(fill, pedestrian, isDay, x, feet),
+          });
+        }
+      }
+      // Whoever stands lower in the picture is nearer; the sort keeps the order of equals.
+      figures.sort((one, other) => one.feet - other.feet);
+      for (const figure of figures) {
+        figure.draw();
+      }
+
+      // Items lie nearest of all.
       for (const item of items) {
         const x = MIDDLE + distance(camera, Math.round(item.x));
         if (x > -ITEM_MARGIN && x < VIEW_WIDTH + ITEM_MARGIN) {
           drawSprite(fill, itemSprites[item.kind], palette, x, VIEW_HEIGHT);
-        }
-      }
-
-      if (activity.kind === "entering" || activity.kind === "boarding") {
-        const done = activity.elapsedMs / activity.durationMs;
-        const feet = FEET_Y - Math.round(done * (FEET_Y - GROUND_Y));
-        drawCharacter(fill, state, config, palette, MIDDLE, feet);
-      } else if (activity.kind !== "inside" && activity.kind !== "jailed") {
-        drawCharacter(fill, state, config, palette, MIDDLE, FEET_Y);
-      }
-
-      for (const enemy of enemies) {
-        const x = MIDDLE + distance(camera, Math.round(enemy.x));
-        if (x > -ENEMY_MARGIN && x < VIEW_WIDTH + ENEMY_MARGIN) {
-          drawEnemy(fill, enemy, palette, x, FEET_Y);
         }
       }
     },
