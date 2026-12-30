@@ -312,7 +312,7 @@
     "opensAt": 9,
     "closesAt": 20,
     "openDays": 7,
-    "interestPercent": 3
+    "interestPercent": 1
   },
   "goal": {
     "moneyCents": 100000000
