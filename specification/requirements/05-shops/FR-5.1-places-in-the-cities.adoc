@@ -15,7 +15,7 @@ pawn shop, butcher, junkyard
 |West |24-hour liquor store, snack bar, 24-hour snack bar, place to eat, bar, barber, pawn shop, two houses with rooms by the
 week
 |East |24-hour snack bar, place to eat, place to sleep for the night, house with rooms by the week
-|North |two places to eat, 24-hour snack bar, house with rooms by the week
+|North |two places to eat, 24-hour snack bar, house with rooms by the week; the bank (<<FR-9.1>>)
 |===
 . The butcher and the junkyard are in South City only, pawn shops in South and West City only, and rooms by
   the week in West, East and North City only.

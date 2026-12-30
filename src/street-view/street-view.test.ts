@@ -539,6 +539,7 @@ describe("createStreetView", () => {
     northLoft: ["24 HOURS", "WEEK $41"],
     highSchool: ["MON-FRI 8AM-9AM", "FREE", "TO 3PM"],
     college: ["MON-FRI 10AM-11AM", "BUSINESS", "$21 TO 6PM"],
+    bank: ["9AM-8PM", "INTEREST", "2% A DAY"],
     packer: ["MON-FRI 8AM-9AM", "PACKER", "$50 TO 3PM"],
     clerk: ["MON-FRI 8AM-9AM", "CLERK", "$100 TO 4PM"],
     manager: ["MON-FRI 8AM-9AM", "MANAGER", "$1000 TO 5PM"],

@@ -61,6 +61,7 @@ describe("North City places and regular job openingHours", () => {
     expect(places).toEqual([
       "packer",
       "clerk",
+      "bank",
       "director",
       "manager",
       "restaurant",
@@ -94,7 +95,7 @@ describe("North City places and regular job openingHours", () => {
     const rightOfStation = north.buildings
       .filter(({ x }) => x >= north.station.x + north.station.width)
       .flatMap(({ doorway }) => (doorway ? [doorway.place] : []));
-    expect(leftOfStation).toEqual(["packer", "clerk"]);
+    expect(leftOfStation).toEqual(["packer", "clerk", "bank"]);
     expect(rightOfStation.slice(0, 2)).toEqual(["director", "manager"]);
   });
 

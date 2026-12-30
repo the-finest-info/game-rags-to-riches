@@ -1,0 +1,5 @@
+== Bank
+
+One increment. The blackbox tests work as in the chapter Street.
+
+include::US-7.1-bank-and-goal.adoc[]

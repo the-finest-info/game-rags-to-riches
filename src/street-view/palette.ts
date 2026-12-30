@@ -115,6 +115,7 @@ export const daytime: Palette = {
 
     tower: { wall: "#76869a", trim: "#647283" },
     insurance: { wall: "#80796b", trim: "#6c665a" },
+    bank: { wall: "#6b7480", trim: "#59616b" },
     steakHouse: { wall: "#4c8696", trim: "#407280" },
     printers: { wall: "#82705f", trim: "#6e5f51" },
     cityHall: { wall: "#c4bca8", trim: "#a7a08f" },

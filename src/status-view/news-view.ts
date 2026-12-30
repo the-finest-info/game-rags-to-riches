@@ -2,7 +2,7 @@ import type { Config } from "../config/config";
 import type { GameState } from "../rules/game";
 import type { Refusal } from "../rules/jobs";
 import { isStreetVisible, type NewsItem } from "../rules/news";
-import { isOver } from "../rules/survival";
+import { hasEnded } from "../rules/survival";
 import { createMessage } from "./message";
 import { moneyText } from "./money-text";
 import { daysText } from "./time-text";
@@ -62,7 +62,7 @@ export function createNewsView(
   const show = createMessage(container);
   return {
     update(state) {
-      const isSeen = isStreetVisible(state) && !isOver(state);
+      const isSeen = isStreetVisible(state) && !hasEnded(state, config);
       const items = isSeen ? state.news.items : [];
       show(items.flatMap((item) => newsTexts(item, config)));
     },

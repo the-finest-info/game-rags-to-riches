@@ -1,0 +1,11 @@
+== Bank
+
+How the player keeps the money safe, lets it grow and wins the game.
+
+Not part of this chapter: the enemies, who take the cash but not the money in the bank.
+
+include::FR-9.1-bank-account.adoc[]
+
+include::FR-9.2-interest.adoc[]
+
+include::FR-9.3-goal-of-the-game.adoc[]

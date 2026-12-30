@@ -5,6 +5,7 @@ import { runLoop } from "./loop/loop";
 import { fitScale } from "./loop/scale";
 import { startGame, step } from "./rules/game";
 import { VIEW_WIDTH } from "./rules/map";
+import { createBankView } from "./status-view/bank-view";
 import { createEndView } from "./status-view/end-view";
 import { createNewsView } from "./status-view/news-view";
 import { createProfileView } from "./status-view/profile-view";
@@ -44,8 +45,9 @@ async function start(): Promise<void> {
   const views = [
     createStatusView(find<HTMLElement>("#status"), KEYS, config),
     createNewsView(find<HTMLElement>("#news"), config),
+    createBankView(find<HTMLElement>("#bank"), KEYS, config),
     createProfileView(find<HTMLElement>("#profile"), KEYS, config),
-    createEndView(find<HTMLElement>("#end"), KEYS),
+    createEndView(find<HTMLElement>("#end"), KEYS, config),
   ];
   const keyboard = createKeyboard(window);
   scalePage();

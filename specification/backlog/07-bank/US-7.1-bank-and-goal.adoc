@@ -1,0 +1,23 @@
+[[US-7.1]]
+=== US-7.1 Bank and goal
+
+Effort:: 14 h +
+Traces to:: <<TS-9.1>>, <<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-2.4>>
+
+As a player, I want to keep my money in the bank and let it grow, so that I own $1,000,000 in as few days as possible.
+
+.Acceptance criteria
+. The bank stands next to the station in North City, with hours and interest rate on its boards.
+. At the counter the player chooses an amount, pays in, takes out and leaves, with the keys that the counter names.
+. The money in the bank grows every morning.
+. The status display shows cash and bank separately.
+. The game is won when both together reach the goal; it tells the days needed and offers a new game.
+. Interest, goal and hours are set in `config.json`.
+
+.Technical tasks
+. Configuration: the groups `bank` and `goal`; `start.bankCents`.
+. Rules: `bank.ts`; `isWon` and `hasEnded` in `survival.ts`; the place in North City; the calls in `passHour`, `stepTime`, `step` and `stepCharacter`; `isStreetVisible`.
+. Status view: the counter, the line of the bank, the message of the won game. Street view: the front with its boards, the percent sign.
+
+.Test criteria
+* The tests of <<TS-9.1>>.

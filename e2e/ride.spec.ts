@@ -28,10 +28,10 @@ test("the character buys a ticket and rides to West City", async ({ page }) => {
   const city = page.locator(".city");
   await expect(city).toHaveText("South City");
   await expect(page.locator(".tickets")).toHaveText("Subway tickets 0");
-  await expect(page.locator(".money")).toHaveText("Money $2.00");
+  await expect(page.locator(".money")).toHaveText("Cash $2.00");
 
   await useStation(page, "ArrowRight", 1);
-  await expect(page.locator(".money")).toHaveText("Money $0.00");
+  await expect(page.locator(".money")).toHaveText("Cash $0.00");
   await expect(city).toHaveText("South City");
 
   // The door to West City is the first one to the left of the window.
@@ -39,5 +39,5 @@ test("the character buys a ticket and rides to West City", async ({ page }) => {
   await expect(city).toHaveText("");
   await expect(city).toHaveText("West City");
   await expect(page.locator(".tickets")).toHaveText("Subway tickets 0");
-  await expect(page.locator(".money")).toHaveText("Money $0.00");
+  await expect(page.locator(".money")).toHaveText("Cash $0.00");
 });

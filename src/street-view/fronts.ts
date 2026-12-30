@@ -69,6 +69,7 @@ export const fronts: Readonly<Record<BuildingId, Front>> = {
 
   tower: { height: 119 },
   insurance: { height: 116, sign: "INSURANCE" },
+  bank: { height: 112, sign: "BANK" },
   steakHouse: { height: 92, sign: "STEAKS" },
   printers: { height: 90, sign: "PRINTERS" },
   cityHall: { height: 110, sign: "CITY HALL" },

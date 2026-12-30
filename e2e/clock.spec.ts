@@ -74,6 +74,6 @@ test("the values of the start are shown", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".day")).toHaveText("Day 1, Monday");
   await expect(page.locator(".clock")).toHaveText("7:00 am");
-  await expect(page.locator(".money")).toHaveText("Money $2.00");
+  await expect(page.locator(".money")).toHaveText("Cash $2.00");
   await expect(page.getByLabel("Food")).toBeVisible();
 });

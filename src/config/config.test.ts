@@ -167,6 +167,7 @@ describe("checkConfig", () => {
       haircutDays: 0,
       diplomaSteps: 0,
       degreeSteps: 0,
+      bankCents: 0,
     };
     expect(problemsOf({ ...valid, start })).toEqual([]);
   });

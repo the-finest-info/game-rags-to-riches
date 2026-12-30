@@ -8,14 +8,21 @@ import { clockText, dayText, daysText } from "./time-text";
 export interface KeyHelp {
   readonly label: string;
   readonly help: string;
-  /** Has an effect only when the game is over. */
+  /** Has an effect only when the game has ended. */
   readonly isForEnd?: boolean;
-  /** Has an effect only while a job is looked at. */
+  /** Has an effect only while a job is looked at or at the counter of the bank. */
   readonly isForProfile?: boolean;
 }
 
 export interface StatusView {
   update(state: GameState): void;
+}
+
+/** How to leave a job profile or the bank. */
+export function leaveHelp(keys: readonly KeyHelp[]): readonly string[] {
+  return keys
+    .filter(({ isForProfile }) => isForProfile)
+    .map(({ label, help }) => `${label} ${help}`);
 }
 
 /** The keys of the game that goes on; those that do the same are together, e.g. "← → walk". */
@@ -75,7 +82,8 @@ export function createStatusView(
   const setCity = addText("city");
   const setDay = addText("day");
   const setClock = addText("clock");
-  const setMoney = addValue("money", "Money");
+  const setMoney = addValue("money", "Cash");
+  const setBank = addValue("bank", "Bank");
   const setBottles = addValue("bottles", "Bottles");
   const setBones = addValue("bones", "Bones");
   const setTickets = addValue("tickets", "Subway tickets");
@@ -94,6 +102,7 @@ export function createStatusView(
       setDay(dayText(time));
       setClock(clockText(time));
       setMoney(moneyText(player.moneyCents));
+      setBank(moneyText(player.bankCents));
       setBottles(String(player.bottles));
       setBones(String(player.bones));
       setTickets(String(player.tickets));

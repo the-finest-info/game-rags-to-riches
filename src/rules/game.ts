@@ -11,15 +11,16 @@ import { type Item, placeItems } from "./items";
 import type { JobsDone } from "./jobs";
 import { type News, NO_NEWS, stepNews } from "./news";
 import { type Learned, NOTHING_LEARNED } from "./school";
-import { isOver } from "./survival";
+import { hasEnded, isOver, isWon } from "./survival";
 import { startTime, stepTime, type TimeState } from "./time";
 
 /** Length of a step; a whole number, so that adding up steps brings no rounding errors. */
 export const STEP_MS = 10;
 
 export interface PlayerState {
-  /** Whole cents. */
+  /** Whole cents, the cash only. */
   readonly moneyCents: number;
+  readonly bankCents: number;
   readonly bottles: number;
   readonly tickets: number;
   /** 0 to 100, as rest and alcohol. */
@@ -94,7 +95,7 @@ export function step(
   config: Config,
   random: Random,
 ): GameState {
-  if (isOver(state)) {
+  if (hasEnded(state, config)) {
     return actions.presses.has("newGame") ? startGame(config, random) : state;
   }
   const seen = stepNews(state, config, STEP_MS);
@@ -104,6 +105,9 @@ export function step(
     kind === "sleeping" || kind === "working"
       ? seen
       : stepTime(seen, config, random, STEP_MS);
+  if (isWon(later, config)) {
+    return later;
+  }
   const next = stepCharacter(later, actions, config, random, STEP_MS);
   // In the last moment only what saves the character still counts, a trade or sleep.
   return isOver(later) && isOver(next) ? later : next;

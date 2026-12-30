@@ -60,11 +60,11 @@ test("the character rides to a job, reads the profile and works for pay", async 
   const money = page.locator(".money");
   await expect(city).toHaveText("South City");
   await expect(clock).toHaveText("7:00 am");
-  await expect(money).toHaveText("Money $2.00");
+  await expect(money).toHaveText("Cash $2.00");
 
   // Buy a ticket and ride to West City.
   await useStation(page, "ArrowRight", 1);
-  await expect(money).toHaveText("Money $0.00");
+  await expect(money).toHaveText("Cash $0.00");
   await useStation(page, "ArrowLeft", 0);
   await expect(city).toHaveText("West City");
 
@@ -100,12 +100,12 @@ test("the character rides to a job, reads the profile and works for pay", async 
     (street?.y ?? 0) + (street?.height ?? 0),
   );
   await expect(clock).toHaveText("7:00 am");
-  await expect(money).toHaveText("Money $0.00");
+  await expect(money).toHaveText("Cash $0.00");
 
   await page.keyboard.press("ArrowUp");
   await expect(profile).toHaveCount(0);
   await expect(clock).toHaveText("10:00 am", { timeout: 10_000 });
-  await expect(money).toHaveText("Money $9.00");
+  await expect(money).toHaveText("Cash $9.00");
   await expect(page.getByLabel("Food")).toHaveAttribute("value", "62");
   await expect(page.getByLabel("Rest")).toHaveAttribute("value", "64");
   await expect(page.locator(".day")).toHaveText("Day 1, Monday");

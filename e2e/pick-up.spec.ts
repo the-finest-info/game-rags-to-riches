@@ -9,7 +9,7 @@ test("the character picks up money", async ({ page }) => {
   });
   await page.goto("/");
   const money = page.locator(".money");
-  await expect(money).toHaveText("Money $2.00");
+  await expect(money).toHaveText("Cash $2.00");
   await expect(page.locator(".keys")).toContainText("Space pick up");
 
   await page.keyboard.down("ArrowRight");
@@ -18,7 +18,7 @@ test("the character picks up money", async ({ page }) => {
       async () => {
         await page.keyboard.press("Space");
         const text = await money.textContent();
-        return Number(text?.replace("Money $", ""));
+        return Number(text?.replace("Cash $", ""));
       },
       { intervals: [50], timeout: 15_000 },
     )

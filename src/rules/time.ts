@@ -1,9 +1,10 @@
 import type { Config } from "../config/config";
+import { payInterest } from "./bank";
 import { passCareerHour } from "./career";
 import type { GameState, Random } from "./game";
 import { placeItems } from "./items";
 import { passSchoolHour } from "./school";
-import { runDown } from "./survival";
+import { isWon, runDown } from "./survival";
 
 export interface TimeState {
   /** 1 on the first day. */
@@ -63,7 +64,8 @@ export function endHour({
 /** The only place where an hour changes, with all that happens at an hour. */
 function passHour(state: GameState, config: Config, random: Random): GameState {
   const later = changeHour(state, config, random);
-  return passCareerHour(passSchoolHour(later, config), config);
+  const worked = passCareerHour(passSchoolHour(later, config), config);
+  return payInterest(worked, config);
 }
 
 /** A new day begins at 7 am and brings new items. */
@@ -106,6 +108,9 @@ export function stepTime(
     };
     if (isFull) {
       now = passHour(now, config, random);
+      if (isWon(now, config)) {
+        return now;
+      }
     }
     msLeft -= ms;
   }

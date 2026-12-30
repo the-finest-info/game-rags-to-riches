@@ -125,6 +125,8 @@ function offerTexts(
         `${priceText(priceCents)} TO ${hourText(endHour(config.college))}`,
       ];
     }
+    case "bank":
+      return ["INTEREST", `${config.bank.interestPercent}% A DAY`];
     case "packer":
     case "clerk":
     case "manager":

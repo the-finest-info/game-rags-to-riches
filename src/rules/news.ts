@@ -39,6 +39,7 @@ export function isStreetVisible({ character }: GameState): boolean {
     case "riding":
     case "sleeping":
     case "reading":
+    case "banking":
     case "working":
       return false;
     default:

@@ -253,6 +253,7 @@ describe("the map", () => {
       [
         "packer",
         "clerk",
+        "bank",
         "director",
         "manager",
         "restaurant",
