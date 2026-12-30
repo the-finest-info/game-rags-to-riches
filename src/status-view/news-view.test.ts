@@ -36,9 +36,9 @@ const lines = () =>
 
 describe("createNewsView", () => {
   it.each([
-    ["late", "No work now: look at the hours."],
-    ["noHaircut", "No work without a haircut."],
-    ["drunk", "No work for drunks."],
+    ["late", "Too late or too early: look at the hours."],
+    ["noHaircut", "Not without a haircut."],
+    ["drunk", "Not while you are drunk."],
     ["doneToday", "You have done this job today."],
     ["hardDone", "One hard job a day is enough."],
   ] as const)("shows %s as a paragraph", (reason, text) => {
@@ -57,9 +57,9 @@ describe("createNewsView", () => {
     });
     view.update(both);
     expect(lines()).toEqual([
-      "No work now: look at the hours.",
-      "No work without a haircut.",
-      "No work for drunks.",
+      "Too late or too early: look at the hours.",
+      "Not without a haircut.",
+      "Not while you are drunk.",
       "You have done this job today.",
       "One hard job a day is enough.",
     ]);
@@ -69,7 +69,7 @@ describe("createNewsView", () => {
     view.update(gameWith([]));
     expect(container.childNodes).toHaveLength(0);
     view.update(gameWith(["drunk"]));
-    expect(lines()).toEqual(["No work for drunks."]);
+    expect(lines()).toEqual(["Not while you are drunk."]);
     view.update(gameWith([]));
     expect(container.childNodes).toHaveLength(0);
   });
@@ -86,7 +86,7 @@ describe("createNewsView", () => {
     { kind: "boarding", ...timed, to: "West City" },
   ])("shows news while $kind", (activity) => {
     view.update(gameWith(["noHaircut"], activity));
-    expect(lines()).toEqual(["No work without a haircut."]);
+    expect(lines()).toEqual(["Not without a haircut."]);
   });
 
   it.each<CharacterState["activity"]>([

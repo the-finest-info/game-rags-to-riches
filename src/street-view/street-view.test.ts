@@ -537,6 +537,8 @@ describe("createStreetView", () => {
     westFlat: ["24 HOURS", "WEEK $19"],
     eastRooms: ["24 HOURS", "WEEK $21"],
     northLoft: ["24 HOURS", "WEEK $41"],
+    highSchool: ["MON-FRI 8AM-9AM", "FREE", "TO 3PM"],
+    college: ["MON-FRI 10AM-11AM", "BUSINESS", "$21 TO 6PM"],
     petrol: ["12PM-5PM", "WASH CARS", "3H $9"],
     carpets: ["8AM-11AM", "CARRY CARPETS", "6H $20"],
     danceHall: ["9AM-12PM", "SWEEP FLOORS", "2H $6"],

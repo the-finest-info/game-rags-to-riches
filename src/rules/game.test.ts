@@ -27,15 +27,14 @@ describe("startGame", () => {
 });
 
 describe("startGame with the start values", () => {
-  it("gives the player what the configuration says and no education", () => {
+  it("gives the player what the configuration says", () => {
     const { haircutDays, ...belongings } = config.start;
     expect(startGame(config, seededRandom()).player).toEqual({
       ...belongings,
       haircutUntilDay: 1 + haircutDays,
       roomUntilDay: {},
-      diplomaSteps: 0,
-      degreeSteps: 0,
       jobsDone: { day: 1, jobs: [] },
+      learned: { onDay: { highSchool: 0, college: 0 }, collegeDays: 0 },
     });
   });
 

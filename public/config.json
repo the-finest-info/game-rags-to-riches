@@ -38,7 +38,9 @@
     "rest": 50,
     "alcohol": 0,
     "bones": 1,
-    "haircutDays": 0
+    "haircutDays": 0,
+    "diplomaSteps": 0,
+    "degreeSteps": 0
   },
   "allNightStore": {
     "opensAt": 0,
@@ -241,5 +243,24 @@
   },
   "news": {
     "durationSeconds": 4
+  },
+  "highSchool": {
+    "startsAt": 8,
+    "hours": 7,
+    "onTimeHours": 1,
+    "steps": 5,
+    "food": 36,
+    "rest": 32
+  },
+  "college": {
+    "startsAt": 10,
+    "hours": 8,
+    "onTimeHours": 1,
+    "steps": 3,
+    "priceCents": 2000,
+    "missedDays": 1,
+    "title": "BUSINESS",
+    "food": 42,
+    "rest": 36
   }
 }

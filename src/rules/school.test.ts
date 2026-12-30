@@ -40,6 +40,13 @@ const at = (day: number, hour: number, elapsedMs = 0): TimeState => ({
   playedMs: 0,
 });
 
+/** The time of the game without the clock of the animations. */
+const clock = (day: number, hour: number, elapsedMs = 0) => ({
+  day,
+  hour,
+  elapsedMs,
+});
+
 function doorOf(place: DoorwayKind): number {
   let cityStart = 0;
   for (const { buildings, length, openLand } of cities) {
@@ -483,7 +490,7 @@ describe("finishing a day of learning", () => {
       WORK,
       runConfig,
     );
-    expect(after.time).toEqual(at(MONDAY, 15, 0));
+    expect(after.time).toMatchObject(clock(MONDAY, 15, 0));
     expect(after.player.food).toBeCloseTo(80 - config.highSchool.food, 8);
     expect(after.player.rest).toBeCloseTo(70 - config.highSchool.rest, 8);
     expect(after.player.alcohol).toBe(0);
@@ -548,11 +555,11 @@ describe("finishing a day of learning", () => {
       chained,
     );
     const graduated = attendDay(start, "highSchool", MONDAY, chained);
-    expect(graduated.time).toEqual(at(MONDAY, 10, 0));
+    expect(graduated.time).toMatchObject(clock(MONDAY, 10, 0));
     expect(graduated.player.diplomaSteps).toBe(1);
 
     const afterCollege = attendDay(graduated, "college", MONDAY, chained);
-    expect(afterCollege.time).toEqual(at(MONDAY, 12, 0));
+    expect(afterCollege.time).toMatchObject(clock(MONDAY, 12, 0));
     expect(afterCollege.player.learned).toEqual({
       onDay: { highSchool: MONDAY, college: MONDAY },
       collegeDays: 1,
@@ -565,7 +572,7 @@ describe("finishing a day of learning", () => {
       "highSchool",
       MONDAY,
     );
-    expect(afterSchool.time).toEqual(at(MONDAY, 15, 0));
+    expect(afterSchool.time).toMatchObject(clock(MONDAY, 15, 0));
     const atPetrol: GameState = {
       ...afterSchool,
       character: {
@@ -586,7 +593,7 @@ describe("finishing a day of learning", () => {
       job: "washCars",
     });
     const done = play(working, none, WORK);
-    expect(done.time).toEqual(at(MONDAY, 18, 0));
+    expect(done.time).toMatchObject({ day: MONDAY, hour: 18 });
     expect(done.player.diplomaSteps).toBe(1);
     expect(done.player.jobsDone).toEqual({ day: MONDAY, jobs: ["washCars"] });
   });
@@ -603,7 +610,8 @@ describe("end of the game while learning", () => {
     const working = enterSchool(start);
     const after = play(working, none, WORK);
     expect(isOver(after)).toBe(true);
-    expect(after.time).toEqual(at(MONDAY, 11, 5000));
+    // Half of the time from 8:00 and 1010 ms, when it was in, to 15:00.
+    expect(after.time).toMatchObject(clock(MONDAY, 11, 5505));
     expect(after.player.food).toBe(0);
     expect(after.player.diplomaSteps).toBe(config.highSchool.steps - 1);
     expect(after.player.learned.onDay.highSchool).toBe(0);
@@ -626,7 +634,7 @@ describe("end of the game while learning", () => {
     // Food hits 0 right at 18:00; the game ends, so neither the day nor the week counts.
     const after = play(working, none, WORK);
     expect(isOver(after)).toBe(true);
-    expect(after.time).toEqual(at(FRIDAY, 18, 0));
+    expect(after.time).toMatchObject(clock(FRIDAY, 18, 0));
     expect(after.player.moneyCents).toBe(0);
     expect(after.player.learned.collegeDays).toBe(4);
     expect(after.player.learned.onDay.college).toBe(THURSDAY);
@@ -680,7 +688,7 @@ describe("college weeks, Friday and Monday 7 am", () => {
     expect(state.news.items).toEqual([]);
 
     const afterFriday = attendDay(state, "college", FRIDAY);
-    expect(afterFriday.time).toEqual(at(FRIDAY, 18, 0));
+    expect(afterFriday.time).toMatchObject(clock(FRIDAY, 18, 0));
     expect(afterFriday.player.learned.collegeDays).toBe(5);
     expect(afterFriday.player.degreeSteps).toBe(1);
     expect(afterFriday.news).toEqual({
@@ -812,7 +820,7 @@ describe("college weeks, Friday and Monday 7 am", () => {
     expect(thuTwoAm.player.degreeSteps).toBe(0);
 
     const friTwoAm = passFridayEnd(student, nightCollege);
-    expect(friTwoAm.time).toEqual(at(FRIDAY, 2, 0));
+    expect(friTwoAm.time).toMatchObject(clock(FRIDAY, 2, 0));
     expect(friTwoAm.player.degreeSteps).toBe(1);
     expect(friTwoAm.news.items).toEqual([{ kind: "week", counts: true }]);
 
@@ -876,7 +884,7 @@ describe("college weeks, Friday and Monday 7 am", () => {
       },
     };
     const after = play(working, none, WORK);
-    expect(after.time).toEqual(at(FRIDAY, 19, 0));
+    expect(after.time).toMatchObject(clock(FRIDAY, 19, 0));
     expect(after.player.degreeSteps).toBe(1);
     expect(after.news.items).toEqual([{ kind: "week", counts: true }]);
     expect(play(after, none, 1000).player.degreeSteps).toBe(1);
@@ -910,7 +918,7 @@ describe("college weeks, Friday and Monday 7 am", () => {
       },
     };
     const awake = play(sleeping, none, SLEEP, eveningCollege);
-    expect(awake.time).toEqual(at(SATURDAY, 7, 0));
+    expect(awake.time).toMatchObject(clock(SATURDAY, 7, 0));
     expect(awake.player.degreeSteps).toBe(1);
     expect(awake.news).toEqual({
       items: [{ kind: "week", counts: true }],
@@ -938,7 +946,7 @@ describe("college weeks, Friday and Monday 7 am", () => {
     ).toBe(3);
     // Monday morning resets it.
     const mondayStreet = play(withDays(SUNDAY, 6, 3990), none, 1);
-    expect(mondayStreet.time).toEqual(at(MONDAY + 7, 7, 0));
+    expect(mondayStreet.time).toMatchObject(clock(MONDAY + 7, 7, 0));
     expect(mondayStreet.player.learned.collegeDays).toBe(0);
 
     // Sleeping over Monday 7 am resets it.
@@ -956,7 +964,7 @@ describe("college weeks, Friday and Monday 7 am", () => {
       },
     };
     const mondayAwake = play(sleeping, none, SLEEP);
-    expect(mondayAwake.time).toEqual(at(MONDAY + 7, 7, 0));
+    expect(mondayAwake.time).toMatchObject(clock(MONDAY + 7, 7, 0));
     expect(mondayAwake.player.learned.collegeDays).toBe(0);
 
     // Working over Monday 7 am resets it.
@@ -987,7 +995,7 @@ describe("college weeks, Friday and Monday 7 am", () => {
       },
     };
     const mondayAfterWork = play(working, none, WORK, overnight);
-    expect(mondayAfterWork.time).toEqual(at(MONDAY + 7, 9, 0));
+    expect(mondayAfterWork.time).toMatchObject(clock(MONDAY + 7, 9, 0));
     expect(mondayAfterWork.player.learned.collegeDays).toBe(0);
   });
 

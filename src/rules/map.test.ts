@@ -232,6 +232,7 @@ describe("the map", () => {
         "barber",
         "liquorStore",
         "restaurant",
+        "highSchool",
         "westRooms",
         "pawnShop",
         "westFlat",
@@ -241,6 +242,7 @@ describe("the map", () => {
         "bar",
       ],
       [
+        "college",
         "restaurant",
         "library",
         "hostel",

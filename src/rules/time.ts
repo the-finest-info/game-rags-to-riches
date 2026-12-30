@@ -1,6 +1,7 @@
 import type { Config } from "../config/config";
 import type { GameState, Random } from "./game";
 import { placeItems } from "./items";
+import { passSchoolHour } from "./school";
 import { runDown } from "./survival";
 
 export interface TimeState {
@@ -43,8 +44,17 @@ export function weekday(day: number): number {
   return (day + 6) % 7;
 }
 
-/** The only place where an hour changes; a new day begins at 7 am and brings new items. */
+/** The only place where an hour changes, with all that happens at an hour. */
 function passHour(state: GameState, config: Config, random: Random): GameState {
+  return passSchoolHour(changeHour(state, config, random), config);
+}
+
+/** A new day begins at 7 am and brings new items. */
+function changeHour(
+  state: GameState,
+  config: Config,
+  random: Random,
+): GameState {
   const { time } = state;
   const next = (time.hour + 1) % 24;
   if (next !== MORNING) {
@@ -108,6 +118,16 @@ export function skipHours(
   }
   const passed = left < NO_TIME ? 0 : left * hourMs(now.time.hour, config);
   return { ...now, time: { ...now.time, elapsedMs: passed } };
+}
+
+/** How long it takes until an hour begins, in hours of the game and parts of them, up to a whole day. */
+export function hoursUntil(
+  { hour, elapsedMs }: TimeState,
+  target: number,
+  config: Config,
+): number {
+  const passed = elapsedMs / hourMs(hour, config);
+  return (hoursBetween(hour, target) || 24) - passed;
 }
 
 /** How long a night still lasts, in hours of the game and parts of them; 0 when it is over. */

@@ -11,7 +11,7 @@ import { runLoop } from "./loop";
 
 it("shows the hours of a whole day", () => {
   const container = document.createElement("div");
-  const view = createStatusView(container, KEYS);
+  const view = createStatusView(container, KEYS, config);
   const shown: string[] = [];
   const browser = fakeFrames();
   const random = seededRandom();

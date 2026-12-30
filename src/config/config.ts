@@ -104,6 +104,15 @@ const irregularJob = {
   rest: percent,
   isHard: truth,
 };
+const school = {
+  startsAt: wholeNumberBetween(7, 22),
+  hours: wholeNumberBetween(1, 12),
+  onTimeHours: wholeNumberBetween(1, 12),
+  steps: wholeNumberBetween(1, 99),
+  /** What a day takes. */
+  food: percent,
+  rest: percent,
+};
 const job = oneOf([
   "sweepFloors",
   "washCars",
@@ -140,6 +149,8 @@ const TABLE = {
     alcohol: percent,
     bones: count,
     haircutDays: count,
+    diplomaSteps: count,
+    degreeSteps: count,
   },
   allNightStore: foodSeller,
   foodShop: foodSeller,
@@ -182,6 +193,13 @@ const TABLE = {
   },
   work: { durationSeconds: positive },
   news: { durationSeconds: positive },
+  highSchool: school,
+  college: {
+    ...school,
+    priceCents: price,
+    missedDays: wholeNumberBetween(0, 4),
+    title: titleOf(14),
+  },
 } satisfies Table;
 
 export type Config = ValuesOf<typeof TABLE>;
@@ -193,6 +211,9 @@ export class ConfigError extends Error {
     this.name = "ConfigError";
   }
 }
+
+/** 7 am of the next day. */
+const DAY_ENDS_AT = 31;
 
 function isGroup(json: unknown): json is Record<string, unknown> {
   return typeof json === "object" && json !== null && !Array.isArray(json);
@@ -241,6 +262,15 @@ export function checkConfig(json: unknown): Config {
     problems.push(
       `start.bottles must not exceed bottles.carryLimit, but is ${start.bottles}`,
     );
+  }
+  for (const name of ["highSchool", "college"] as const) {
+    const { [name]: day } = config as Partial<Config>;
+    if (day && day.startsAt + day.hours >= DAY_ENDS_AT) {
+      problems.push(`${name}.hours must end the day before 7 am`);
+    }
+    if (day && day.onTimeHours > day.hours) {
+      problems.push(`${name}.onTimeHours must not exceed ${name}.hours`);
+    }
   }
   if (problems.length > 0) {
     throw new ConfigError(problems);

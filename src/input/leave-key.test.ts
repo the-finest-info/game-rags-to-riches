@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createStatusView } from "../status-view/status-view";
+import { testConfig } from "../testing/config";
 import { createKeyboard, type Keyboard, KEYS } from "./keyboard";
 
 let target: Window;
@@ -84,16 +85,20 @@ describe("the leave key", () => {
 
   it("is left out of the status view help", () => {
     const container = document.createElement("div");
-    createStatusView(container, KEYS);
+    createStatusView(container, KEYS, testConfig);
     expect(container.querySelector(".keys")?.textContent).toBe(
       "← → walk, ↑ go in or buy, Space pick up",
     );
 
     const custom = document.createElement("div");
-    createStatusView(custom, [
-      { label: "A", help: "act" },
-      { label: "P", help: "profile only", isForProfile: true },
-    ]);
+    createStatusView(
+      custom,
+      [
+        { label: "A", help: "act" },
+        { label: "P", help: "profile only", isForProfile: true },
+      ],
+      testConfig,
+    );
     expect(custom.querySelector(".keys")?.textContent).toBe("A act");
   });
 });

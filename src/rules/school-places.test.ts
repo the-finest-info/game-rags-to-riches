@@ -148,7 +148,7 @@ describe("ways on foot with the delivered configuration", () => {
         rest: 100,
         alcohol: 0,
         moneyCents: delivered.college.priceCents,
-        diplomaSteps: delivered.highSchool.steps,
+        diplomaSteps: school === "college" ? delivered.highSchool.steps : 0,
       },
     };
     const { startsAt, onTimeHours } = delivered[school];

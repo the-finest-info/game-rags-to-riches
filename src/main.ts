@@ -42,7 +42,7 @@ async function start(): Promise<void> {
     config,
   );
   const views = [
-    createStatusView(find<HTMLElement>("#status"), KEYS),
+    createStatusView(find<HTMLElement>("#status"), KEYS, config),
     createNewsView(find<HTMLElement>("#news")),
     createProfileView(find<HTMLElement>("#profile"), KEYS, config),
     createEndView(find<HTMLElement>("#end"), KEYS),

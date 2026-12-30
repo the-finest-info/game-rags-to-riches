@@ -17,7 +17,7 @@ it("the message comes when the last value runs out and goes with N", () => {
     runDown: { fullFoodHours: 2, fullRestHours: 1000, fullAlcoholHours: 1 },
   };
   const [status, end] = [1, 2].map(() => document.createElement("div"));
-  const statusView = createStatusView(status, KEYS);
+  const statusView = createStatusView(status, KEYS, testConfig);
   const endView = createEndView(end, KEYS);
   const keyboard = createKeyboard(window);
   const random = seededRandom();

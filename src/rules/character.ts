@@ -10,8 +10,9 @@ import {
   type Working,
 } from "./jobs";
 import { doorwayAt, START_X, wrap } from "./map";
-import { isJobPlace, isOpen } from "./places";
+import { isJobPlace, isOpen, isSchool } from "./places";
 import { goToRoom, type Sleeping, wakeUp } from "./rooms";
+import { finishLearning, goToSchool } from "./school";
 import {
   arrive,
   type Boarding,
@@ -164,13 +165,19 @@ export function stepCharacter(
       return isOver(awake) ? awake : goOn(awake);
     }
     if (activity.kind === "working") {
-      const after = finishJob(state, activity.job, config, random);
+      const { job } = activity;
+      const after = isSchool(job)
+        ? finishLearning(state, job, config, random)
+        : finishJob(state, job, config, random);
       return isOver(after) ? after : goOn(after);
     }
     const { place } = activity;
     if (isJobPlace(place)) {
       const reading: Reading = { kind: "reading", place };
       return { ...state, character: { ...character, activity: reading } };
+    }
+    if (isSchool(place)) {
+      return goToSchool(place, state, config);
     }
     switch (place) {
       case "hostel":

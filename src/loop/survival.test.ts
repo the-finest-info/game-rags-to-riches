@@ -15,7 +15,7 @@ it("the pictures of the browser let the meters fall", () => {
     runDown: { fullFoodHours: 50, fullRestHours: 20, fullAlcoholHours: 100 },
   };
   const container = document.createElement("div");
-  const view = createStatusView(container, KEYS);
+  const view = createStatusView(container, KEYS, testConfig);
   const random = seededRandom();
   const browser = fakeFrames();
   let state = startGame(config, random);

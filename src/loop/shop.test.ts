@@ -11,7 +11,7 @@ import { runLoop } from "./loop";
 
 it("a press of the arrow up at a shop turns a bottle into money", () => {
   const container = document.createElement("div");
-  const view = createStatusView(container, KEYS);
+  const view = createStatusView(container, KEYS, config);
   const keyboard = createKeyboard(window);
   const random = seededRandom();
   const browser = fakeFrames();

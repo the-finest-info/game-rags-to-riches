@@ -36,7 +36,7 @@ export const fronts: Readonly<Record<BuildingId, Front>> = {
   cinema: { height: 106, sign: "CINEMA" },
   liquor: { height: 92, sign: "LIQUOR" },
   noodles: { height: 88, sign: "NOODLES" },
-  tiles: { height: 80, sign: "TILES" },
+  highSchool: { height: 116, sign: "HIGH SCHOOL" },
   motel: { height: 108, sign: "MOTEL" },
   gym: { height: 96, sign: "GYM" },
   pawnbroker: { height: 88, sign: "PAWNBROKER" },
@@ -49,7 +49,7 @@ export const fronts: Readonly<Record<BuildingId, Front>> = {
   sandFlats: { height: 110 },
   keys: { height: 76, sign: "KEYS" },
 
-  school: { height: 100, sign: "SCHOOL" },
+  college: { height: 118, sign: "COLLEGE" },
   grill: { height: 90, sign: "GRILL" },
   library: { height: 104, sign: "LIBRARY" },
   copies: { height: 80, sign: "COPIES" },
