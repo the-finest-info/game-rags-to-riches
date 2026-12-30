@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { EDGE } from "../rules/map";
 import { testConfig as valid } from "../testing/config";
 import { checkConfig, ConfigError } from "./config";
 
@@ -132,17 +133,22 @@ describe("the delivered file for enemies and jail", () => {
     expect(config.police.speedPixelsPerSecond).toBe(faster);
     expect(config.taxCollector.speedPixelsPerSecond).toBe(faster);
 
-    expect(config.robber.chaseSeconds).toBe(20);
-    expect(config.taxCollector.chaseSeconds).toBe(25);
-    expect(config.police.chaseSeconds).toBe(30);
+    expect(config.robber.chaseSeconds).toBe(40);
+    expect(config.taxCollector.chaseSeconds).toBe(40);
+    expect(config.police.chaseSeconds).toBe(40);
+    for (const kind of ["robber", "taxCollector", "police"] as const) {
+      const { speedPixelsPerSecond, chaseSeconds } = config[kind];
+      const gained =
+        (speedPixelsPerSecond - config.walking.speedPixelsPerSecond) *
+        chaseSeconds;
+      expect(gained, `${kind} catches who only runs`).toBeGreaterThan(EDGE);
+    }
 
-    expect(config.robber.dayChancePercent).toBeGreaterThan(0);
-    expect(config.robber.nightChancePercent).toBeGreaterThan(
-      config.robber.dayChancePercent,
-    );
-    expect(config.police.dayChancePercent).toBeGreaterThan(0);
-    expect(config.police.nightChancePercent).toBeGreaterThan(0);
-    expect(config.taxCollector.dayChancePercent).toBeGreaterThan(0);
+    expect(config.robber.dayChancePercent).toBe(5);
+    expect(config.robber.nightChancePercent).toBe(20);
+    expect(config.police.dayChancePercent).toBe(10);
+    expect(config.police.nightChancePercent).toBe(10);
+    expect(config.taxCollector.dayChancePercent).toBe(10);
     expect(config.taxCollector.nightChancePercent).toBe(0);
   });
 });
