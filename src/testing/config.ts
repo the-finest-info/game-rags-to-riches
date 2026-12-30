@@ -24,6 +24,7 @@ export const testConfig: Config = {
   },
   start: {
     moneyCents: 200,
+    bankCents: 0,
     bottles: 1,
     tickets: 3,
     food: 25,
@@ -208,4 +209,6 @@ export const testConfig: Config = {
     needsDegree: true,
   },
   regularWork: { onTimeHours: 1, missedDays: 2 },
+  bank: { opensAt: 9, closesAt: 20, openDays: 7, interestPercent: 2 },
+  goal: { moneyCents: 100000000 },
 };
