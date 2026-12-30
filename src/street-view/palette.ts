@@ -221,7 +221,7 @@ function moonlit({ walls, ...colours }: Palette): Palette {
   };
 }
 
-function mapValues<K extends string, V>(
+export function mapValues<K extends string, V>(
   values: Readonly<Record<K, V>>,
   change: (value: V) => V,
 ): Record<K, V> {

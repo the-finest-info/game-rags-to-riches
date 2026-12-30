@@ -1,6 +1,6 @@
 import type { CityName } from "../rules/cities";
 import type { Look, Pedestrian } from "../rules/pedestrians";
-import { LANTERN, tint } from "./palette";
+import { LANTERN, mapValues, tint } from "./palette";
 import {
   clothes,
   dinnerJackets,
@@ -101,7 +101,7 @@ const HELMET = [
   "...cccccccccc...",
 ];
 
-/** A body has 17 rows; the plain ones from 4 to 7 can be left out or repeated. */
+/** A body has 17 rows; stretch leaves out or repeats rows 5 and 6. */
 const WORN_COAT = [
   "....tttttttt....",
   "...tttttttttt...",
@@ -254,12 +254,12 @@ const PARTY_DRESS = [
 ];
 
 const PARTY_JACKET = [
-  ".....tbbbbt.....",
-  "....ttbbbbtt....",
-  "...tttbbbbttt...",
-  "...tttbbbbttt...",
-  ...repeat("...ttubbbbutt...", 6),
-  "...ttubbbbutt...",
+  ".....tvvvvt.....",
+  "....ttvvvvtt....",
+  "...tttvvvvttt...",
+  "...tttvvvvttt...",
+  ...repeat("...ttuvvvvutt...", 6),
+  "...ttuvvvvutt...",
   "...ttuggggutt...",
   "...ssuuuuuuss...",
   ...repeat("....uuuuuuuu....", 4),
@@ -301,7 +301,7 @@ interface Legs {
   readonly apart: Rows;
 }
 
-/** Legs have 8 rows; those from 2 to 4 can be left out or repeated. */
+/** Legs have 8 rows; stretch leaves out or repeats rows 2 and 3. */
 const TROUSERS: Legs = {
   together: [
     "....bbbbbbbb....",
@@ -394,7 +394,7 @@ interface Outfit {
 type Outfits = Readonly<Record<Look["sex"], Outfit>>;
 
 const DARK_TROUSERS = "#5b4048";
-/** The trousers belong to the jacket. */
+/** The trousers belong to the jacket, a shirt can have the second colour. */
 const SUIT_TROUSERS: Sprite<Part>["colours"] = {
   ...LETTERS,
   b: "topShade",
@@ -424,6 +424,7 @@ const party: Outfits = {
     legs: TROUSERS,
     tops: clothes,
     bottoms: loudClothes,
+    letters: { ...SUIT_TROUSERS, v: "bottom" },
   },
 };
 
@@ -577,14 +578,9 @@ export function drawPedestrian(
     ),
   ];
   const colours = coloursOf(look, outfit);
-  const seen: Fill = (colour, ...area) =>
-    fill(isDay ? colour : tint(colour, LANTERN), ...area);
-  drawSprite(
-    seen,
-    { rows, colours: letters },
-    colours,
-    x,
-    bottom,
-    facing === "left",
-  );
+  const seen = isDay
+    ? colours
+    : mapValues(colours, (colour) => tint(colour, LANTERN));
+  const isMirrored = facing === "left";
+  drawSprite(fill, { rows, colours: letters }, seen, x, bottom, isMirrored);
 }
