@@ -27,7 +27,7 @@ function passCareerHour(state: GameState, config: Config): GameState; // called 
 * When _entering_ ends at the place of a regular job, `goToWork` runs once. If `isOpen` holds and the player is drunk at the own job, the player is dismissed, `closedOnDay` becomes the
   current day, and _inside_ begins. Otherwise, with a refusal, _inside_ begins and the news tell all of them. Without one, the job becomes the current one, `closedOnDay` the current day, and _working_ begins; if the job is
   a new one, `missedDays` becomes 0.
-* `careerRefusals`, in this order: `late` if `isOpen` does not hold, `noHaircut`, `drunk`, `noDiploma` while `diplomaSteps` is below the steps of a diploma, `noDegree` in the same way if the job `needsDegree`, `fewDays`
+* `careerRefusals`, in this order: `late` if `isOpen` does not hold, `noHaircut`, `drunk`, `noDiploma` while `diplomaSteps` is below `highSchool.steps`, `noDegree` in the same way with `college.steps` if the job `needsDegree`, `fewDays`
   if `daysWorked` of the job before is below `daysBefore`, `workedToday` if `closedOnDay` is the current day, `blocked` while the current day is before `blockedUntilDay`.
 * _working_ ends as in <<TS-7.2>>. The hours are those from now to the end of the work, food and rest fall by the full amounts of the job. If the game does not end, a day is added to `daysWorked` and the pay to `salaryCents` before the time is
   skipped, so that the hour of the end finds them. If `daysWorked` reaches `daysBefore` of the next job by this day, the news tell `nextJob` after
@@ -36,10 +36,9 @@ function passCareerHour(state: GameState, config: Config): GameState; // called 
 .. The time to be on time ends: if `closedOnDay` is not the current day, a day is missed. With `regularWork.missedDays` of them the player is dismissed, otherwise the news tell `missedDay`.
 .. The work ends on Friday: the salary is paid.
 .. On Monday at 7 am `missedDays` becomes 0, also without a job.
-* If two of them fall on the same hour, they run in this order.
+* If two of them fall on the same hour, they run in this order. If the game is over, none does.
 * A dismissal tells `dismissed`, then pays the salary, sets the job to null, `missedDays` to 0 and `blockedUntilDay` to the day of the next Monday, on a Monday to the one a week later. Paying adds `salaryCents` to the money, sets them to 0 and
   tells `paid`, if they are above 0.
-* `start.diplomaSteps` and `start.degreeSteps` (integer ≥ 0) give the education at the start. How many steps a diploma and a degree need is in `highSchool.steps` and `college.steps` (integer ≥ 1).
 
 * At the start of a game there is no job, `daysWorked` and `blockedUntilDay` are 0 for every job, and the other numbers are 0.
 

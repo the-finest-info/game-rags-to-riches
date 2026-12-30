@@ -1,0 +1,22 @@
+[[US-6.1]]
+=== US-6.1 School and college
+
+Effort:: 13 h +
+Traces to:: <<TS-8.1>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>, <<FR-2.4>>
+
+As a player, I want to get the high school diploma and the college degree, so that I can have a regular job.
+
+.Acceptance criteria
+. The high school stands in West City and the college in East City, with their hours, the end of the day and the price on their boards.
+. Whoever goes in on time and sober learns until the end of the day, gets hungry and tired, and pays for the college. Otherwise the game says every reason.
+. Each day at the high school is a step to the diploma. A week at the college is a step to the degree if at most one of its days is missed; this is decided on Friday.
+. The status display shows the steps reached and needed. The game tells when a week counts or not and when the diploma or the degree is reached.
+. All values are set in `config.json`.
+
+.Technical tasks
+. Configuration: the groups `highSchool` and `college`; `start.diplomaSteps` and `start.degreeSteps`.
+. Rules: `school.ts`; `hoursUntil`; the call in `passHour`; the two places.
+. Status view: steps and days; the texts of the news. Street view: the two fronts with their boards.
+
+.Test criteria
+* The tests of <<TS-8.1>>.

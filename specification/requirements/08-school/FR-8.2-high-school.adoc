@@ -1,0 +1,16 @@
+[[FR-8.2]]
+=== FR-8.2 High school
+
+The game shall give the player the high school diploma after some days at the high school.
+
+.Acceptance criteria
+. Every day at the high school is one step towards the diploma. The number of steps is configurable, by default five. The days need not follow each other.
+. The high school costs nothing.
+. The status display shows the steps reached and the steps needed (<<FR-2.4>>).
+. The game tells the player when the last step brings the diploma. Whoever has it cannot go to the high school any more.
+. A missed day costs nothing but the time.
+
+NOTE: Open: that the days need not follow each other. "Daily attendance" (SPEC.md §9.3) could also mean that a missed day starts the count anew.
+
+Stakeholder need:: SPEC.md §4.23, §5.18, §9.2, §9.3 +
+Effort:: 3 h

@@ -1,0 +1,22 @@
+[[FR-8.1]]
+=== FR-8.1 Places and hours of learning
+
+The game shall let the player learn at the high school in West City and at the college in East City.
+
+.Acceptance criteria
+. Learning is possible from Monday to Friday, by default from 8 am to 3 pm at the high school and from 10 am to 6 pm at the college. The player is on time in the
+  hour that begins with the start; the length of this span is configurable. The building lets the player in only in this time (<<FR-5.2>>). A day of learning never goes past 7 am.
+. Whoever goes in on time and meets the conditions of this chapter learns until the end of the day without a question. The conditions are checked when the character has gone in.
+. While the character learns, the street is not visible, as at work (<<FR-7.3>>): after a short real time the clock shows the end of the day, food and rest have fallen by the configured amounts, and everything else that depends on the time has
+  changed. The game can end meanwhile; then the day does not count.
+. With the defaults a day of learning takes more food and more rest than the same hours on the street, and whoever begins it with full food and full rest does not run out of either before 10 pm.
+. A drunk player (<<FR-6.3>>) cannot learn. A haircut is not needed.
+. Whoever cannot learn comes out after a quick visit, and the game tells every reason, as at work (<<FR-7.2>>); having the diploma or the degree already replaces all others.
+. The player can learn on one day at one school only once.
+. A sign at each building, readable in the daytime and at night, tells its name, the time in which the player is on time, the end of the day the price of a day, if there is one, and the diploma that the college needs.
+. With the defaults, whoever comes out at 7 am can be on time at the high school from one house with rooms in West City on foot, and at the college from the place to sleep for the night in East City on foot.
+
+NOTE: Open: that a drunk player cannot learn, that nobody needs a haircut to learn, and that work can end the game holds for learning as well.
+
+Stakeholder need:: SPEC.md §4.23, §5.11, §5.15, §7.5, §9.1, §9.2 +
+Effort:: 5 h

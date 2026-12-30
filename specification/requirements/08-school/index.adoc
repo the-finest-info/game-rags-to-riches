@@ -1,0 +1,11 @@
+== School and College
+
+How the player gets the high school diploma and the college degree, which the regular jobs need (<<FR-7.5>>).
+
+A day in this chapter lasts from 7 am to 7 am, and a week from Monday to Sunday (<<FR-2.4>>).
+
+include::FR-8.1-places-and-hours-of-learning.adoc[]
+
+include::FR-8.2-high-school.adoc[]
+
+include::FR-8.3-college.adoc[]
