@@ -5,7 +5,7 @@ Every release shall offer the game as one zip file that is complete for the play
 
 .Acceptance criteria
 . The zip file holds the game as tested, a README, the documentation of the release as HTML files, and the licence texts.
-. The README tells how to start the game with a web server on the own computer, how to play it and how to change its values.
+. The README tells how to start the game with a web server on the player's own computer, how to play it and how to change its values.
 . The unpacked game runs from any folder of a web server without being built.
 . The names of the zip file and of its only top folder have the version.
 

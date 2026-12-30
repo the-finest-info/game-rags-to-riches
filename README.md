@@ -16,7 +16,7 @@ empty stomach. Own $1,000,000 in as few days as possible.
    python3 -m http.server 8000 --bind 127.0.0.1 --directory game
    ```
 
-   With Python on Windows:
+   With Python on Windows (if `py` is not found, write `python` instead):
 
    ```sh
    py -m http.server 8000 --bind 127.0.0.1 --directory game
@@ -43,9 +43,11 @@ To offer the game to others, copy the content of the folder `game` to any web se
 | N       | start a new game, on the title screen or when the game has ended |
 | C       | continue the saved game, on the title screen                    |
 
+The profile of a job and the counter of the bank show which keys work there.
+
 - Collect money and bottles; some shops buy bottles.
-- Eat and sleep. Alcohol keeps you alive when food or rest run out, but nobody gives work to a drunk. When
-  the alcohol is empty as well, the game is over.
+- Eat and sleep. Alcohol keeps you alive when food or rest run out, but neither work nor
+  school accepts a drunk. When the alcohol is empty as well, the game is over.
 - Get a haircut: without one there is no work, and the police bring you to jail.
 - Beware of robbers and, in North City, of the tax collector: they take all your cash. Go into an open
   building to escape. All other people on the street are harmless.

@@ -1,4 +1,5 @@
 dist
+dist-docs
 coverage
 playwright-report
 test-results
