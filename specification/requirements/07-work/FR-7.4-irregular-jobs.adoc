@@ -1,0 +1,36 @@
+[[FR-7.4]]
+=== FR-7.4 Irregular jobs
+
+The game shall let the player look at an irregular job and take it.
+
+.Acceptance criteria
+. When the player goes into the place of an irregular job, the game shows the profile of the job in place of the street: its name, how
+  long it takes, what it pays, how much food and rest it takes, and whether it is easy or hard. The status display stays visible.
+. The profile names the key that takes the job and the key that leaves. It stays until the player uses one of them, and the time of the game
+  goes on meanwhile as on the street. A key held since before the profile was shown has no effect.
+. After leaving, the character is on the street at the same door and can walk or enter again.
+. If the player cannot take the job, the profile says why, and only leaving is possible. This holds for the conditions of <<FR-7.2>>,
+  which here takes the place of the quick visit, for a job already done on that day, for a second hard job, and when the hours in which
+  the job can be begun end while the player looks at it. The profile follows the time: what it says is right at every moment.
+. Taking the job begins the work at once (<<FR-7.3>>); it takes its full time also when it begins late. The pay is added to the
+  money when the work ends.
+. Irregular jobs need no diploma. A player with a regular job can take them as well.
+. On one day the player can do every easy job once and one hard job. Regular work does not count as a hard job.
+. By default the irregular jobs are:
++
+[cols="3,1,2,1,1,1"]
+|===
+|Job |City |Can be begun |Takes |Pay |Kind
+
+|Sweep the dance hall |West |9 am to noon |2 h |$6 |easy
+|Wash cars at the petrol station |West |noon to 5 pm |3 h |$9 |easy
+|Deliver carpets |West |8 am to 11 am |6 h |$20 |hard
+|Sort books in the library |East |10 am to 4 pm |2 h |$6 |easy
+|Build the stage of the theatre |East |noon to 3 pm |5 h |$16 |hard
+|===
+
+NOTE: Open: the jobs with their hours and pay, that an easy job can be done once a day, and that a regular job does not
+count as the hard one.
+
+Stakeholder need:: SPEC.md §1.2, §1.4, §4.22, §5.16, §10.1, §10.4, §10.6, §10.7, §10.8 +
+Effort:: 8 h

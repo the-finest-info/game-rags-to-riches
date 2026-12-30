@@ -8,6 +8,7 @@ The game shall show the player's state and the time of day at the bottom of the 
   the day of the week and a clock; every value is marked by a label or symbol.
 . The display shows how many steps towards the high school diploma and towards the college degree
   the player has reached, each marked by a label or symbol.
+. The display shows the regular job of the player and what belongs to it (<<FR-7.5>>, <<FR-7.7>>).
 . The clock shows the time of day so that morning and evening cannot be confused.
 . The display is visible on the street and inside buildings.
 . When a value changes, the display shows the new value without an action of the player.
