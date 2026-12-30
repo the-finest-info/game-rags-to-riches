@@ -7,12 +7,12 @@ The game shall end when the character has nothing left to live on.
 . The game is over as soon as the alcohol is empty and the food or the rest is empty as well. While there is alcohol, empty food or
   rest does not end the game.
 . While both food and rest are above empty, the game goes on without any alcohol.
-. This holds in every situation except sleep, e.g. also while the character buys a ticket, goes in at a doorway, is on
+. This holds in every situation except sleep and jail, e.g. also while the character buys a ticket, goes in at a doorway, is on
   a quick visit or rides the subway; what it was doing stops at once.
 . A trade in the same moment comes first: the game goes on if afterwards there is something to live on. The same holds for sleep that
   begins in that moment while there is still food.
 . During sleep (<<FR-5.11>>, <<FR-5.12>>) the game does not end. If there is nothing to live on when it is 7 am, e.g. because the character went to
-  bed with empty food and only alcohol, the game is over then.
+  bed with empty food and only alcohol, the game is over then. The same holds in jail (<<FR-10.4>>) for the end of the stay.
 . When the game is over, the clock stops, nothing moves and no value changes any more. The screen says so, names what was
   missing, food, rest or both, and tells the day and the time of day reached. The status display stays visible with its last values.
 . The screen names the control that starts a new game. It begins like the first one, with the place, the day and the time, the values and the

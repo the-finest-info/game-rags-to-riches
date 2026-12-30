@@ -21,10 +21,10 @@ figures do not move faster at night.
 
 Time of the game that is skipped goes through <<LF-1>> as well.
 It hands the skipped time to all rules that depend on it, and every hour passed on the way counts,
-e.g. 7 am for the new day. Skipping happens only while the character is inside; figures on the
+e.g. 7 am for the new day. Skipping happens only while the character is inside or in jail; figures on the
 street are not moved step by step but placed anew.
 
-Work, school, college and sleep skip time this way (SPEC.md §5.15).
+Work, school, college, sleep and jail skip time this way (SPEC.md §5.15, §8.10).
 
 === Interrupted Game
 

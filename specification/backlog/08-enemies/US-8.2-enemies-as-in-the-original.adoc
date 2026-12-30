@@ -1,0 +1,20 @@
+[[US-8.2]]
+=== US-8.2 Enemies as in the original
+
+Effort:: 8 h +
+Traces to:: <<TS-10.1>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.4>>
+
+As a player, I want enemies whom I cannot outrun and a jail that feeds me and costs me hours, so that the game feels like the original.
+
+.Acceptance criteria
+. Enemies are a bit faster than the character and chase for a time that is set for each kind; an open door is the best shelter.
+. The police appear also if the player has a haircut, and do nothing then. The robber runs away from them.
+. Jail costs four hours and brings food and rest.
+. Speeds, chase times, and hours, food and rest of the jail are set in `config.json`.
+
+.Technical tasks
+. Configuration: speeds; `jail.hours`, `jail.food` and `jail.rest`; `chaseSeconds` of each kind instead of `enemies.chaseSeconds`; the delivered values.
+. Rules: `enemies.ts`; the clock in jail in `game.ts`; the end of _jailed_ in `character.ts`.
+
+.Test criteria
+* The tests of <<TS-10.1>> that change.

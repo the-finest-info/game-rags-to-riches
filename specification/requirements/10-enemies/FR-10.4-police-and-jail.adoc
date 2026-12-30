@@ -7,12 +7,11 @@ The game shall have policemen who bring a player without a haircut to the jail i
 . The jail stands in South City. A sign tells its name. Nobody can go in by themselves.
 . When a policeman catches the character, it is behind the bars of the jail at once, wherever it was before. The picture shows the jail with the character in it.
 . What the character was doing stops: an item not yet picked up stays on the street, and a ticket not yet bought is not bought. No enemy is left on the street then.
-. After a short, configurable real time, by default 5 seconds, the character stands on the street in front of the jail and can walk again. The player cannot shorten this time.
-. The time of the game goes on in jail as on the street, with everything that depends on it; the game can end there (<<FR-6.4>>).
-. The player loses nothing but time and the way back.
+. After a short, configurable real time, by default 5 seconds, the character stands on the street in front of the jail and can walk again, unless the game is over then (<<FR-6.4>>). The player cannot shorten this time.
+. Jail costs a configurable number of hours, by default 4. They pass at once at the end, with everything that depends on the time, e.g. missed work, interest, a rented room that runs out (<<FR-5.12>>) and new items at 7 am; the clock stands still before.
+. In these hours food and rest do not run down but rise by configurable values, by default by 80% and 50%, up to their full value. Alcohol runs down as usual (<<FR-6.2>>).
+. The player loses nothing else but the way back.
 . The game tells the reason: the missing haircut.
 
-NOTE: Open: the 5 seconds, that no hours of the game are skipped in jail, and that jail does not fill food and rest as it does in the original (SPEC.md §4.19).
-
-Stakeholder need:: SPEC.md §2.15, §3.6, §3.13, §4.24, §8.6, §17.4 +
+Stakeholder need:: SPEC.md §2.15, §3.6, §3.13, §4.19, §4.24, §8.6, §8.10, §17.4 +
 Effort:: 6 h
