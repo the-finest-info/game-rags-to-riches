@@ -3,6 +3,9 @@ import type { Config } from "../config/config";
 const regular = { opensAt: 9, closesAt: 17, openDays: 5 };
 const always = { opensAt: 0, closesAt: 0, openDays: 7 };
 
+/** For each hour of the day. */
+const nobody = Array.from({ length: 24 }, () => 0);
+
 /** A configuration for tests with values that are easy to calculate with. */
 export const testConfig: Config = {
   walking: { speedPixelsPerSecond: 50 },
@@ -230,4 +233,46 @@ export const testConfig: Config = {
     nightChancePercent: 0,
   },
   jail: { durationSeconds: 5, hours: 4, food: 80, rest: 50 },
+  pedestrians: {
+    arrivalSeconds: 1,
+    slowestPixelsPerSecond: 25,
+    fastestPixelsPerSecond: 75,
+    heightPixels: 4,
+  },
+  southPedestrians: {
+    perHour: nobody,
+    homeless: 5,
+    blueCollar: 30,
+    casual: 40,
+    business: 10,
+    nightlife: 10,
+    punk: 5,
+  },
+  westPedestrians: {
+    perHour: nobody,
+    homeless: 5,
+    blueCollar: 55,
+    casual: 20,
+    business: 10,
+    nightlife: 7,
+    punk: 3,
+  },
+  eastPedestrians: {
+    perHour: nobody,
+    homeless: 5,
+    blueCollar: 10,
+    casual: 60,
+    business: 10,
+    nightlife: 10,
+    punk: 5,
+  },
+  northPedestrians: {
+    perHour: nobody,
+    homeless: 2,
+    blueCollar: 15,
+    casual: 20,
+    business: 58,
+    nightlife: 4,
+    punk: 1,
+  },
 };
