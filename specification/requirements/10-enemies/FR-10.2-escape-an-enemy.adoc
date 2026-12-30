@@ -7,12 +7,10 @@ The game shall let the player escape an enemy, above all by hiding.
 . From the moment in which the character begins to go into an open place (<<FR-2.3>>) or a door of a station (<<FR-4.3>>) until it is out again, no enemy can catch it.
 . An enemy whose victim hides walks on in the direction in which it was going, past the building, and does not turn round any more. Whoever comes out too early and meets it is caught.
 . A closed place gives no shelter (<<FR-5.2>>).
-. An enemy gives up when it has chased the character for a real time that is configurable for each kind, counted from its appearance. It follows the character out of the city as well. By default a robber chases for 20 seconds, a tax collector for 25 and a policeman for 30.
-. An enemy also goes away when the player has nothing to fear from it any more. In both cases it turns away, or walks on if the character is hiding, and does nothing to the player then.
+. An enemy gives up when it has chased the character for a real time that is configurable for each kind, counted from its appearance until the character hides. It follows the character out of the city as well. By default this is 40 seconds for each kind, so that a character that only runs away is caught.
+. An enemy also goes away when the player has nothing to fear from it any more. When it gives up or goes away, it turns away, or walks on if it has lost the character, and does nothing to the player then.
 . An enemy is gone when it is out of the picture.
 . After a stay in which the street is not visible, e.g. sleep, work, a ride or a visit to the bank, no enemy is left.
-
-NOTE: Open: the three times. As an enemy is only a bit faster, a character that turns round at once and keeps running is not caught in this time.
 
 Stakeholder need:: SPEC.md §4.27, §5.17, §8.2, §8.9, §8.11, §8.13, §13.9, §13.10 +
 Effort:: 6 h
