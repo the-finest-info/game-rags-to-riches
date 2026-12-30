@@ -33,7 +33,8 @@ export type SchoolKind = "highSchool" | "college";
 export type CareerJob = "packer" | "clerk" | "manager" | "director";
 
 /** What the player finds behind a doorway. */
-export type DoorwayKind = PlaceKind | JobPlace | SchoolKind | CareerJob;
+export type DoorwayKind =
+  PlaceKind | JobPlace | SchoolKind | CareerJob | "bank";
 
 export interface Doorway {
   /** From the start of the building. */
@@ -164,9 +165,9 @@ const eastBuildings = [
 
 const northBuildings = [
   { id: "tower", x: 0, width: 200 },
-  place("shipping", 200, 220, "packer"),
-  place("insurance", 420, 220, "clerk"),
-  { id: "tobacco", x: 640, width: 160 },
+  place("shipping", 200, 210, "packer"),
+  place("insurance", 410, 210, "clerk"),
+  place("bank", 620, 200, "bank"),
   place("glassTower", 1090, 200, "director"),
   place("tradeHall", 1290, 200, "manager"),
   place("canteen", 1490, 200, "restaurant"),
@@ -179,9 +180,10 @@ const northBuildings = [
   { id: "cityHall", x: 3140, width: 380 },
   place("steakHouse", 3560, 200, "restaurant"),
   { id: "gallery", x: 3780, width: 220 },
-  { id: "news", x: 4040, width: 280 },
-  { id: "dentist", x: 4340, width: 180 },
-  { id: "lawyers", x: 4560, width: 360 },
+  { id: "tobacco", x: 4020, width: 160 },
+  { id: "news", x: 4200, width: 280 },
+  { id: "dentist", x: 4500, width: 180 },
+  { id: "lawyers", x: 4700, width: 220 },
 ] as const satisfies readonly Building<string>[];
 
 export type BuildingId = (

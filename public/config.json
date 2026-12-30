@@ -32,6 +32,7 @@
   },
   "start": {
     "moneyCents": 200,
+    "bankCents": 0,
     "bottles": 1,
     "tickets": 1,
     "food": 25,
@@ -306,5 +307,14 @@
   "regularWork": {
     "onTimeHours": 1,
     "missedDays": 2
+  },
+  "bank": {
+    "opensAt": 9,
+    "closesAt": 20,
+    "openDays": 7,
+    "interestPercent": 3
+  },
+  "goal": {
+    "moneyCents": 100000000
   }
 }

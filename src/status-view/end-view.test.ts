@@ -11,7 +11,7 @@ let view: EndView;
 
 beforeEach(() => {
   container = document.createElement("div");
-  view = createEndView(container, KEYS);
+  view = createEndView(container, KEYS, testConfig);
 });
 
 function game(player: Partial<PlayerState>): GameState {

@@ -14,7 +14,7 @@ test("the character buys a ticket at the station", async ({ page }) => {
   const tickets = page.locator(".tickets");
   const money = page.locator(".money");
   await expect(tickets).toHaveText("Subway tickets 0");
-  await expect(money).toHaveText("Money $2.00");
+  await expect(money).toHaveText("Cash $2.00");
 
   await page.keyboard.down("ArrowRight");
   await expect
@@ -27,5 +27,5 @@ test("the character buys a ticket at the station", async ({ page }) => {
     )
     .toBe("Subway tickets 1");
   await page.keyboard.up("ArrowRight");
-  await expect(money).toHaveText("Money $0.50");
+  await expect(money).toHaveText("Cash $0.50");
 });

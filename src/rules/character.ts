@@ -1,4 +1,5 @@
 import type { Config } from "../config/config";
+import { type Banking, startBanking, stepBanking } from "./bank";
 import { finishWorkday, goToWork } from "./career";
 import type { DoorwayKind } from "./cities";
 import type { Actions, GameState, Random } from "./game";
@@ -23,7 +24,7 @@ import {
   type Riding,
   useStation,
 } from "./subway";
-import { isOver } from "./survival";
+import { hasEnded } from "./survival";
 import { goInside, trade } from "./trades";
 
 export type Direction = "left" | "right";
@@ -66,6 +67,7 @@ export interface CharacterState {
     | Inside
     | Sleeping
     | Reading
+    | Banking
     | Working
     | Buying
     | Boarding
@@ -118,7 +120,7 @@ export function stepCharacter(
       itemId = null;
     }
     if (elapsedMs >= durationMs) {
-      return goOn(next);
+      return hasEnded(next, config) ? next : goOn(next);
     }
     return {
       ...next,
@@ -139,6 +141,12 @@ export function stepCharacter(
     }
     const working = startWork(config.workplaces[place], config);
     return { ...state, character: { ...character, activity: working } };
+  }
+
+  if (activity.kind === "banking") {
+    return actions.presses.has("leave")
+      ? goOn(state)
+      : stepBanking(state, activity, actions);
   }
 
   if (activity.kind !== "standing" && activity.kind !== "walking") {
@@ -163,7 +171,7 @@ export function stepCharacter(
     }
     if (activity.kind === "sleeping") {
       const awake = wakeUp(state, activity, config, random);
-      return isOver(awake) ? awake : goOn(awake);
+      return hasEnded(awake, config) ? awake : goOn(awake);
     }
     if (activity.kind === "working") {
       const { job } = activity;
@@ -175,12 +183,16 @@ export function stepCharacter(
       } else {
         after = finishJob(state, job, config, random);
       }
-      return isOver(after) ? after : goOn(after);
+      return hasEnded(after, config) ? after : goOn(after);
     }
     const { place } = activity;
     if (isJobPlace(place)) {
       const reading: Reading = { kind: "reading", place };
       return { ...state, character: { ...character, activity: reading } };
+    }
+    if (place === "bank") {
+      const banking = startBanking(actions.walk);
+      return { ...state, character: { ...character, activity: banking } };
     }
     if (isSchool(place)) {
       return goToSchool(place, state, config);

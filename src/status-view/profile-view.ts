@@ -2,11 +2,11 @@ import type { Config } from "../config/config";
 import type { JobPlace } from "../rules/cities";
 import type { GameState } from "../rules/game";
 import { refusals } from "../rules/jobs";
-import { isOver } from "../rules/survival";
+import { hasEnded } from "../rules/survival";
 import { createMessage } from "./message";
 import { moneyText } from "./money-text";
 import { refusalTexts } from "./news-view";
-import type { KeyHelp } from "./status-view";
+import { type KeyHelp, leaveHelp } from "./status-view";
 
 export interface ProfileView {
   update(state: GameState): void;
@@ -19,9 +19,7 @@ export function createProfileView(
   config: Config,
 ): ProfileView {
   const show = createMessage(container);
-  const leave = keys
-    .filter(({ isForProfile }) => isForProfile)
-    .map(({ label, help }) => `${label} ${help}`);
+  const leave = leaveHelp(keys);
 
   const profile = (place: JobPlace, state: GameState): readonly string[] => {
     const { title, hours, payCents, food, rest, isHard } =
@@ -42,7 +40,7 @@ export function createProfileView(
     update(state) {
       const { activity } = state.character;
       show(
-        activity.kind === "reading" && !isOver(state)
+        activity.kind === "reading" && !hasEnded(state, config)
           ? profile(activity.place, state)
           : [],
       );

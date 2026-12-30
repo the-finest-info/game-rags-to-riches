@@ -28,7 +28,7 @@ test("the game ends without food, and N starts a new one", async ({ page }) => {
   await expect(page.locator(".clock")).toHaveText("9:00 am");
   await expect(page.getByLabel("Food")).toHaveAttribute("value", "0");
   await expect(page.getByLabel("Rest")).toHaveAttribute("value", "50");
-  await expect(page.locator(".money")).toHaveText("Money $3.00");
+  await expect(page.locator(".money")).toHaveText("Cash $3.00");
   const last = await status.innerHTML();
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Space");
@@ -40,7 +40,7 @@ test("the game ends without food, and N starts a new one", async ({ page }) => {
   await expect(message).toBeEmpty();
   await expect(page.locator(".day")).toHaveText("Day 1, Monday");
   await expect(page.locator(".clock")).toHaveText("7:00 am");
-  await expect(page.locator(".money")).toHaveText("Money $3.00");
+  await expect(page.locator(".money")).toHaveText("Cash $3.00");
   expect(
     Number(await page.getByLabel("Food").getAttribute("value")),
   ).toBeGreaterThan(0);

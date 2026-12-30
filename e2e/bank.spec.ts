@@ -72,6 +72,8 @@ test("the character rides to North City, pays money into the bank, takes some ou
     .poll(
       async () => {
         await page.keyboard.press("ArrowUp");
+        // At the counter another press would pay in.
+        await page.waitForTimeout(100);
         return counter.textContent();
       },
       { intervals: [50], timeout: 15_000 },

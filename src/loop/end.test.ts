@@ -18,7 +18,7 @@ it("the message comes when the last value runs out and goes with N", () => {
   };
   const [status, end] = [1, 2].map(() => document.createElement("div"));
   const statusView = createStatusView(status, KEYS, testConfig);
-  const endView = createEndView(end, KEYS);
+  const endView = createEndView(end, KEYS, testConfig);
   const keyboard = createKeyboard(window);
   const random = seededRandom();
   const browser = fakeFrames();

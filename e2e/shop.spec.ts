@@ -17,7 +17,7 @@ test("the character sells a bottle and buys food in a shop", async ({
   const bottles = page.locator(".bottles");
   const food = page.getByLabel("Food");
   await expect(page.locator(".day")).toHaveText("Day 1, Monday");
-  await expect(money).toHaveText("Money $2.00");
+  await expect(money).toHaveText("Cash $2.00");
   await expect(bottles).toHaveText("Bottles 1");
 
   await page.keyboard.down("ArrowRight");
@@ -31,7 +31,7 @@ test("the character sells a bottle and buys food in a shop", async ({
     )
     .toBe("Bottles 0");
   await page.keyboard.up("ArrowRight");
-  await expect(money).toHaveText("Money $2.30");
+  await expect(money).toHaveText("Cash $2.30");
   await expect(food).toHaveAttribute("value", "25");
 
   // A press while the character is still inside is lost.
@@ -43,7 +43,7 @@ test("the character sells a bottle and buys food in a shop", async ({
       },
       { intervals: [50], timeout: 10_000 },
     )
-    .toBe("Money $0.80");
+    .toBe("Cash $0.80");
   await expect(food).toHaveAttribute("value", "65");
   await expect(bottles).toHaveText("Bottles 0");
 });

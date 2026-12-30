@@ -62,6 +62,12 @@ function titleOf(most: number): Rule<string> {
   };
 }
 
+/** Signs have room for two decimals. */
+const interest = numberRule(
+  "a number from 0 to 100 with at most two decimals",
+  (value) => value >= 0 && value <= 100 && Number(value.toFixed(2)) === value,
+);
+
 const count = wholeNumberFrom(0);
 const atLeastOne = wholeNumberFrom(1);
 
@@ -158,6 +164,7 @@ const TABLE = {
   },
   start: {
     moneyCents: count,
+    bankCents: count,
     bottles: count,
     tickets: count,
     food: percent,
@@ -224,6 +231,9 @@ const TABLE = {
   clerk: careerJob,
   manager: careerJob,
   director: careerJob,
+  bank: { ...hours, interestPercent: interest },
+  /** What the player has to own to win. */
+  goal: { moneyCents: atLeastOne },
   regularWork: {
     onTimeHours: wholeNumberBetween(1, 12),
     /** So many in a week lead to the dismissal. */
@@ -286,10 +296,15 @@ export function checkConfig(json: unknown): Config {
     config[groupName] = values;
   }
   // Compares only what has been found valid above.
-  const { start, bottles } = config as Partial<Config>;
+  const { start, bottles, goal } = config as Partial<Config>;
   if (start && bottles && start.bottles > bottles.carryLimit) {
     problems.push(
       `start.bottles must not exceed bottles.carryLimit, but is ${start.bottles}`,
+    );
+  }
+  if (start && goal && start.moneyCents + start.bankCents >= goal.moneyCents) {
+    problems.push(
+      "goal.moneyCents must be more than start.moneyCents and start.bankCents together",
     );
   }
   const { highSchool, college, packer, clerk, manager, director, regularWork } =

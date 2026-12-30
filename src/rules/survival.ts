@@ -44,3 +44,14 @@ export function isOver({ character, player }: GameState): boolean {
   const isAsleep = character.activity.kind === "sleeping";
   return player.food === 0 || (player.rest === 0 && !isAsleep);
 }
+
+/** Whether the player owns enough; losing comes before winning. */
+export function isWon(state: GameState, { goal }: Config): boolean {
+  const { moneyCents, bankCents } = state.player;
+  return !isOver(state) && moneyCents + bankCents >= goal.moneyCents;
+}
+
+/** Whether only a new game can go on. */
+export function hasEnded(state: GameState, config: Config): boolean {
+  return isOver(state) || isWon(state, config);
+}

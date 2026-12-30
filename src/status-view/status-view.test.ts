@@ -76,7 +76,7 @@ describe("createStatusView", () => {
       ...state,
       player: { ...state.player, bones: 7, diplomaSteps: 2, degreeSteps: 1 },
     });
-    expect(text(".money")).toBe("Money $2.00");
+    expect(text(".money")).toBe("Cash $2.00");
     expect(text(".bottles")).toBe("Bottles 1");
     expect(text(".tickets")).toBe("Subway tickets 3");
     expect(text(".bones")).toBe("Bones 7");
@@ -139,7 +139,7 @@ describe("createStatusView", () => {
   ])("shows %d cents as %s", (moneyCents, expected) => {
     const state = startGame(testConfig, seededRandom());
     view.update({ ...state, player: { ...state.player, moneyCents } });
-    expect(text(".money")).toBe(`Money ${expected}`);
+    expect(text(".money")).toBe(`Cash ${expected}`);
   });
 
   it.each([

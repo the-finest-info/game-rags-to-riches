@@ -8,7 +8,7 @@ interface Key {
   readonly help: string;
   /** Has an effect only when the game is over. */
   readonly isForEnd?: boolean;
-  /** Has an effect only while a job is looked at. */
+  /** Has an effect only while a job is looked at or at the counter of the bank. */
   readonly isForProfile?: boolean;
   /** A direction counts as long as the key is held, a press once. */
   readonly action:

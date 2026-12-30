@@ -18,7 +18,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
   });
   await page.goto("/");
   const money = page.locator(".money");
-  await expect(money).toHaveText("Money $2.00");
+  await expect(money).toHaveText("Cash $2.00");
   await expect(page.locator(".clock")).toHaveText("8:00 pm", {
     timeout: 15_000,
   });
@@ -32,7 +32,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
       },
       { intervals: [50], timeout: 25_000 },
     )
-    .toBe("Money $0.50");
+    .toBe("Cash $0.50");
   // Looks at every picture, because the hours of the day are short.
   const morning = page.waitForFunction(
     () => {
@@ -54,7 +54,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
   await page.keyboard.up("ArrowRight");
   const values = await (await morning).jsonValue();
   const { rest, ...others } = values ?? { rest: 0 };
-  expect(others).toEqual({ clock: "7:00 am", money: "Money $0.50" });
+  expect(others).toEqual({ clock: "7:00 am", money: "Cash $0.50" });
   // Eleven hours at most, less the way to the door; the meter rounds up.
   expect(rest).toBeGreaterThan(25 + 2 * 9);
   expect(rest).toBeLessThanOrEqual(25 + 2 * 11);
