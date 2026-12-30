@@ -103,10 +103,10 @@ export function step(
     return actions.presses.has("newGame") ? startGame(config, random) : state;
   }
   const seen = stepNews(state, config, STEP_MS);
-  // In sleep and at work the clock stands still; their end skips the time.
+  // In sleep, in jail and at work the clock stands still; their end skips the time.
   const { kind } = state.character.activity;
   const later =
-    kind === "sleeping" || kind === "working"
+    kind === "sleeping" || kind === "jailed" || kind === "working"
       ? seen
       : stepTime(seen, config, random, STEP_MS);
   if (isWon(later, config)) {

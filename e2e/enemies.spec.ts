@@ -106,8 +106,8 @@ test("the police bring a player without a haircut to the South City jail, and th
   await expect(food).toHaveAttribute("value", "95");
   await expect(rest).toHaveAttribute("value", "80");
 
-  // The character can walk right to the cafe and buy a $4.00 meal.
-  await page.keyboard.down("ArrowRight");
+  // The character can walk again: left to the station, where it buys a $2.00 ticket.
+  await page.keyboard.down("ArrowLeft");
   await expect
     .poll(
       async () => {
@@ -116,6 +116,6 @@ test("the police bring a player without a haircut to the South City jail, and th
       },
       { intervals: [50], timeout: 10_000 },
     )
-    .toBe("Cash $6.00");
-  await page.keyboard.up("ArrowRight");
+    .toBe("Cash $8.00");
+  await page.keyboard.up("ArrowLeft");
 });

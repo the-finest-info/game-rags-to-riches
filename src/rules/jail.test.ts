@@ -327,11 +327,8 @@ describe("the stay in jail, its end and the hours skipped there", () => {
       facing: "right",
       activity: { kind: "standing" },
     });
-    expect(stood.time).toMatchObject({
-      day: MONDAY,
-      hour: 16,
-      elapsedMs: 2000,
-    });
+    expect(stood.time).toMatchObject({ day: MONDAY, hour: 16 });
+    expect(stood.time.elapsedMs).toBeCloseTo(2000, 6);
     expect(stood.player.food).toBe(95);
     expect(stood.player.rest).toBe(80);
     expect(stood.player.alcohol).toBeCloseTo(10, 6);

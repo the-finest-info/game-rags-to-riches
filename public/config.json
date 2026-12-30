@@ -317,25 +317,28 @@
   "goal": {
     "moneyCents": 100000000
   },
-  "enemies": {
-    "chaseSeconds": 8
-  },
   "robber": {
-    "speedPixelsPerSecond": 40,
+    "speedPixelsPerSecond": 55,
+    "chaseSeconds": 20,
     "dayChancePercent": 5,
     "nightChancePercent": 20
   },
   "police": {
-    "speedPixelsPerSecond": 42,
+    "speedPixelsPerSecond": 55,
+    "chaseSeconds": 30,
     "dayChancePercent": 10,
     "nightChancePercent": 10
   },
   "taxCollector": {
-    "speedPixelsPerSecond": 35,
+    "speedPixelsPerSecond": 55,
+    "chaseSeconds": 25,
     "dayChancePercent": 10,
     "nightChancePercent": 0
   },
   "jail": {
-    "durationSeconds": 5
+    "durationSeconds": 5,
+    "hours": 4,
+    "food": 80,
+    "rest": 50
   }
 }
