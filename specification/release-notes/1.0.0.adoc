@@ -1,0 +1,8 @@
+== Release v1.0.0 (unreleased)
+
+Built with agent-skills v0.11.0.
+
+=== Features
+
+* Play online: the GitHub Pages of the repository have a start page with the latest build and every release. Versions in different folders of one address keep
+  separate saved games (<<US-9.3>>, <<NFR-5>>, <<FR-11.2>>).

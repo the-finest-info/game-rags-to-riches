@@ -3,7 +3,12 @@
 A remake of the C64 game *Rags to Riches* (1985) for the browser. You start on the street with $2 and an
 empty stomach. Own $1,000,000 in as few days as possible.
 
-## Start the Game
+## Play Online
+
+Open <https://the-finest-info.github.io/game-rags-to-riches/> and choose a version. There is nothing to install; a
+keyboard is needed.
+
+## Play Offline
 
 1. Download `rags-to-riches-<version>.zip` from the
    [releases](https://github.com/the-finest-info/game-rags-to-riches/releases) and unpack it.
@@ -54,7 +59,7 @@ The profile of a job and the counter of the bank show which keys work there.
 - Go to school, find better jobs and bring your money to the bank in North City.
 
 The browser saves the game every morning at 7 am. The saved game belongs to the address of the page, so use the
-same address, port and browser to continue it.
+same address, port, folder and browser to continue it. Online, every version has its own saved game.
 
 ## Change the Values of the Game
 

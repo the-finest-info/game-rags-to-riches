@@ -5,6 +5,15 @@ import { hourMs } from "../rules/time";
 
 export const SAVE_KEY = "rags-to-riches.saved-game";
 
+/**
+ * The key for a game at this path. All versions at one address share the storage of the browser, so each
+ * folder has its own key; at the top of an address it is the one of the first version.
+ */
+export function saveKeyOf(path: string): string {
+  const folder = path.slice(0, path.lastIndexOf("/") + 1);
+  return folder === "" || folder === "/" ? SAVE_KEY : `${SAVE_KEY}:${folder}`;
+}
+
 /** Raise it when a state saved before does not fit the rules or the map any more. */
 export const SAVE_VERSION = 1;
 
@@ -53,6 +62,7 @@ function fits(value: unknown, sample: unknown): boolean {
 export function createSavedGame(
   storage: () => Storage,
   config: Config,
+  key = SAVE_KEY,
 ): SavedGame {
   let savedDay = 1;
   let wasEnded = false;
@@ -92,7 +102,7 @@ export function createSavedGame(
   return {
     load() {
       const state = attempt((store) => {
-        const text = store.getItem(SAVE_KEY);
+        const text = store.getItem(key);
         return text === null ? null : read(text);
       });
       if (!state) {
@@ -104,7 +114,7 @@ export function createSavedGame(
     update(state) {
       const isEnded = hasEnded(state, config);
       if (isEnded && !wasEnded) {
-        attempt((store) => store.removeItem(SAVE_KEY));
+        attempt((store) => store.removeItem(key));
       }
       wasEnded = isEnded;
       const { day } = state.time;
@@ -118,7 +128,7 @@ export function createSavedGame(
         version: SAVE_VERSION,
         state: withoutPedestrians(state),
       });
-      attempt((store) => store.setItem(SAVE_KEY, text));
+      attempt((store) => store.setItem(key, text));
     },
   };
 }

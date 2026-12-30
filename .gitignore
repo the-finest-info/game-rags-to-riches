@@ -9,6 +9,7 @@ test-report.adoc
 traceability-report.adoc
 dist-docs
 release
+site
 .DS_Store
 .idea
 /*-web.html
