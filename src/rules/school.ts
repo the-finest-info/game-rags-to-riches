@@ -5,7 +5,7 @@ import { type Refusal, startWork, work } from "./jobs";
 import { tell } from "./news";
 import { isOpen } from "./places";
 import { isDrunk, isOver } from "./survival";
-import { hoursUntil, MORNING, weekday } from "./time";
+import { endHour, FRIDAY, hoursUntil, MONDAY, MORNING, weekday } from "./time";
 import { goInside } from "./trades";
 
 export interface Learned {
@@ -20,8 +20,6 @@ export const NOTHING_LEARNED: Learned = {
   collegeDays: 0,
 };
 
-const MONDAY = 0;
-const FRIDAY = 4;
 const SCHOOL_DAYS = 5;
 
 export function hasDiploma(player: PlayerState, config: Config): boolean {
@@ -73,12 +71,6 @@ export function goToSchool(
   return { ...state, player, character: { ...state.character, activity } };
 }
 
-/** The hour at which a day at school ends. */
-function endHour(school: SchoolKind, config: Config): number {
-  const { startsAt, hours } = config[school];
-  return (startsAt + hours) % 24;
-}
-
 export function finishLearning(
   state: GameState,
   school: SchoolKind,
@@ -87,7 +79,7 @@ export function finishLearning(
 ): GameState {
   const { food, rest } = config[school];
   const { time } = state;
-  const hours = hoursUntil(time, endHour(school, config), config);
+  const hours = hoursUntil(time, endHour(config[school]), config);
   const reward = (player: PlayerState): PlayerState => {
     const { onDay, collegeDays } = player.learned;
     const today = { ...onDay, [school]: time.day };
@@ -133,7 +125,7 @@ export function passSchoolHour(state: GameState, config: Config): GameState {
     return state;
   }
   const today = weekday(time.day);
-  if (today === FRIDAY && time.hour === endHour("college", config)) {
+  if (today === FRIDAY && time.hour === endHour(config.college)) {
     return countWeek(state, config);
   }
   if (today === MONDAY && time.hour === MORNING) {

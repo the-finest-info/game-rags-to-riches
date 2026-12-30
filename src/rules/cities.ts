@@ -29,8 +29,11 @@ export type JobPlace =
 
 export type SchoolKind = "highSchool" | "college";
 
+/** Regular jobs; each has a place of its own. */
+export type CareerJob = "packer" | "clerk" | "manager" | "director";
+
 /** What the player finds behind a doorway. */
-export type DoorwayKind = PlaceKind | JobPlace | SchoolKind;
+export type DoorwayKind = PlaceKind | JobPlace | SchoolKind | CareerJob;
 
 export interface Doorway {
   /** From the start of the building. */
@@ -160,23 +163,25 @@ const eastBuildings = [
 ] as const satisfies readonly Building<string>[];
 
 const northBuildings = [
-  { id: "tower", x: 0, width: 300 },
-  { id: "insurance", x: 300, width: 300 },
-  place("steakHouse", 600, 200, "restaurant"),
-  { id: "printers", x: 1160, width: 220 },
-  { id: "cityHall", x: 1380, width: 380 },
-  { id: "tobacco", x: 1760, width: 160 },
-  { id: "steel", x: 2000, width: 320 },
-  { id: "furs", x: 2320, width: 180 },
-  { id: "news", x: 2500, width: 280 },
-  { id: "watches", x: 2780, width: 180 },
-  { id: "glassTower", x: 3020, width: 260 },
-  { id: "shipping", x: 3280, width: 300 },
-  { id: "gallery", x: 3580, width: 220 },
-  { id: "lawyers", x: 3860, width: 260 },
-  { id: "dentist", x: 4120, width: 180 },
-  place("stoneFlats", 4300, 280, "northLoft"),
-  { id: "tradeHall", x: 4580, width: 340 },
+  { id: "tower", x: 0, width: 200 },
+  place("shipping", 200, 220, "packer"),
+  place("insurance", 420, 220, "clerk"),
+  { id: "tobacco", x: 640, width: 160 },
+  place("glassTower", 1090, 200, "director"),
+  place("tradeHall", 1290, 200, "manager"),
+  place("canteen", 1490, 200, "restaurant"),
+  { id: "watches", x: 1690, width: 150 },
+  place("stoneFlats", 1840, 280, "northLoft"),
+  { id: "furs", x: 2140, width: 180 },
+  place("nightDiner", 2360, 200, "allNightSnackBar"),
+  { id: "steel", x: 2580, width: 320 },
+  { id: "printers", x: 2920, width: 220 },
+  { id: "cityHall", x: 3140, width: 380 },
+  place("steakHouse", 3560, 200, "restaurant"),
+  { id: "gallery", x: 3780, width: 220 },
+  { id: "news", x: 4040, width: 280 },
+  { id: "dentist", x: 4340, width: 180 },
+  { id: "lawyers", x: 4560, width: 360 },
 ] as const satisfies readonly Building<string>[];
 
 export type BuildingId = (

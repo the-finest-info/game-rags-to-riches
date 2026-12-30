@@ -38,6 +38,8 @@ Built with agent-skills v0.11.0.
   places are set in `config.json`, which now also has texts and truth values (<<US-5.1>>, <<FR-7.1>>, <<FR-7.2>>, <<FR-7.3>>, <<FR-7.4>>).
 * Get the high school diploma in West City and the college degree in East City. Whoever is on time and sober learns until the end of the day; on Friday the
   game tells whether the week at the college counts. Hours, steps and the price are set in `config.json` (<<US-6.1>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>).
+* Make a career in North City, from packer to director. The salary comes on Friday; two missed days in a week or coming drunk cost the job until Monday. The
+  status display shows the job, its days and the salary due. All jobs are set in `config.json` (<<US-5.2>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>).
 
 === Fixes
 

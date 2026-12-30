@@ -82,6 +82,9 @@ const price = wholeNumberBetween(1, 99999);
 /** Signs have room for two digits. */
 const amount = wholeNumberBetween(1, 99);
 
+/** As an amount, or none. */
+const amountOrNone = wholeNumberBetween(0, 99);
+
 /** Opening hours of a place; it never closes if both hours are the same. */
 const hours = {
   opensAt: wholeNumberBetween(0, 23),
@@ -112,6 +115,19 @@ const school = {
   /** What a day takes. */
   food: percent,
   rest: percent,
+};
+/** The days in the job before are known by the rule of each job. */
+const careerJob = {
+  title: titleOf(9),
+  startsAt: wholeNumberBetween(7, 22),
+  hours: wholeNumberBetween(1, 12),
+  /** For a day. */
+  payCents: wholeNumberBetween(1, 9999999),
+  /** What a day takes. */
+  food: percent,
+  rest: percent,
+  daysBefore: amountOrNone,
+  needsDegree: truth,
 };
 const job = oneOf([
   "sweepFloors",
@@ -200,6 +216,19 @@ const TABLE = {
     missedDays: wholeNumberBetween(0, 4),
     title: titleOf(14),
   },
+  /** The first job has none before it. */
+  packer: {
+    ...careerJob,
+    daysBefore: numberRule("0", (value) => value === 0),
+  },
+  clerk: careerJob,
+  manager: careerJob,
+  director: careerJob,
+  regularWork: {
+    onTimeHours: wholeNumberBetween(1, 12),
+    /** So many in a week lead to the dismissal. */
+    missedDays: wholeNumberBetween(1, 5),
+  },
 } satisfies Table;
 
 export type Config = ValuesOf<typeof TABLE>;
@@ -263,13 +292,33 @@ export function checkConfig(json: unknown): Config {
       `start.bottles must not exceed bottles.carryLimit, but is ${start.bottles}`,
     );
   }
-  for (const name of ["highSchool", "college"] as const) {
-    const { [name]: day } = config as Partial<Config>;
+  const { highSchool, college, packer, clerk, manager, director, regularWork } =
+    config as Partial<Config>;
+  for (const [name, day] of Object.entries({
+    highSchool,
+    college,
+    packer,
+    clerk,
+    manager,
+    director,
+  })) {
     if (day && day.startsAt + day.hours >= DAY_ENDS_AT) {
       problems.push(`${name}.hours must end the day before 7 am`);
     }
+  }
+  for (const [name, day] of Object.entries({ highSchool, college })) {
     if (day && day.onTimeHours > day.hours) {
       problems.push(`${name}.onTimeHours must not exceed ${name}.hours`);
+    }
+  }
+  for (const [name, day] of Object.entries({
+    packer,
+    clerk,
+    manager,
+    director,
+  })) {
+    if (day && regularWork && regularWork.onTimeHours > day.hours) {
+      problems.push(`regularWork.onTimeHours must not exceed ${name}.hours`);
     }
   }
   if (problems.length > 0) {

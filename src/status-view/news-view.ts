@@ -1,8 +1,11 @@
+import type { Config } from "../config/config";
 import type { GameState } from "../rules/game";
 import type { Refusal } from "../rules/jobs";
 import { isStreetVisible, type NewsItem } from "../rules/news";
 import { isOver } from "../rules/survival";
 import { createMessage } from "./message";
+import { moneyText } from "./money-text";
+import { daysText } from "./time-text";
 
 export const refusalTexts: Readonly<Record<Refusal, string>> = {
   late: "Too late or too early: look at the hours.",
@@ -15,9 +18,13 @@ export const refusalTexts: Readonly<Record<Refusal, string>> = {
   learnedToday: "Come back tomorrow.",
   hasDiploma: "You have the diploma already.",
   hasDegree: "You have the degree already.",
+  noDegree: "You need the college degree.",
+  fewDays: "You need more days in the job before.",
+  workedToday: "No more regular work today.",
+  blocked: "This job is blocked until Monday.",
 };
 
-function newsTexts(item: NewsItem): readonly string[] {
+function newsTexts(item: NewsItem, config: Config): readonly string[] {
   switch (item.kind) {
     case "refused":
       return item.reasons.map((reason) => refusalTexts[reason]);
@@ -29,6 +36,17 @@ function newsTexts(item: NewsItem): readonly string[] {
       return [
         `This week at college ${item.counts ? "counts" : "does not count"}.`,
       ];
+    case "missedDay":
+      return [`You missed work: ${daysText(item.days)} this week.`];
+    case "dismissed": {
+      const reason =
+        item.reason === "drunk" ? "you were drunk" : "too many missed days";
+      return [`You are fired as ${config[item.job].title}: ${reason}.`];
+    }
+    case "paid":
+      return [`Your salary: ${moneyText(item.cents)}.`];
+    case "nextJob":
+      return [`You can work as ${config[item.job].title} now.`];
   }
 }
 
@@ -37,13 +55,16 @@ export interface NewsView {
 }
 
 /** Tells the news over the street; the container is empty without them. */
-export function createNewsView(container: HTMLElement): NewsView {
+export function createNewsView(
+  container: HTMLElement,
+  config: Config,
+): NewsView {
   const show = createMessage(container);
   return {
     update(state) {
       const isSeen = isStreetVisible(state) && !isOver(state);
       const items = isSeen ? state.news.items : [];
-      show(items.flatMap(newsTexts));
+      show(items.flatMap((item) => newsTexts(item, config)));
     },
   };
 }

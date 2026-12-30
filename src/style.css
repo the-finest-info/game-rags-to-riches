@@ -47,14 +47,15 @@ body {
 #status {
   display: grid;
   box-sizing: border-box;
-  height: calc(48px * var(--scale));
+  height: calc(56px * var(--scale));
   padding: calc(4px * var(--scale)) calc(6px * var(--scale));
   grid-template:
     "city food day" 1fr
     "money rest clock" 1fr
     "bottles alcohol high-school" 1fr
     "bones . college" 1fr
-    "tickets keys keys" 1fr
+    "tickets job job" 1fr
+    ". keys keys" 1fr
     / 2fr 3fr 2fr;
   column-gap: calc(8px * var(--scale));
   align-items: center;
@@ -113,6 +114,10 @@ body {
 
 .alcohol {
   grid-area: alcohol;
+}
+
+.job {
+  grid-area: job;
 }
 
 .keys {

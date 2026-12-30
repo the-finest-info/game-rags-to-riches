@@ -1,4 +1,5 @@
 import type { Config } from "../config/config";
+import { finishWorkday, goToWork } from "./career";
 import type { DoorwayKind } from "./cities";
 import type { Actions, GameState, Random } from "./game";
 import { handOver, itemWithinReach } from "./items";
@@ -10,7 +11,7 @@ import {
   type Working,
 } from "./jobs";
 import { doorwayAt, START_X, wrap } from "./map";
-import { isJobPlace, isOpen, isSchool } from "./places";
+import { isCareerJob, isJobPlace, isOpen, isSchool } from "./places";
 import { goToRoom, type Sleeping, wakeUp } from "./rooms";
 import { finishLearning, goToSchool } from "./school";
 import {
@@ -166,9 +167,14 @@ export function stepCharacter(
     }
     if (activity.kind === "working") {
       const { job } = activity;
-      const after = isSchool(job)
-        ? finishLearning(state, job, config, random)
-        : finishJob(state, job, config, random);
+      let after: GameState;
+      if (isSchool(job)) {
+        after = finishLearning(state, job, config, random);
+      } else if (isCareerJob(job)) {
+        after = finishWorkday(state, job, config, random);
+      } else {
+        after = finishJob(state, job, config, random);
+      }
       return isOver(after) ? after : goOn(after);
     }
     const { place } = activity;
@@ -178,6 +184,9 @@ export function stepCharacter(
     }
     if (isSchool(place)) {
       return goToSchool(place, state, config);
+    }
+    if (isCareerJob(place)) {
+      return goToWork(place, state, config);
     }
     switch (place) {
       case "hostel":

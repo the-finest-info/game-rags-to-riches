@@ -5,6 +5,7 @@ import {
   startCharacter,
   stepCharacter,
 } from "./character";
+import { type Career, NO_CAREER } from "./career";
 import type { RoomKind } from "./cities";
 import { type Item, placeItems } from "./items";
 import type { JobsDone } from "./jobs";
@@ -38,6 +39,8 @@ export interface PlayerState {
   /** Weeks at the college that count. */
   readonly degreeSteps: number;
   readonly learned: Learned;
+  /** The regular jobs. */
+  readonly career: Career;
 }
 
 /** Returns a number from 0 inclusive to 1 exclusive. */
@@ -77,6 +80,7 @@ export function startGame(config: Config, random: Random): GameState {
       roomUntilDay: {},
       jobsDone: { day: time.day, jobs: [] },
       learned: NOTHING_LEARNED,
+      career: NO_CAREER,
     },
     news: NO_NEWS,
   };

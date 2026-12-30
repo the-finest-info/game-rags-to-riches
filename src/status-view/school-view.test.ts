@@ -107,7 +107,7 @@ describe("createNewsView for school and college", () => {
 
   beforeEach(() => {
     container = document.createElement("div");
-    view = createNewsView(container);
+    view = createNewsView(container, testConfig);
   });
 
   const lines = () =>

@@ -32,7 +32,7 @@ fronts that stand on the street already:
 `soupKitchen`, `hostel`, `allNightStore`
 |West |`snackBar`, `barber`, `liquorStore`, `restaurant`, `westRooms`, `pawnShop`, `westFlat`, `allNightSnackBar`, `bar`
 |East |`restaurant`, `hostel`, `allNightSnackBar`, `eastRooms`
-|North |`restaurant`, `northLoft`
+|North |`restaurant`, `northLoft`, `allNightSnackBar`, `restaurant`
 |===
 
 * The junkyard is at the left end of South City, the butcher is the second house and the food shop, which buys the bottles by

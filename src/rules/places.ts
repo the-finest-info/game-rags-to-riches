@@ -1,5 +1,5 @@
 import type { Config } from "../config/config";
-import type { DoorwayKind, JobPlace, SchoolKind } from "./cities";
+import type { CareerJob, DoorwayKind, JobPlace, SchoolKind } from "./cities";
 import { hoursBetween, MORNING, type TimeState, weekday } from "./time";
 
 export interface OpeningHours {
@@ -26,18 +26,37 @@ export function isSchool(name: string): name is SchoolKind {
   return name === "highSchool" || name === "college";
 }
 
-/** The hours of a place; at a place of work those in which its job can be begun, at a school those in which the player is on time. */
+export function isCareerJob(name: string): name is CareerJob {
+  switch (name) {
+    case "packer":
+    case "clerk":
+    case "manager":
+    case "director":
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** On working days, as long as the player is on time. */
+function onTime(startsAt: number, onTimeHours: number): OpeningHours {
+  return {
+    opensAt: startsAt,
+    closesAt: (startsAt + onTimeHours) % 24,
+    openDays: 5,
+  };
+}
+
+/** The hours of a place; at a place of an irregular job those in which it can be begun, at a school or a regular job those in which the player is on time. */
 export function openingHours(place: DoorwayKind, config: Config): OpeningHours {
   if (isJobPlace(place)) {
     return config[config.workplaces[place]];
   }
   if (isSchool(place)) {
-    const { startsAt, onTimeHours } = config[place];
-    return {
-      opensAt: startsAt,
-      closesAt: (startsAt + onTimeHours) % 24,
-      openDays: 5,
-    };
+    return onTime(config[place].startsAt, config[place].onTimeHours);
+  }
+  if (isCareerJob(place)) {
+    return onTime(config[place].startsAt, config.regularWork.onTimeHours);
   }
   return config[place];
 }

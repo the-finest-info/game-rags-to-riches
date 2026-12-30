@@ -19,3 +19,8 @@ export function dayText({ day }: TimeState): string {
 export function clockText({ hour }: TimeState): string {
   return `${hour % 12 || 12}:00 ${hour < 12 ? "am" : "pm"}`;
 }
+
+/** E.g. "1 day" or "2 days". */
+export function daysText(count: number): string {
+  return `${count} ${count === 1 ? "day" : "days"}`;
+}

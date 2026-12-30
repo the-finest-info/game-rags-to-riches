@@ -1,4 +1,5 @@
 import type { Config } from "../config/config";
+import { passCareerHour } from "./career";
 import type { GameState, Random } from "./game";
 import { placeItems } from "./items";
 import { passSchoolHour } from "./school";
@@ -44,9 +45,25 @@ export function weekday(day: number): number {
   return (day + 6) % 7;
 }
 
+/** As weekday returns them. */
+export const MONDAY = 0;
+export const FRIDAY = 4;
+
+/** The hour at which a day at school or at work ends. */
+export function endHour({
+  startsAt,
+  hours,
+}: {
+  readonly startsAt: number;
+  readonly hours: number;
+}): number {
+  return (startsAt + hours) % 24;
+}
+
 /** The only place where an hour changes, with all that happens at an hour. */
 function passHour(state: GameState, config: Config, random: Random): GameState {
-  return passSchoolHour(changeHour(state, config, random), config);
+  const later = changeHour(state, config, random);
+  return passCareerHour(passSchoolHour(later, config), config);
 }
 
 /** A new day begins at 7 am and brings new items. */
