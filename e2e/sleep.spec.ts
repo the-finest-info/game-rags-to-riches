@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 test("the character sleeps in a hostel until the morning", async ({ page }) => {
   // The way to the hostel is long.
@@ -16,7 +16,7 @@ test("the character sleeps in a hostel until the morning", async ({ page }) => {
     // The rest changes by the sleep only, and nobody starves on the way.
     runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
-  await page.goto("/");
+  await openGame(page);
   const money = page.locator(".money");
   await expect(money).toHaveText("Cash $2.00");
   await expect(page.locator(".clock")).toHaveText("8:00 pm", {

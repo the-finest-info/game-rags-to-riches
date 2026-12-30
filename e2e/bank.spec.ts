@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 async function rideNorth(page: Page) {
   await page.keyboard.down("ArrowRight");
@@ -52,7 +52,7 @@ test("the character rides to North City, pays money into the bank, takes some ou
     runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
 
-  await page.goto("/");
+  await openGame(page);
   const city = page.locator(".city");
   const money = page.locator(".money");
   const bank = page.locator(".bank");
@@ -125,7 +125,7 @@ test("reaching the goal by interest shows the victory message and starts a new g
     runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
 
-  await page.goto("/");
+  await openGame(page);
   const end = page.locator("#end");
   const bank = page.locator(".bank");
   const money = page.locator(".money");

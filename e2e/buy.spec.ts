@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 test("the character buys a ticket at the station", async ({ page }) => {
   await changeConfig(page, {
@@ -10,7 +10,7 @@ test("the character buys a ticket at the station", async ({ page }) => {
     // Without a ticket the doors on the way do not let the character in.
     start: { tickets: 0 },
   });
-  await page.goto("/");
+  await openGame(page);
   const tickets = page.locator(".tickets");
   const money = page.locator(".money");
   await expect(tickets).toHaveText("Subway tickets 0");

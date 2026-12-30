@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 /** Whether the brown coat of the character is in the middle of the picture. */
 function characterIsSeen(page: Page): Promise<boolean> {
@@ -29,7 +29,7 @@ test("the character goes into a building and comes out again", async ({
     time: { daytimeHourSeconds: 1 },
     doorway: { enterDurationSeconds: 0.3, insideDurationSeconds: 3 },
   });
-  await page.goto("/");
+  await openGame(page);
   await expect(page.locator(".keys")).toContainText("↑ go in or buy");
   await expect.poll(() => characterIsSeen(page)).toBe(true);
 

@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 test("the character walks once around through all cities", async ({ page }) => {
   test.setTimeout(90_000);
   // Open land takes longer than what the game makes up after a slow picture, so that none is missed.
   await changeConfig(page, { walking: { speedPixelsPerSecond: 1500 } });
-  await page.goto("/");
+  await openGame(page);
   await expect(page.locator(".city")).toHaveText("South City");
 
   await page.keyboard.down("ArrowRight");

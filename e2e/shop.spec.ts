@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 test("the character sells a bottle and buys food in a shop", async ({
   page,
@@ -12,7 +12,7 @@ test("the character sells a bottle and buys food in a shop", async ({
     // The food changes by the trade only.
     runDown: { fullFoodHours: 1e9 },
   });
-  await page.goto("/");
+  await openGame(page);
   const money = page.locator(".money");
   const bottles = page.locator(".bottles");
   const food = page.getByLabel("Food");

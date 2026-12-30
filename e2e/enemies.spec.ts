@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 async function rideNorth(page: Page) {
   await page.keyboard.down("ArrowRight");
@@ -37,7 +37,7 @@ test("a robber appears with 100% chance, takes all cash, leaves bank money safe 
     runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
 
-  await page.goto("/");
+  await openGame(page);
   const money = page.locator(".money");
   const bank = page.locator(".bank");
   const news = page.locator("#news");
@@ -84,7 +84,7 @@ test("the police bring a player without a haircut to the South City jail, and th
     runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
 
-  await page.goto("/");
+  await openGame(page);
   const city = page.locator(".city");
   const clock = page.locator(".clock");
   const money = page.locator(".money");

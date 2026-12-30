@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 test("the character picks up money", async ({ page }) => {
   await changeConfig(page, {
@@ -7,7 +7,7 @@ test("the character picks up money", async ({ page }) => {
     pickUp: { durationSeconds: 0.1 },
     items: { coinsPerDay: 100 },
   });
-  await page.goto("/");
+  await openGame(page);
   const money = page.locator(".money");
   await expect(money).toHaveText("Cash $2.00");
   await expect(page.locator(".keys")).toContainText("Space pick up");

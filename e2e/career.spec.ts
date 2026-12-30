@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 async function rideNorth(page: Page) {
   await page.keyboard.down("ArrowRight");
@@ -56,7 +56,7 @@ test("the character rides to North City, begins as a packer and sees clock and j
     runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
 
-  await page.goto("/");
+  await openGame(page);
   const city = page.locator(".city");
   const clock = page.locator(".clock");
   const job = page.locator(".job");
