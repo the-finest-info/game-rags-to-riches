@@ -238,7 +238,7 @@ describe("the delivered file for regular jobs", () => {
         {
           startsAt: 8,
           hours: 10,
-          payCents: 500000,
+          payCents: 2000000,
           daysBefore: 5,
           needsDegree: true,
         },

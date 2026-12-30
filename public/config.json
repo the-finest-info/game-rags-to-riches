@@ -298,7 +298,7 @@
     "title": "DIRECTOR",
     "startsAt": 8,
     "hours": 10,
-    "payCents": 500000,
+    "payCents": 2000000,
     "food": 54,
     "rest": 47,
     "daysBefore": 5,
@@ -319,19 +319,19 @@
   },
   "robber": {
     "speedPixelsPerSecond": 55,
-    "chaseSeconds": 20,
+    "chaseSeconds": 40,
     "dayChancePercent": 5,
     "nightChancePercent": 20
   },
   "police": {
     "speedPixelsPerSecond": 55,
-    "chaseSeconds": 30,
+    "chaseSeconds": 40,
     "dayChancePercent": 10,
     "nightChancePercent": 10
   },
   "taxCollector": {
     "speedPixelsPerSecond": 55,
-    "chaseSeconds": 25,
+    "chaseSeconds": 40,
     "dayChancePercent": 10,
     "nightChancePercent": 0
   },

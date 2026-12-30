@@ -17,7 +17,16 @@
 10. Jail is a real source of food and rest, but it costs time: 4 hours. The player comes out at night or
     with the shops closed, but fed and slept. Where 8 hours of sleep fill the rest, jail brings half of
     it, and food worth 4 snacks, 80%.
-11. Enemies chase for a configurable time, one for each kind of enemy.
+11. Enemies chase for a configurable time, one for each kind of enemy. It is 40 seconds for each by
+    default, long enough to catch a player who only runs.
 12. When the police appear, the robber runs away. This is another escape, as long as the player has a
     haircut; otherwise the police put the player in jail.
 13. The bank is a safe place: no enemy is left when the player comes out.
+14. Enemies appear by chance when an hour begins, at most one of each kind at a time.
+15. The chances for an hour are, by default:
+
+    | Enemy | By day | At night |
+    |---|---|---|
+    | Robber | 5% | 20% |
+    | Police | 10% | 10% |
+    | Tax collector | 10% | none |

@@ -6,7 +6,7 @@ The game shall let enemies appear on the street and chase the player.
 .Acceptance criteria
 . While the character is on the street in a city, an enemy can appear when a new hour begins, with a configurable chance for each kind of enemy, by day and at night (<<FR-2.7>>). It appears just outside the picture, to the left or to the
   right, and comes from there. There is at most one enemy of a kind at a time.
-. Robbers and policemen appear in every city, tax collectors in North City only. With the defaults the chance of a robber is higher at night than by day, and tax collectors do not appear at night.
+. Robbers and policemen appear in every city, tax collectors in North City only. By default the chances for an hour by day and at night are 5% and 20% for a robber, 10% and 10% for a policeman, 10% and 0% for a tax collector.
 . Robber and tax collector appear only if the player has cash. The police appear in any case; with a haircut (<<FR-5.7>>) the player has nothing to fear from a policeman, who walks through the picture and goes away.
 . Every enemy walks at a speed that is configurable for each kind; one from which the player has something to fear walks towards the character. With the defaults every enemy is 5 pixels a second faster than the character.
 . As soon as a policeman is on the street, the robber runs away from him and does nothing to the player any more. No robber appears while a policeman is there. Tax collectors do not care.
@@ -14,8 +14,5 @@ The game shall let enemies appear on the street and chase the player.
 . Enemies walk at the same speed in the daytime and at night; the time of the game goes on while they chase.
 . The three kinds can be made out against the street and told apart from each other and from the character, in the daytime and at night.
 
-NOTE: Open: that enemies appear by chance when an hour begins, and at most one of a kind at a time. The delivered chances for an hour by day and at night are 5% and 20% for a robber, 10% and 10%
-for the police, 10% and 0% for a tax collector. A night hour is about a third as long as one by day.
-
-Stakeholder need:: SPEC.md §1.4, §4.24, §4.25, §4.26, §8.1, §8.4, §8.5, §8.6, §8.7, §8.8, §8.9, §8.12 +
+Stakeholder need:: SPEC.md §1.4, §4.24, §4.25, §4.26, §8.1, §8.4, §8.5, §8.6, §8.7, §8.8, §8.9, §8.12, §8.14, §8.15 +
 Effort:: 8 h

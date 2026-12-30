@@ -60,10 +60,12 @@ Regular jobs and their salary work as described here, not as in the original.
     | Packer | 8:00-15:00 | $50 | high school diploma |
     | Clerk | 8:00-16:00 | $100 | high school diploma |
     | Manager | 8:00-17:00 | $1,000 | college degree |
-    | Director | 8:00-18:00 | $5,000 | college degree |
+    | Director | 8:00-18:00 | $20,000 | college degree |
 
 24. Whoever comes between 8:00 and 9:00 is on time and gets the pay for the full day.
 25. Work can end the game when the player is too hungry or too tired, unlike sleep.
 26. Whoever misses the Friday still gets the salary of the week on that afternoon, wherever they are.
 27. The days worked in a job still count after a dismissal. Missed days start at zero in a new job.
-28. The order of the implementation: irregular jobs, then school and college, then regular jobs.
+28. A day as director brings $20,000, more than in the original, so that the time as director takes about
+    as long as the career before it.
+29. The order of the implementation: irregular jobs, then school and college, then regular jobs.
