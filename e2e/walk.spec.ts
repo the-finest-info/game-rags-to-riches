@@ -1,9 +1,9 @@
 import { readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 test("the character walks while the key is held", async ({ page }) => {
-  await page.goto("/");
+  await openGame(page);
   await expect(page.locator(".city")).toHaveText("South City");
   await expect(page.locator(".keys")).toContainText("← → walk");
   const street = page.locator("canvas");
@@ -31,7 +31,7 @@ test("the character walks while the key is held", async ({ page }) => {
 
 test("a changed walking speed applies after a reload", async ({ page }) => {
   const city = page.locator(".city");
-  await page.goto("/");
+  await openGame(page);
   await expect(city).toHaveText("South City");
   await page.keyboard.down("ArrowLeft");
   await page.waitForTimeout(1500);
@@ -39,7 +39,7 @@ test("a changed walking speed applies after a reload", async ({ page }) => {
   await page.keyboard.up("ArrowLeft");
 
   await changeConfig(page, { walking: { speedPixelsPerSecond: 800 } });
-  await page.reload();
+  await openGame(page);
   await expect(city).toHaveText("South City");
   await page.keyboard.down("ArrowLeft");
   // Looks at every picture, so that the short way over open land is not missed.
@@ -69,5 +69,6 @@ test("the build holds only the game", () => {
     "index.css",
     "index.html",
     "index.js",
+    "title.png",
   ]);
 });

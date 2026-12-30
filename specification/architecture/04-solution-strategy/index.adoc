@@ -12,7 +12,7 @@ LF-1 Keep the time of the game
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.4>>, <<FR-2.6>>, <<FR-2.7>>, <<FR-4.2>>, <<FR-4.3>>,
 <<FR-5.2>>, <<FR-5.7>>, <<FR-5.11>>, <<FR-5.12>>,
 <<FR-6.1>>, <<FR-6.2>>, <<FR-6.4>>, <<FR-7.3>>, <<FR-7.6>>, <<FR-7.7>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>,
-<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.1>>, <<FR-10.4>>
+<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.1>>, <<FR-10.4>>, <<FR-11.1>>
 |Fixed time steps, independent of the drawing (<<ADR-4>>); each step advances the clock
 at the rate of the time of day; skipped time passes through it hour by hour
 
@@ -51,14 +51,14 @@ LF-6 Keep the state of the player
 |<<FR-2.2>>, <<FR-2.4>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.7>>,
 <<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>,
 <<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>, <<FR-6.4>>, <<FR-7.3>>, <<FR-7.5>>, <<FR-7.7>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>,
-<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.3>>, <<FR-10.4>>
+<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.3>>, <<FR-10.4>>, <<FR-11.1>>
 |One state of the game, changed by the rules only (<<ADR-3>>)
 
 |
 [[LF-7]]
 LF-7 Understand what the player wants
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>,
-<<FR-6.4>>, <<FR-7.4>>, <<FR-9.1>>, <<FR-9.3>>
+<<FR-6.4>>, <<FR-7.4>>, <<FR-9.1>>, <<FR-9.3>>, <<FR-11.1>>, <<FR-11.2>>
 |Keys are translated into actions of the game; the rules know the actions only
 
 |
@@ -74,7 +74,7 @@ LF-8 Show the street
 LF-9 Show the state and the name of the city
 |<<FR-2.4>>, <<FR-2.5>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>, <<FR-5.9>>,
 <<FR-6.1>>, <<FR-6.2>>, <<FR-6.4>>, <<FR-7.2>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>,
-<<FR-9.1>>, <<FR-9.3>>, <<FR-10.3>>, <<FR-10.4>>
+<<FR-9.1>>, <<FR-9.3>>, <<FR-10.3>>, <<FR-10.4>>, <<FR-11.1>>, <<FR-11.2>>
 |HTML elements below the street; what the game tells or asks lies over it (<<ADR-2>>)
 
 |
@@ -84,7 +84,7 @@ LF-10 Provide the values of the game mechanics
 <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.7>>, <<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>,
 <<FR-5.12>>,
 <<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>,
-<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.4>>
+<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.4>>, <<FR-11.1>>, <<FR-11.2>>
 |A JSON file, loaded and checked at the start (<<ADR-5>>)
 
 |
@@ -107,6 +107,12 @@ depends on the calendar, e.g. a missed day or the salary, happens when its hour 
 LF-13 Move the enemies
 |<<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>, <<FR-10.4>>
 |Every step moves them after the character and decides from the state alone whom they chase and catch; chance only decides whether and on which side one appears
+
+|
+[[LF-14]]
+LF-14 Keep the game between two visits
+|<<FR-11.2>>
+|The state of the game is plain data; as a whole it is written to the storage of the browser every morning and read back when the page is loaded (<<ADR-6>>)
 |===
 
 <<NFR-1>> constrains <<LF-7>>, the keyboard is the only source of actions, and <<LF-9>>, which also

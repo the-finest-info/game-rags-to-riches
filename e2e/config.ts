@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 type Values = Record<string, Record<string, unknown>>;
 
@@ -19,4 +19,13 @@ export async function changeConfig(page: Page, changes: Values): Promise<void> {
   await page.route("**/config.json", (route) =>
     route.fulfill({ json: config }),
   );
+}
+
+/** Loads the page and starts a new game from the title screen. */
+export async function openGame(page: Page): Promise<void> {
+  await page.goto("/");
+  const title = page.locator("#title");
+  await expect(title).toContainText("new game");
+  await page.keyboard.press("n");
+  await expect(title).toBeHidden();
 }

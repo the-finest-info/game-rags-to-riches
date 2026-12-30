@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 /** Walks and presses the arrow up again and again until the tickets show a number. */
 async function useStation(page: Page, walk: string, tickets: number) {
@@ -24,7 +24,7 @@ test("the character buys a ticket and rides to West City", async ({ page }) => {
     doorway: { enterDurationSeconds: 0.3 },
     start: { tickets: 0 },
   });
-  await page.goto("/");
+  await openGame(page);
   const city = page.locator(".city");
   await expect(city).toHaveText("South City");
   await expect(page.locator(".tickets")).toHaveText("Subway tickets 0");

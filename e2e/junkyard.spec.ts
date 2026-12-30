@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 test("the dog of the junkyard gets a bone and the character bottles", async ({
   page,
@@ -14,7 +14,7 @@ test("the dog of the junkyard gets a bone and the character bottles", async ({
     junkyard: { bottles: 3 },
     start: { bottles: 1, bones: 1 },
   });
-  await page.goto("/");
+  await openGame(page);
   const bones = page.locator(".bones");
   const bottles = page.locator(".bottles");
   await expect(bones).toHaveText("Bones 1");

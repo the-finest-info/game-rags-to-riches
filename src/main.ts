@@ -3,13 +3,15 @@ import { ConfigError, loadConfig } from "./config/config";
 import { createKeyboard, KEYS } from "./input/keyboard";
 import { runLoop } from "./loop/loop";
 import { fitScale } from "./loop/scale";
-import { startGame, step } from "./rules/game";
+import { type GameState, startGame, step } from "./rules/game";
 import { VIEW_WIDTH } from "./rules/map";
 import { createBankView } from "./status-view/bank-view";
 import { createEndView } from "./status-view/end-view";
 import { createNewsView } from "./status-view/news-view";
 import { createProfileView } from "./status-view/profile-view";
 import { createStatusView } from "./status-view/status-view";
+import { createTitleView } from "./status-view/title-view";
+import { createSavedGame } from "./storage/saved-game";
 import { createStreetView, VIEW_HEIGHT } from "./street-view/street-view";
 
 const STATUS_HEIGHT = 56;
@@ -53,7 +55,22 @@ async function start(): Promise<void> {
   scalePage();
   window.addEventListener("resize", scalePage);
 
-  let state = startGame(config, Math.random);
+  const savedGame = createSavedGame(() => window.localStorage, config);
+  const saved = savedGame.load();
+  const title = createTitleView(find<HTMLElement>("#title"), KEYS, config);
+  title.show(saved);
+
+  /** The game that a key on the title screen asks for. */
+  const chooseGame = (): GameState | null => {
+    const { presses } = keyboard.read();
+    if (saved && presses.has("continueGame")) {
+      return saved;
+    }
+    return presses.has("newGame") ? startGame(config, Math.random) : null;
+  };
+
+  /** Null as long as the title screen is shown. */
+  let state: GameState | null = null;
   runLoop({
     frames: (callback) => requestAnimationFrame(callback),
     visibility: {
@@ -62,9 +79,22 @@ async function start(): Promise<void> {
         document.addEventListener("visibilitychange", callback),
     },
     onStep: () => {
-      state = step(state, keyboard.read(), config, Math.random);
+      if (state) {
+        state = step(state, keyboard.read(), config, Math.random);
+        savedGame.update(state);
+        return;
+      }
+      state = chooseGame();
+      if (state) {
+        title.close();
+        // A key held on the title screen does nothing in the game.
+        keyboard.clear();
+      }
     },
     onDraw: () => {
+      if (!state) {
+        return;
+      }
       streetView.draw(state);
       for (const view of views) {
         view.update(state);

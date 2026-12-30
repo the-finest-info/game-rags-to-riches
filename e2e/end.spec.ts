@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 test("the game ends without food, and N starts a new one", async ({ page }) => {
   await changeConfig(page, {
@@ -8,7 +8,7 @@ test("the game ends without food, and N starts a new one", async ({ page }) => {
     // The food is empty at 9 am.
     runDown: { fullFoodHours: 5, fullRestHours: 1e9 },
   });
-  await page.goto("/");
+  await openGame(page);
   const message = page.locator("#end");
   await expect(message).toBeEmpty();
   // The food lasts 2.5 seconds, longer on a slow computer.

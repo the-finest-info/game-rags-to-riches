@@ -45,6 +45,8 @@ Built with agent-skills v0.11.0.
 * Beware of robbers and, in North City, of the tax collector: they take all cash. The police bring whoever has no haircut to the jail in South City for four hours,
   with food and rest. All are faster than the character; go into an open
   building to escape. A robber runs away from the police. Chances, speeds, times and what jail brings are set in `config.json` (<<US-8.1>>, <<US-8.2>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>, <<FR-10.4>>).
+* Begin on a title screen with a picture in the style of the Amiga 1000; N starts a new game. The browser saves the game every morning, and C continues it after the
+  page was closed (<<US-9.1>>, <<FR-11.1>>, <<FR-11.2>>).
 
 === Fixes
 

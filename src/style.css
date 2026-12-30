@@ -157,3 +157,36 @@ body {
 #news {
   top: calc(8px * var(--scale));
 }
+
+/* Covers canvas and status view. */
+#title {
+  position: absolute;
+  inset: 0;
+  background: #17161a;
+}
+
+#title[hidden] {
+  display: none;
+}
+
+#title img {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+/* The lines lie on the dark road, to the right of the figure. */
+#title div {
+  position: absolute;
+  right: calc(4px * var(--scale));
+  bottom: calc(3px * var(--scale));
+  width: calc(198px * var(--scale));
+  font-size: calc(7px * var(--scale));
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#title p {
+  margin: 0;
+}

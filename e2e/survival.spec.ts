@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 test("food, rest and alcohol run down while the player waits", async ({
   page,
@@ -9,7 +9,7 @@ test("food, rest and alcohol run down while the player waits", async ({
     start: { food: 90, rest: 80, alcohol: 70 },
     runDown: { fullFoodHours: 20, fullRestHours: 40, fullAlcoholHours: 10 },
   });
-  await page.goto("/");
+  await openGame(page);
   // Reads all values in the picture in which the hour begins.
   const values = await page.waitForFunction(
     () => {

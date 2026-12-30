@@ -1,7 +1,7 @@
 [[TS-1.3]]
 === TS-1.3 Keyboard
 
-Implements <<NFR-1>>, <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-4.2>>, <<FR-4.3>> and <<FR-6.4>>. Function <<LF-7>>, block Input (`src/input/`),
+Implements <<NFR-1>>, <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-6.4>>, <<FR-11.1>> and <<FR-11.2>>. Function <<LF-7>>, block Input (`src/input/`),
 concept Held Keys and Single Actions.
 
 [cols="1,1,3"]
@@ -12,7 +12,8 @@ concept Held Keys and Single Actions.
 |→ |walk right |walk
 |↑ |enter |go in or buy
 |Space |pick up |pick up
-|N |new game |new game, only after the end (<<TS-6.3>>)
+|N |new game |new game, only on the title screen (<<TS-11.1>>) and after the end (<<TS-6.3>>)
+|C |continue game |continue, only on the title screen with a saved game
 |===
 
 The table is one constant, `KEYS`, with the name of the key in the browser, its label and the action. The status view reads it for its help (<<TS-2.6>>), so that both

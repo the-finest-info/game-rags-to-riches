@@ -1,10 +1,10 @@
 [[TS-1.4]]
 === TS-1.4 Game loop
 
-Implements <<FR-2.6>> and <<NFR-2>>. Function <<LF-1>>, block Game loop (`src/loop/`, `src/main.ts`),
+Implements <<FR-2.6>>, <<FR-11.1>>, <<FR-11.2>> and <<NFR-2>>. Function <<LF-1>>, block Game loop (`src/loop/`, `src/main.ts`),
 decisions <<ADR-4>> and <<ADR-5>>, concept Interrupted Game.
 
-Start: load the configuration, start a game, create keyboard and views, run the loop. After a
+Start: load the configuration, create keyboard and views, show the title screen, run the loop, start or continue a game (<<TS-11.1>>). After a
 `ConfigError` the page shows its problems as a text with the role `alert` instead of the game.
 
 `src/main.ts` also scales the picture, at the start and whenever the size of the window changes: by the

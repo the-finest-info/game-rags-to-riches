@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 interface Hour {
   readonly day: string;
@@ -47,7 +47,7 @@ test("the night falls and a new day begins", async ({ page }) => {
     // Nobody starves while the day passes.
     runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
-  await page.goto("/");
+  await openGame(page);
   await expect(page.locator(".clock")).not.toBeEmpty();
   const hours = await watchFirstDay(page);
   const at = (clock: string) => {
@@ -71,7 +71,7 @@ test("the night falls and a new day begins", async ({ page }) => {
 });
 
 test("the values of the start are shown", async ({ page }) => {
-  await page.goto("/");
+  await openGame(page);
   await expect(page.locator(".day")).toHaveText("Day 1, Monday");
   await expect(page.locator(".clock")).toHaveText("7:00 am");
   await expect(page.locator(".money")).toHaveText("Cash $2.00");

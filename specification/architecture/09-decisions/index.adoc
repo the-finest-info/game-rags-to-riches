@@ -9,3 +9,5 @@ include::ADR-3-separate-the-rules.adoc[]
 include::ADR-4-fixed-time-steps.adoc[]
 
 include::ADR-5-load-the-configuration-at-the-start.adoc[]
+
+include::ADR-6-save-the-game-in-the-browser.adoc[]

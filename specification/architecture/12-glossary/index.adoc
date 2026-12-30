@@ -24,12 +24,14 @@
 |Place |a building where the player can trade, eat, sleep or work; its kind decides what a visit does
 |Player |the person who plays; also the owner of money, food, rest and alcohol in the game
 |Room |a place to sleep that the player has rented for a week
+|Saved game |the state of the game that the browser keeps from the last morning
 |Station |the place of the subway in a city: a ticket window and four doors
 |Status display |the area below the street with the values of the player, the steps to diploma and degree,
 the day, the clock, the name of the city and the keys
 |Street |the closed line through the four cities and the open land
 |Ticket |pays for one ride with the subway
 |Time step |the smallest piece of time by which the game advances
+|Title screen |what the player sees before a game starts or goes on
 |Trade |what the player gives and gets in one visit to a place or at the ticket window
 |Visit |the time from going into a place until the character is out again
 |===

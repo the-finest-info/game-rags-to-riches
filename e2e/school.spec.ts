@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { changeConfig } from "./config";
+import { changeConfig, openGame } from "./config";
 
 async function useStation(page: Page, walk: string, tickets: number) {
   await page.keyboard.down(walk);
@@ -54,7 +54,7 @@ test("the character goes to the high school for the last missing day and gets th
     runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
   });
 
-  await page.goto("/");
+  await openGame(page);
   const city = page.locator(".city");
   const clock = page.locator(".clock");
   const highSchool = page.locator(".high-school");

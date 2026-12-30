@@ -32,9 +32,6 @@ subway
 |`start.food`, `start.rest`, `start.alcohol` |number 0 to 100 |values at the start, in percent
 |===
 
-NOTE: The `start` keys are provisional until the chapter that starts a game decides on them
-(SPEC.md §1.6).
-
 Interface:
 
 * `loadConfig(fetch): Promise<Config>` loads the file relative to the page. It asks the web server
