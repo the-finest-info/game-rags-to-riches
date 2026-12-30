@@ -1,0 +1,113 @@
+import { expect, type Page, test } from "@playwright/test";
+import { changeConfig } from "./config";
+
+async function rideNorth(page: Page) {
+  await page.keyboard.down("ArrowRight");
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press("ArrowUp");
+        return page.locator(".tickets").textContent();
+      },
+      { intervals: [50], timeout: 15_000 },
+    )
+    .toBe("Subway tickets 0");
+  await page.keyboard.up("ArrowRight");
+}
+
+test("a robber appears with 100% chance, takes all cash, leaves bank money safe and tells news", async ({
+  page,
+}) => {
+  await changeConfig(page, {
+    time: { daytimeHourSeconds: 0.2, nightHourSeconds: 0.2 },
+    enemies: { chaseSeconds: 10 },
+    robber: {
+      speedPixelsPerSecond: 200,
+      dayChancePercent: 100,
+      nightChancePercent: 100,
+    },
+    start: {
+      moneyCents: 1200,
+      bankCents: 5000,
+      haircutDays: 5,
+      food: 100,
+      rest: 100,
+      alcohol: 0,
+    },
+    runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
+  });
+
+  await page.goto("/");
+  const money = page.locator(".money");
+  const bank = page.locator(".bank");
+  const news = page.locator("#news");
+
+  await expect(money).toHaveText("Cash $12.00");
+  await expect(bank).toHaveText("Bank $50.00");
+  await expect(news).toBeEmpty();
+
+  await expect(news).toContainText("A robber took $12.00.", {
+    timeout: 10_000,
+  });
+  await expect(money).toHaveText("Cash $0.00");
+  await expect(bank).toHaveText("Bank $50.00");
+});
+
+test("the police bring a player without a haircut to the South City jail, and they come out again", async ({
+  page,
+}) => {
+  await changeConfig(page, {
+    walking: { speedPixelsPerSecond: 500 },
+    time: { daytimeHourSeconds: 3, nightHourSeconds: 3 },
+    doorway: { enterDurationSeconds: 0.01, insideDurationSeconds: 0.1 },
+    subway: { rideDurationSeconds: 0.1 },
+    // Close the 24-hour store before the station so riding north enters the station first.
+    allNightStore: { opensAt: 20, closesAt: 21 },
+    enemies: { chaseSeconds: 10 },
+    police: {
+      speedPixelsPerSecond: 300,
+      dayChancePercent: 100,
+      nightChancePercent: 100,
+    },
+    jail: { durationSeconds: 0.6 },
+    start: {
+      moneyCents: 1000,
+      bankCents: 0,
+      tickets: 1,
+      haircutDays: 0,
+      food: 100,
+      rest: 100,
+      alcohol: 0,
+    },
+    runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
+  });
+
+  await page.goto("/");
+  const city = page.locator(".city");
+  const money = page.locator(".money");
+  const news = page.locator("#news");
+
+  await expect(city).toHaveText("South City");
+  await rideNorth(page);
+  await expect(city).toHaveText("North City");
+
+  // At 8 am the police catch the player in North City and bring them to the South City jail.
+  await expect(news).toContainText("In jail: get a haircut.", {
+    timeout: 10_000,
+  });
+  await expect(city).toHaveText("South City");
+  await expect(money).toHaveText("Cash $10.00");
+
+  // After the stay in jail the character can walk right to the cafe and buy a $4.00 meal.
+  await page.keyboard.down("ArrowRight");
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press("ArrowUp");
+        return money.textContent();
+      },
+      { intervals: [50], timeout: 10_000 },
+    )
+    .toBe("Cash $6.00");
+  await page.keyboard.up("ArrowRight");
+});

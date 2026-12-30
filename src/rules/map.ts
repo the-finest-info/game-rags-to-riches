@@ -1,5 +1,6 @@
 import {
   type BuildingId,
+  CELL_X,
   cities,
   type City,
   type CityName,
@@ -9,6 +10,9 @@ import {
 
 /** Width of the visible part of the street in pixels. */
 export const VIEW_WIDTH = 320;
+
+/** From the character to where an enemy cannot be seen any more. */
+export const EDGE = VIEW_WIDTH / 2 + 16;
 
 /** The street is a closed line: behind its end it begins anew. */
 export const LINE_LENGTH = cities.reduce(
@@ -121,4 +125,20 @@ export function arrivalAt(name: CityName): number {
   const [city] = cities.filter((candidate) => candidate.name === name);
   const [door] = city.station.doors.filter(({ to }) => to === name);
   return stationStart(city) + door.x + door.width / 2;
+}
+
+/** Middle of the cell on the line. */
+export const JAIL_X = cellPosition();
+
+function cellPosition(): number {
+  let start = 0;
+  for (const { buildings, length, openLand } of cities) {
+    for (const { id, x } of buildings) {
+      if (id === "jail") {
+        return start + x + CELL_X;
+      }
+    }
+    start += length + openLand.length;
+  }
+  throw new Error("there is no jail");
 }

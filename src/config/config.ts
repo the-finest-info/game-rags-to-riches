@@ -135,6 +135,12 @@ const careerJob = {
   daysBefore: amountOrNone,
   needsDegree: truth,
 };
+const enemy = {
+  speedPixelsPerSecond: positive,
+  /** That one appears at the beginning of an hour. */
+  dayChancePercent: percent,
+  nightChancePercent: percent,
+};
 const job = oneOf([
   "sweepFloors",
   "washCars",
@@ -234,6 +240,12 @@ const TABLE = {
   bank: { ...hours, interestPercent: interest },
   /** What the player has to own to win. */
   goal: { moneyCents: atLeastOne },
+  /** Real time after which an enemy gives up. */
+  enemies: { chaseSeconds: positive },
+  robber: enemy,
+  police: enemy,
+  taxCollector: enemy,
+  jail: { durationSeconds: positive },
   regularWork: {
     onTimeHours: wholeNumberBetween(1, 12),
     /** So many in a week lead to the dismissal. */

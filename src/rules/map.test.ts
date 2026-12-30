@@ -111,9 +111,9 @@ describe("doorwayAt", () => {
   });
 
   it("finds nothing at a closed door and on open land", () => {
-    const closed = south.buildings.find(({ id }) => id === "greenFlats");
+    const closed = south.buildings.find(({ id }) => id === "greyFlats");
     if (!closed) {
-      throw new Error("there are no green flats");
+      throw new Error("there are no grey flats");
     }
     expect(closed.doorway).toBeUndefined();
     for (let x = closed.x; x < closed.x + closed.width; x++) {

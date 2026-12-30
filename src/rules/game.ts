@@ -7,6 +7,7 @@ import {
 } from "./character";
 import { type Career, NO_CAREER } from "./career";
 import type { RoomKind } from "./cities";
+import { type Enemy, sendEnemies, stepEnemies } from "./enemies";
 import { type Item, placeItems } from "./items";
 import type { JobsDone } from "./jobs";
 import { type News, NO_NEWS, stepNews } from "./news";
@@ -53,6 +54,8 @@ export interface GameState {
   /** What lies on the street. */
   readonly items: readonly Item[];
   readonly nextItemId: number;
+  /** Who is on the street besides the character. */
+  readonly enemies: readonly Enemy[];
   readonly player: PlayerState;
   readonly news: News;
 }
@@ -75,6 +78,7 @@ export function startGame(config: Config, random: Random): GameState {
     character: startCharacter(),
     items: [],
     nextItemId: 1,
+    enemies: [],
     player: {
       ...belongings,
       haircutUntilDay: time.day + haircutDays,
@@ -110,5 +114,12 @@ export function step(
   }
   const next = stepCharacter(later, actions, config, random, STEP_MS);
   // In the last moment only what saves the character still counts, a trade or sleep.
-  return isOver(later) && isOver(next) ? later : next;
+  const after = isOver(later) && isOver(next) ? later : next;
+  if (hasEnded(after, config)) {
+    return after;
+  }
+  const isNewHour =
+    later.time.hour !== seen.time.hour || later.time.day !== seen.time.day;
+  const sent = isNewHour ? sendEnemies(after, config, random) : after;
+  return stepEnemies(sent, config, STEP_MS);
 }

@@ -13,6 +13,7 @@
 |Daytime, night |7 am to 8 pm and 8 pm to 7 am
 |Drunk |having more alcohol than a configured level
 |End of the game |alcohol is empty and food or rest as well; nothing changes until a new game starts
+|Enemy |a robber, policeman or tax collector who chases the character
 |Food, rest |two separate values of the player
 |Goal |the money, cash and bank together, with which the game is won
 |Item |money or a bottle lying on the street

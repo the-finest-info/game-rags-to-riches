@@ -1,0 +1,5 @@
+== Enemies
+
+The design of the enemies, of hiding and of the jail.
+
+include::TS-10.1-enemies.adoc[]

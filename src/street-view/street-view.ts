@@ -12,9 +12,11 @@ import { isStreetVisible } from "../rules/news";
 import { isOpen } from "../rules/places";
 import { isDaytime } from "../rules/time";
 import { drawCharacter } from "./character";
+import { drawEnemy } from "./enemies";
 import { textWidth } from "./font";
 import { fronts } from "./fronts";
 import { itemSprites } from "./items";
+import { drawCell } from "./jail";
 import { drawJunkyard } from "./junkyard";
 import { daytime, night } from "./palette";
 import { drawClosedDoor, drawDoorway, GROUND_Y, write } from "./parts";
@@ -30,6 +32,8 @@ const DARK = "#0e0f14";
 const MIDDLE = VIEW_WIDTH / 2;
 /** How far outside the picture the middle of a visible item can be. */
 const ITEM_MARGIN = 8;
+/** The same for enemies; the tax collector has the widest picture. */
+const ENEMY_MARGIN = 20;
 
 export interface StreetView {
   draw(state: GameState): void;
@@ -149,7 +153,14 @@ export function createStreetView(
         ? boardsTop(doorway.place, state, config)
         : GROUND_Y - 64;
       drawSmallWindows(left + 14, right - 10, top + 6, bottom);
-      drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
+      if (id === "jail") {
+        const isJailed = state.character.activity.kind === "jailed";
+        const drawPrisoner = (x: number, feet: number) =>
+          drawCharacter(fill, state, config, palette, x, feet);
+        drawCell(fill, palette, left, isJailed ? drawPrisoner : undefined);
+      } else {
+        drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
+      }
     }
   };
 
@@ -205,7 +216,7 @@ export function createStreetView(
 
   return {
     draw(state) {
-      const { time, character, items } = state;
+      const { time, character, items, enemies } = state;
       const { activity } = character;
       if (!isStreetVisible(state)) {
         fill(DARK, 0, 0, VIEW_WIDTH, VIEW_HEIGHT);
@@ -257,8 +268,15 @@ export function createStreetView(
         const done = activity.elapsedMs / activity.durationMs;
         const feet = FEET_Y - Math.round(done * (FEET_Y - GROUND_Y));
         drawCharacter(fill, state, config, palette, MIDDLE, feet);
-      } else if (activity.kind !== "inside") {
+      } else if (activity.kind !== "inside" && activity.kind !== "jailed") {
         drawCharacter(fill, state, config, palette, MIDDLE, FEET_Y);
+      }
+
+      for (const enemy of enemies) {
+        const x = MIDDLE + distance(camera, Math.round(enemy.x));
+        if (x > -ENEMY_MARGIN && x < VIEW_WIDTH + ENEMY_MARGIN) {
+          drawEnemy(fill, enemy, palette, x, FEET_Y);
+        }
       }
     },
   };

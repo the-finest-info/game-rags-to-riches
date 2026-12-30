@@ -1,0 +1,13 @@
+[[FR-10.3]]
+=== FR-10.3 Robber and tax collector
+
+The game shall have robbers and tax collectors who take the cash of the player.
+
+.Acceptance criteria
+. When a robber or a tax collector catches the character, the player loses all cash. Nothing else is lost: money in the bank (<<FR-9.1>>), bottles, tickets, bones and a salary that is not yet paid stay.
+. The game tells who took how much.
+. The enemy walks away and does nothing more to the player.
+. What the character was doing stops: an item not yet picked up stays on the street, and a ticket not yet bought is not bought. The character can walk on at once.
+
+Stakeholder need:: SPEC.md §2.13, §3.5, §4.25, §4.26, §8.3, §8.4, §8.5 +
+Effort:: 4 h

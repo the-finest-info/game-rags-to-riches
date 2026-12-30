@@ -2,6 +2,7 @@ import type { Config } from "../config/config";
 import { type Banking, startBanking, stepBanking } from "./bank";
 import { finishWorkday, goToWork } from "./career";
 import type { DoorwayKind } from "./cities";
+import type { Jailed } from "./enemies";
 import type { Actions, GameState, Random } from "./game";
 import { handOver, itemWithinReach } from "./items";
 import {
@@ -71,7 +72,8 @@ export interface CharacterState {
     | Working
     | Buying
     | Boarding
-    | Riding;
+    | Riding
+    | Jailed;
 }
 
 export function startCharacter(): CharacterState {
@@ -165,7 +167,7 @@ export function stepCharacter(
         character: { ...character, activity: { ...activity, elapsedMs } },
       };
     }
-    if (activity.kind === "inside") {
+    if (activity.kind === "inside" || activity.kind === "jailed") {
       return goOn(state);
     }
     if (activity.kind === "buying") {
