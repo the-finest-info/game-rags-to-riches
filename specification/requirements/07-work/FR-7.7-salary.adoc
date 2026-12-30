@@ -14,8 +14,5 @@ The game shall pay the salary of a week in cash on Friday.
 . When a salary above zero is paid, the game tells the player the amount; if the street is not visible then, as soon as it is visible again.
 . The status display (<<FR-2.4>>) shows the unpaid salary.
 
-NOTE: Open: whoever misses the Friday gets the salary without going there. Otherwise the money of the days worked would be
-lost or need a visit of its own.
-
-Stakeholder need:: SPEC.md §10.13, §10.18, §10.19, §17.5 +
+Stakeholder need:: SPEC.md §10.13, §10.18, §10.19, §17.5, §10.26 +
 Effort:: 4 h

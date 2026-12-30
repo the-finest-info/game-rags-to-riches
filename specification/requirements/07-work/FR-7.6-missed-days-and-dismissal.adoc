@@ -17,7 +17,5 @@ The game shall dismiss a player who misses too many days of a regular job or com
 . The game tells the player about every missed day and every dismissal, with the reason, when it happens; if the street is not visible then, as
   soon as it is visible again.
 
-NOTE: Open: that the missed days start at zero with a new job.
-
-Stakeholder need:: SPEC.md §1.4, §10.3, §10.13, §10.14, §10.15, §10.16, §10.18 +
+Stakeholder need:: SPEC.md §1.4, §10.3, §10.13, §10.14, §10.15, §10.16, §10.18, §10.27 +
 Effort:: 6 h

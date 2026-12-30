@@ -16,8 +16,5 @@ The game shall have places on the streets where the player can work.
   the night in South City, from one in East City and from one house with rooms in West City, and without a ticket from the house with
   rooms in North City.
 
-NOTE: Open: that every job has a place of its own. In the original some jobs are done where the player also trades (SPEC.md §4,
-Buildings); with one doorway for both the player could not choose between them.
-
-Stakeholder need:: SPEC.md §1.1, §1.4, §5.11, §10.2, §10.4, §10.5, §10.6, §10.9, §10.12, §13.18 +
+Stakeholder need:: SPEC.md §1.1, §1.4, §5.11, §10.2, §10.4, §10.5, §10.6, §10.9, §10.12, §13.18, §10.20 +
 Effort:: 6 h

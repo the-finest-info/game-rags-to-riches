@@ -19,7 +19,5 @@ The game shall skip the time at work and make the player hungry and tired for it
 . Configurable for every job are its name, how long it takes, its pay, and how much food and rest it takes; for an irregular job also the
   hours in which it can be begun and whether it is easy or hard, for a regular job the time at which the work starts.
 
-NOTE: Open: work can end the game, unlike sleep, because the player decides to go to work hungry or tired.
-
-Stakeholder need:: SPEC.md §1.4, §4.5, §4.19, §5.15, §7.6, §10.1, §10.2 +
+Stakeholder need:: SPEC.md §1.4, §4.5, §4.19, §5.15, §7.6, §10.1, §10.2, §10.25 +
 Effort:: 5 h

@@ -32,10 +32,5 @@ The game shall offer regular jobs that build on each other from a low to a high 
 . The game tells the player when the days worked are enough for the next job.
 . Whether the player has the diploma and the degree at the start of a game is configurable; by default they have neither.
 
-NOTE: Open: the jobs with their hours, pay and days, that the days worked are kept after a dismissal, and the hour in which the
-player is still on time. In the original the clock shows only full hours and the player has to enter at the hour on the sign (SPEC.md
-§4.2, §4.22), so they seem to have the whole hour as well (unverified). With five days for each step the way to the top takes three weeks of
-work besides school and college; from there $1,000,000 takes 40 weeks by salary alone, less with the interest of the bank.
-
-Stakeholder need:: SPEC.md §1.4, §1.6, §4.22, §5.11, §5.18, §10.1, §10.3, §10.9, §10.10, §10.11, §10.12, §10.16, §10.17, §10.18 +
+Stakeholder need:: SPEC.md §1.4, §1.6, §4.22, §5.11, §5.18, §10.1, §10.3, §10.9, §10.10, §10.11, §10.12, §10.16, §10.17, §10.18, §10.23, §10.24, §10.27 +
 Effort:: 8 h

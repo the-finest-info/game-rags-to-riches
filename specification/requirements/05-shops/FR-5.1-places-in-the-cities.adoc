@@ -30,9 +30,6 @@ week
 . A sign at every place tells what it offers and the prices of its trades as they are configured. The signs can be
   read in the daytime and at night.
 
-NOTE: Open: the 24-hour snack bar in North City. Until now the only food there is one place to eat, closed from 10 pm to
-7 am.
-
 Stakeholder need:: SPEC.md §1.1, §4 (Buildings), §13.1, §13.2, §13.3, §13.4, §13.5, §13.6, §13.12, §13.13, §13.17, §13.18,
 §14.4, §15.2, §16.3, §17.1, §17.8 +
 Effort:: 8 h

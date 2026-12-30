@@ -29,8 +29,5 @@ The game shall let the player look at an irregular job and take it.
 |Build the stage of the theatre |East |noon to 3 pm |5 h |$16 |hard
 |===
 
-NOTE: Open: the jobs with their hours and pay, that an easy job can be done once a day, and that a regular job does not
-count as the hard one.
-
-Stakeholder need:: SPEC.md §1.2, §1.4, §4.22, §5.16, §10.1, §10.4, §10.6, §10.7, §10.8 +
+Stakeholder need:: SPEC.md §1.2, §1.4, §4.22, §5.16, §10.1, §10.4, §10.6, §10.7, §10.8, §10.21, §10.22 +
 Effort:: 8 h
