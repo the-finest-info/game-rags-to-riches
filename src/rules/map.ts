@@ -3,7 +3,7 @@ import {
   cities,
   type City,
   type CityName,
-  type PlaceKind,
+  type DoorwayKind,
   type Station,
 } from "./cities";
 
@@ -47,7 +47,7 @@ export function cityAt(x: number): City | undefined {
 
 export interface DoorwayAt {
   readonly buildingId: BuildingId;
-  readonly place: PlaceKind;
+  readonly place: DoorwayKind;
   /** Middle of the doorway on the line. */
   readonly middle: number;
 }

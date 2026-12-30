@@ -14,9 +14,11 @@
 |End of the game |alcohol is empty and food or rest as well; nothing changes until a new game starts
 |Food, rest |two separate values of the player
 |Item |money or a bottle lying on the street
+|Job, irregular and regular |work for a pay; irregular ones are paid at once, regular ones build a career and pay a salary on Friday
+|News |what the game tells the player over the street for a short time, e.g. why there is no work
 |Open land |the stretch without buildings between two cities
 |Operator |who runs the game on a web server and changes its configuration
-|Place |a building where the player can trade, eat or sleep; its kind decides what a visit does
+|Place |a building where the player can trade, eat, sleep or work; its kind decides what a visit does
 |Player |the person who plays; also the owner of money, food, rest and alcohol in the game
 |Room |a place to sleep that the player has rented for a week
 |Station |the place of the subway in a city: a ticket window and four doors

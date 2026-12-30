@@ -1,0 +1,52 @@
+[[TS-7.4]]
+=== TS-7.4 Regular jobs
+
+Implements <<FR-7.2>>, <<FR-7.3>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>, <<FR-2.4>> and <<FR-6.4>>. Functions <<LF-1>>, <<LF-6>>, <<LF-9>> and <<LF-12>>, blocks Rules (`src/rules/career.ts`, called by
+`src/rules/character.ts` and `src/rules/time.ts`) and Status view. Extends <<TS-2.1>>, <<TS-2.6>> and <<TS-7.2>>.
+
+[source,typescript]
+----
+const CAREER: readonly CareerJob[];    // from the first to the last step
+
+interface PlayerState {                // in addition to TS-7.2
+  readonly career: {
+    readonly job: CareerJob | null;
+    readonly daysWorked: Readonly<Record<CareerJob, number>>; // over the whole game
+    readonly closedOnDay: number;      // the day on which no more regular work can begin, 0 at first
+    readonly missedDays: number;       // of this week, in the current job
+    readonly salaryCents: number;      // not yet paid
+    readonly blockedUntilDay: Readonly<Record<CareerJob, number>>;
+  };
+}
+
+function careerRefusals(job: CareerJob, state: GameState, config: Config): readonly Refusal[];
+function goToWork(job: CareerJob, state: GameState, config: Config): GameState;
+function passCareerHour(state: GameState, config: Config): GameState; // called by passHour
+----
+
+* When _entering_ ends at the place of a regular job, `goToWork` runs once. If `isOpen` holds and the player is drunk at the own job, the player is dismissed, `closedOnDay` becomes the
+  current day, and _inside_ begins. Otherwise, with a refusal, _inside_ begins and the news tell all of them. Without one, the job becomes the current one, `closedOnDay` the current day, and _working_ begins; if the job is
+  a new one, `missedDays` becomes 0.
+* `careerRefusals`, in this order: `late` if `isOpen` does not hold, `noHaircut`, `drunk`, `noDiploma` while `diplomaSteps` is below the steps of a diploma, `noDegree` in the same way if the job `needsDegree`, `fewDays`
+  if `daysWorked` of the job before is below `daysBefore`, `workedToday` if `closedOnDay` is the current day, `blocked` while the current day is before `blockedUntilDay`.
+* _working_ ends as in <<TS-7.2>>. The hours are those from now to the end of the work, food and rest fall by the full amounts of the job. If the game does not end, a day is added to `daysWorked` and the pay to `salaryCents` before the time is
+  skipped, so that the hour of the end finds them. If `daysWorked` reaches `daysBefore` of the next job by this day, the news tell `nextJob` after
+  the time is skipped, so after `paid`.
+* `passCareerHour` runs after each change of the hour, from Monday to Friday, with the current job:
+.. The time to be on time ends: if `closedOnDay` is not the current day, a day is missed. With `regularWork.missedDays` of them the player is dismissed, otherwise the news tell `missedDay`.
+.. The work ends on Friday: the salary is paid.
+.. On Monday at 7 am `missedDays` becomes 0, also without a job.
+* If two of them fall on the same hour, they run in this order.
+* A dismissal tells `dismissed`, then pays the salary, sets the job to null, `missedDays` to 0 and `blockedUntilDay` to the day of the next Monday, on a Monday to the one a week later. Paying adds `salaryCents` to the money, sets them to 0 and
+  tells `paid`, if they are above 0.
+* `start.diplomaSteps` and `start.degreeSteps` (integer ≥ 0) give the education at the start. How many steps a diploma and a degree need is in `highSchool.steps` and `college.steps` (integer ≥ 1).
+
+* At the start of a game there is no job, `daysWorked` and `blockedUntilDay` are 0 for every job, and the other numbers are 0.
+
+`createStatusView(container, keys, config)` gets a line of the class `job`: "No job", or e.g. "PACKER 3/5 days, 1 missed, $150.00 due". The number after the slash is `daysBefore` of the next job; for the last job, and if it is 0, the slash and the
+number are left out: "DIRECTOR 1 day, 0 missed, $0.00 due". The unit follows the last number shown. The canvas stays
+as high as it is; the status view gets one row more.
+
+Checked by unit tests: each refusal alone and together; being on time in the first and the last moment, being in too late; the first day, a change up and down in a week, the same job twice on a day; missing one day and two, over the weekend,
+with a job taken on Wednesday, after a change; missing a day in every activity; the dismissal drunk at the own job, not at another one; blocked jobs after a dismissal on Monday, Wednesday and Friday, two in a week; the salary on Friday after work, without
+work, after a change, after a dismissal, never twice; the end of the game at work; `nextJob` once; the start with diploma and degree; the new game. By component tests: the line of the job in each case. A blackbox test starts with a diploma, works on a day and reads the job.

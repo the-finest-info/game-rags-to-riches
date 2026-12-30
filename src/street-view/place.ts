@@ -1,6 +1,7 @@
 import type { Config } from "../config/config";
-import type { PlaceKind } from "../rules/cities";
+import type { DoorwayKind } from "../rules/cities";
 import type { GameState } from "../rules/game";
+import { openingHours } from "../rules/places";
 import { nightsLeft } from "../rules/rooms";
 import { textWidth } from "./font";
 import type { Palette } from "./palette";
@@ -14,8 +15,8 @@ function hourText(hour: number): string {
 }
 
 /** E.g. MON-FRI 9AM-5PM; every day goes without saying. */
-function hoursText(place: PlaceKind, config: Config): string {
-  const { opensAt, closesAt, openDays } = config[place];
+function hoursText(place: DoorwayKind, config: Config): string {
+  const { opensAt, closesAt, openDays } = openingHours(place, config);
   const hours =
     opensAt === closesAt
       ? "24 HOURS"
@@ -33,7 +34,7 @@ function numberOf(count: number, what: string): string {
 
 /** What the player gets or gives at a place, at most two lines. */
 function offerTexts(
-  place: PlaceKind,
+  place: DoorwayKind,
   state: GameState,
   config: Config,
 ): readonly string[] {
@@ -79,6 +80,14 @@ function offerTexts(
         ? ["YOUR ROOM", numberOf(nights, "NIGHT")]
         : [sale("WEEK", config[place])];
     }
+    case "petrol":
+    case "carpets":
+    case "danceHall":
+    case "library":
+    case "theatre": {
+      const { title, hours, payCents } = config[config.workplaces[place]];
+      return [title, `${hours}H ${priceText(payCents)}`];
+    }
   }
 }
 
@@ -86,7 +95,7 @@ function offerTexts(
 export function drawPlaceBoards(
   fill: Fill,
   palette: Palette,
-  place: PlaceKind,
+  place: DoorwayKind,
   state: GameState,
   config: Config,
   left: number,

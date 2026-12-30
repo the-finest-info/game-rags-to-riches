@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cities, type PlaceKind } from "../rules/cities";
+import { cities, type DoorwayKind, type PlaceKind } from "../rules/cities";
 import { type GameState, startGame } from "../rules/game";
 import type { ItemKind } from "../rules/items";
 import { LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
@@ -518,7 +518,7 @@ describe("createStreetView", () => {
     },
   );
 
-  const boards: Record<PlaceKind, readonly string[]> = {
+  const boards: Record<DoorwayKind, readonly string[]> = {
     allNightStore: ["24 HOURS", "BOTTLES $0.20", "SNACK $1"],
     foodShop: ["MON-FRI 9AM-5PM", "BOTTLES $0.20", "SNACK $1.10"],
     wineShop: ["MON-FRI 9AM-5PM", "BOTTLES $0.20", "WINE $2"],
@@ -537,6 +537,11 @@ describe("createStreetView", () => {
     westFlat: ["24 HOURS", "WEEK $19"],
     eastRooms: ["24 HOURS", "WEEK $21"],
     northLoft: ["24 HOURS", "WEEK $41"],
+    petrol: ["12PM-5PM", "WASH CARS", "3H $9"],
+    carpets: ["8AM-11AM", "CARRY CARPETS", "6H $20"],
+    danceHall: ["9AM-12PM", "SWEEP FLOORS", "2H $6"],
+    library: ["10AM-4PM", "SORT BOOKS", "2H $6.50"],
+    theatre: ["12PM-3PM", "BUILD STAGES", "5H $16"],
   };
 
   const shops = places.flatMap(({ name, start, buildings }) =>

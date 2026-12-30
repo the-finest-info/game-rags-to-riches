@@ -38,3 +38,32 @@ Regular jobs and their salary work as described here, not as in the original.
     the steps of the career already reached.
 19. The salary is paid in cash on Friday, also for the days worked in a job that was replaced in that
     week. Whoever is fired gets the salary for the days worked in that week on the day of the dismissal.
+
+## Decisions
+
+20. Every job has a building of its own, because one door cannot offer both a trade and a job.
+21. The irregular jobs are, by default:
+
+    | Job | City | Can be begun | Takes | Pay | Kind |
+    |---|---|---|---|---|---|
+    | Sweep the dance hall | West | 9:00-12:00 | 2 h | $6 | easy |
+    | Wash cars at the petrol station | West | 12:00-17:00 | 3 h | $9 | easy |
+    | Deliver carpets | West | 8:00-11:00 | 6 h | $20 | hard |
+    | Sort books in the library | East | 10:00-16:00 | 2 h | $6 | easy |
+    | Build the stage of the theatre | East | 12:00-15:00 | 5 h | $16 | hard |
+
+22. On one day the player can do each easy job once and one hard job. A regular job does not count as the hard one.
+23. The regular jobs are, by default, each after five days worked in the one before:
+
+    | Job | Hours | Pay for a day | Education |
+    |---|---|---|---|
+    | Packer | 8:00-15:00 | $50 | high school diploma |
+    | Clerk | 8:00-16:00 | $100 | high school diploma |
+    | Manager | 8:00-17:00 | $1,000 | college degree |
+    | Director | 8:00-18:00 | $5,000 | college degree |
+
+24. Whoever comes between 8:00 and 9:00 is on time and gets the pay for the full day.
+25. Work can end the game when the player is too hungry or too tired, unlike sleep.
+26. Whoever misses the Friday still gets the salary of the week on that afternoon, wherever they are.
+27. The days worked in a job still count after a dismissal. Missed days start at zero in a new job.
+28. The order of the implementation: irregular jobs, then school and college, then regular jobs.

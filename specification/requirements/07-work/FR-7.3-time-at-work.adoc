@@ -1,0 +1,23 @@
+[[FR-7.3]]
+=== FR-7.3 Time at work
+
+The game shall skip the time at work and make the player hungry and tired for it.
+
+.Acceptance criteria
+. The character is seen from behind going in; at an irregular job this is before the profile (<<FR-7.4>>). While it works, the street is not visible; the status display stays visible. After a short, configurable real time the clock
+  shows the end of the work, and the character is at the same door and can walk or enter again. The player needs no control for it
+  and cannot stop or shorten the work.
+. Food and rest fall evenly during the work by the amounts configured for the job, in place of what <<FR-6.1>> takes in these hours.
+  With the defaults every job takes more of both than the same hours on the street.
+. Among the irregular jobs, and among the regular ones, with the defaults a job with a higher pay takes longer and takes more food and more
+  rest.
+. If there is nothing left to live on during the work or at its end, the game is over at that time of the day (<<FR-6.4>>), and there is no
+  pay for this work, and the day does not count as worked.
+. With the defaults, whoever begins a job with full food and full rest does not run out of either before 10 pm of the same day,
+  if this job is the only work of that day.
+. Everything else that depends on the time of the game has changed as if the hours had passed on the street.
+. Configurable for every job are its name, how long it takes, its pay, and how much food and rest it takes; for an irregular job also the
+  hours in which it can be begun and whether it is easy or hard, for a regular job the time at which the work starts.
+
+Stakeholder need:: SPEC.md §1.4, §4.5, §4.19, §5.15, §7.6, §10.1, §10.2, §10.25 +
+Effort:: 5 h

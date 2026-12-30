@@ -16,6 +16,7 @@ short time.
 . As soon as the character is out, it can walk or enter again.
 . While the character is inside, the street goes on: time passes and what moves there keeps moving.
 . Walking past a doorway without using the control to enter does not enter it.
+. Holding the control to enter makes one visit only; the next one needs a new use of the control.
 
 Stakeholder need:: SPEC.md §1.1, §2.5, §5.12, §5.13, §5.14, §8.2 +
 Effort:: 6 h

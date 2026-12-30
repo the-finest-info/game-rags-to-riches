@@ -1,0 +1,65 @@
+[[TS-7.1]]
+=== TS-7.1 Jobs and their places
+
+Implements <<FR-7.1>>, <<FR-7.3>> and <<NFR-2>>. Functions <<LF-3>>, <<LF-5>>, <<LF-8>>, <<LF-10>> and <<LF-12>>, blocks Rules (`src/rules/cities.ts`,
+`src/rules/places.ts`), Configuration and Street view (`src/street-view/place.ts`). Extends <<TS-1.1>>, <<TS-5.1>> and <<TS-5.4>>.
+
+[source,typescript]
+----
+type JobPlace = 'petrol' | 'carpets' | 'danceHall' | 'library' | 'theatre'; // irregular
+type JobName = 'washCars' | 'carryCarpets' | 'sweepFloors' | 'sortBooks' | 'buildStages';
+type CareerJob = 'packer' | 'clerk' | 'manager' | 'director';
+
+interface Doorway { readonly x: number; readonly width: number;
+  readonly place: PlaceKind | JobPlace | CareerJob; }        // DoorwayKind
+
+interface OpeningHours { readonly opensAt: number; readonly closesAt: number; readonly openDays: number; }
+function openingHours(place: DoorwayKind, config: Config): OpeningHours;
+function isOpen(place: DoorwayKind, time: TimeState, config: Config): boolean; // TS-5.1, asks openingHours
+----
+
+* The fronts with the names of the irregular places stand on the street already; each gets a doorway. In North City the front `shipping`
+  becomes the place of `packer`, `insurance` of `clerk`, `tradeHall` of `manager` and `glassTower` of `director`.
+* In North City these four stand on both sides of the station, all doorways from 230 to 1,470 pixels, so that a ride from the other cities is in time. The house
+  with rooms follows, then the new `allNightSnackBar` near the middle of the city, and the `restaurant` moves to the right of it, so that every way of <<FR-5.1>>
+  is short enough.
+* `Entering.place` and `Inside.place` (<<TS-5.2>>) widen to `DoorwayKind`.
+* `openingHours` returns the group of the place itself; for an irregular place the one of the job that `workplaces` names; for a regular job
+  `startsAt`, the hour `regularWork.onTimeHours` later (modulo 24), and five days.
+
+[cols="3,2,3"]
+|===
+|Key |Type |Meaning
+
+|`workplaces.petrol`, `.carpets`, `.danceHall`, `.library`, `.theatre` |name of an irregular job |the job that is offered there; one job can be
+offered at several places
+|group of each irregular job: `opensAt`, `closesAt`, `openDays` |as in <<TS-5.1>> |when the job can be begun
+|`hours` |integer 1 to 12 |how long it takes
+|`isHard` |true or false |a hard job, otherwise an easy one
+|group of each regular job: `startsAt` |integer 7 to 22 |hour at which the work starts
+|`hours` |integer 1 to 12 |until the end of the work; `startsAt` plus `hours` is less than 31, so that it ends before 7 am
+|`daysBefore` |integer 0 to 99, 0 for `packer` |days worked in the job before it
+|`needsDegree` |true or false |the college degree besides the high school diploma
+|every job: `title` |1 to 14, for a regular job 1 to 9, capital letters (A to Z), digits and spaces, at least one of them no space |name for sign, profile and status display
+|`payCents` |integer 1 to 99,999, for a regular job to 9,999,999 |pay for a job or a day
+|`food`, `rest` |number 0 to 100 |what the work takes, in percent
+|`regularWork.onTimeHours` |integer 1 to 12, not more than the `hours` of any regular job |how long the player is on time
+|`regularWork.missedDays` |integer 1 to 5 |missed days in a week that lead to the dismissal
+|`work.durationSeconds` |number > 0 |how long the street is not visible
+|===
+
+`checkConfig` accepts texts and truth values besides numbers; each entry of its table knows the type of its value.
+
+The boards of <<TS-5.4>> at a place of work: the hours of `openingHours`; in place of the offer the title of the job, and below it the
+hours and the pay of an irregular one, e.g. 3H $9, or the pay for a day and the end of a regular one, e.g. $50 TO 3PM. A regular job has a further board above the hours: HIGH
+SCHOOL or COLLEGE, and in a second line the days needed with the title of the job before it, e.g. 5 DAYS PACKER or 1 DAY PACKER; none if `daysBefore` is 0. While it is
+blocked, it shows BLOCKED TO MONDAY there instead.
+
+The fronts of places of work are high enough for their boards: at least 84 pixels, 116 for a regular job. `glassTower` gets a sign, and the font V, X and Z, because a title may have them. No text is
+longer than 17 letters, which is the room left of the door.
+
+Checked by unit tests: `checkConfig` for each new key, texts too long, empty or with other characters, a job that does not exist, work ending at or past 7 am, an on-time
+span longer than the work; `openingHours` and `isOpen` for each group, also with another job at a place; the
+map: places in each city, the ways of <<FR-5.1>>, and the ways to work of <<FR-7.1>> in time of the game with the delivered configuration; the defaults of <<FR-7.4>> and
+<<FR-7.5>> and the comparisons of <<FR-7.3>>. By component tests: the boards of each place of work in both palettes, inside the front and
+left of the door, with the longest title.

@@ -14,4 +14,6 @@ include::specification/requirements/05-shops/index.adoc[]
 
 include::specification/requirements/06-survival/index.adoc[]
 
+include::specification/requirements/07-work/index.adoc[]
+
 include::specification/requirements/03-constraints/index.adoc[]

@@ -1,48 +1,80 @@
 /** What a value of the configuration file has to be. */
-interface Rule {
-  readonly valid: (value: number) => boolean;
+interface Rule<T = unknown> {
+  readonly valid: (value: unknown) => value is T;
   readonly expected: string;
 }
 
 type Table = Readonly<Record<string, Readonly<Record<string, Rule>>>>;
 
 type ValuesOf<T extends Table> = {
-  readonly [G in keyof T]: { readonly [K in keyof T[G]]: number };
+  readonly [G in keyof T]: {
+    readonly [K in keyof T[G]]: T[G][K] extends Rule<infer V> ? V : never;
+  };
 };
 
-const positive: Rule = {
-  valid: (value) => value > 0,
-  expected: "a number greater than 0",
-};
-
-function wholeNumberFrom(least: number): Rule {
+function numberRule(
+  expected: string,
+  valid: (value: number) => boolean,
+): Rule<number> {
   return {
-    valid: (value) => Number.isInteger(value) && value >= least,
-    expected: `a whole number of at least ${least}`,
+    valid: (value): value is number =>
+      typeof value === "number" && Number.isFinite(value) && valid(value),
+    expected,
   };
 }
 
-function wholeNumberBetween(least: number, most: number): Rule {
+const positive = numberRule("a number greater than 0", (value) => value > 0);
+
+function wholeNumberFrom(least: number): Rule<number> {
+  return numberRule(
+    `a whole number of at least ${least}`,
+    (value) => Number.isInteger(value) && value >= least,
+  );
+}
+
+function wholeNumberBetween(least: number, most: number): Rule<number> {
+  return numberRule(
+    `a whole number from ${least} to ${most}`,
+    (value) => Number.isInteger(value) && value >= least && value <= most,
+  );
+}
+
+const truth: Rule<boolean> = {
+  valid: (value) => typeof value === "boolean",
+  expected: "true or false",
+};
+
+function oneOf<const T extends string>(names: readonly T[]): Rule<T> {
   return {
-    valid: (value) =>
-      Number.isInteger(value) && value >= least && value <= most,
-    expected: `a whole number from ${least} to ${most}`,
+    valid: (value): value is T => names.some((name) => name === value),
+    expected: `one of ${names.join(", ")}`,
+  };
+}
+
+/** The font of the signs has these characters only. */
+function titleOf(most: number): Rule<string> {
+  return {
+    valid: (value): value is string =>
+      typeof value === "string" &&
+      value.length <= most &&
+      /^[A-Z0-9 ]*[A-Z0-9][A-Z0-9 ]*$/.test(value),
+    expected: `1 to ${most} capital letters, digits and spaces, not only spaces`,
   };
 }
 
 const count = wholeNumberFrom(0);
 const atLeastOne = wholeNumberFrom(1);
 
-const percent: Rule = {
-  valid: (value) => value >= 0 && value <= 100,
-  expected: "a number from 0 to 100",
-};
+const percent = numberRule(
+  "a number from 0 to 100",
+  (value) => value >= 0 && value <= 100,
+);
 
 /** The highest gain is a full value; a gain of 0 would be a trade for nothing. */
-const gain: Rule = {
-  valid: (value) => value > 0 && value <= 100,
-  expected: "a number greater than 0 and at most 100",
-};
+const gain = numberRule(
+  "a number greater than 0 and at most 100",
+  (value) => value > 0 && value <= 100,
+);
 
 /** Signs have room for $999.99. */
 const price = wholeNumberBetween(1, 99999);
@@ -61,6 +93,24 @@ const foodSeller = { ...hours, priceCents: price, food: gain };
 const alcoholSeller = { ...hours, priceCents: price, alcohol: gain };
 
 const bed = { ...hours, priceCents: price, restPerHour: gain };
+
+const irregularJob = {
+  ...hours,
+  title: titleOf(14),
+  hours: wholeNumberBetween(1, 12),
+  payCents: price,
+  /** What the work takes. */
+  food: percent,
+  rest: percent,
+  isHard: truth,
+};
+const job = oneOf([
+  "sweepFloors",
+  "washCars",
+  "carryCarpets",
+  "sortBooks",
+  "buildStages",
+]);
 
 /** Every key of the configuration file. */
 const TABLE = {
@@ -117,6 +167,21 @@ const TABLE = {
     fullRestHours: positive,
     fullAlcoholHours: positive,
   },
+  sweepFloors: irregularJob,
+  washCars: irregularJob,
+  carryCarpets: irregularJob,
+  sortBooks: irregularJob,
+  buildStages: irregularJob,
+  /** Which job is offered where. */
+  workplaces: {
+    petrol: job,
+    carpets: job,
+    danceHall: job,
+    library: job,
+    theatre: job,
+  },
+  work: { durationSeconds: positive },
+  news: { durationSeconds: positive },
 } satisfies Table;
 
 export type Config = ValuesOf<typeof TABLE>;
@@ -142,7 +207,7 @@ export function checkConfig(json: unknown): Config {
     throw new ConfigError(["the file must be a group of values"]);
   }
   const problems: string[] = [];
-  const config: Record<string, Record<string, number>> = {};
+  const config: Record<string, Record<string, unknown>> = {};
   for (const [groupName, rules] of Object.entries<Table[string]>(TABLE)) {
     const group = json[groupName];
     if (group === undefined) {
@@ -153,16 +218,12 @@ export function checkConfig(json: unknown): Config {
       problems.push(`${groupName} must be a group of values`);
       continue;
     }
-    const values: Record<string, number> = {};
+    const values: Record<string, unknown> = {};
     for (const [key, rule] of Object.entries(rules)) {
       const value = group[key];
       if (value === undefined) {
         problems.push(`${groupName}.${key} is missing`);
-      } else if (
-        typeof value !== "number" ||
-        !Number.isFinite(value) ||
-        !rule.valid(value)
-      ) {
+      } else if (!rule.valid(value)) {
         const found =
           typeof value === "number" ? String(value) : JSON.stringify(value);
         problems.push(
@@ -174,10 +235,11 @@ export function checkConfig(json: unknown): Config {
     }
     config[groupName] = values;
   }
-  const bottles = config.start?.bottles;
-  if (bottles > config.bottles?.carryLimit) {
+  // Compares only what has been found valid above.
+  const { start, bottles } = config as Partial<Config>;
+  if (start && bottles && start.bottles > bottles.carryLimit) {
     problems.push(
-      `start.bottles must not exceed bottles.carryLimit, but is ${bottles}`,
+      `start.bottles must not exceed bottles.carryLimit, but is ${start.bottles}`,
     );
   }
   if (problems.length > 0) {

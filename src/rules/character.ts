@@ -1,9 +1,16 @@
 import type { Config } from "../config/config";
-import type { PlaceKind } from "./cities";
+import type { DoorwayKind } from "./cities";
 import type { Actions, GameState, Random } from "./game";
 import { handOver, itemWithinReach } from "./items";
+import {
+  finishJob,
+  type Reading,
+  refusals,
+  startWork,
+  type Working,
+} from "./jobs";
 import { doorwayAt, START_X, wrap } from "./map";
-import { isOpen } from "./places";
+import { isJobPlace, isOpen } from "./places";
 import { goToRoom, type Sleeping, wakeUp } from "./rooms";
 import {
   arrive,
@@ -32,7 +39,7 @@ export interface Entering {
   readonly kind: "entering";
   readonly elapsedMs: number;
   readonly durationMs: number;
-  readonly place: PlaceKind;
+  readonly place: DoorwayKind;
 }
 
 /** Being in a place. */
@@ -40,7 +47,7 @@ export interface Inside {
   readonly kind: "inside";
   readonly elapsedMs: number;
   readonly durationMs: number;
-  readonly place: PlaceKind;
+  readonly place: DoorwayKind;
   /** Whether the visit brought a trade. */
   readonly traded: boolean;
 }
@@ -56,6 +63,8 @@ export interface CharacterState {
     | Entering
     | Inside
     | Sleeping
+    | Reading
+    | Working
     | Buying
     | Boarding
     | Riding;
@@ -115,6 +124,21 @@ export function stepCharacter(
     };
   }
 
+  if (activity.kind === "reading") {
+    if (actions.presses.has("leave")) {
+      return goOn(state);
+    }
+    const { place } = activity;
+    if (
+      !actions.presses.has("enter") ||
+      refusals(place, state, config).length > 0
+    ) {
+      return state;
+    }
+    const working = startWork(config.workplaces[place], config);
+    return { ...state, character: { ...character, activity: working } };
+  }
+
   if (activity.kind !== "standing" && activity.kind !== "walking") {
     const elapsedMs = activity.elapsedMs + stepMs;
     if (elapsedMs < activity.durationMs) {
@@ -139,7 +163,15 @@ export function stepCharacter(
       const awake = wakeUp(state, activity, config, random);
       return isOver(awake) ? awake : goOn(awake);
     }
+    if (activity.kind === "working") {
+      const after = finishJob(state, activity.job, config, random);
+      return isOver(after) ? after : goOn(after);
+    }
     const { place } = activity;
+    if (isJobPlace(place)) {
+      const reading: Reading = { kind: "reading", place };
+      return { ...state, character: { ...character, activity: reading } };
+    }
     switch (place) {
       case "hostel":
       case "westRooms":

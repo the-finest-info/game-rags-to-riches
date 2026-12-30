@@ -1,0 +1,15 @@
+[[FR-7.2]]
+=== FR-7.2 Conditions of work
+
+The game shall let the player work only with a haircut and sober.
+
+.Acceptance criteria
+. Whoever has no haircut (<<FR-5.7>>) or is drunk (<<FR-6.3>>) cannot begin any work, irregular or regular.
+. Unless <<FR-7.4>> states otherwise, whoever goes into a place of work and does not get the work comes out after a quick visit (<<FR-2.3>>), and the game tells the reason,
+  or all of them if there are several, so that the player can read it on the street.
+. The conditions, being on time included, are checked when the character has gone in. Whoever is in only after the time to begin has
+  ended does not begin to work. What changes during the work does not end it, except the end of the game
+  (<<FR-6.4>>).
+
+Stakeholder need:: SPEC.md §2.10, §7.10, §10.3, §10.17 +
+Effort:: 3 h

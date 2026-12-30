@@ -227,6 +227,7 @@ describe("the map", () => {
         "allNightStore",
       ],
       [
+        "petrol",
         "snackBar",
         "barber",
         "liquorStore",
@@ -234,10 +235,19 @@ describe("the map", () => {
         "westRooms",
         "pawnShop",
         "westFlat",
+        "carpets",
         "allNightSnackBar",
+        "danceHall",
         "bar",
       ],
-      ["restaurant", "hostel", "allNightSnackBar", "eastRooms"],
+      [
+        "restaurant",
+        "library",
+        "hostel",
+        "allNightSnackBar",
+        "theatre",
+        "eastRooms",
+      ],
       ["restaurant", "northLoft"],
     ]);
   });

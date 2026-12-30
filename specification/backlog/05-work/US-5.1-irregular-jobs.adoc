@@ -1,0 +1,23 @@
+[[US-5.1]]
+=== US-5.1 Irregular jobs
+
+Effort:: 16 h +
+Traces to:: <<TS-7.1>>, <<TS-7.2>>, <<TS-7.3>>, <<FR-7.1>>, <<FR-7.2>>, <<FR-7.3>>, <<FR-7.4>>
+
+As a player without a diploma, I want to earn money with irregular jobs, so that I can pay for food, a bed and a haircut.
+
+.Acceptance criteria
+. Petrol station, carpet shop and dance hall in West City and library and theatre in East City are places of work with hours, title, duration and pay on
+  their boards. Which job is offered where is set in `config.json`.
+. Going in shows the profile of the job. ↑ takes the job, ↓ leaves; if the job cannot be taken, the profile says every reason and ↑ has no effect.
+. The work takes its hours at once, makes hungry and tired as set in `config.json`, and is paid at its end. Whoever has nothing left to live on during it dies at that time without pay.
+. Each easy job can be done once and one hard job a day.
+. The delivered jobs are those of <<FR-7.4>>.
+
+.Technical tasks
+. Configuration: texts and truth values in the table; the groups of the irregular jobs, `workplaces`, `work`, `news`.
+. Rules: doorways and `openingHours`; `jobs.ts`; `skipHours`; `news.ts` with the reasons.
+. Input: ↓ with `isForProfile`. Status view: the profile; the news. Street view: boards, dark picture, higher front of the petrol station, V, X and Z.
+
+.Test criteria
+* The tests of <<TS-7.1>> without the regular jobs, of <<TS-7.2>> and of <<TS-7.3>> without the items of the regular jobs.

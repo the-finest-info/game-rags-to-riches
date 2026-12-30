@@ -2,12 +2,17 @@ import type { Config } from "../config/config";
 import type { GameState, PlayerState } from "./game";
 
 /** Less than this is only a rounding error; it must keep nobody alive. */
-const EMPTY_BELOW = 1e-9;
+export const EMPTY_BELOW = 1e-9;
+
+/** What is left of a value when some of it is taken away. */
+export function without(value: number, loss: number): number {
+  const rest = value - loss;
+  return rest < EMPTY_BELOW ? 0 : rest;
+}
 
 /** What is left of a value after some hours if a full one lasts for fullHours. */
 function left(value: number, hours: number, fullHours: number): number {
-  const rest = value - (100 * hours) / fullHours;
-  return rest < EMPTY_BELOW ? 0 : rest;
+  return without(value, (100 * hours) / fullHours);
 }
 
 /** The player after some hours of the game, or a part of one. */

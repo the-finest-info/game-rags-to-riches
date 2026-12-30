@@ -85,6 +85,31 @@ export function stepTime(
   return now;
 }
 
+/** Less than this part of an hour is only a rounding error. */
+const NO_TIME = 1e-9;
+
+/** Lets hours of the game, also parts of them, pass at once; changes no value of the player. */
+export function skipHours(
+  state: GameState,
+  hours: number,
+  config: Config,
+  random: Random,
+): GameState {
+  const { hour, elapsedMs } = state.time;
+  if (hours === 0) {
+    return state;
+  }
+  // The passed part of the hour stays the same part, however long the last hour is.
+  let left = elapsedMs / hourMs(hour, config) + hours;
+  let now = state;
+  while (left > 1 - NO_TIME) {
+    now = passHour(now, config, random);
+    left -= 1;
+  }
+  const passed = left < NO_TIME ? 0 : left * hourMs(now.time.hour, config);
+  return { ...now, time: { ...now.time, elapsedMs: passed } };
+}
+
 /** How long a night still lasts, in hours of the game and parts of them; 0 when it is over. */
 export function hoursUntilMorning(
   { hour, elapsedMs }: TimeState,

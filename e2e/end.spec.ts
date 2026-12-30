@@ -9,7 +9,7 @@ test("the game ends without food, and N starts a new one", async ({ page }) => {
     runDown: { fullFoodHours: 5, fullRestHours: 1e9 },
   });
   await page.goto("/");
-  const message = page.getByRole("status");
+  const message = page.locator("#end");
   await expect(message).toBeEmpty();
   // The food lasts 2.5 seconds, longer on a slow computer.
   await expect(message).toContainText("Game over", { timeout: 15_000 });

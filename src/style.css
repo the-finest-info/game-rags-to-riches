@@ -22,7 +22,7 @@ body {
 }
 
 /* Over the street; an empty one cannot be seen but is there for screen readers. */
-#end {
+.message {
   position: absolute;
   top: calc(28px * var(--scale));
   left: 50%;
@@ -34,12 +34,12 @@ body {
   white-space: nowrap;
 }
 
-#end:not(:empty) {
+.message:not(:empty) {
   padding: calc(6px * var(--scale)) calc(12px * var(--scale));
   border: calc(1px * var(--scale)) solid #f3e3b0;
 }
 
-#end p {
+.message p {
   margin: 0;
 }
 
@@ -142,4 +142,9 @@ body {
   margin: 2rem auto;
   padding: 0 1rem;
   white-space: pre-line;
+}
+
+/* The news leave the middle of the street free. */
+#news {
+  top: calc(8px * var(--scale));
 }

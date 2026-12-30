@@ -23,11 +23,18 @@ export type PlaceKind =
   | "hostel"
   | RoomKind;
 
+/** Where irregular jobs are offered; the configuration says which one. */
+export type JobPlace =
+  "petrol" | "carpets" | "danceHall" | "library" | "theatre";
+
+/** What the player finds behind a doorway. */
+export type DoorwayKind = PlaceKind | JobPlace;
+
 export interface Doorway {
   /** From the start of the building. */
   readonly x: number;
   readonly width: number;
-  readonly place: PlaceKind;
+  readonly place: DoorwayKind;
 }
 
 export interface Building<Id extends string = BuildingId> {
@@ -80,7 +87,7 @@ function place<Id extends string>(
   id: Id,
   x: number,
   width: number,
-  kind: PlaceKind,
+  kind: DoorwayKind,
 ) {
   return { id, x, width, doorway: { x: width - 38, width: 24, place: kind } };
 }
@@ -109,7 +116,7 @@ const southBuildings = [
 ] as const satisfies readonly Building<string>[];
 
 const westBuildings = [
-  { id: "petrol", x: 0, width: 320 },
+  place("petrol", 0, 320, "petrol"),
   place("burgers", 320, 200, "snackBar"),
   { id: "brownFlats", x: 520, width: 240 },
   place("barber", 760, 200, "barber"),
@@ -122,9 +129,9 @@ const westBuildings = [
   place("pawnbroker", 2780, 200, "pawnShop"),
   { id: "dryCleaner", x: 2980, width: 240 },
   place("whiteFlats", 3220, 240, "westFlat"),
-  { id: "carpets", x: 3460, width: 220 },
+  place("carpets", 3460, 220, "carpets"),
   place("hotDogs", 3680, 200, "allNightSnackBar"),
-  { id: "danceHall", x: 3880, width: 320 },
+  place("danceHall", 3880, 320, "danceHall"),
   place("owlBar", 4200, 240, "bar"),
   { id: "sandFlats", x: 4440, width: 260 },
   { id: "keys", x: 4740, width: 180 },
@@ -133,7 +140,7 @@ const westBuildings = [
 const eastBuildings = [
   { id: "school", x: 0, width: 400 },
   place("grill", 400, 200, "restaurant"),
-  { id: "library", x: 600, width: 320 },
+  place("library", 600, 320, "library"),
   { id: "copies", x: 1260, width: 180 },
   place("dorms", 1440, 300, "hostel"),
   { id: "laboratory", x: 1780, width: 300 },
@@ -141,7 +148,7 @@ const eastBuildings = [
   { id: "paper", x: 2400, width: 180 },
   { id: "bikes", x: 2580, width: 180 },
   place("snacks", 2760, 200, "allNightSnackBar"),
-  { id: "theatre", x: 2960, width: 320 },
+  place("theatre", 2960, 320, "theatre"),
   { id: "glasses", x: 3280, width: 180 },
   { id: "music", x: 3520, width: 200 },
   place("brickFlats", 3720, 260, "eastRooms"),

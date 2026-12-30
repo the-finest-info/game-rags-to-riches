@@ -1,0 +1,20 @@
+[[FR-7.1]]
+=== FR-7.1 Places of work
+
+The game shall have places on the streets where the player can work.
+
+.Acceptance criteria
+. Irregular jobs are in West and East City only, regular jobs in North City only. Every job has a place of its own, where
+  nothing is traded.
+. Which irregular job is offered at which of these places is configurable; the configuration refers to the job by its name.
+. A place of work lets the player in only during the hours in which its job can be begun; <<FR-5.2>> holds for them as for
+  opening hours. Irregular jobs are offered every day by default, which is configurable; regular ones from Monday to Friday.
+. A sign at every place of work, readable in the daytime and at night, tells the name of the job, the hours in which it can be
+  begun and its pay; at a regular job also when the work ends, the diploma or degree it needs, and the job before it with the
+  days needed there, if any.
+. With the defaults, whoever comes out at 7 am with a ticket can reach every regular job on time from at least one place to sleep for
+  the night in South City, from one in East City and from one house with rooms in West City, and without a ticket from the house with
+  rooms in North City.
+
+Stakeholder need:: SPEC.md §1.1, §1.4, §5.11, §10.2, §10.4, §10.5, §10.6, §10.9, §10.12, §13.18, §10.20 +
+Effort:: 6 h
