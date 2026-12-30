@@ -42,6 +42,8 @@ Built with agent-skills v0.11.0.
   status display shows the job, its days and the salary due. All jobs are set in `config.json` (<<US-5.2>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>).
 * Keep money in the bank in North City, where it earns interest every morning. Whoever owns $1,000,000 in cash and in the bank wins, and the game tells the
   days needed. Interest and goal are set in `config.json` (<<US-7.1>>, <<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>).
+* Beware of robbers and, in North City, of the tax collector: they take all cash. The police bring whoever has no haircut to the jail in South City. Go into an
+  open building or run away to escape. Chances, speeds and times are set in `config.json` (<<US-8.1>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>, <<FR-10.4>>).
 
 === Fixes
 
