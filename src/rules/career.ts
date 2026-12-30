@@ -6,7 +6,7 @@ import { tell } from "./news";
 import { isOpen } from "./places";
 import { hasDegree, hasDiploma } from "./school";
 import { isDrunk, isOver } from "./survival";
-import { hoursUntil, MORNING, weekday } from "./time";
+import { endHour, FRIDAY, hoursUntil, MONDAY, MORNING, weekday } from "./time";
 import { goInside, hasHaircut } from "./trades";
 
 /** From the first to the last step. */
@@ -41,9 +41,6 @@ export const NO_CAREER: Career = {
   salaryCents: 0,
   blockedUntilDay: NONE,
 };
-
-const MONDAY = 0;
-const FRIDAY = 4;
 
 export function jobBefore(job: CareerJob): CareerJob | undefined {
   return CAREER[CAREER.indexOf(job) - 1];
@@ -157,12 +154,6 @@ export function goToWork(
   );
 }
 
-/** The hour at which a day at work ends. */
-function endHour(job: CareerJob, config: Config): number {
-  const { startsAt, hours } = config[job];
-  return (startsAt + hours) % 24;
-}
-
 export function finishWorkday(
   state: GameState,
   job: CareerJob,
@@ -170,7 +161,7 @@ export function finishWorkday(
   random: Random,
 ): GameState {
   const { food, rest, payCents } = config[job];
-  const hours = hoursUntil(state.time, endHour(job, config), config);
+  const hours = hoursUntil(state.time, endHour(config[job]), config);
   const reward = (player: PlayerState): PlayerState => {
     const { career } = player;
     const days = career.daysWorked[job] + 1;
@@ -219,7 +210,7 @@ export function passCareerHour(state: GameState, config: Config): GameState {
       next = missDay(next, job, config);
     }
     // After a dismissal the salary is paid already.
-    if (today === FRIDAY && hour === endHour(job, config)) {
+    if (today === FRIDAY && hour === endHour(config[job])) {
       next = paySalary(next);
     }
   }

@@ -4,6 +4,7 @@ import type { DoorwayKind } from "../rules/cities";
 import type { GameState } from "../rules/game";
 import { isCareerJob, openingHours } from "../rules/places";
 import { nightsLeft } from "../rules/rooms";
+import { endHour } from "../rules/time";
 import { textWidth } from "./font";
 import type { Palette } from "./palette";
 import { GROUND_Y, priceText, write } from "./parts";
@@ -27,17 +28,6 @@ function hoursText(place: DoorwayKind, config: Config): string {
   }
   const days = openDays === 1 ? DAYS[0] : `${DAYS[0]}-${DAYS[openDays - 1]}`;
   return `${days} ${hours}`;
-}
-
-/** When a day at school or at work ends. */
-function endText({
-  startsAt,
-  hours,
-}: {
-  readonly startsAt: number;
-  readonly hours: number;
-}): string {
-  return hourText((startsAt + hours) % 24);
 }
 
 function numberOf(count: number, what: string): string {
@@ -127,17 +117,23 @@ function offerTexts(
         : [sale("WEEK", config[place])];
     }
     case "highSchool":
-      return ["FREE", `TO ${endText(config.highSchool)}`];
+      return ["FREE", `TO ${hourText(endHour(config.highSchool))}`];
     case "college": {
       const { title, priceCents } = config.college;
-      return [title, `${priceText(priceCents)} TO ${endText(config.college)}`];
+      return [
+        title,
+        `${priceText(priceCents)} TO ${hourText(endHour(config.college))}`,
+      ];
     }
     case "packer":
     case "clerk":
     case "manager":
     case "director": {
       const { title, payCents } = config[place];
-      return [title, `${priceText(payCents)} TO ${endText(config[place])}`];
+      return [
+        title,
+        `${priceText(payCents)} TO ${hourText(endHour(config[place]))}`,
+      ];
     }
     case "petrol":
     case "carpets":
