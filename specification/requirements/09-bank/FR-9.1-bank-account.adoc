@@ -17,7 +17,7 @@ The game shall let the player keep money in the bank in North City.
 . The status display shows the cash and the money in the bank separately (<<FR-2.4>>). At the start of a game there is a configurable amount in the bank, by default nothing.
 . A sign at the bank, readable in the daytime and at night, tells its name, the hours and the interest rate.
 
-NOTE: Open: the place at the station, the hours, the fixed amounts, and that there is no account to open first.
+NOTE: Open: the place at the station, and that there is no account to open first.
 
-Stakeholder need:: SPEC.md §1.4, §1.6, §5.16, §5.20, §11.1, §13.8 +
+Stakeholder need:: SPEC.md §1.4, §1.6, §5.16, §5.20, §11.1, §11.4, §11.5, §13.8 +
 Effort:: 8 h

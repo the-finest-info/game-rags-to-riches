@@ -151,7 +151,7 @@ describe("the delivered file for bank and goal", () => {
       opensAt: 9,
       closesAt: 20,
       openDays: 7,
-      interestPercent: 3,
+      interestPercent: 1,
     });
     expect(config.goal).toEqual({ moneyCents: 100000000 });
     expect(config.start.bankCents).toBe(0);

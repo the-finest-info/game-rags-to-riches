@@ -51,7 +51,7 @@ function hasEnded(state: GameState, config: Config): boolean;      // isOver or 
 |===
 
 The front `bank` takes the place of `tobacco` between `insurance` and the station of North City, at least 200 pixels wide and 84 pixels high; its doorway is at most 60 pixels from the station. `shipping` and `insurance` give way, with
-the doorways of the regular jobs in the range of <<TS-7.1>>; `tobacco` moves to the right part of the city. Its boards: the hours, the sign BANK, and INTEREST with a second line, e.g. 3% A DAY or 0.5% A DAY.
+the doorways of the regular jobs in the range of <<TS-7.1>>; `tobacco` moves to the right part of the city. Its boards: the hours, the sign BANK, and INTEREST with a second line, e.g. 1% A DAY or 0.5% A DAY.
 The font gets the percent sign.
 
 The street view fills the picture with the dark colour while the character is _banking_, as for _reading_. `isStreetVisible` (<<TS-7.3>>) does not hold then. `createBankView(container, keys, config)` returns `update(state)`; its container `#bank` lies over the street and has the role
@@ -60,7 +60,7 @@ The street view fills the picture with the dark colour while the character is _b
 . "Bank"
 . "Cash $12.00"
 . "In the bank $340.00"
-. "3% interest every day"
+. "1% interest every day"
 . "← $100.00 →", or "← everything →" for the last amount
 . "↑ pay in, Space take out"
 . "↓ leave"

@@ -11,7 +11,7 @@ The game shall be won when the player owns enough money.
 . If the goal is reached in the moment in which there is nothing left to live on, the game is lost.
 . Money that comes while the time jumps ahead, e.g. in sleep, at work or while learning, counts at the end of the jump.
 
-NOTE: Open: that the game stops after the goal, while the original has no ending (SPEC.md §4.30); that losing comes before winning in the same moment; and that money counts at the end of a jump.
+NOTE: Open: that losing comes before winning in the same moment; and that money counts at the end of a jump.
 
-Stakeholder need:: SPEC.md §1.3, §1.4, §3.4 +
+Stakeholder need:: SPEC.md §1.3, §1.4, §3.4, §11.6 +
 Effort:: 4 h
