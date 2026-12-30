@@ -542,9 +542,9 @@ describe("chasing, giving up, hiding and removal", () => {
     const chaseSteps = (config.enemies.chaseSeconds * 1000) / STEP_MS;
     const start = game({
       x: 2000,
-      enemies: [enemy("robber", 1900, "right", "chasing", 0)],
+      enemies: [enemy("robber", 1920, "right", "chasing", 0)],
     });
-    // Walk right so the robber stays behind and never catches up.
+    // Walk right so the robber stays behind, but still within EDGE at the end.
     const beforeEnd = play(start, right, chaseSteps - 1);
     expect(beforeEnd.enemies).toHaveLength(1);
     expect(beforeEnd.enemies[0].mode).toBe("chasing");

@@ -98,13 +98,16 @@ function place<Id extends string>(
   return { id, x, width, doorway: { x: width - 38, width: 24, place: kind } };
 }
 
+/** Middle of the cell, from the left end of the jail. */
+export const CELL_X = 101;
+
 const southBuildings = [
   place("junkyard", 0, 320, "junkyard"),
   place("butcher", 320, 200, "butcher"),
   place("bakery", 520, 220, "foodShop"),
   place("nightStore", 740, 200, "allNightStore"),
   place("blueFlats", 1280, 220, "hostel"),
-  { id: "greenFlats", x: 1500, width: 240 },
+  { id: "jail", x: 1500, width: 240 },
   { id: "pharmacy", x: 1740, width: 180 },
   place("cafe", 1920, 200, "restaurant"),
   { id: "garage", x: 2120, width: 300 },

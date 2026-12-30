@@ -1,5 +1,6 @@
 import type { Config } from "../config/config";
 import type { CareerJob, SchoolKind } from "./cities";
+import type { Thief } from "./enemies";
 import type { GameState } from "./game";
 import type { Refusal } from "./jobs";
 
@@ -20,7 +21,10 @@ export type NewsItem =
   /** The salary. */
   | { readonly kind: "paid"; readonly cents: number }
   /** There have been enough days for the next step of the career. */
-  | { readonly kind: "nextJob"; readonly job: CareerJob };
+  | { readonly kind: "nextJob"; readonly job: CareerJob }
+  /** An enemy has taken all cash. */
+  | { readonly kind: "robbed"; readonly by: Thief; readonly cents: number }
+  | { readonly kind: "jailed" };
 
 export interface News {
   readonly items: readonly NewsItem[];

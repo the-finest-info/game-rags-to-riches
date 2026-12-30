@@ -50,6 +50,15 @@ export interface Palette {
   readonly banknoteInk: string;
   readonly bottle: string;
   readonly bottleLabel: string;
+  /** The enemies. */
+  readonly robber: string;
+  readonly mask: string;
+  readonly uniform: string;
+  readonly uniformShade: string;
+  readonly suit: string;
+  readonly suitShade: string;
+  /** Club and briefcase. */
+  readonly leather: string;
 }
 
 export const daytime: Palette = {
@@ -59,7 +68,7 @@ export const daytime: Palette = {
     bakery: { wall: "#9b784d", trim: "#856540" },
     nightStore: { wall: "#7a816f", trim: "#676e5e" },
     blueFlats: { wall: "#6c819c", trim: "#5a6d86" },
-    greenFlats: { wall: "#6f8d70", trim: "#5c775d" },
+    jail: { wall: "#7d8189", trim: "#696d75" },
     pharmacy: { wall: "#c4b98f", trim: "#a99f78" },
     cafe: { wall: "#b56b55", trim: "#9b5946" },
     garage: { wall: "#80858a", trim: "#6c7075" },
@@ -172,6 +181,13 @@ export const daytime: Palette = {
   banknoteInk: "#2f6a35",
   bottle: "#e0954f",
   bottleLabel: "#f6ecd2",
+  robber: "#1c1b20",
+  mask: "#4a4852",
+  uniform: "#2f4fa3",
+  uniformShade: "#1f3673",
+  suit: "#8b9097",
+  suitShade: "#5c6169",
+  leather: "#5b321a",
 };
 
 type Tint = readonly [red: number, green: number, blue: number];
@@ -236,4 +252,11 @@ export const night: Palette = {
   banknoteInk: tint(daytime.banknoteInk, LANTERN),
   bottle: tint(daytime.bottle, LANTERN),
   bottleLabel: tint(daytime.bottleLabel, LANTERN),
+  robber: tint(daytime.robber, LANTERN),
+  mask: tint(daytime.mask, LANTERN),
+  uniform: tint(daytime.uniform, LANTERN),
+  uniformShade: tint(daytime.uniformShade, LANTERN),
+  suit: tint(daytime.suit, LANTERN),
+  suitShade: tint(daytime.suitShade, LANTERN),
+  leather: tint(daytime.leather, LANTERN),
 };

@@ -47,6 +47,12 @@ function newsTexts(item: NewsItem, config: Config): readonly string[] {
       return [`Your salary: ${moneyText(item.cents)}.`];
     case "nextJob":
       return [`You can work as ${config[item.job].title} now.`];
+    case "robbed": {
+      const thief = item.by === "robber" ? "A robber" : "The tax collector";
+      return [`${thief} took ${moneyText(item.cents)}.`];
+    }
+    case "jailed":
+      return ["In jail: get a haircut."];
   }
 }
 
