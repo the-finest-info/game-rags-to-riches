@@ -34,7 +34,8 @@ export function hoursBetween(from: number, to: number): number {
   return (to - from + 24) % 24;
 }
 
-function hourMs(hour: number, { time }: Config): number {
+/** The real time that an hour of the game lasts. */
+export function hourMs(hour: number, { time }: Config): number {
   const seconds = isDaytime(hour)
     ? time.daytimeHourSeconds
     : time.nightHourSeconds;

@@ -8,8 +8,10 @@ import { clockText, dayText, daysText } from "./time-text";
 export interface KeyHelp {
   readonly label: string;
   readonly help: string;
-  /** Has an effect only when the game has ended. */
+  /** Has an effect when the game has ended. */
   readonly isForEnd?: boolean;
+  /** Has an effect on the title screen. */
+  readonly isForTitle?: boolean;
   /** Has an effect only while a job is looked at or at the counter of the bank. */
   readonly isForProfile?: boolean;
 }
@@ -26,9 +28,11 @@ export function leaveHelp(keys: readonly KeyHelp[]): readonly string[] {
 }
 
 /** The keys of the game that goes on; those that do the same are together, e.g. "← → walk". */
-function keyHelp(keys: readonly KeyHelp[]): string {
+export function keyHelp(keys: readonly KeyHelp[]): string {
   const labels = new Map<string, string[]>();
-  const always = keys.filter((key) => !key.isForEnd && !key.isForProfile);
+  const always = keys.filter(
+    (key) => !key.isForEnd && !key.isForTitle && !key.isForProfile,
+  );
   for (const { label, help } of always) {
     labels.set(help, [...(labels.get(help) ?? []), label]);
   }

@@ -6,8 +6,10 @@ interface Key {
   /** What the player sees: the key and what it does. */
   readonly label: string;
   readonly help: string;
-  /** Has an effect only when the game has ended. */
+  /** Has an effect when the game has ended. */
   readonly isForEnd?: boolean;
+  /** Has an effect on the title screen. */
+  readonly isForTitle?: boolean;
   /** Has an effect only while a job is looked at or at the counter of the bank. */
   readonly isForProfile?: boolean;
   /** A direction counts as long as the key is held, a press once. */
@@ -38,7 +40,15 @@ export const KEYS: readonly Key[] = [
     label: "N",
     help: "new game",
     isForEnd: true,
+    isForTitle: true,
     action: { press: "newGame" },
+  },
+  {
+    name: "c",
+    label: "C",
+    help: "continue",
+    isForTitle: true,
+    action: { press: "continueGame" },
   },
 ];
 
