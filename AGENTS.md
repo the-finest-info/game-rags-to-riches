@@ -51,8 +51,8 @@ The contract tasks are npm scripts in `package.json`; there is no `version` task
 Claude is the main author of the specification, Gemini its reviewer; the user decides.
 
 1. **Draft**: Claude writes one chapter of one level and runs the `check` task.
-2. **Review**: Claude calls Gemini from the project root: `agy --mode plan --model gemini-4-neon-high -p "<review request>"`; `--continue` only for further rounds on the same chapter and level; a new one starts a new conversation. The request names the files to read, the files under review and the questions. It tells the reviewer to use file reading and search only: a terminal command is denied in this mode and ends the review without a result. The reviewer changes no file; never use `--dangerously-skip-permissions`.
-3. **Findings**: numbered, each with severity (must, should, could), item and criterion, problem and proposed wording, then a verdict: approve, approve after changes, or rework. Statements about the original game name their source or are marked "unverified".
+2. **Review**: Claude calls Gemini from the project root: `agy --mode plan --model gemini-4-neon-high --output-format json -p "<review request>"`. The first request names the files to read, the files under review and the questions; see "Conversations" below for the next ones. It tells the reviewer to use file reading and search only: a terminal command is denied in this mode and ends the review without a result. The reviewer changes no file; never use `--dangerously-skip-permissions`.
+3. **Findings**: numbered, each with severity (must, should, could), item and criterion, problem and proposed wording, then a verdict: approve, approve after changes, or rework. Statements about the original game name their source or are marked "unverified". Gemini answers with findings and verdict only: no summary, no praise, no list of what is correct.
 4. **Rework**: Claude checks every finding against the sources and the rules, applies it or rejects it with a reason, runs `check` again and has the result reviewed again. What is still disputed after that goes to the user with both positions.
 5. **Commit**: Claude commits the chapter as a draft once Gemini approved it, and reports the items, the rejected findings and the open questions to the user.
 6. **Comment**: Gemini has no GitHub account yet. When the pull request is open, Claude posts Gemini's last verdict on it as a comment, headed "Review by Gemini", with the number of findings and what became of them. The comment states what Gemini said and is no approval on GitHub.
@@ -60,8 +60,16 @@ Claude is the main author of the specification, Gemini its reviewer; the user de
 
 In the implementation of a story both write and both review:
 
-- **Tests**: Gemini writes them from the story and the technical specification, before the code. It changes no file: it answers with the whole content of each test file, and Claude saves it. Claude reviews them against the specification and lists what it changed in the commit.
+- **Tests**: Gemini writes them from the story and the technical specification, before the code. It changes no file: it answers with the whole content of each test file and open questions only, and Claude saves it. Claude reviews them against the specification and lists what it changed in the commit.
 - **Code**: Claude writes it; Gemini reviews it like a chapter. Claude never bends a test to the code: a test that seems wrong is settled by the specification.
+
+Conversations with Gemini, to save quota:
+
+- **One conversation per feature**: it goes on across specification, tests, code and every further round. The next feature starts a new one.
+- **Continue it** with `--continue`, or with `--conversation <id>` as soon as another conversation came in between, because `--continue` takes the most recent one. The JSON output names the `conversation_id`.
+- **Follow-up requests** name only the changed files to read again, and what changed in them.
+- **Small questions** about wording, release notes and values of the configuration go to a smaller model in a separate conversation, several at once: `--model gemini-4-hydrogen-medium`. Its answer does not replace the review of a feature.
+- **Measure**: Claude adds up the `usage` of all requests of a feature and reports it to the user, who sees the credits. After the first feature with these rules the user decides whether to try `agy acp`.
 
 - **The repository is the shared memory**: what is not in the specification or in this file is not agreed. Answers of the user go into `specification/stakeholder/` first, then into the requirements.
 - **Open points**: an assumption that no source supports is marked `NOTE: Open: ...` in its item until the user decides.
