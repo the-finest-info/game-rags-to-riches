@@ -1,0 +1,5 @@
+== Bank
+
+The design of the bank and of the goal of the game.
+
+include::TS-9.1-bank-and-goal.adoc[]

@@ -6,6 +6,7 @@
 
 |Action |what the player wants the character to do, e.g. walk, pick up or enter
 |Alcohol |a value of the player: keeps the player alive but makes them drunk
+|Cash |the money that the player carries, as opposed to the money in the bank
 |Character |the figure the player controls
 |City |one of South, West, East and North City; a part of the street with buildings
 |Day |a day of the game, not of real time; it starts at 7 am
@@ -13,6 +14,7 @@
 |Drunk |having more alcohol than a configured level
 |End of the game |alcohol is empty and food or rest as well; nothing changes until a new game starts
 |Food, rest |two separate values of the player
+|Goal |the money, cash and bank together, with which the game is won
 |Item |money or a bottle lying on the street
 |Job, irregular and regular |work for a pay; irregular ones are paid at once, regular ones build a career and pay a salary on Friday
 |News |what the game tells the player over the street for a short time, e.g. why there is no work

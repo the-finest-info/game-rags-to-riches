@@ -1,0 +1,17 @@
+[[FR-9.3]]
+=== FR-9.3 Goal of the game
+
+The game shall be won when the player owns enough money.
+
+.Acceptance criteria
+. The game is won as soon as the cash and the money in the bank together reach the goal. The goal is configurable, by default $1,000,000.
+. A salary that is not yet paid does not count.
+. The game stops then as at its end (<<FR-6.4>>): the clock stands still, no value changes and only a new game can be started. The screen says that the player has won, what they own and in how many days they
+  reached it; the first day counts as one.
+. If the goal is reached in the moment in which there is nothing left to live on, the game is lost.
+. Money that comes while the time jumps ahead, e.g. in sleep, at work or while learning, counts at the end of the jump.
+
+NOTE: Open: that the game stops after the goal, while the original has no ending (SPEC.md §4.30); that losing comes before winning in the same moment; and that money counts at the end of a jump.
+
+Stakeholder need:: SPEC.md §1.3, §1.4, §3.4 +
+Effort:: 4 h

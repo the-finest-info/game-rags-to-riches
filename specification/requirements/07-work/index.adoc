@@ -3,7 +3,7 @@
 How the player earns money: irregular jobs in West and East City, and regular jobs with a career and a weekly
 salary in North City.
 
-Not part of this chapter: how the player gets the high school diploma and the college degree, the bank, and the
+Not part of this chapter: how the player gets the high school diploma and the college degree (<<FR-8.1>>), the bank (<<FR-9.1>>), and the
 enemies. A day in this chapter lasts from 7 am to 7 am, and a week from Monday to Sunday (<<FR-2.4>>).
 
 include::FR-7.1-places-of-work.adoc[]

@@ -1,0 +1,23 @@
+[[FR-9.1]]
+=== FR-9.1 Bank account
+
+The game shall let the player keep money in the bank in North City.
+
+.Acceptance criteria
+. The bank stands in North City within one width of the picture of the station. Its hours and days are configurable (<<FR-5.2>>); by default it is open every day from 9 am to 8 pm, so that it can be reached after every day
+  at work (<<FR-7.5>>).
+. When the player goes in, the game shows the counter of the bank in place of the street: the cash, the money in the bank, the interest rate and the amount
+  chosen. The status display stays visible.
+. The player chooses the amount from $1, $10, $100, $1,000, $10,000 and everything, pays it in or takes it out as often as they like, and leaves with a key. The counter names all these keys. Whenever the counter
+  opens, everything is chosen.
+. If there is less than the chosen amount, all that is there is paid in or taken out.
+. The time of the game goes on at the counter as on the street. Whoever is in when the bank closes can go on until they leave. A key held since before the counter was shown has no effect.
+. After leaving, the character is on the street at the same door and can walk or enter again.
+. The money in the bank pays for nothing: whoever wants to buy something takes it out first.
+. The status display shows the cash and the money in the bank separately (<<FR-2.4>>). At the start of a game there is a configurable amount in the bank, by default nothing.
+. A sign at the bank, readable in the daytime and at night, tells its name, the hours and the interest rate.
+
+NOTE: Open: the place at the station, the hours, the fixed amounts, and that there is no account to open first.
+
+Stakeholder need:: SPEC.md §1.4, §1.6, §5.16, §5.20, §11.1, §13.8 +
+Effort:: 8 h
