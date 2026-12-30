@@ -1,0 +1,5 @@
+== Work
+
+Irregular jobs first; the regular ones follow after the school, because they need a diploma. The blackbox tests work as in the chapter Street.
+
+include::US-5.1-irregular-jobs.adoc[]

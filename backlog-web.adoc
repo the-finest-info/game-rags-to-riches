@@ -13,3 +13,5 @@ include::specification/backlog/02-subway/index.adoc[]
 include::specification/backlog/03-shops/index.adoc[]
 
 include::specification/backlog/04-survival/index.adoc[]
+
+include::specification/backlog/05-work/index.adoc[]
