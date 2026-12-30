@@ -13,10 +13,8 @@ The game shall let the player learn at the high school in West City and at the c
 . A drunk player (<<FR-6.3>>) cannot learn. A haircut is not needed.
 . Whoever cannot learn comes out after a quick visit, and the game tells every reason, as at work (<<FR-7.2>>); having the diploma or the degree already replaces all others.
 . The player can learn on one day at one school only once.
-. A sign at each building, readable in the daytime and at night, tells its name, the time in which the player is on time, the end of the day the price of a day, if there is one, and the diploma that the college needs.
+. A sign at each building, readable in the daytime and at night, tells its name, the time in which the player is on time, the end of the day, the price of a day, if there is one, and the diploma that the college needs.
 . With the defaults, whoever comes out at 7 am can be on time at the high school from one house with rooms in West City on foot, and at the college from the place to sleep for the night in East City on foot.
 
-NOTE: Open: that a drunk player cannot learn, that nobody needs a haircut to learn, and that work can end the game holds for learning as well.
-
-Stakeholder need:: SPEC.md §4.23, §5.11, §5.15, §7.5, §9.1, §9.2 +
+Stakeholder need:: SPEC.md §4.23, §5.11, §5.15, §7.5, §9.1, §9.2, §9.10, §9.11, §9.12 +
 Effort:: 5 h

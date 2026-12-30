@@ -18,3 +18,11 @@ School and college work as described here, not as in the original.
 6. Whoever misses more than one day in a week gets no step for it and repeats the week.
 7. There is one college degree. It has a name in the configuration, with its time, cost, tiredness and
    hunger.
+8. A day costs $20 by default, so that a degree costs about as much as in the original.
+
+## Decisions
+
+9. The days for the diploma need not follow each other. A missed day does not start the count again.
+10. A drunk player cannot learn, as at work (§10.3).
+11. Nobody needs a haircut to learn.
+12. A day of learning takes food and rest and can end the game, as work can.

@@ -4,7 +4,7 @@
 The game shall let the player keep money in the bank in North City.
 
 .Acceptance criteria
-. The bank stands in North City within one width of the picture of the station. Its hours and days are configurable (<<FR-5.2>>); by default it is open every day from 9 am to 8 pm, so that it can be reached after every day
+. The bank stands in North City next to the station, within one width of the picture of it. No account has to be opened first. Its hours and days are configurable (<<FR-5.2>>); by default it is open every day from 9 am to 8 pm, so that it can be reached after every day
   at work (<<FR-7.5>>).
 . When the player goes in, the game shows the counter of the bank in place of the street: the cash, the money in the bank, the interest rate and the amount
   chosen. The status display stays visible.
@@ -17,7 +17,5 @@ The game shall let the player keep money in the bank in North City.
 . The status display shows the cash and the money in the bank separately (<<FR-2.4>>). At the start of a game there is a configurable amount in the bank, by default nothing.
 . A sign at the bank, readable in the daytime and at night, tells its name, the hours and the interest rate.
 
-NOTE: Open: the place at the station, and that there is no account to open first.
-
-Stakeholder need:: SPEC.md §1.4, §1.6, §5.16, §5.20, §11.1, §11.4, §11.5, §13.8 +
+Stakeholder need:: SPEC.md §1.4, §1.6, §5.16, §5.20, §11.1, §11.4, §11.5, §11.7, §11.8, §13.8 +
 Effort:: 8 h
