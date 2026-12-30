@@ -65,6 +65,9 @@ export function payInterest(state: GameState, config: Config): GameState {
   // In hundredths of a percent, so that there are no rounding errors.
   const rate = Math.round(config.bank.interestPercent * 100);
   const interest = Math.floor((player.bankCents * rate) / 10000);
+  if (interest === 0) {
+    return state;
+  }
   return {
     ...state,
     player: { ...player, bankCents: player.bankCents + interest },

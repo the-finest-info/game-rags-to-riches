@@ -108,6 +108,14 @@ export function stepCharacter(
     ...from,
     character: walkOrStand(from.character, actions.walk, config, stepMs),
   });
+  /** Goes on, unless what has just come to its end has ended the game as well. */
+  const goOnOrEnd = (from: GameState): GameState =>
+    hasEnded(from, config)
+      ? {
+          ...from,
+          character: { ...from.character, activity: { kind: "standing" } },
+        }
+      : goOn(from);
 
   if (activity.kind === "pickingUp") {
     const { durationMs } = activity;
@@ -120,7 +128,7 @@ export function stepCharacter(
       itemId = null;
     }
     if (elapsedMs >= durationMs) {
-      return hasEnded(next, config) ? next : goOn(next);
+      return goOnOrEnd(next);
     }
     return {
       ...next,
@@ -170,8 +178,7 @@ export function stepCharacter(
       return goOn(arrive(state, activity.to));
     }
     if (activity.kind === "sleeping") {
-      const awake = wakeUp(state, activity, config, random);
-      return hasEnded(awake, config) ? awake : goOn(awake);
+      return goOnOrEnd(wakeUp(state, activity, config, random));
     }
     if (activity.kind === "working") {
       const { job } = activity;
@@ -183,7 +190,7 @@ export function stepCharacter(
       } else {
         after = finishJob(state, job, config, random);
       }
-      return hasEnded(after, config) ? after : goOn(after);
+      return goOnOrEnd(after);
     }
     const { place } = activity;
     if (isJobPlace(place)) {

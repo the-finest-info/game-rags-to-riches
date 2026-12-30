@@ -6,7 +6,7 @@ interface Key {
   /** What the player sees: the key and what it does. */
   readonly label: string;
   readonly help: string;
-  /** Has an effect only when the game is over. */
+  /** Has an effect only when the game has ended. */
   readonly isForEnd?: boolean;
   /** Has an effect only while a job is looked at or at the counter of the bank. */
   readonly isForProfile?: boolean;
