@@ -14,7 +14,5 @@ The game shall give the player the college degree after some weeks at the colleg
 . The game tells the player when the last step brings the degree. Whoever has it cannot go to the college any more.
 . The degree has a name, which the sign shows; it is configurable, as are price, hours, and the food and rest that a day takes.
 
-NOTE: Open: the price of $20 a day. The original takes $100 a day for three days (SPEC.md §4.23); 15 days for $20 cost the same in total.
-
-Stakeholder need:: SPEC.md §4.23, §5.18, §9.2, §9.4, §9.5, §9.6, §9.7 +
+Stakeholder need:: SPEC.md §4.23, §5.18, §9.2, §9.4, §9.5, §9.6, §9.7, §9.8 +
 Effort:: 5 h
