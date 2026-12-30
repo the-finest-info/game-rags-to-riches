@@ -58,6 +58,11 @@ Claude is the main author of the specification, Gemini its reviewer; the user de
 6. **Comment**: Gemini has no GitHub account yet. When the pull request is open, Claude posts Gemini's last verdict on it as a comment, headed "Review by Gemini", with the number of findings and what became of them. The comment states what Gemini said and is no approval on GitHub.
 7. **Approval**: The user edits the draft or comments on it; Claude reworks it from the diff and has it reviewed again. Start the next level only after the user agreed to it. The final approval is the merge of the pull request by the user; before it, squash the draft and rework commits into two per chapter: one that writes it and one with the review fixes.
 
+In the implementation of a story both write and both review:
+
+- **Tests**: Gemini writes them from the story and the technical specification, before the code. It changes no file: it answers with the whole content of each test file, and Claude saves it. Claude reviews them against the specification and lists what it changed in the commit.
+- **Code**: Claude writes it; Gemini reviews it like a chapter. Claude never bends a test to the code: a test that seems wrong is settled by the specification.
+
 - **The repository is the shared memory**: what is not in the specification or in this file is not agreed. Answers of the user go into `specification/stakeholder/` first, then into the requirements.
 - **Open points**: an assumption that no source supports is marked `NOTE: Open: ...` in its item until the user decides.
 - **Review requests go to Google**: never include secrets or personal data.
@@ -78,7 +83,7 @@ Work happens on a branch `feature/<topic>` or `fix/<topic>` and reaches `main` t
 
 A story is committed in four steps, so that each can be reviewed on its own. This replaces "one commit per story" of the [implement-user-story](.agents/skills/implement-user-story/SKILL.md) and [commit](.agents/skills/commit/SKILL.md) skills:
 
-1. **Tests** (`test`): the tests of the story, written first; they fail until the next commit.
+1. **Tests** (`test`): the tests of the story, written by Gemini before the code; they fail until the next commit.
 2. **Implementation** (`feat`): the code and configuration that make them pass.
 3. **Review changes** (`refactor`, or `fix` for a defect): what changed after Gemini's review, in code and tests; left out when nothing changed.
 4. **Documentation** (`docs`): release notes and changes to the specification.
