@@ -20,9 +20,9 @@ test("a robber appears with 100% chance, takes all cash, leaves bank money safe 
 }) => {
   await changeConfig(page, {
     time: { daytimeHourSeconds: 0.2, nightHourSeconds: 0.2 },
-    enemies: { chaseSeconds: 10 },
     robber: {
       speedPixelsPerSecond: 200,
+      chaseSeconds: 10,
       dayChancePercent: 100,
       nightChancePercent: 100,
     },
@@ -53,7 +53,7 @@ test("a robber appears with 100% chance, takes all cash, leaves bank money safe 
   await expect(bank).toHaveText("Bank $50.00");
 });
 
-test("the police bring a player without a haircut to the South City jail, and they come out again", async ({
+test("the police bring a player without a haircut to the South City jail, and they come out fed and rested", async ({
   page,
 }) => {
   await changeConfig(page, {
@@ -63,20 +63,20 @@ test("the police bring a player without a haircut to the South City jail, and th
     subway: { rideDurationSeconds: 0.1 },
     // Close the 24-hour store before the station so riding north enters the station first.
     allNightStore: { opensAt: 20, closesAt: 21 },
-    enemies: { chaseSeconds: 10 },
     police: {
       speedPixelsPerSecond: 300,
+      chaseSeconds: 10,
       dayChancePercent: 100,
       nightChancePercent: 100,
     },
-    jail: { durationSeconds: 0.6 },
+    jail: { durationSeconds: 0.6, hours: 4, food: 80, rest: 50 },
     start: {
       moneyCents: 1000,
       bankCents: 0,
       tickets: 1,
       haircutDays: 0,
-      food: 100,
-      rest: 100,
+      food: 15,
+      rest: 30,
       alcohol: 0,
     },
     runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
@@ -84,7 +84,10 @@ test("the police bring a player without a haircut to the South City jail, and th
 
   await page.goto("/");
   const city = page.locator(".city");
+  const clock = page.locator(".clock");
   const money = page.locator(".money");
+  const food = page.locator(".food meter");
+  const rest = page.locator(".rest meter");
   const news = page.locator("#news");
 
   await expect(city).toHaveText("South City");
@@ -98,7 +101,12 @@ test("the police bring a player without a haircut to the South City jail, and th
   await expect(city).toHaveText("South City");
   await expect(money).toHaveText("Cash $10.00");
 
-  // After the stay in jail the character can walk right to the cafe and buy a $4.00 meal.
+  // After the stay in jail four hours have passed and food and rest have risen.
+  await expect(clock).toHaveText("12:00 pm", { timeout: 10_000 });
+  await expect(food).toHaveAttribute("value", "95");
+  await expect(rest).toHaveAttribute("value", "80");
+
+  // The character can walk right to the cafe and buy a $4.00 meal.
   await page.keyboard.down("ArrowRight");
   await expect
     .poll(

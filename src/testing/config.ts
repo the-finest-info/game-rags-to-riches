@@ -211,21 +211,23 @@ export const testConfig: Config = {
   regularWork: { onTimeHours: 1, missedDays: 2 },
   bank: { opensAt: 9, closesAt: 20, openDays: 7, interestPercent: 2 },
   goal: { moneyCents: 100000000 },
-  enemies: { chaseSeconds: 8 },
   robber: {
-    speedPixelsPerSecond: 40,
+    speedPixelsPerSecond: 55,
+    chaseSeconds: 20,
     dayChancePercent: 0,
     nightChancePercent: 0,
   },
   police: {
-    speedPixelsPerSecond: 42,
+    speedPixelsPerSecond: 55,
+    chaseSeconds: 30,
     dayChancePercent: 0,
     nightChancePercent: 0,
   },
   taxCollector: {
-    speedPixelsPerSecond: 35,
+    speedPixelsPerSecond: 55,
+    chaseSeconds: 25,
     dayChancePercent: 0,
     nightChancePercent: 0,
   },
-  jail: { durationSeconds: 5 },
+  jail: { durationSeconds: 5, hours: 4, food: 80, rest: 50 },
 };
