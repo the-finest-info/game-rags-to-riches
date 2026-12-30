@@ -1,6 +1,9 @@
-== Release v0.1.0 (unreleased)
+== Release v1.0.0-rc1 (2026-12-30)
 
 Built with agent-skills v0.11.0.
+
+The first release candidate of 1.0.0. The game is complete from the street to the first million. The balance of money, food and enemies is calculated but has not
+yet been played through; reports of players are welcome.
 
 === Features
 
@@ -49,6 +52,8 @@ Built with agent-skills v0.11.0.
   page was closed (<<US-9.1>>, <<FR-11.1>>, <<FR-11.2>>).
 * Meet other people on the street. They walk in front of and behind the character, look like the city they are in and do nothing, but they distract from the enemies.
   How many there are at each hour, how they look, their speed and height are set in `config.json` (<<US-10.1>>, <<FR-12.1>>, <<FR-12.2>>).
+
+* Download the game as one zip file with the README, the documentation and the licences; it runs from any folder of a web server (<<US-9.2>>, <<NFR-4>>).
 
 === Fixes
 
