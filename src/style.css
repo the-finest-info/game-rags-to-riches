@@ -143,3 +143,8 @@ body {
   padding: 0 1rem;
   white-space: pre-line;
 }
+
+/* The news leave the middle of the street free. */
+#news {
+  top: calc(8px * var(--scale));
+}

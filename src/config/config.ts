@@ -58,7 +58,7 @@ function titleOf(most: number): Rule<string> {
       typeof value === "string" &&
       value.length <= most &&
       /^[A-Z0-9 ]*[A-Z0-9][A-Z0-9 ]*$/.test(value),
-    expected: `1 to ${most} capital letters, digits and spaces`,
+    expected: `1 to ${most} capital letters, digits and spaces, not only spaces`,
   };
 }
 
