@@ -69,7 +69,7 @@ Conversations with Gemini, to save quota:
 - **Continue it** with `--continue`, or with `--conversation <id>` as soon as another conversation came in between, because `--continue` takes the most recent one. The JSON output names the `conversation_id`.
 - **Follow-up requests** name only the changed files to read again, and what changed in them.
 - **Small questions** about wording, release notes and values of the configuration go to a smaller model in a separate conversation, several at once: `--model gemini-4-hydrogen-medium`. Its answer does not replace the review of a feature.
-- **Measure**: Claude adds up the `usage` of all requests of a feature and reports it to the user, who sees the credits. After the first feature with these rules the user decides whether to try `agy acp`.
+- **Measure**: Claude adds up the tokens of all requests of a feature, failed ones included, from `usage` in the JSON output: new input, cached input, output and thinking. Only these count; `agy usage` does not show the AI credits. Claude reports the sums to the user. After the first feature with these rules the user decides whether to try `agy acp`.
 
 - **The repository is the shared memory**: what is not in the specification or in this file is not agreed. Answers of the user go into `specification/stakeholder/` first, then into the requirements.
 - **Open points**: an assumption that no source supports is marked `NOTE: Open: ...` in its item until the user decides.
