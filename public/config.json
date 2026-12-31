@@ -336,19 +336,19 @@
   },
   "robber": {
     "speedPixelsPerSecond": 55,
-    "chaseSeconds": 40,
+    "chaseSeconds": 30,
     "dayChancePercent": 5,
     "nightChancePercent": 20
   },
   "police": {
     "speedPixelsPerSecond": 55,
-    "chaseSeconds": 40,
+    "chaseSeconds": 30,
     "dayChancePercent": 10,
     "nightChancePercent": 10
   },
   "taxCollector": {
     "speedPixelsPerSecond": 55,
-    "chaseSeconds": 40,
+    "chaseSeconds": 30,
     "dayChancePercent": 10,
     "nightChancePercent": 0
   },
