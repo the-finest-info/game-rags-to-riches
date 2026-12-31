@@ -141,8 +141,8 @@ function moveEnemy(
         mode = "leaving";
       }
     }
-    const way = distance(enemy.x, character.x);
     if (mode === "chasing") {
+      const way = distance(enemy.x, character.x);
       if (way !== 0) {
         facing = way > 0 ? "right" : "left";
       }
