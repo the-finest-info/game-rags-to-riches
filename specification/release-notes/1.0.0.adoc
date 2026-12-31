@@ -1,0 +1,7 @@
+== Release v1.0.0 (unreleased)
+
+Built with agent-skills v0.12.0.
+
+=== Features
+
+* The architecture documentation shows how a game runs, in diagrams: from the start to the end, one time step, a full hour, the activity of the character and an enemy (<<FR-2.1>>, <<FR-6.4>>, <<FR-9.3>>, <<FR-10.1>>).
