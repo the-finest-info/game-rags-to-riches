@@ -257,7 +257,7 @@ hide empty description
 skinparam shadowing false
 
 state "Chasing" as Chasing : runs after the character
-state "Passing" as Passing : has lost the character,\nwalks straight on
+state "Passing" as Passing : has lost the character,\ngoes back
 state "Leaving" as Leaving : harmless
 
 [*] --> Chasing : new hour, by chance\n[wants the character]
@@ -273,7 +273,8 @@ Passing --> [*] : police: jails\nthe character
 
 * Each kind appears at most once at a time and only in a city, while the character can be caught; the tax collector only in North City, a robber only without police on the
   street. A robber leaves as soon as police are there.
-* A robber or tax collector takes all cash and leaves. When the police catch the character, it goes to jail and all enemies vanish.
+* An enemy that stops chasing turns around, also after a robbery, and keeps this direction until it is out of sight.
+* A robber or tax collector takes all cash. When the police catch the character, it goes to jail and all enemies vanish.
 * An enemy is gone in every state as soon as it is out of sight, and all are gone when the picture does not show the street, e.g. at the bank counter.
 * An enemy that has lost the character never chases it again, but catches it if they meet.
 

@@ -9,10 +9,10 @@ The game shall let enemies appear on the street and chase the player.
 . Robbers and policemen appear in every city, tax collectors in North City only. By default the chances for an hour by day and at night are 5% and 20% for a robber, 10% and 10% for a policeman, 10% and 0% for a tax collector.
 . Robber and tax collector appear only if the player has cash. The police appear in any case; with a haircut (<<FR-5.7>>) the player has nothing to fear from a policeman, who walks through the picture and goes away.
 . Every enemy walks at a speed that is configurable for each kind; one from which the player has something to fear walks towards the character. With the defaults every enemy is 5 pixels a second faster than the character.
-. As soon as a policeman is on the street, the robber runs away from him and does nothing to the player any more. No robber appears while a policeman is there. Tax collectors do not care.
+. As soon as a policeman is on the street, the robber stops chasing, turns away from the player and runs off, even if this is past the policeman; he does nothing to the player any more. No robber appears while a policeman is there. Tax collectors do not care.
 . An enemy catches the character when it touches it on the street.
 . Enemies walk at the same speed in the daytime and at night; the time of the game goes on while they chase.
 . The three kinds can be made out against the street and told apart from each other and from the character, in the daytime and at night.
 
-Stakeholder need:: SPEC.md §1.4, §4.24, §4.25, §4.26, §8.1, §8.4, §8.5, §8.6, §8.7, §8.8, §8.9, §8.12, §8.14, §8.15 +
+Stakeholder need:: SPEC.md §1.4, §4.24, §4.25, §4.26, §8.1, §8.4, §8.5, §8.6, §8.7, §8.8, §8.9, §8.12, §8.14, §8.15, §8.17 +
 Effort:: 8 h

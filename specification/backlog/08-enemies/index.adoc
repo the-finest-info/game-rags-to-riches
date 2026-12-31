@@ -1,7 +1,9 @@
 == Enemies
 
-Two increments: the enemies, and what the user changed after the first one. The blackbox tests work as in the chapter Street.
+Three increments: the enemies, and what the user changed after the first and the second one. The blackbox tests work as in the chapter Street.
 
 include::US-8.1-enemies.adoc[]
 
 include::US-8.2-enemies-as-in-the-original.adoc[]
+
+include::US-8.3-enemies-turn-around.adoc[]

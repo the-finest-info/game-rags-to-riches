@@ -115,11 +115,13 @@ What a recorded game shows. It is evidence about the original, not yet a need fo
     With a haircut the police do nothing. The haircut wears off after some days: haircuts on days 2, 11,
     15, 19 and 26, jailed again on day 6.
 25. **Robber**: masked, dressed in black, with a pistol; in every city, by day and night, with a pulsing
-    sound. On contact he takes all single banknotes, but neither the tens in the amount nor the coins.
+    sound. On contact he takes all single banknotes, but neither the tens in the amount nor the coins, turns around
+    at once and walks back (71:05, 75:15). He gains about 6 pixels a second on the running player (62:33).
 26. **IRS**: a man with a briefcase and the letters IRS above him. He appeared twice, on day 16 at 7 am in
     East City and on day 28 in North City right after work. The player hid both times; the contact is not
     shown.
-27. **Escape**: a player who enters a building is out of reach, and the enemy walks off. Leaving too
+27. **Escape**: a player who enters a building is out of reach, and the enemy turns around in front of it and walks
+    back (robber 62:38, IRS 69:38). Leaving too
     early meets him again (00:22). The player can also run away.
 28. **Dog**: without a bone it drives the player out of the junkyard.
 

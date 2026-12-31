@@ -1,0 +1,20 @@
+[[US-8.3]]
+=== US-8.3 Enemies turn around
+
+Effort:: 6 h +
+Traces to:: <<TS-10.1>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>
+
+As a player, I want an enemy to turn around when it has robbed me, lost me or fears the police, so that I see at once that the danger is over, as in the original.
+
+.Acceptance criteria
+. A robber or tax collector who has taken the cash turns around and goes away, faster than the character.
+. When a policeman appears, the robber turns away from the player and runs off, even past the policeman.
+. An enemy whose victim hides turns around and goes back.
+. Whoever runs without a stop escapes; whoever stops for a second is caught.
+
+.Technical tasks
+. Configuration: `chaseSeconds` of each kind in the delivered values.
+. Rules: `moveEnemy` and `rob` in `enemies.ts`.
+
+.Test criteria
+* The tests of <<TS-10.1>> that change.
