@@ -21,7 +21,7 @@ function release(overrides: Partial<Release> = {}): Release {
 }
 
 const defaultSite: Site = {
-  repository: "the-finest-info/game-rags-to-riches",
+  repository: "thst71/game-rags-to-riches",
   commit: "abc1234",
   date: "2026-04-10",
 };
@@ -181,8 +181,8 @@ describe("startPage", () => {
         .filter((link) => link.textContent?.trim() === "Release notes")
         .map((link) => link.getAttribute("href")),
     ).toEqual([
-      "https://github.com/the-finest-info/game-rags-to-riches/releases/tag/v1.0.0",
-      "https://github.com/the-finest-info/game-rags-to-riches/releases/tag/v1.0.0-rc1",
+      "https://github.com/thst71/game-rags-to-riches/releases/tag/v1.0.0",
+      "https://github.com/thst71/game-rags-to-riches/releases/tag/v1.0.0-rc1",
     ]);
 
     expect(
@@ -190,8 +190,8 @@ describe("startPage", () => {
         .filter((link) => link.textContent?.trim() === "Download")
         .map((link) => link.getAttribute("href")),
     ).toEqual([
-      "https://github.com/the-finest-info/game-rags-to-riches/releases/download/v1.0.0/rags-to-riches-1.0.0.zip",
-      "https://github.com/the-finest-info/game-rags-to-riches/releases/download/v1.0.0-rc1/rags-to-riches-1.0.0-rc1.zip",
+      "https://github.com/thst71/game-rags-to-riches/releases/download/v1.0.0/rags-to-riches-1.0.0.zip",
+      "https://github.com/thst71/game-rags-to-riches/releases/download/v1.0.0-rc1/rags-to-riches-1.0.0-rc1.zip",
     ]);
 
     expect(body).toMatch(/\blatest\b/i);

@@ -5,13 +5,13 @@ empty stomach. Own $1,000,000 in as few days as possible.
 
 ## Play Online
 
-Open <https://the-finest-info.github.io/game-rags-to-riches/> and choose a version. There is nothing to install; a
+Open <https://thst71.github.io/game-rags-to-riches/> and choose a version. There is nothing to install; a
 keyboard is needed.
 
 ## Play Offline
 
 1. Download `rags-to-riches-<version>.zip` from the
-   [releases](https://github.com/the-finest-info/game-rags-to-riches/releases) and unpack it.
+   [releases](https://github.com/thst71/game-rags-to-riches/releases) and unpack it.
 2. Open a terminal in the unpacked folder, the one with this file, and start a small web server. Opening
    `index.html` with a double click does not work: browsers do not let a page load its files that way.
 
@@ -77,12 +77,12 @@ a text editor and load the page again. If a value is wrong, the game names it an
 
 ## Development
 
-The source is at <https://github.com/the-finest-info/game-rags-to-riches>. With Node.js, `npm ci` and `npm run dev`
+The source is at <https://github.com/thst71/game-rags-to-riches>. With Node.js, `npm ci` and `npm run dev`
 start the game from it.
 
 Development follows
-[AGENTS.md](https://github.com/the-finest-info/game-rags-to-riches/blob/main/AGENTS.md) and the vendored
-[agent-skills](https://github.com/the-finest-info/agent-skills) library in `.agents/skills/`. The specification starts
-at [SPEC.md](https://github.com/the-finest-info/game-rags-to-riches/blob/main/SPEC.md) and the masters
+[AGENTS.md](https://github.com/thst71/game-rags-to-riches/blob/main/AGENTS.md) and the vendored
+[agent-skills](https://github.com/thst71/agent-skills) library in `.agents/skills/`. The specification starts
+at [SPEC.md](https://github.com/thst71/game-rags-to-riches/blob/main/SPEC.md) and the masters
 `specification-web.adoc`, `architecture-web.adoc`, `tech-specification-web.adoc` and `backlog-web.adoc`; releases
 publish them rendered.
