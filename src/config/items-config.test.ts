@@ -102,9 +102,9 @@ describe("the delivered file for items", () => {
 
   it("sets the defaults of FR-2.2 and TS-2.4", () => {
     const expected = {
-      coinsPerDay: 40,
-      banknotesPerDay: 8,
-      bottlesPerDay: 20,
+      coinsPerDay: 20,
+      banknotesPerDay: 6,
+      bottlesPerDay: 12,
     };
     expect(config.southItems).toEqual(expected);
     expect(config.westItems).toEqual(expected);

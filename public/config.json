@@ -28,24 +28,24 @@
     "banknoteCents": 100
   },
   "southItems": {
-    "coinsPerDay": 40,
-    "banknotesPerDay": 8,
-    "bottlesPerDay": 20
+    "coinsPerDay": 20,
+    "banknotesPerDay": 6,
+    "bottlesPerDay": 12
   },
   "westItems": {
-    "coinsPerDay": 40,
-    "banknotesPerDay": 8,
-    "bottlesPerDay": 20
+    "coinsPerDay": 20,
+    "banknotesPerDay": 6,
+    "bottlesPerDay": 12
   },
   "eastItems": {
-    "coinsPerDay": 40,
-    "banknotesPerDay": 8,
-    "bottlesPerDay": 20
+    "coinsPerDay": 20,
+    "banknotesPerDay": 6,
+    "bottlesPerDay": 12
   },
   "northItems": {
-    "coinsPerDay": 40,
-    "banknotesPerDay": 8,
-    "bottlesPerDay": 20
+    "coinsPerDay": 20,
+    "banknotesPerDay": 6,
+    "bottlesPerDay": 12
   },
   "start": {
     "moneyCents": 200,
