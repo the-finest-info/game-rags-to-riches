@@ -9,7 +9,5 @@ The game shall have robbers and tax collectors who take the cash of the player.
 . The enemy turns around at once, goes away from the player and does nothing more to them. By default it is faster than the character, which can follow it but not reach it; the cash is lost.
 . What the character was doing stops: an item not yet picked up stays on the street, and a ticket not yet bought is not bought. The character can walk on at once.
 
-NOTE: Open: §8.16 names the robber only. That the tax collector turns around as well is an assumption; the longplay does not show it (§4.26).
-
-Stakeholder need:: SPEC.md §2.13, §3.5, §4.25, §4.26, §8.3, §8.4, §8.5, §8.16 +
+Stakeholder need:: SPEC.md §2.13, §3.5, §4.25, §4.26, §8.3, §8.4, §8.5, §8.16, §8.19 +
 Effort:: 4 h

@@ -5,3 +5,12 @@ Built with agent-skills v0.12.0.
 === Features
 
 * The architecture documentation shows how a game runs, in diagrams: from the start to the end, one time step, a full hour, the activity of the character and an enemy (<<FR-2.1>>, <<FR-6.4>>, <<FR-9.3>>, <<FR-10.1>>).
+
+=== Changes
+
+* Enemies turn around, as in the original: a robber or tax collector after taking the cash, a robber when police appear, and every enemy when the player hides (<<US-8.3>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>).
+* Enemies chase for 30 seconds instead of 40. Whoever runs without a stop escapes, whoever stops for a second is caught (<<FR-10.2>>).
+
+=== Upgrade Notes
+
+* A changed `config.json` still works; set `chaseSeconds` to 30 in the groups `robber`, `police` and `taxCollector` to get the new chase.

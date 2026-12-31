@@ -37,3 +37,4 @@
 17. The robber will turn around and run away when the police appears: away from the player, even if that
     is past the policeman.
 18. When the player hides, the enemy turns around as in the original (§4.27) and goes back the way it came.
+19. The tax collector does the same as the robber after taking the cash (§8.16).
