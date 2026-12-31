@@ -24,11 +24,28 @@
     "refundCents": 20
   },
   "items": {
-    "coinsPerDay": 10,
-    "banknotesPerDay": 4,
-    "bottlesPerDay": 10,
     "coinCents": 10,
     "banknoteCents": 100
+  },
+  "southItems": {
+    "coinsPerDay": 40,
+    "banknotesPerDay": 8,
+    "bottlesPerDay": 20
+  },
+  "westItems": {
+    "coinsPerDay": 40,
+    "banknotesPerDay": 8,
+    "bottlesPerDay": 20
+  },
+  "eastItems": {
+    "coinsPerDay": 40,
+    "banknotesPerDay": 8,
+    "bottlesPerDay": 20
+  },
+  "northItems": {
+    "coinsPerDay": 40,
+    "banknotesPerDay": 8,
+    "bottlesPerDay": 20
   },
   "start": {
     "moneyCents": 200,

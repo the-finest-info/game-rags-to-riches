@@ -138,10 +138,10 @@ describe("picking up", () => {
     const begun = play(early, pickUp);
     const morning = play(begun, none, 15);
     expect(morning.time).toMatchObject({ day: 2, hour: 7 });
-    expect(morning.items).toHaveLength(14);
+    expect(morning.items).toHaveLength(21);
     const after = play(morning, none, DURATION);
     expect(after.player.moneyCents).toBe(210);
-    expect(after.items).toHaveLength(13);
+    expect(after.items).toHaveLength(20);
   });
 });
 
@@ -155,7 +155,7 @@ describe("a new day", () => {
     };
     expect(play(early, none, steps - 1).items).toEqual([coin]);
     const { items } = play(early, none, steps);
-    expect(items).toHaveLength(13);
+    expect(items).toHaveLength(20);
     expect(items).not.toContainEqual(coin);
   });
 });

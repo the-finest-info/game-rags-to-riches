@@ -23,7 +23,7 @@ subway
 |`time.daytimeHourSeconds` |number > 0 |real time of an hour in the daytime
 |`time.nightHourSeconds` |number > 0 |real time of an hour at night
 |`bottles.carryLimit` |integer ≥ 0 |bottles the player can carry
-|`items.coinsPerDay`, `items.banknotesPerDay`, `items.bottlesPerDay` |integer ≥ 1 |new items a day
+|`coinsPerDay`, `banknotesPerDay`, `bottlesPerDay` in `southItems`, `westItems`, `eastItems` and `northItems` |integer ≥ 0 |new items a day in this city
 |`items.coinCents`, `items.banknoteCents` |integer ≥ 1 |value of a coin and of a banknote
 |the groups of the places, `sleep`, `bottles.refundCents`, `start.bones`, `start.haircutDays`
 |see there |<<TS-5.1>>, <<TS-5.2>>, <<TS-5.3>>

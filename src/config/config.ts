@@ -172,6 +172,13 @@ const job = oneOf([
   "buildStages",
 ]);
 
+/** How many new ones lie on the street of a city every day. */
+const itemsOfCity = {
+  coinsPerDay: count,
+  banknotesPerDay: count,
+  bottlesPerDay: count,
+};
+
 /** Every key of the configuration file. */
 const TABLE = {
   walking: { speedPixelsPerSecond: positive },
@@ -184,13 +191,11 @@ const TABLE = {
     rideDurationSeconds: positive,
   },
   bottles: { carryLimit: count, refundCents: price },
-  items: {
-    coinsPerDay: atLeastOne,
-    banknotesPerDay: atLeastOne,
-    bottlesPerDay: atLeastOne,
-    coinCents: atLeastOne,
-    banknoteCents: atLeastOne,
-  },
+  items: { coinCents: atLeastOne, banknoteCents: atLeastOne },
+  southItems: itemsOfCity,
+  westItems: itemsOfCity,
+  eastItems: itemsOfCity,
+  northItems: itemsOfCity,
   start: {
     moneyCents: count,
     bankCents: count,

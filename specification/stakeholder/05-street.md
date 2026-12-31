@@ -1,4 +1,5 @@
 # §5 Street and Cities
+# §5 Street and Cities
 
 ## Cities
 
@@ -12,7 +13,8 @@
 
 ## Items
 
-5. Only money and bottles lie on the street, no food.
+5. Only money and bottles lie on the street, no food. They lie in all four cities; how many coins, banknotes and
+   bottles appear a day is configurable for each city.
 6. Picking up an item is an action of the player and takes time, as in the original: the figure bends
    down in a short animation and stands still meanwhile, and a chasing enemy can catch up. The player
    has to decide between ignoring the item and losing distance. There is no other penalty: no

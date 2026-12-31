@@ -125,10 +125,10 @@ describe("skipHours", () => {
     const state = gameAt(at(1, 12, 0));
     const after = skipHours(state, 48, testConfig, seededRandom(3));
     expect(after.time).toEqual(at(3, 12, 0));
-    const perDay =
-      testConfig.items.coinsPerDay +
-      testConfig.items.banknotesPerDay +
-      testConfig.items.bottlesPerDay;
+    const { southItems, westItems, eastItems, northItems } = testConfig;
+    const perDay = [southItems, westItems, eastItems, northItems]
+      .flatMap((numbers) => Object.values(numbers))
+      .reduce((sum, number) => sum + number, 0);
     expect(after.nextItemId).toBe(state.nextItemId + 2 * perDay);
   });
 

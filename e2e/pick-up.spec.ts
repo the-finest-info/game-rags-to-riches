@@ -5,7 +5,7 @@ test("the character picks up money", async ({ page }) => {
   await changeConfig(page, {
     walking: { speedPixelsPerSecond: 300 },
     pickUp: { durationSeconds: 0.1 },
-    items: { coinsPerDay: 100 },
+    southItems: { coinsPerDay: 100 },
   });
   await openGame(page);
   const money = page.locator(".money");
