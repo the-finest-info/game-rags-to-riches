@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { CATCH_PIXELS } from "../rules/enemies";
 import { EDGE } from "../rules/map";
 import { testConfig as valid } from "../testing/config";
 import { checkConfig, ConfigError } from "./config";
@@ -133,15 +134,21 @@ describe("the delivered file for enemies and jail", () => {
     expect(config.police.speedPixelsPerSecond).toBe(faster);
     expect(config.taxCollector.speedPixelsPerSecond).toBe(faster);
 
-    expect(config.robber.chaseSeconds).toBe(40);
-    expect(config.taxCollector.chaseSeconds).toBe(40);
-    expect(config.police.chaseSeconds).toBe(40);
+    expect(config.robber.chaseSeconds).toBe(30);
+    expect(config.taxCollector.chaseSeconds).toBe(30);
+    expect(config.police.chaseSeconds).toBe(30);
     for (const kind of ["robber", "taxCollector", "police"] as const) {
       const { speedPixelsPerSecond, chaseSeconds } = config[kind];
-      const gained =
-        (speedPixelsPerSecond - config.walking.speedPixelsPerSecond) *
-        chaseSeconds;
-      expect(gained, `${kind} catches who only runs`).toBeGreaterThan(EDGE);
+      const diff = speedPixelsPerSecond - config.walking.speedPixelsPerSecond;
+      const gainedRunning = diff * chaseSeconds;
+      const gainedWithStop = speedPixelsPerSecond + diff * (chaseSeconds - 1);
+      expect(gainedRunning, `${kind} escapes who only runs`).toBeLessThan(
+        EDGE - CATCH_PIXELS,
+      );
+      expect(
+        gainedWithStop,
+        `${kind} catches who stops for a second`,
+      ).toBeGreaterThan(EDGE - CATCH_PIXELS);
     }
 
     expect(config.robber.dayChancePercent).toBe(5);

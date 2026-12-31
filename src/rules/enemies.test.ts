@@ -685,7 +685,7 @@ describe("chasing, giving up, police vs robber, hiding and removal", () => {
     },
   );
 
-  it("stays harmless when leaving, keeps facing at distance 0, and removes any enemy past EDGE (also when outrun)", () => {
+  it("stays harmless when leaving, turns around when giving up at distance 0, and removes any enemy past EDGE (also when outrun)", () => {
     // Walking right into a leaving robber does nothing.
     const closer = game({
       x: 2000,
@@ -714,7 +714,7 @@ describe("chasing, giving up, police vs robber, hiding and removal", () => {
     });
     expect(play(outrun, right, 2, slowRobber).enemies).toEqual([]);
 
-    // If distance is 0 when giving up, the enemy keeps its direction.
+    // If distance is 0 when giving up, the enemy turns against its former direction.
     const onTop = game({
       x: 2000,
       enemies: [
@@ -727,92 +727,66 @@ describe("chasing, giving up, police vs robber, hiding and removal", () => {
         ),
       ],
     });
-    const keptFacing = stepEnemies(onTop, config, STEP_MS);
-    expect(keptFacing.enemies[0].mode).toBe("leaving");
-    expect(keptFacing.enemies[0].facing).toBe("left");
-    expect(keptFacing.player.moneyCents).toBe(1200);
+    const turned = stepEnemies(onTop, config, STEP_MS);
+    expect(turned.enemies[0].mode).toBe("leaving");
+    expect(turned.enemies[0].facing).toBe("right");
+    expect(turned.player.moneyCents).toBe(1200);
   });
 
-  it("makes the robber run away from police in every mode, from both sides, with and without a haircut, while taxCollector does not care", () => {
-    for (const robberMode of ["chasing", "passing", "leaving"] as const) {
-      for (const [policeMode, haircutUntilDay] of [
-        ["leaving", 5],
-        ["chasing", 1],
-        ["passing", 1],
-      ] as const) {
-        // Police to the left of robber -> robber flees right, even when right on top of the character.
-        const policeLeft = game({
-          x: 2000,
-          player: { moneyCents: 1000, haircutUntilDay },
-          enemies: [
-            enemy("police", 1900, "right", policeMode),
-            enemy("robber", 2000, "left", robberMode),
-          ],
-        });
-        const fledRight = stepEnemies(policeLeft, config, STEP_MS);
-        const robberRight = fledRight.enemies.find(
-          ({ kind }) => kind === "robber",
-        );
-        expect(robberRight?.mode, `${robberMode}/${policeMode} left`).toBe(
-          "leaving",
-        );
-        expect(robberRight?.facing, `${robberMode}/${policeMode} left`).toBe(
-          "right",
-        );
-        expect(fledRight.player.moneyCents).toBe(1000);
+  it("makes a chasing robber flee away from the character when police appear, while taxCollector does not care", () => {
+    for (const [policeMode, haircutUntilDay] of [
+      ["leaving", 5],
+      ["chasing", 1],
+      ["passing", 1],
+    ] as const) {
+      // Robber to the right of the character flees right, even past a policeman on the right.
+      const fleeRight = game({
+        x: 2000,
+        player: { moneyCents: 1000, haircutUntilDay },
+        enemies: [
+          enemy("police", 2100, "left", policeMode),
+          enemy("robber", 2040, "left", "chasing"),
+        ],
+      });
+      const fledRight = stepEnemies(fleeRight, config, STEP_MS);
+      const robberRight = fledRight.enemies.find(
+        ({ kind }) => kind === "robber",
+      );
+      expect(robberRight?.mode, `${policeMode} right`).toBe("leaving");
+      expect(robberRight?.facing, `${policeMode} right`).toBe("right");
+      expect(fledRight.player.moneyCents).toBe(1000);
 
-        // Police to the right of robber -> robber flees left.
-        const policeRight = game({
-          x: 2000,
-          player: { moneyCents: 1000, haircutUntilDay },
-          enemies: [
-            enemy("police", 2100, "left", policeMode),
-            enemy("robber", 2000, "right", robberMode),
-          ],
-        });
-        const fledLeft = stepEnemies(policeRight, config, STEP_MS);
-        const robberLeft = fledLeft.enemies.find(
-          ({ kind }) => kind === "robber",
-        );
-        expect(robberLeft?.mode, `${robberMode}/${policeMode} right`).toBe(
-          "leaving",
-        );
-        expect(robberLeft?.facing, `${robberMode}/${policeMode} right`).toBe(
-          "left",
-        );
-        expect(fledLeft.player.moneyCents).toBe(1000);
-      }
+      // Robber to the left of the character flees left, even past a policeman on the left.
+      const fleeLeft = game({
+        x: 2000,
+        player: { moneyCents: 1000, haircutUntilDay },
+        enemies: [
+          enemy("police", 1900, "right", policeMode),
+          enemy("robber", 1960, "right", "chasing"),
+        ],
+      });
+      const fledLeft = stepEnemies(fleeLeft, config, STEP_MS);
+      const robberLeft = fledLeft.enemies.find(({ kind }) => kind === "robber");
+      expect(robberLeft?.mode, `${policeMode} left`).toBe("leaving");
+      expect(robberLeft?.facing, `${policeMode} left`).toBe("left");
+      expect(fledLeft.player.moneyCents).toBe(1000);
     }
 
-    // At the exact same place as police, robber becomes leaving and keeps its direction.
-    const sameSpot = game({
-      x: 2000,
-      player: { moneyCents: 1000, haircutUntilDay: 5 },
-      enemies: [
-        enemy("police", 1950, "right", "leaving"),
-        enemy("robber", 1950, "left", "chasing"),
-      ],
-    });
-    const kept = stepEnemies(sameSpot, config, STEP_MS);
-    const robberKept = kept.enemies.find(({ kind }) => kind === "robber");
-    expect(robberKept?.mode).toBe("leaving");
-    expect(robberKept?.facing).toBe("left");
-
-    // Across the end of the line: police at LINE_LENGTH - 10 is to the left of robber at 10 -> robber flees right.
-    const acrossEnd = game({
-      x: 50,
-      player: { moneyCents: 1000, haircutUntilDay: 5 },
-      enemies: [
-        enemy("police", LINE_LENGTH - 10, "right", "leaving"),
-        enemy("robber", 10, "left", "chasing"),
-      ],
-    });
-    const fledWrap = stepEnemies(acrossEnd, config, STEP_MS);
-    const wrappedRobber = fledWrap.enemies.find(
-      ({ kind }) => kind === "robber",
-    );
-    expect(wrappedRobber?.mode).toBe("leaving");
-    expect(wrappedRobber?.facing).toBe("right");
+    // Passing and leaving robbers keep their direction when police appear.
+    for (const robberMode of ["passing", "leaving"] as const) {
+      const state = game({
+        x: 2000,
+        player: { moneyCents: 1000, haircutUntilDay: 5 },
+        enemies: [
+          enemy("police", 1900, "right", "leaving"),
+          enemy("robber", 1960, "right", robberMode),
+        ],
+      });
+      const next = stepEnemies(state, config, STEP_MS);
+      const robber = next.enemies.find(({ kind }) => kind === "robber");
+      expect(robber?.mode, robberMode).toBe("leaving");
+      expect(robber?.facing, robberMode).toBe("right");
+    }
 
     // Tax collector ignores police and keeps chasing and catching.
     const northX = cityBounds("North City").start + 1000;
@@ -845,7 +819,7 @@ describe("chasing, giving up, police vs robber, hiding and removal", () => {
     expect(bought.enemies[0].mode).toBe("leaving");
     expect(bought.enemies[0].facing).toBe("left");
 
-    // Spending last cash inside a shop turns a passing robber to leaving (keeping direction).
+    // Spending last cash inside a shop turns a passing robber to leaving (keeping its turned direction).
     const storeX = doorOf("allNightStore");
     const atStore = game({
       x: storeX,
@@ -855,9 +829,9 @@ describe("chasing, giving up, police vs robber, hiding and removal", () => {
     const insideStore = play(play(atStore, enter, 1), none, ENTER);
     expect(insideStore.player.moneyCents).toBe(0);
     expect(insideStore.enemies[0].mode).toBe("leaving");
-    expect(insideStore.enemies[0].facing).toBe("right");
+    expect(insideStore.enemies[0].facing).toBe("left");
 
-    // Getting a haircut inside the barber turns a passing policeman to leaving (keeping direction).
+    // Getting a haircut inside the barber turns a passing policeman to leaving (keeping its turned direction).
     const barberX = doorOf("barber");
     const atBarber = game({
       x: barberX,
@@ -867,12 +841,11 @@ describe("chasing, giving up, police vs robber, hiding and removal", () => {
     const shaven = play(play(atBarber, enter, 1), none, ENTER);
     expect(shaven.player.haircutUntilDay).toBeGreaterThan(1);
     expect(shaven.enemies[0].mode).toBe("leaving");
-    expect(shaven.enemies[0].facing).toBe("right");
+    expect(shaven.enemies[0].facing).toBe("left");
   });
 
-  it("hides in an open shop: enemy passes without turning, safe if passed, caught if out too early", () => {
+  it("hides in an open shop: enemy turns around and goes back, caught if out too early", () => {
     const storeX = doorOf("allNightStore");
-    // 1 step to start entering + ENTER (100) + INSIDE (200) = 301 steps = 3.01 s -> robber walks 165.55 px.
     const safeStart = game({
       x: storeX,
       player: { moneyCents: 500, bottles: 0 },
@@ -881,39 +854,45 @@ describe("chasing, giving up, police vs robber, hiding and removal", () => {
     const entered = play(safeStart, enter, 1);
     expect(entered.character.activity.kind).toBe("entering");
     expect(entered.enemies[0].mode).toBe("passing");
-    expect(entered.enemies[0].facing).toBe("right");
+    expect(entered.enemies[0].facing).toBe("left");
+    expect(entered.enemies[0].x).toBeLessThan(storeX - 80);
 
+    // By the time the character comes out, the turned-around robber is already gone.
     const cameOutSafe = play(entered, none, ENTER + INSIDE);
     expect(cameOutSafe.character.activity.kind).toBe("standing");
-    expect(cameOutSafe.enemies[0].mode).toBe("passing");
-    expect(cameOutSafe.enemies[0].facing).toBe("right");
-    expect(cameOutSafe.enemies[0].x).toBeCloseTo(storeX - 80 + 165.55, 4);
+    expect(cameOutSafe.enemies).toEqual([]);
     expect(cameOutSafe.player.moneyCents).toBe(
       500 - config.allNightStore.priceCents,
     );
 
-    // Keeps walking past EDGE and is removed.
-    const gone = play(cameOutSafe, none, 200);
-    expect(gone.enemies).toEqual([]);
-
-    // Coming out too early: robber started 165 px away, arrives at door on exit step and catches!
+    // Coming out too early: with a brief visit the turned-around robber is still within CATCH_PIXELS.
+    const brief: Config = {
+      ...config,
+      doorway: { enterDurationSeconds: 0.05, insideDurationSeconds: 0.05 },
+    };
     const earlyStart = game({
       x: storeX,
       player: { moneyCents: 500, bottles: 0 },
-      enemies: [enemy("robber", storeX - 165, "right", "chasing")],
+      enemies: [enemy("robber", storeX - 1, "right", "chasing")],
+      using: brief,
     });
-    const caughtOnExit = play(play(earlyStart, enter, 1), none, ENTER + INSIDE);
+    const caughtOnExit = play(
+      play(earlyStart, enter, 1, brief),
+      none,
+      10,
+      brief,
+    );
     expect(caughtOnExit.player.moneyCents).toBe(0);
     expect(caughtOnExit.news.items).toEqual([
       {
         kind: "robbed",
         by: "robber",
-        cents: 500 - config.allNightStore.priceCents,
+        cents: 500 - brief.allNightStore.priceCents,
       },
     ]);
   });
 
-  it("passes in its direction although the character moves to the middle of the doorway", () => {
+  it("turns against its former direction although the character moves to the middle of the doorway", () => {
     const middle = doorOf("allNightStore");
     // The robber is between the character and the middle.
     const start = game({
@@ -923,8 +902,8 @@ describe("chasing, giving up, police vs robber, hiding and removal", () => {
     const entered = play(start, enter, 1);
     expect(entered.character.x).toBe(middle);
     expect(entered.enemies[0].mode).toBe("passing");
-    expect(entered.enemies[0].facing).toBe("left");
-    expect(entered.enemies[0].x).toBeLessThan(middle - 1);
+    expect(entered.enemies[0].facing).toBe("right");
+    expect(entered.enemies[0].x).toBeGreaterThan(middle - 1);
   });
 
   it("hides in a station door, clears enemies when the street is not visible, and refuses closed shops", () => {
@@ -995,7 +974,7 @@ describe("chasing, giving up, police vs robber, hiding and removal", () => {
 });
 
 describe("robber and tax collector catching", () => {
-  it("catches at CATCH_PIXELS, takes only cash, keeps facing, tells news, and lets character walk on", () => {
+  it("catches at CATCH_PIXELS, takes only cash, turns away, tells news, and lets character walk on", () => {
     // Just outside CATCH_PIXELS after moving: not caught.
     const safe = game({
       x: 2000,
@@ -1042,7 +1021,7 @@ describe("robber and tax collector catching", () => {
       { kind: "robbed", by: "taxCollector", cents: 1234 },
     ]);
     expect(robbed.enemies[0].mode).toBe("leaving");
-    expect(robbed.enemies[0].facing).toBe("left");
+    expect(robbed.enemies[0].facing).toBe("right");
     expect(robbed.character.activity).toEqual({ kind: "standing" });
 
     // Character can walk on immediately on the next step.

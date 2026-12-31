@@ -105,6 +105,16 @@ export function sendEnemies(
   return { ...state, enemies };
 }
 
+/** The direction away from a position; at the same place the enemy turns around. */
+function awayFrom(x: number, enemy: Enemy): Direction {
+  const way = distance(enemy.x, x);
+  return way === 0 ? turnedAround(enemy) : way > 0 ? "left" : "right";
+}
+
+function turnedAround({ facing }: Enemy): Direction {
+  return facing === "right" ? "left" : "right";
+}
+
 function moveEnemy(
   enemy: Enemy,
   state: GameState,
@@ -113,31 +123,34 @@ function moveEnemy(
 ): Enemy {
   const { kind } = enemy;
   let { facing, mode, chasedMs } = enemy;
-  const police = state.enemies.find((other) => other.kind === "police");
-  if (kind === "robber" && police) {
-    mode = "leaving";
-    const way = distance(enemy.x, police.x);
-    if (way !== 0) {
-      facing = way > 0 ? "left" : "right";
-    }
-  } else if (mode === "chasing") {
-    chasedMs += stepMs;
-    const way = distance(enemy.x, state.character.x);
-    if (!isExposed(state.character.activity)) {
-      // Keeps its direction, also if the character has moved to the middle of the doorway.
+  const { character, enemies } = state;
+  const isAfraid =
+    kind === "robber" && enemies.some((other) => other.kind === "police");
+  if (mode === "chasing") {
+    const isHidden = !isExposed(character.activity);
+    if (isAfraid) {
+      mode = "leaving";
+    } else if (isHidden) {
       mode = "passing";
     } else {
+      chasedMs += stepMs;
       if (
         !isWanted(kind, state) ||
         chasedMs >= config[kind].chaseSeconds * 1000
       ) {
         mode = "leaving";
       }
-      if (way !== 0) {
-        facing = way > 0 === (mode === "chasing") ? "right" : "left";
-      }
     }
-  } else if (mode === "passing" && !isWanted(kind, state)) {
+    if (mode === "chasing") {
+      const way = distance(enemy.x, character.x);
+      if (way !== 0) {
+        facing = way > 0 ? "right" : "left";
+      }
+    } else {
+      // Whoever hides may have moved to the middle of the doorway, beyond the enemy.
+      facing = isHidden ? turnedAround(enemy) : awayFrom(character.x, enemy);
+    }
+  } else if (mode === "passing" && (isAfraid || !isWanted(kind, state))) {
     mode = "leaving";
   }
   const way = (config[kind].speedPixelsPerSecond * stepMs) / 1000;
@@ -145,7 +158,7 @@ function moveEnemy(
   return { kind, x, facing, mode, chasedMs };
 }
 
-/** What the character was doing stops. */
+/** What the character was doing stops, and the thief turns away. */
 function rob(state: GameState, thief: Enemy, by: Thief): GameState {
   const { character, player } = state;
   const robbed: GameState = {
@@ -153,7 +166,9 @@ function rob(state: GameState, thief: Enemy, by: Thief): GameState {
     character: { ...character, activity: { kind: "standing" } },
     player: { ...player, moneyCents: 0 },
     enemies: state.enemies.map((enemy) =>
-      enemy === thief ? { ...enemy, mode: "leaving" } : enemy,
+      enemy === thief
+        ? { ...enemy, mode: "leaving", facing: awayFrom(character.x, enemy) }
+        : enemy,
     ),
   };
   return tell(robbed, { kind: "robbed", by, cents: player.moneyCents });
