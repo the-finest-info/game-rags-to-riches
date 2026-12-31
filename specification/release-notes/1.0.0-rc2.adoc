@@ -1,0 +1,23 @@
+== Release v1.0.0-rc2 (2026-12-31)
+
+Built with agent-skills v0.12.0.
+
+The second release candidate of 1.0.0. The game can be played online, and money and bottles lie in all cities, more of them than before. The street now offers up to $41.60 a day
+instead of $7; whether the start is too easy now has not yet been played through, reports of players are welcome.
+
+=== Features
+
+* Play online at https://thst71.github.io/game-rags-to-riches/, without installing anything. The page lists all releases and the latest build (<<US-9.3>>, <<NFR-5>>).
+* Every version keeps its own saved game when several lie in different folders of one address (<<US-9.3>>, <<FR-11.2>>).
+
+=== Fixes
+
+* Coins, banknotes and bottles lie in all four cities, no longer in South City only. How many appear a day is set for each city in `config.json`, by default
+  20 coins, 6 banknotes and 12 bottles in each; before, it was 10, 4 and 10 in South City (<<FR-2.2>>).
+
+=== Upgrade Notes
+
+* An own `config.json` needs the new groups `southItems`, `westItems`, `eastItems` and `northItems`, each with `coinsPerDay`, `banknotesPerDay` and `bottlesPerDay`. These three
+  values are no longer read from `items`. Without the groups the game names them as missing and does not start (<<TS-1.1>>).
+* A saved game of 1.0.0-rc1 goes on only if the game lies at the top of the same address, e.g. `http://127.0.0.1:8000/` as in the README. In a folder, and online, the new version starts without it (<<TS-11.2>>).
+* The project has moved to https://github.com/thst71/game-rags-to-riches.
