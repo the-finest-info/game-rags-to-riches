@@ -1,5 +1,5 @@
 import type { Config } from "../config/config";
-import { cities } from "./cities";
+import { cities, type City, type CityName } from "./cities";
 import type { GameState, Random } from "./game";
 import { distance } from "./map";
 
@@ -10,6 +10,13 @@ export interface Item {
   readonly kind: ItemKind;
   readonly x: number;
 }
+
+const GROUPS = {
+  "South City": "southItems",
+  "West City": "westItems",
+  "East City": "eastItems",
+  "North City": "northItems",
+} as const satisfies Record<CityName, keyof Config>;
 
 /** Keeps rounding from moving an item into the next section or out of the city. */
 const BELOW_ONE = 0.999;
@@ -28,15 +35,15 @@ function itemInHand({ character: { activity } }: GameState): number | null {
   return activity.kind === "pickingUp" ? activity.itemId : null;
 }
 
-/**
- * Replaces the items on the street by those of a new day: one in each of equally long sections of
- * South City, so that they are spread over the whole city.
- */
-export function placeItems(
-  state: GameState,
-  { items: { coinsPerDay, banknotesPerDay, bottlesPerDay } }: Config,
+/** The items of a new day in one city, one in each of as many equally long sections. */
+function itemsOf(
+  city: City,
+  cityX: number,
+  config: Config,
   random: Random,
-): GameState {
+): Omit<Item, "id">[] {
+  const { coinsPerDay, banknotesPerDay, bottlesPerDay } =
+    config[GROUPS[city.name]];
   const kinds = shuffle<ItemKind>(
     [
       ...Array<ItemKind>(coinsPerDay).fill("coin"),
@@ -45,13 +52,27 @@ export function placeItems(
     ],
     random,
   );
-  // South City begins at the start of the line.
-  const section = cities[0].length / kinds.length;
-  const placed = kinds.map((kind, index) => ({
-    id: state.nextItemId + index,
+  const section = city.length / kinds.length;
+  return kinds.map((kind, index) => ({
     kind,
-    x: (index + random() * BELOW_ONE) * section,
+    x: cityX + (index + random() * BELOW_ONE) * section,
   }));
+}
+
+/** Replaces the items on the street by those of a new day, spread over each city. */
+export function placeItems(
+  state: GameState,
+  config: Config,
+  random: Random,
+): GameState {
+  let cityX = 0;
+  const placed: Item[] = [];
+  for (const city of cities) {
+    for (const item of itemsOf(city, cityX, config, random)) {
+      placed.push({ id: state.nextItemId + placed.length, ...item });
+    }
+    cityX += city.length + city.openLand.length;
+  }
   const inHand = itemInHand(state);
   return {
     ...state,

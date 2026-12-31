@@ -18,13 +18,11 @@ export const testConfig: Config = {
     rideDurationSeconds: 1.5,
   },
   bottles: { carryLimit: 5, refundCents: 20 },
-  items: {
-    coinsPerDay: 6,
-    banknotesPerDay: 3,
-    bottlesPerDay: 4,
-    coinCents: 10,
-    banknoteCents: 100,
-  },
+  items: { coinCents: 10, banknoteCents: 100 },
+  southItems: { coinsPerDay: 6, banknotesPerDay: 3, bottlesPerDay: 4 },
+  westItems: { coinsPerDay: 2, banknotesPerDay: 1, bottlesPerDay: 3 },
+  eastItems: { coinsPerDay: 0, banknotesPerDay: 0, bottlesPerDay: 1 },
+  northItems: { coinsPerDay: 0, banknotesPerDay: 0, bottlesPerDay: 0 },
   start: {
     moneyCents: 200,
     bankCents: 0,

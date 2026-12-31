@@ -32,7 +32,9 @@ What a recorded game shows. It is evidence about the original, not yet a need fo
    up one ticket and leads to that city.
 10. **Picking up**: about 0.6 s, seen from behind and bent down; the item vanishes after about half of
     it, then the player walks on at full speed (00:05).
-11. **Items on the street**: coins, banknotes and bottles. Food on the street is not seen.
+11. **Items on the street**: coins, banknotes and bottles, in all four cities and about equally dense (single frames: West
+    City from 05:50, East City from 36:06, North City from 63:00, there without a banknote in the frames looked at).
+    Food on the street is not seen.
 12. **Bottles**: at most five are shown. The figure goes on picking them up; whether more than five are
     carried is uncertain.
 13. **Entering a building**: the player is seen from behind for about 1 s and vanishes; the picture stays on

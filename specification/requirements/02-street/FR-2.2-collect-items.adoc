@@ -5,8 +5,9 @@ The game shall place money and bottles on the street and let the player pick the
 price of standing still for a moment.
 
 .Acceptance criteria
-. On every day of the game, new money and new bottles appear on the street of South City. They
-  replace those that were not collected.
+. On every day of the game, the configured numbers of new coins, banknotes and bottles appear on the street of each city,
+  spread over its whole length. They replace those that were not collected. None lie on the open land between the cities.
+. How many coins, banknotes and bottles appear a day is configurable for each city; 0 is possible. By default it is the same in all cities.
 . Money and bottles can be told apart by their look.
 . Walking over an item without using the control to pick up leaves it on the street and does not
   slow the character down.

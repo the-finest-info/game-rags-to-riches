@@ -202,7 +202,7 @@ describe("a ride", () => {
     const morning = play(early, none, 20);
     expect(morning.time).toMatchObject({ day: 2, hour: 7 });
     expect(kind(morning)).toBe("riding");
-    expect(morning.items).toHaveLength(13);
+    expect(morning.items).toHaveLength(20);
   });
 
   it("does not happen without the control", () => {

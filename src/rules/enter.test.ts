@@ -154,6 +154,6 @@ describe("a visit", () => {
     const morning = play(early, none, 20);
     expect(morning.time).toMatchObject({ day: 2, hour: 7 });
     expect(kind(morning)).toBe("inside");
-    expect(morning.items).toHaveLength(13);
+    expect(morning.items).toHaveLength(20);
   });
 });

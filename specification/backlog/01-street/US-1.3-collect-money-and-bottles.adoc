@@ -7,7 +7,7 @@ Traces to:: <<TS-1.1>>, <<TS-1.2>>, <<TS-1.3>>, <<TS-2.1>>, <<TS-2.3>>, <<TS-2.4
 As a player, I want to pick up money and bottles, so that I get my first cash.
 
 .Acceptance criteria
-. Coins, banknotes and bottles lie spread over South City and can be told apart by their shape, by day
+. Coins, banknotes and bottles lie spread over each city and can be told apart by their shape, by day
   and at night.
 . Space at an item makes the character bend down and stand still; the item disappears, and money or
   bottles rise in the status display. Without Space nothing is picked up.
@@ -19,7 +19,7 @@ As a player, I want to pick up money and bottles, so that I get my first cash.
 . The page shows the key for picking up.
 
 .Technical tasks
-. Configuration: the `pickUp`, `items` and `bottles` keys; `start.bottles` within the limit.
+. Configuration: the `pickUp`, `items` and `bottles` keys, and the items of each city; `start.bottles` within the limit.
 . Rules: `Item`, `nextItemId`, `placeItems` at the start and in `passHour`, `itemWithinReach`, `handOver`; the
   activity picking up.
 . Input: Space as a single action.
