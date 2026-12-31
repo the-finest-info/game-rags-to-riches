@@ -1,0 +1,280 @@
+== 6. Runtime View
+
+How a game runs from the start to its end. A state machine shows what goes on for some time and waits for something:
+the game as a whole, the activity of the character and an enemy. What happens within one time step
+has an order instead of states and is shown as a flow.
+
+[cols="2,2,3"]
+|===
+|Diagram |Kind |Question it answers
+
+|<<runtime-game>> |state machine |How does a game start, go on and end?
+|<<runtime-step>> |flow |What happens in one time step, and in which order?
+|<<runtime-hour>> |flow |What happens when an hour of the game is full?
+|<<runtime-character>> |state machine |What can the character do, and what ends it?
+|<<runtime-enemy>> |state machine |When does an enemy chase, catch and give up?
+|===
+
+The diagrams show the order and the conditions; the rules in detail are in the technical specifications named below each one.
+Values such as durations and chances are in the configuration (<<LF-10>>).
+
+[[runtime-game]]
+=== From the Start to the End
+
+[plantuml,runtime-game,svg]
+----
+@startuml
+hide empty description
+skinparam shadowing false
+
+state "Loading" as Loading
+state "Error message" as Error
+state "Title screen" as Title
+state "Playing" as Playing : one time step after the other
+state "Lost" as Lost
+state "Won" as Won
+
+[*] --> Loading : page opened
+Loading --> Error : configuration\nwrong or missing
+Loading --> Title : configuration\nchecked
+Title --> Playing : N: new game
+Title --> Playing : C: continue\n[saved game exists]
+Playing --> Lost : food or rest, and\nalcohol empty
+Playing --> Won : goal reached
+Lost --> Playing : N: new game
+Won --> Playing : N: new game
+@enduml
+----
+
+* The character dies when alcohol is empty and food or rest as well; without rest it lives on only while it sleeps. If the end and the goal
+  fall together, the game is lost (<<TS-6.3>>, <<TS-9.1>>).
+* A new game after the end starts at once, without the title screen. Loading the page again leads to the title screen from every state.
+* The game is saved on the first step of a new day in which the character stands or walks, and the saved game is removed at the
+  end (<<TS-11.1>>).
+* While the tab is not visible there are no time steps, whatever the state (concept Interrupted Game, <<TS-1.4>>).
+
+[[runtime-step]]
+=== One Time Step
+
+The game loop repeats this step while a game is shown. It is the function `step` of Rules (<<TS-1.2>>), followed by saving.
+
+[plantuml,runtime-step,svg]
+----
+@startuml
+skinparam shadowing false
+skinparam conditionStyle diamond
+
+start
+if (lost or won before?) then (yes)
+  if (N pressed?) then (yes)
+    :start a new game;
+  else (no)
+    :nothing changes;
+  endif
+  stop
+else (no)
+endif
+:let the news grow older\nwhile the street is visible;
+if (character sleeps, works, learns\nor is in jail?) then (yes)
+  :clock stands still;
+else (no)
+  :advance the clock;
+  :food, rest and alcohol run down;
+  if (hour full?) then (yes)
+    :pass the hour (next diagram);
+  else (no)
+  endif
+endif
+if (won by now?) then (yes)
+  stop
+else (no)
+endif
+:move the character on in its activity;
+note right
+  Its end can skip hours:
+  each one passes as in the next diagram
+end note
+if (nothing left to live on,\nbefore and after the character?) then (yes)
+  :undo what the character did;
+else (no)
+endif
+if (lost or won now?) then (yes)
+  stop
+else (no)
+endif
+if (did the clock begin a new hour?) then (yes)
+  :let enemies appear by chance;
+else (no)
+endif
+:move the enemies, they may catch the character;
+:move the pedestrians, one may come in;
+stop
+@enduml
+----
+
+* Time comes before the character, so in the last moment only a trade or sleep that leaves something to live on saves it (<<TS-6.1>>, <<TS-6.3>>).
+* Enemies and pedestrians come last and do not move in the step in which the game ends. Enemies appear only when the clock itself reaches a new hour, not in skipped hours (<<TS-10.1>>, <<TS-12.1>>).
+* After every step, also one that ends early, Storage saves or removes the game if it is time to (<<TS-11.1>>). The views draw once per picture of the browser, not once per step (<<TS-1.4>>).
+
+[[runtime-hour]]
+=== A Full Hour
+
+Every hour passes here, whether the clock reaches it or sleep, work, school or jail skips it (<<TS-2.1>>, concept Time of the Game and Time Steps).
+
+[plantuml,runtime-hour,svg]
+----
+@startuml
+skinparam shadowing false
+skinparam conditionStyle diamond
+
+start
+:next hour;
+if (7 am?) then (yes)
+  :a new day begins;
+  :place new items in all cities;
+else (no)
+endif
+if (nothing left to live on?) then (yes)
+  stop
+else (no)
+endif
+if (Friday, end of college,\nattended this week?) then (yes)
+  :the week counts for the degree or not;
+elseif (Monday, 7 am?) then (yes)
+  :count the college days anew;
+else (no)
+endif
+if (working day, has a regular job,\nnot begun in time?) then (yes)
+  :count a missed day;
+  if (too many this week?) then (yes)
+    :dismiss the player, pay the salary due;
+  else (no)
+  endif
+else (no)
+endif
+if (Friday, end of work,\nhas a regular job?) then (yes)
+  :pay the salary;
+else (no)
+endif
+if (Monday, 7 am?) then (yes)
+  :count the missed days anew;
+else (no)
+endif
+if (7 am?) then (yes)
+  :pay interest on the money in the bank;
+else (no)
+endif
+stop
+@enduml
+----
+
+Items: <<TS-2.4>>; college: <<TS-8.1>>; regular job and salary: <<TS-7.4>>; interest: <<TS-9.1>>.
+
+[[runtime-character]]
+=== The Activity of the Character
+
+The character is always in exactly one of these activities (<<LF-2>>). Every way leads back to the street; it is drawn twice, so that the arrows do not cross.
+
+[plantuml,runtime-character,svg]
+----
+@startuml
+hide empty description
+skinparam shadowing false
+left to right direction
+
+state "On the street" as Street : standing or walking
+state "Picking up" as PickingUp
+state "Entering" as Entering : when its time is over:
+state "Inside" as Inside
+state "Reading the profile" as Reading
+state "At the bank counter" as Banking
+state "Working or learning" as Working
+state "Sleeping" as Sleeping
+state "Buying a ticket" as Buying
+state "Boarding" as Boarding
+state "Riding" as Riding
+state "In jail" as Jailed
+state "On the street" as Back : as on the left
+
+[*] --> Street
+Street --> PickingUp : Space\n[item within reach]
+Street --> Entering : Up\n[open doorway]
+Street --> Buying : Up [ticket window,\nenough money]
+Street --> Boarding : Up [station door,\nticket]
+Street --> Jailed : caught by\nthe police
+Entering --> Inside : [shop, room by day, no bed,\nrefused or dismissed]
+Entering --> Sleeping : [room or hostel,\nnight and bed]
+Entering --> Banking : [bank]
+Entering --> Reading : [irregular job]
+Entering --> Working : [school or regular\njob, accepted]
+Reading --> Working : Up\n[no refusal]
+Boarding --> Riding : time over
+PickingUp --> Back : time over
+Inside --> Back : time over
+Sleeping --> Back : time over
+Banking --> Back : Down
+Reading --> Back : Down
+Working --> Back : time over
+Buying --> Back : time over
+Riding --> Back : time over
+Jailed --> Back : time over
+@enduml
+----
+
+Not drawn, to keep the picture readable:
+
+* The police also catch the character while it picks up or buys a ticket. A robber or tax collector takes all cash in the same activities and puts the
+  character back on the street.
+* The game can end in every activity in which the clock runs, otherwise when the activity ends; a new game begins on the street.
+
+[cols="2,1,1,4,2"]
+|===
+|Activity |Clock runs |Can be caught |What it brings |Details
+
+|On the street |yes |yes |walks as long as a direction is held; Space goes before Up, a doorway before the station |<<TS-2.3>>
+|Picking up |yes |yes |the item, at half of the time; does not begin for a bottle if the player carries the limit already |<<TS-2.4>>
+|Entering |yes |no |nothing yet; its end decides by the kind of the place |<<TS-5.1>>, <<TS-5.2>>
+|Inside |yes |no |the one trade of the visit, also renting a room, made at its beginning; or the reasons of a refusal, or the dismissal from the regular job for being drunk |<<TS-5.2>>, <<TS-5.3>>, <<TS-7.3>>, <<TS-7.4>>
+|Reading the profile |yes |no |nothing; Up takes the job if there is no reason against it |<<TS-7.1>>, <<TS-7.2>>
+|At the bank counter |yes |no |paying in and taking out, as often as the player likes |<<TS-9.1>>
+|Working or learning |no |no |at its end the hours are skipped; pay, a day of work or a day at school only if the player lives through it |<<TS-7.2>>, <<TS-7.4>>, <<TS-8.1>>
+|Sleeping |no |no |at its end the hours until 7 am are skipped; rest rises |<<TS-5.3>>
+|Buying a ticket |yes |yes |the ticket, paid at its end |<<TS-4.2>>
+|Boarding, riding |yes |no |takes the ticket when boarding begins; arrives in the other city |<<TS-4.2>>
+|In jail |no |no |at its end the hours are skipped; food and rest rise |<<TS-10.1>>
+|===
+
+[[runtime-enemy]]
+=== An Enemy
+
+Robber, policeman and tax collector follow the same state machine. An enemy _wants_ the character if there is something to get: the police
+without a haircut, the other two with cash.
+
+[plantuml,runtime-enemy,svg]
+----
+@startuml
+hide empty description
+skinparam shadowing false
+
+state "Chasing" as Chasing : runs after the character
+state "Passing" as Passing : has lost the character,\nwalks straight on
+state "Leaving" as Leaving : harmless
+
+[*] --> Chasing : new hour, by chance\n[wants the character]
+[*] --> Leaving : new hour, by chance\n[police, haircut]
+Chasing --> Passing : character cannot\nbe caught
+Chasing --> Leaving : robs, gives up,\nwants nothing any more,\nor police come (robber)
+Passing --> Leaving : robs, wants nothing\nany more, or police\ncome (robber)
+Leaving --> [*] : out of sight
+Chasing --> [*] : police: jails\nthe character
+Passing --> [*] : police: jails\nthe character
+@enduml
+----
+
+* Each kind appears at most once at a time and only in a city, while the character can be caught; the tax collector only in North City, a robber only without police on the
+  street. A robber leaves as soon as police are there.
+* A robber or tax collector takes all cash and leaves. When the police catch the character, it goes to jail and all enemies vanish.
+* An enemy is gone in every state as soon as it is out of sight, and all are gone when the picture does not show the street, e.g. at the bank counter.
+* An enemy that has lost the character never chases it again, but catches it if they meet.
+
+Details: <<TS-10.1>>.
