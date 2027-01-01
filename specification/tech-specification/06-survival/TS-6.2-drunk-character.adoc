@@ -20,6 +20,6 @@ function isDrunk(player: PlayerState, config: Config): boolean;
   time are constants of the view; they are no values of the game mechanics.
 
 Checked by unit tests of `isDrunk` below, at and above the level, and of walking, picking up and entering at the same places drunk
-and sober; by a test of the delivered configuration that any alcohol makes drunk; by component tests on the recording canvas: every activity drawn on the street differs between drunk and sober, in both
-directions, on both sides, in both palettes, with and without a haircut; the side changes across a full hour; the feet stay in place; the look changes in the picture after a drink and after the
+and sober; by a test of the delivered configuration that any alcohol makes drunk; by component tests on a surface of the test (<<TS-3.4>>): every activity drawn on the street differs between drunk and sober, in both
+directions, on both sides, by day and at night, with and without a haircut; the side changes across a full hour; the feet stay in place; the look changes in the picture after a drink and after the
 alcohol has worn off.

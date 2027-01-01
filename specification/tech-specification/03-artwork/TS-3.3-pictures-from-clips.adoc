@@ -1,0 +1,42 @@
+[[TS-3.3]]
+=== TS-3.3 Pictures from clips
+
+Implements <<NFR-7>>, <<FR-2.7>>, <<FR-5.7>>, <<FR-6.3>>, <<FR-12.2>>. Functions <<LF-15>> and <<LF-8>>, blocks Assets (`src/assets/`) and Street view (`src/street-view/figure.ts`), decision <<ADR-9>>.
+
+[source,typescript]
+----
+interface Picture {                    // red, green, blue, alpha of each pixel, row by row
+  readonly width: number; readonly height: number; readonly data: Uint8ClampedArray;
+}
+interface Artwork {
+  clip(sheet: SheetName, row: string | number, column: string | number): Picture;
+  count(sheet: SheetName, what: 'rows' | 'columns'): number;
+}
+function loadAssets(files: AssetFiles, fetch: Fetch, decode: (file: Blob) => Promise<Picture>): Promise<Assets>; // AssetError
+
+interface Layer {
+  readonly sheet: SheetName; readonly row: string | number;
+  readonly colours?: Readonly<Partial<Record<KeyColour, readonly [sheet: SheetName, variant: number]>>>;
+}
+interface Pose {
+  readonly frame: string | number; readonly isMirrored: boolean;
+  readonly tallerPixels: number; readonly lean: number; readonly isDay: boolean;
+}
+function composeFigure(artwork: Artwork, layers: readonly Layer[], pose: Pose): Picture;
+----
+
+* `AssetFiles` has the addresses and the two indexes of `virtual:assets` (<<TS-3.2>>). `loadAssets` loads and decodes `artwork.png` and `sounds.wav` at the start, beside the configuration. If one cannot be loaded, it throws an `AssetError`, which the page shows like a `ConfigError` (<<TS-1.4>>).
+* `composeFigure` works on pixels only and does not know the canvas, so that a test needs no browser. The order is fixed:
+.. Lay the clips over each other, the first one at the back. The key colour _erase_ makes the pixel transparent again, whatever lies below; a hat uses it to cut off the hair that would stick out.
+.. Replace the key colours: _skin_, _hair_, _top_, _bottom_, each with its shade. A key colour that has no replacement is an error.
+.. Make the figure taller or shorter at the rows of `STRETCH_ROWS`, two in the body and two in the legs: half of the pixels, rounded towards 0, in the body, the rest in the legs. Taller repeats the first of the two rows, shorter leaves rows out from there on.
+.. Mirror it, then shift the rows of a leaning one (<<TS-6.2>>).
+   The picture grows by `tallerPixels` in height and by the lean to both sides in width, so that nothing is cut off; the feet stay in the last row, and the middle of the cell stays the middle of the picture.
+.. Change the colours for the night.
+* *Night.* The first column of `colours/night` is the light of the moon, the second that of the lantern, both in the row _night_: a colour at night is the colour by day, multiplied by the light and divided by 255, for each of red, green and blue. The other columns are exceptions: a colour that equals the one in the row _day_ becomes the one in the row _night_, e.g. the sky, the light in a doorway, the edges of the stairs or the bone of the dog, which stay brighter than the rest of their sheet. The light of a sheet is in the list (<<TS-3.1>>); a sheet with the light _none_ stays as it is, without exceptions as well.
+* *Cache.* The street view keeps each composed figure as long as somebody on the screen needs it, and each clip for day and night. The rules are not involved.
+* *Movement.* The position of a walking figure is its place on the line divided by `STRIDE`, rounded down, modulo the number of frames.
+
+*Layers of a pedestrian:* outfit, head, beard, hair, hat. `Look` (<<TS-12.1>>) has a number from 0 inclusive to 1 exclusive for each choice; the view multiplies it by the number of variants and rounds down. So new variants need no change of the code.
+
+Checked by unit tests with small sheets made for the test, in which every clip differs: each step of the composition alone and all together, against a picture that the test works out itself; each variant at both ends of its range; a sheet with one column; day and night with and without an exception; a missing key colour; files that cannot be loaded.

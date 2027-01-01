@@ -4,7 +4,7 @@
 Implements <<FR-2.4>>, <<FR-2.5>>, <<NFR-1>> and <<NFR-3>>. Function <<LF-9>>, block Status view (`src/status-view/`), decision
 <<ADR-2>>.
 
-`createStatusView(container, keys)` returns `update(state)`.
+`createStatusView(container, keys)` returns `update(state, settings)`; the settings of the sound are described in <<TS-13.3>>.
 
 [cols="2,3"]
 |===

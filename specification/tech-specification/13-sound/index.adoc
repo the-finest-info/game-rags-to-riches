@@ -1,0 +1,9 @@
+== Sound
+
+The way of the sounds from the artist to the ear: the files, what is heard in which state, and how it is played and turned off.
+
+include::TS-13.1-sound-files.adoc[]
+
+include::TS-13.2-sounds-of-the-state.adoc[]
+
+include::TS-13.3-playing-and-turning-off.adoc[]

@@ -10,6 +10,8 @@ include::specification/tech-specification/01-foundation/index.adoc[]
 
 include::specification/tech-specification/02-street/index.adoc[]
 
+include::specification/tech-specification/03-artwork/index.adoc[]
+
 include::specification/tech-specification/04-subway/index.adoc[]
 
 include::specification/tech-specification/05-shops/index.adoc[]
@@ -27,3 +29,5 @@ include::specification/tech-specification/10-enemies/index.adoc[]
 include::specification/tech-specification/11-start/index.adoc[]
 
 include::specification/tech-specification/12-pedestrians/index.adoc[]
+
+include::specification/tech-specification/13-sound/index.adoc[]

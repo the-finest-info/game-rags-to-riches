@@ -1,0 +1,44 @@
+[[TS-13.1]]
+=== TS-13.1 Sound files
+
+Implements <<NFR-8>>, <<NFR-6>>, <<NFR-3>>. Function <<LF-15>>, block Assets (`src/assets/sounds.ts`), decisions <<ADR-7>> and <<ADR-8>>. Outside the blocks of the game: `scripts/assets/`. Extends <<TS-3.1>> and <<TS-3.2>>.
+
+The sound map is a constant in `src/assets/sounds.ts`. A sound effect `x` is the file `sound/effects/x.wav`, the music is `sound/music.mp3`.
+
+[cols="3,1,4"]
+|===
+|Name |Loop |Heard (<<TS-13.2>>)
+
+|`steps` |yes |the character walks
+|`go-in`, `come-out` |no |at a door
+|`no-money`, `drunk`, `unshaved` |no |sent away
+|`dog-angry` |yes |the dog barks
+|`dog-happy` |no |the dog gets a bone
+|`robber-chase`, `police-chase`, `tax-collector-chase` |yes |background of a chase
+|`robber-steps`, `police-steps`, `tax-collector-steps` |yes |steps of an enemy
+|`robber-runs`, `police-runs`, `tax-collector-runs` |no |an enemy runs away
+|`robber-catches`, `police-catches`, `tax-collector-catches` |no |an enemy catches the character
+|`murmur`, `pedestrian-steps` |yes |pedestrians
+|`wind` |yes |open land
+|`subway` |yes |ride
+|`bar`, `music-hall` |yes |these two houses; optional
+|`game-over`, `fanfare` |no |the end
+|===
+
+[source,typescript]
+----
+interface SoundIndex {                 // sounds.json
+  readonly rate: number;
+  readonly clips: Readonly<Partial<Record<SoundName, { readonly start: number; readonly length: number }>>>; // in samples
+}
+interface Sounds { readonly rate: number; clip(name: SoundName): Float32Array | undefined } // undefined: optional and left out
+----
+
+* A WAV file has 16 or 24 bits, one or two channels and 44,100 or 48,000 samples a second, uncompressed. `prepareSounds` mixes two channels into one, converts to `SAMPLE_RATE`, 48,000 a second, with a filter that leaves out what would sound wrong, and rounds to 16 bits. A file that has all this already passes unchanged.
+* `sounds.wav` has all clips in the order of the map, with `SILENCE_SAMPLES` of silence between two, for people who open the file (<<ADR-8>>).
+* Problems (<<TS-3.2>>) are: a file that is missing unless optional, not in the map, of another format, empty or completely silent, or without an entry in the credits; an MP3 file without a valid first frame.
+* The game reads the samples of `sounds.wav` itself and cuts out the clips; it does not ask the browser to decode the file. So no sample of the silence or of a neighbour can get into a clip, and the positions need no conversion to the sample rate of the computer.
+
+Until an artist delivers sounds, the files are simple tones computed for this project (SPEC.md §21.13); they are marked as provisional in the credits.
+
+Checked by unit tests in Node.js: each allowed format; mixing and conversion, by a tone that keeps its pitch and its length; each problem; the index; each clip of the real `sounds.wav` has the samples of its file after the conversion; the optional sounds left out; the guide names every sound, its loop and its format.

@@ -1,0 +1,61 @@
+[[TS-13.3]]
+=== TS-13.3 Playing and turning off
+
+Implements <<FR-13.1>>, <<FR-2.6>>, <<NFR-8>>, <<NFR-1>>. Functions <<LF-16>>, <<LF-7>>, <<LF-9>>, <<LF-10>> and <<LF-14>>, blocks Sound (`src/sound/`), Input, Status view, Storage (`src/storage/sound-settings.ts`), Configuration and Game loop, decision <<ADR-8>>. Extends <<TS-1.1>>, <<TS-1.3>>, <<TS-1.4>>, <<TS-2.6>> and <<TS-11.2>>.
+
+[source,typescript]
+----
+type Press = /* as before */ | 'toggleMusic' | 'toggleSound'; // game.ts; the rules ignore both
+
+interface SoundSettings { readonly isMusicOff: boolean; readonly isSoundOff: boolean }
+interface SettingsStore { load(): SoundSettings; save(settings: SoundSettings): void }
+
+interface GameSound {
+  start(): void;                       // once, when the first game begins
+  update(state: GameState): void;      // after every step
+  toggle(what: 'music' | 'sound'): void;
+  pause(): void;
+  resume(): void;
+  readonly settings: SoundSettings;
+}
+function createGameSound(
+  sounds: Sounds, config: Config, store: SettingsStore,
+  createContext: () => AudioContext, createMusic: () => HTMLAudioElement,
+): GameSound;
+
+/** Plays one clip; all sound effects of the game go through it. */
+function playClip(
+  context: BaseAudioContext, target: AudioNode, sounds: Sounds,
+  name: SoundName, loudness: number, isLoop: boolean,
+): Playing;                            // stop(), setLoudness(loudness)
+----
+
+* *Sound effects.* Each clip becomes an `AudioBuffer` with the sample rate of the file. A loop is an `AudioBufferSourceNode` with `loop` and its own `GainNode`; `update` starts and stops them by the difference between `loopsOf` and what plays, and adapts the loudness. A single sound of `soundsBetween` is a node that plays once. A loop starts and ends with a very short fade, so that it does not click.
+* *Music.* An audio element with `loop`. `start` begins it; `update` stops it and sets it back to its beginning when the game has ended, and starts it again with a new game. If it cannot be loaded or played, nothing else happens.
+* *Loudness.* `GainNode` of the group × share of `loopsOf` for the effects, `volume` for the music.
+* *Turned off.* All sound off: the loudness of everything is 0; music off: only that of the music. Everything goes on silently, so that it is at the right place later.
+* *Pause.* `pause` halts the audio context and the music, `resume` lets both go on. `runLoop` (<<TS-1.4>>) gets `onResume`, called when the page is shown again.
+* *No sound.* If the browser has no Web Audio API or refuses it, `createGameSound` returns one that only keeps the settings.
+* *Start of the game.* The browser allows sound because the player has pressed N or C before; `start` is called in the step in which the title screen closes.
+
+*Keys.* `KEYS` gets M, _toggleMusic_, and S, _toggleSound_, both with the mark `isForSound`, by which the title view (<<TS-11.1>>) leaves them out of its keys. `main.ts` takes them out of the actions before `step`, also when the game has ended, and ignores them on the title screen.
+
+*Status view.* `update(state, settings)` shows "M music off" and "S sound off" in the help, and "on" in place of "off" while it is turned off, so that the line says what the key does. In addition SOUND OFF stands beside the clock while all sound is turned off, otherwise MUSIC OFF while the music is. The help has to fit into the status view at its present size.
+
+*Storage.* A JSON text under `rags-to-riches.sound`, with the folder behind it like the saved game (<<TS-11.2>>). Nothing, a damaged text or a storage that refuses means that everything is on. It is written at each toggle and does not belong to the saved game, so that it outlives the end of a game.
+
+[cols="3,2,3"]
+|===
+|Key |Type |Meaning
+
+|`sound.musicPercent` |number 0 to 100 |loudness of the music
+|`sound.characterPercent` |number 0 to 100 |steps, doors, being sent away, dog, and the end of the game
+|`sound.surroundingsPercent` |number 0 to 100 |pedestrians, wind, subway, bar, music hall
+|`sound.enemiesPercent` |number 0 to 100 |all sounds of the enemies
+|===
+
+An own `config.json` needs the new group; without it the game names it as missing (<<TS-1.1>>).
+
+*Recording.* A test project of Playwright runs the development server with test sounds in place of those in `sound/`: for each name a tone of its own frequency and length, with a mark at the beginning and one at the end. In the browser a test calls `playClip`, which `createGameSound` uses for everything but the music, with an `OfflineAudioContext` of 44,100 samples a second, other than that of the file, and lets it compute the sound; each sound, each loop and each pair of sounds has a context of its own, because its time only runs while it computes. The result is checked for tone, marks, length and, in a loop, two rounds without silence. It needs no audio device and runs in the pipeline.
+
+Checked by unit and component tests with a replaced audio context and music: what starts and stops in which step, the loudness, both toggles alone and together, pause and resume, the end and a new game, music that fails, no Web Audio API; the store with each kind of damage and two folders; the keys on the title screen, in the game and after its end; the help in all four states; `checkConfig` for each key. By the recording: every sound once and in a loop, and two at the same time. Blackbox tests of the built game: M and S change the help and are remembered after loading the page again; a game starts the music file in a loop and the steps while walking, seen by a listener that the test puts into the page before it loads.

@@ -29,6 +29,7 @@ subway
 |see there |<<TS-5.1>>, <<TS-5.2>>, <<TS-5.3>>
 |`runDown`, `sleep.foodLeft`, `drunk` |see there |<<TS-6.1>>, <<TS-6.2>>
 |the groups of the pedestrians |see there |<<TS-12.1>>
+|`sound` |see there |<<TS-13.3>>
 |`start.moneyCents`, `start.bottles`, `start.tickets` |integer ≥ 0 |what the player owns at the start
 |`start.food`, `start.rest`, `start.alcohol` |number 0 to 100 |values at the start, in percent
 |===

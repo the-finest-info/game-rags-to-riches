@@ -1,0 +1,11 @@
+== Artwork
+
+The way of the pictures from the artist to the screen: the files and their list, the preparation in the build, and the clips in the game.
+
+include::TS-3.1-files-of-the-artists.adoc[]
+
+include::TS-3.2-preparation-in-the-build.adoc[]
+
+include::TS-3.3-pictures-from-clips.adoc[]
+
+include::TS-3.4-street-from-clips.adoc[]

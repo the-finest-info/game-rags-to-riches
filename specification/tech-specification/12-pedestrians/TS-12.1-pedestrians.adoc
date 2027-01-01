@@ -1,7 +1,7 @@
 [[TS-12.1]]
 === TS-12.1 Pedestrians
 
-Implements <<FR-12.1>>, <<FR-12.2>>, <<NFR-2>> and <<NFR-3>>. Functions <<LF-8>>, <<LF-10>>, <<LF-13>> and <<LF-14>>, blocks Rules (`src/rules/pedestrians.ts`, called by `src/rules/game.ts`), Configuration, Street view (`src/street-view/pedestrians.ts`, `src/street-view/people-colours.ts`) and Storage. Extends
+Implements <<FR-12.1>>, <<FR-12.2>>, <<NFR-2>> and <<NFR-3>>. Functions <<LF-8>>, <<LF-10>>, <<LF-13>> and <<LF-14>>, blocks Rules (`src/rules/pedestrians.ts`, called by `src/rules/game.ts`), Configuration, Street view (`src/street-view/pedestrians.ts`) and Storage. Extends
 <<TS-1.1>>, <<TS-1.2>>, <<TS-2.5>> and <<TS-11.1>>.
 
 [source,typescript]
@@ -12,10 +12,13 @@ interface Look {
   readonly appearance: Appearance;
   readonly city: CityName;             // where it has appeared
   readonly sex: 'woman' | 'man';
-  readonly isLongHaired: boolean;
   readonly isBearded: boolean;         // men only
   readonly hasHelmet: boolean;         // blue-collar only
-  // each 0 inclusive to 1 exclusive; the view takes a colour from a list with it
+  // each 0 inclusive to 1 exclusive; the view takes a variant (TS-3.3) or a colour with it
+  readonly outfit: number;
+  readonly hairStyle: number;
+  readonly beardStyle: number;
+  readonly hatStyle: number;
   readonly skin: number;
   readonly hair: number;
   readonly top: number;
@@ -45,8 +48,8 @@ function stepPedestrians(state: GameState, config: Config, random: Random, stepM
 .. A pedestrian farther than `EDGE` from the character is removed.
 .. Then one can come in. The two positions at the distance `EDGE` from the character are open for it if they are in a city whose number for this hour is above that of the pedestrians who are there now. If neither is open, no random number is taken.
    Otherwise the first random number decides the chance: one comes in if it is below `stepMs` / (`arrivalSeconds` × 1000); if not, no other random number is taken. The second decides the side: below 0.5 left. If this position is not open, nobody comes in, and no other random number is taken. The new pedestrian faces the character; everything else about it is random, in any order.
-* A new pedestrian: `speedPixelsPerSecond` evenly between `slowestPixelsPerSecond` and `fastestPixelsPerSecond`; `depth` evenly from `DEPTHS`; `tallerPixels` evenly from the whole numbers from −`heightPixels` to `heightPixels`; `appearance` by the shares of the city of its position; `sex`, `isLongHaired`, `isBearded` for men and `hasHelmet` for blue-collar ones with fixed chances that make both values occur;
-  the four numbers of the colours.
+* A new pedestrian: `speedPixelsPerSecond` evenly between `slowestPixelsPerSecond` and `fastestPixelsPerSecond`; `depth` evenly from `DEPTHS`; `tallerPixels` evenly from the whole numbers from −`heightPixels` to `heightPixels`; `appearance` by the shares of the city of its position; `sex`, `isBearded` for men and `hasHelmet` for blue-collar ones with fixed chances that make both values occur;
+  the eight numbers for variants and colours.
 * Nothing else in the rules reads the pedestrians.
 
 [cols="3,2,3"]
@@ -65,15 +68,15 @@ This is the first list in the file. `checkConfig` names the key of the whole lis
 *Street view.* Figures are drawn in the order of their feet, the highest first. Pedestrians stand at the line of the street plus `depth`, enemies always on that line, the character on it as well, or higher while it goes into a building or a door of the subway. On the same height the character comes first, then the enemies, then the pedestrians in the order of the list.
 Items are drawn last, because they lie lowest in the picture. The hidden and the jailed character are as before; the front with the cell is behind all pedestrians.
 
-`drawPedestrian(fill, pedestrian, isDay, x, bottom)` puts a picture together from a head (sex, length of the hair, beard; a mohawk for punks, a helmet for `hasHelmet`), a body and legs in two positions for the appearance and the sex. A picture of the height of the character gets `tallerPixels` more or fewer rows in the plain parts of body and legs.
+A pedestrian is composed from outfit, head, beard, hair and hat (<<TS-3.3>>): a mohawk in place of the hair for punks, a woollen hat for homeless ones, a helmet for `hasHelmet`. It gets `tallerPixels` more or fewer rows in the plain parts of body and legs. The files have at least these outfits:
 
 * Homeless: a worn coat and a woollen hat. Blue-collar: dungarees over a shirt. Casual: a pullover and trousers, or a dress. Business: a coloured suit with a briefcase, or a costume with a skirt and a bag. Punk: a mohawk and a sleeveless jacket with studs.
 * Nightlife in South City: a short skirt, a short jacket over a top and high boots, or a shirt open at the chest and tight trousers, in loud colours; in West and East City: a party dress to the knee, or a jacket over a coloured shirt; in North City: a long evening gown, or a light dinner jacket with a bow tie.
 
-`people-colours.ts` has the lists of colours for skin, hair, clothes, loud clothes and evening dress. None of the clothes is nearly black, like the robber, or blue like the police. At night they are dimmed like the character (`palette.ts`). `drawSprite` takes any table of colours, not only the palette. All pictures are made for this project.
+The colours for skin, hair, clothes, loud clothes, evening dress, dinner jackets and the clothes of punks are in files below `art/colours/` (<<TS-3.1>>). That none of the clothes is nearly black, like the robber, or blue, like the police, is checked in the build (<<TS-3.2>>).
 
 *Saved game.* `update` writes the state without `pedestrians`; `load` sets them to an empty list, whatever was saved, and the structure that it compares with has no `pedestrians` either. So a game saved before this change can be continued, and `SAVE_VERSION` stays.
 
 Checked by unit tests: `checkConfig` for each key, lists of a wrong length, with a wrong number and no list, shares that do not add up to 100, limits in the wrong order, and the delivered values; the number for each hour and city, also 0 and 4; the chance, both sides, open land at one or both edges, the city of the position; nobody comes in beyond the number; a number that falls; the movement in both directions, across the end of the line and over
 open land, beside a character that walks; the removal; the activities in which the street is visible and not; the limits of speed and height, all depths, the shares in many pedestrians, women without a beard; a pedestrian that never changes but for its position; a game with and without pedestrians that is otherwise the same, with items and enemies on the street and no other random events in these steps; a share of 0%, `heightPixels` 0 and equal limits of the speed; the saved game without them, and an old one. By component tests: who covers whom on each line, also while the character goes in and with a taller one behind, items in front;
-every appearance of both sexes, and nightlife in each of its three styles, differs from the others, from the character and the enemies; the jailed character behind pedestrians; no colour of clothes near the black of the robber or the blue of the police; the height; the two positions of the legs; both directions; the colours by day and at night. A blackbox test fills the street with four pedestrians and sees the picture change while the character stands.
+every appearance of both sexes, and nightlife in each of its three styles, differs from the others, from the character and the enemies; the jailed character behind pedestrians; the height; the two positions of the legs; both directions; the colours by day and at night. A blackbox test fills the street with four pedestrians and sees the picture change while the character stands.
