@@ -12,6 +12,7 @@ import { build, createServer } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Picture } from "../../src/assets/artwork";
 import type { AssetFiles } from "../../src/assets/assets";
+import { silentMp3, writeSoundFolder } from "../../src/testing/sound-folder";
 import { writeArtFolder } from "../../src/testing/art-folder";
 import { readPng, writePng } from "./png";
 import { assetsPlugin } from "./plugin";
@@ -62,19 +63,20 @@ function setupProject(dir: string): string {
     'import files from "virtual:assets"; (globalThis as Record<string, unknown>).__assets = files;',
   );
   writeArtFolder(artDir);
+  writeSoundFolder(join(dir, "sound"));
   writeFile(artDir, "street/items.png", solid(36, 5, [200, 150, 50, 255]));
   return artDir;
 }
 
 describe("assetsPlugin", () => {
-  it("emits hashed artwork and title files in a Vite build", async () => {
+  it("emits hashed files with pictures and sounds in a Vite build", async () => {
     const dir = makeDir();
     const artDir = setupProject(dir);
     await build({
       root: dir,
       configFile: false,
       logLevel: "silent",
-      plugins: [assetsPlugin({ art: artDir })],
+      plugins: [assetsPlugin({ art: artDir, sound: join(dir, "sound") })],
       build: { outDir: join(dir, "dist") },
     });
     const names = readdirSync(join(dir, "dist"), {
@@ -85,6 +87,8 @@ describe("assetsPlugin", () => {
       .map((entry) => entry.name);
     expect(names.some((name) => /^artwork-[\w-]+\.png$/.test(name))).toBe(true);
     expect(names.some((name) => /^title-[\w-]+\.png$/.test(name))).toBe(true);
+    expect(names.some((name) => /^sounds-[\w-]+\.wav$/.test(name))).toBe(true);
+    expect(names.some((name) => /^music-[\w-]+\.mp3$/.test(name))).toBe(true);
   });
 
   it("fails the build with every problem line when files are broken", async () => {
@@ -92,6 +96,7 @@ describe("assetsPlugin", () => {
     const artDir = setupProject(dir);
     rmSync(join(artDir, "street/items.png"));
     writeFile(artDir, "extra.png", solid(1, 1, [0, 0, 0, 255]));
+    rmSync(join(dir, "sound/effects/steps.wav"));
 
     let message = "";
     try {
@@ -99,7 +104,7 @@ describe("assetsPlugin", () => {
         root: dir,
         configFile: false,
         logLevel: "silent",
-        plugins: [assetsPlugin({ art: artDir })],
+        plugins: [assetsPlugin({ art: artDir, sound: join(dir, "sound") })],
         build: { outDir: join(dir, "dist") },
       });
     } catch (error) {
@@ -107,6 +112,7 @@ describe("assetsPlugin", () => {
     }
     expect(message).toContain("art/street/items.png");
     expect(message).toContain("art/extra.png");
+    expect(message).toContain("sound/effects/steps.wav");
     expect(existsSync(join(dir, "dist"))).toBe(false);
   });
 
@@ -118,7 +124,7 @@ describe("assetsPlugin", () => {
       configFile: false,
       logLevel: "silent",
       server: { port: 0 },
-      plugins: [assetsPlugin({ art: artDir })],
+      plugins: [assetsPlugin({ art: artDir, sound: join(dir, "sound") })],
     });
     try {
       await server.listen();
@@ -151,6 +157,16 @@ describe("assetsPlugin", () => {
         { timeout: 5000 },
       );
       expect(await servedColour()).toEqual([10, 200, 30]);
+
+      // A sound as well.
+      send.mockClear();
+      writeFile(dir, "sound/music.mp3", silentMp3(50));
+      await vi.waitFor(
+        () => {
+          expect(send).toHaveBeenCalledWith({ type: "full-reload" });
+        },
+        { timeout: 5000 },
+      );
 
       // A hidden file changes nothing.
       send.mockClear();

@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   cut,
   type Picture,
@@ -8,21 +8,14 @@ import {
 import { atNight } from "../../src/assets/night.ts";
 import { type Sheet, SHEETS, type Size } from "../../src/assets/sheets.ts";
 import { cities } from "../../src/rules/cities.ts";
+import {
+  creditProblems,
+  CREDITS,
+  filesIn,
+  type Prepared,
+  type Problem,
+} from "./folder.ts";
 import { PngError, readPng, writePng } from "./png.ts";
-
-export interface Problem {
-  /** Path below the folder, with / and with the ending, e.g. "street/items.png". */
-  readonly file: string;
-  /**
-   * What is wrong. It contains the words in quotes for: "missing"; "not in the list"; "transparent" (half
-   * transparent pixel, or a transparent one in a file of colours); "profile"; "credits" (no entry for the file or not a complete one); "size"; "columns"
-   * (not as many as the other sheets of the figure); "key colour" (nearly one, or one that the game does not
-   * replace in this sheet); "enemies" (a colour for clothes that could be taken for one of them); "night"
-   * (lighter than by day, or the first two columns are not white by day); "contrast" (too low between two
-   * pictures; the text has "by day" or "at night" as well, one problem for each pair and time).
-   */
-  readonly text: string;
-}
 
 /** A colour that is at most this far from a key colour in each of red, green and blue, but not equal, is a mistake. */
 export const NEAR_KEY = 8;
@@ -30,17 +23,10 @@ export const NEAR_KEY = 8;
 /** The smallest contrast after WCAG between the most frequent colours of two pictures; exactly this is enough. */
 export const MIN_CONTRAST = 3;
 
-export interface Prepared {
-  /** Empty if there are problems. */
-  readonly files: ReadonlyMap<string, Uint8Array>;
-  readonly problems: readonly Problem[];
-}
-
 type Sheets = Readonly<Record<string, Sheet>>;
 
 /** Largest width and height of artwork.png; every browser can show a picture of this size. */
 const LARGEST = 4096;
-const CREDITS = "credits.json";
 const TITLE_SOURCE = "splash-screen.jpeg";
 const OTHER_FILES: readonly string[] = ["README.md", CREDITS, TITLE_SOURCE];
 const TEMPLATES = "templates/";
@@ -152,20 +138,6 @@ export function prepareArtwork(
 
 function pathOf({ file }: Sheet): string {
   return `${file}.png`;
-}
-
-/** All files below the folder but the hidden ones, which some systems create by themselves. */
-function filesIn(folder: string): string[] {
-  if (!existsSync(folder)) {
-    return [];
-  }
-  return readdirSync(folder, { recursive: true, withFileTypes: true })
-    .filter((entry) => !entry.isDirectory())
-    .map(({ parentPath, name }) =>
-      relative(folder, join(parentPath, name)).replaceAll(sep, "/"),
-    )
-    .filter((path) => !path.split("/").some((part) => part.startsWith(".")))
-    .sort();
 }
 
 function transparencyProblems({ width, data }: Picture): string[] {
@@ -549,42 +521,6 @@ function nightProblems({ width, height, data }: Picture): string[] {
 /** Ten times as large as in TS-3.2, so that it is a whole number. */
 function brightness([red, green, blue]: Uint8ClampedArray): number {
   return 3 * red + 6 * green + blue;
-}
-
-function creditProblems(folder: string, files: readonly string[]): Problem[] {
-  let credits: unknown;
-  try {
-    credits = JSON.parse(readFileSync(join(folder, CREDITS), "utf8"));
-  } catch {
-    return [{ file: CREDITS, text: "is missing or no JSON file with credits" }];
-  }
-  return files
-    .filter((file) => !isCredit(ownValue(credits, file)))
-    .map((file) => ({ file, text: `has no complete credits in ${CREDITS}` }));
-}
-
-function ownValue(group: unknown, key: string): unknown {
-  return typeof group === "object" &&
-    group !== null &&
-    Object.hasOwn(group, key)
-    ? (group as Record<string, unknown>)[key]
-    : undefined;
-}
-
-function isCredit(credit: unknown): boolean {
-  const has = (...keys: readonly string[]) =>
-    keys.every((key) => {
-      const value = ownValue(credit, key);
-      return typeof value === "string" && value.trim() !== "";
-    });
-  switch (ownValue(credit, "origin")) {
-    case "project":
-      return has("author");
-    case "third-party":
-      return has("author", "source", "licence");
-    default:
-      return false;
-  }
 }
 
 interface Place extends Size {

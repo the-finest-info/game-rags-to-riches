@@ -92,11 +92,10 @@ function goertzelPower(
 ): number {
   const omega = (2 * Math.PI * frequency) / rate;
   const coeff = 2 * Math.cos(omega);
-  let s0 = 0;
   let s1 = 0;
   let s2 = 0;
   for (let i = 0; i < length; i++) {
-    s0 = samples[start + i] + coeff * s1 - s2;
+    const s0 = samples[start + i] + coeff * s1 - s2;
     s2 = s1;
     s1 = s0;
   }
@@ -227,6 +226,30 @@ describe("readWav and writeWav", () => {
       ]),
     ],
     [
+      "extensible with an unknown subformat that begins like PCM",
+      buildRiff([
+        fmtChunk({
+          channels: 1,
+          rate: 48_000,
+          bits: 24,
+          extensible: true,
+          subFormat: Uint8Array.from(PCM_GUID, (byte, i) =>
+            i === 15 ? 0 : byte,
+          ),
+        }),
+        chunk("data", encodeSamples([[0]], 24)),
+      ]),
+    ],
+    [
+      "a block length that does not fit to channels and bits",
+      (() => {
+        const format = fmtChunk({ channels: 1, rate: 48_000, bits: 16 });
+        // Behind the 8 bytes with the name and the length of the chunk.
+        format.writeUInt16LE(4, 8 + 12);
+        return buildRiff([format, chunk("data", new Uint8Array(8))]);
+      })(),
+    ],
+    [
       "8-bit depth",
       buildRiff([
         fmtChunk({ channels: 1, rate: 48_000, bits: 8 }),
@@ -343,19 +366,22 @@ describe("convert", () => {
     expect(rms).toBeCloseTo(amplitude / Math.SQRT2, 2);
   });
 
-  it("keeps a smooth seam in a loop and fades toward silence at the edges of a single sound", () => {
-    const channel = new Float64Array(1_000).fill(0.5);
+  it("takes the other end beyond the edges of a loop, and silence beyond those of a single sound", () => {
+    // 147 samples become 160, so that only the first falls on one of the file.
+    const channel = new Float64Array(1_470).fill(0.5);
     const wave = { rate: 44_100, channels: [channel] };
 
     const looped = convert(wave, true);
     const single = convert(wave, false);
 
-    // Loop wraps around: first and last samples stay close to 0.5 * 32768 = 16384.
-    expect(Math.abs(looped[0] - 16_384)).toBeLessThan(200);
-    expect(Math.abs(looped[looped.length - 1] - 16_384)).toBeLessThan(200);
+    // In a loop an even signal stays even across the seam.
+    expect(looped.every((value) => Math.abs(value - 16_384) < 10)).toBe(true);
 
-    // Single sound takes silence beyond edges: edges are pulled significantly below 16384.
-    expect(single[0]).toBeLessThan(14_000);
-    expect(single[single.length - 1]).toBeLessThan(14_000);
+    // The jump to silence makes a single sound swing near both edges, but not in the middle.
+    const swing = (values: Int16Array) =>
+      Math.max(...values.map((value) => Math.abs(value - 16_384)));
+    expect(swing(single.subarray(0, 20))).toBeGreaterThan(400);
+    expect(swing(single.subarray(-20))).toBeGreaterThan(400);
+    expect(swing(single.subarray(700, 900))).toBeLessThan(10);
   });
 });

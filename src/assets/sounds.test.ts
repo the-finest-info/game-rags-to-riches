@@ -10,10 +10,7 @@ const TEST_MAP = {
 } as const satisfies Readonly<Record<string, SoundInfo>>;
 
 function toArrayBuffer(buffer: Buffer): ArrayBuffer {
-  return buffer.buffer.slice(
-    buffer.byteOffset,
-    buffer.byteOffset + buffer.byteLength,
-  );
+  return new Uint8Array(buffer).buffer;
 }
 
 describe("readSounds", () => {
@@ -96,5 +93,24 @@ describe("readSounds", () => {
         TEST_MAP,
       ),
     ).toThrow(AssetError);
+  });
+
+  it("throws an AssetError for a WAV file that is cut off or has another format", () => {
+    const index = {
+      rate: SAMPLE_RATE,
+      clips: { one: { start: 0, length: 1 }, two: { start: 0, length: 1 } },
+    };
+    const whole = wavOf([0.5, -0.5], SAMPLE_RATE);
+    const stereo = Buffer.from(whole);
+    stereo.writeUInt16LE(2, 22);
+    for (const file of [
+      whole.subarray(0, whole.length - 1),
+      stereo,
+      wavOf([0.5, -0.5], 44_100),
+    ]) {
+      expect(() => readSounds(toArrayBuffer(file), index, TEST_MAP)).toThrow(
+        AssetError,
+      );
+    }
   });
 });

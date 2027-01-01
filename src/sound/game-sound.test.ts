@@ -73,7 +73,7 @@ describe("createGameSound", () => {
     sound.resume();
     sound.unlock();
     expect(music.isPlaying()).toBe(false);
-    expect(audio.heard()).toEqual([]);
+    expect(audio.context.state).toBe("suspended");
 
     sound.start();
     expect(music.isPlaying()).toBe(true);
@@ -136,6 +136,16 @@ describe("createGameSound", () => {
     expect(music.loudness()).toBeCloseTo(musicVol, 5);
   });
 
+  it("silences the music as well when only all sound is off", () => {
+    const { sound, music, config } = setup();
+    sound.start();
+    sound.toggle("sound");
+    expect(music.isPlaying()).toBe(true);
+    expect(music.loudness()).toBe(0);
+    sound.toggle("sound");
+    expect(music.loudness()).toBeCloseTo(config.sound.musicPercent / 100, 5);
+  });
+
   it("loads initial settings from the store", () => {
     const { sound, music } = setup({
       initial: { isMusicOff: true, isSoundOff: false },
@@ -170,6 +180,9 @@ describe("createGameSound", () => {
     const fresh = startGame(config, seededRandom());
     sound.update(fresh);
     expect(music.isPlaying()).toBe(true);
+    // The sound of the end plays to its own end.
+    audio.advance(1_000);
+    expect(audio.heard()).toEqual([]);
 
     // Winning plays fanfare and stops music.
     music.setPosition(8);
@@ -237,6 +250,7 @@ describe("createGameSound", () => {
     audio.setBlocked(false);
     music.setBlocked(false);
     sound.unlock();
+    expect(music.isPlaying()).toBe(true);
     sound.update(walkingState(state));
     audio.advance(LOOP_FADE_MS);
     expect(music.isPlaying()).toBe(true);
@@ -293,5 +307,35 @@ describe("createGameSound", () => {
     noAudio.toggle("music");
     expect(noAudio.settings).toEqual({ isMusicOff: true, isSoundOff: false });
     expect(store.current()).toEqual({ isMusicOff: true, isSoundOff: false });
+  });
+
+  it("goes on with a loop over many steps instead of starting it again", () => {
+    const { sound, audio, config } = setup();
+    const state = walkingState(startGame(config, seededRandom()));
+    sound.start();
+    for (let i = 0; i < 50; i++) {
+      sound.update(state);
+      audio.advance(10);
+    }
+    expect(audio.heard()).toEqual([
+      {
+        name: "steps",
+        isLoop: true,
+        loudness: config.sound.characterPercent / 100,
+      },
+    ]);
+  });
+
+  it("plays no single sound later that came while sound was blocked", () => {
+    const { sound, audio, config } = setup();
+    const state = startGame(config, seededRandom());
+    sound.start();
+    sound.update(state);
+    audio.setBlocked(true);
+    sound.update(lostState(state));
+    audio.setBlocked(false);
+    sound.unlock();
+    sound.update(lostState(state));
+    expect(audio.heard()).toEqual([]);
   });
 });

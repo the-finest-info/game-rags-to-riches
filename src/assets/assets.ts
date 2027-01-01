@@ -6,7 +6,7 @@ import {
 } from "./artwork";
 import { AssetError } from "./asset-error";
 import { SHEETS } from "./sheets";
-import type { SoundIndex, Sounds } from "./sounds";
+import { readSounds, type SoundIndex, type Sounds } from "./sounds";
 
 export { AssetError };
 
@@ -41,18 +41,31 @@ export async function loadAssets(
   fetch: Fetch,
   decode: (file: Blob) => Promise<Picture>,
 ): Promise<Assets> {
-  let picture: Picture;
-  try {
-    const response = await fetch(files.artwork);
-    if (!response.ok) {
-      throw new Error(`the server answers ${response.status}`);
+  const load = async <T>(
+    url: string,
+    read: (response: Response) => Promise<T>,
+  ): Promise<T> => {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`the server answers ${response.status}`);
+      }
+      return await read(response);
+    } catch (error) {
+      const text = error instanceof AssetError ? error.message : String(error);
+      throw new AssetError(`${url} cannot be read: ${text}`);
     }
-    picture = await decode(await response.blob());
-  } catch (error) {
-    throw new AssetError(`${files.artwork} cannot be read: ${String(error)}`);
-  }
+  };
+  const [picture, sounds] = await Promise.all([
+    load(files.artwork, async (response) => decode(await response.blob())),
+    load(files.sounds, async (response) =>
+      readSounds(await response.arrayBuffer(), files.soundIndex),
+    ),
+  ]);
   return {
     artwork: createArtwork(picture, files.artworkIndex, SHEETS),
     title: files.title,
+    sounds,
+    music: files.music,
   };
 }

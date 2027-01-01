@@ -29,6 +29,7 @@ export function runLoop({
   onStep,
   onDraw,
   onPause,
+  onResume,
 }: LoopOptions): void {
   let last: number | undefined;
   let store = 0;
@@ -59,6 +60,8 @@ export function runLoop({
       last = undefined;
       store = 0;
       onPause();
+    } else {
+      onResume();
     }
   });
   frames(picture);

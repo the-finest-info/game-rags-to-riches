@@ -35,13 +35,28 @@ export function leaveHelp(keys: readonly KeyHelp[]): readonly string[] {
 export function keyHelp(keys: readonly KeyHelp[]): string {
   const labels = new Map<string, string[]>();
   const always = keys.filter(
-    (key) => !key.isForEnd && !key.isForTitle && !key.isForProfile,
+    (key) =>
+      !key.isForEnd && !key.isForTitle && !key.isForProfile && !key.isForSound,
   );
   for (const { label, help } of always) {
     labels.set(help, [...(labels.get(help) ?? []), label]);
   }
   return [...labels]
     .map(([help, all]) => `${all.join(" ")} ${help}`)
+    .join(", ");
+}
+
+/** E.g. "M music off, S sound on": what the keys do now. */
+function soundHelp(
+  keys: readonly KeyHelp[],
+  { isMusicOff, isSoundOff }: SoundSettings,
+): string {
+  return keys
+    .filter(({ isForSound }) => isForSound)
+    .map(({ label, help }) => {
+      const isOff = help === "music" ? isMusicOff : isSoundOff;
+      return `${label} ${help} ${isOff ? "on" : "off"}`;
+    })
     .join(", ");
 }
 
@@ -102,9 +117,14 @@ export function createStatusView(
   const setCollege = addValue("college", "College");
   const setJob = addText("job");
   addText("keys")(keyHelp(keys));
+  const setSoundKeys = addText("sound-keys");
+  const setSoundOff = addText("sound-off");
 
   return {
-    update({ time, character, player }) {
+    update(
+      { time, character, player },
+      settings = { isMusicOff: false, isSoundOff: false },
+    ) {
       const isRiding = character.activity.kind === "riding";
       setCity((!isRiding && cityAt(character.x)?.name) || "");
       setDay(dayText(time));
@@ -120,6 +140,9 @@ export function createStatusView(
       setHighSchool(`${player.diplomaSteps}/${config.highSchool.steps}`);
       setCollege(collegeText(player, config));
       setJob(jobText(player, config));
+      setSoundKeys(soundHelp(keys, settings));
+      const { isMusicOff, isSoundOff } = settings;
+      setSoundOff(isSoundOff ? "SOUND OFF" : isMusicOff ? "MUSIC OFF" : "");
     },
   };
 }

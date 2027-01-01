@@ -15,13 +15,13 @@ interface SoundProbe {
 
 async function installSoundProbe(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    let musicElement: HTMLAudioElement | null = null;
+    const found: { music: HTMLAudioElement | null } = { music: null };
     let musicPlayCalls = 0;
 
     const origPlay = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function play(this: HTMLMediaElement) {
       if (this instanceof HTMLAudioElement) {
-        musicElement = this;
+        found.music = this;
         musicPlayCalls++;
       }
       return origPlay.call(this);
@@ -40,14 +40,12 @@ async function installSoundProbe(page: Page): Promise<void> {
       this: AudioBufferSourceNode,
       ...args: Parameters<AudioBufferSourceNode["start"]>
     ) {
-      const entry: TrackedSource = {
-        node: this,
-        loop: this.loop,
-        stopped: false,
-      };
-      sources.push(entry);
+      sources.push({ node: this, loop: this.loop, stopped: false });
       this.addEventListener("ended", () => {
-        entry.stopped = true;
+        const entry = sources.find((item) => item.node === this);
+        if (entry) {
+          entry.stopped = true;
+        }
       });
       return origStart.apply(this, args);
     };
@@ -79,6 +77,7 @@ async function installSoundProbe(page: Page): Promise<void> {
             entry.node.context.currentTime < entry.stopTime
           );
         }).length;
+        const musicElement = found.music;
         return {
           music: musicElement
             ? {
@@ -121,6 +120,20 @@ async function expectStatusFitsCells(page: Page): Promise<void> {
           `${el.className}: scrollHeight ${el.scrollHeight} > clientHeight ${el.clientHeight}`,
         );
       }
+    }
+    // The words stand in the cell of the clock; neither covers the other or the cell beside it.
+    const textOf = (name: string) => {
+      const range = document.createRange();
+      range.selectNodeContents(status.querySelector(name)!);
+      return range.getBoundingClientRect();
+    };
+    const words = textOf(".sound-off");
+    const rest = status.querySelector(".rest")!.getBoundingClientRect();
+    if (words.width > 0 && words.right >= textOf(".clock").left) {
+      issues.push("the words cover the clock");
+    }
+    if (words.width > 0 && words.left <= rest.right) {
+      issues.push("the words cover the meter for rest");
     }
     return issues;
   });
@@ -217,14 +230,38 @@ test("stops music after the game ends", async ({ page }) => {
     runDown: { fullFoodHours: 0.5, fullRestHours: 100, fullAlcoholHours: 0.5 },
   });
   await openGame(page);
-  await expect
-    .poll(async () => (await probe(page)).music?.isPlaying)
-    .toBe(true);
-
   await expect(page.locator("#end")).toContainText("Game over", {
     timeout: 10_000,
   });
   await expect
     .poll(async () => (await probe(page)).music?.isPlaying)
     .toBe(false);
+  // It was played before; the game can be over sooner than the test looks.
+  expect((await probe(page)).music?.playCalls).toBeGreaterThan(0);
+});
+
+test("ignores M and S on the title screen and obeys them after the end", async ({
+  page,
+}) => {
+  await installSoundProbe(page);
+  await changeConfig(page, {
+    time: { daytimeHourSeconds: 0.2, nightHourSeconds: 0.2 },
+    runDown: { fullFoodHours: 0.5, fullRestHours: 100, fullAlcoholHours: 0.5 },
+  });
+  await page.goto("/");
+  await expect(page.locator("#title")).toContainText("new game");
+  await page.keyboard.press("m");
+  await page.keyboard.press("s");
+  await page.keyboard.press("n");
+  await expect(page.locator("#title")).toBeHidden();
+  const keys = page.locator(".sound-keys");
+  await expect(keys).toHaveText("M music off, S sound off");
+
+  await expect(page.locator("#end")).toContainText("Game over", {
+    timeout: 10_000,
+  });
+  await page.keyboard.press("m");
+  await expect(keys).toHaveText("M music on, S sound off");
+  await page.keyboard.press("s");
+  await expect(keys).toHaveText("M music on, S sound on");
 });

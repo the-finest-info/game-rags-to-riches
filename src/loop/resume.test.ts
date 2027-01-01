@@ -29,12 +29,12 @@ describe("runLoop onPause and onResume", () => {
     expect(steps).toBe(2);
     expect(events).toEqual([]);
 
-    visibility.setHidden(true);
+    visibility.set(true);
     expect(events).toEqual(["pause"]);
     browser.show(500, 1000);
     expect(steps).toBe(2);
 
-    visibility.setHidden(false);
+    visibility.set(false);
     expect(events).toEqual(["pause", "resume"]);
     // First frame after resume remembers time without catching up hidden time.
     browser.show(1050);
@@ -42,8 +42,8 @@ describe("runLoop onPause and onResume", () => {
     browser.show(1070);
     expect(steps).toBe(4);
 
-    visibility.setHidden(true);
-    visibility.setHidden(false);
+    visibility.set(true);
+    visibility.set(false);
     expect(events).toEqual(["pause", "resume", "pause", "resume"]);
   });
 });

@@ -10,8 +10,13 @@ export const SAVE_KEY = "rags-to-riches.saved-game";
  * folder has its own key; at the top of an address it is the one of the first version.
  */
 export function saveKeyOf(path: string): string {
+  return keyIn(path, SAVE_KEY);
+}
+
+/** A key of the storage with the folder of a path behind it. */
+export function keyIn(path: string, key: string): string {
   const folder = path.slice(0, path.lastIndexOf("/") + 1);
-  return folder === "" || folder === "/" ? SAVE_KEY : `${SAVE_KEY}:${folder}`;
+  return folder === "" || folder === "/" ? key : `${key}:${folder}`;
 }
 
 /** Raise it when a state saved before does not fit the rules or the map any more. */

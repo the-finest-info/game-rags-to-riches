@@ -22,6 +22,13 @@ describe("isMp3", () => {
 
     const withId3 = Buffer.concat([id3Tag(150), silentMp3(2)]);
     expect(isMp3(new Uint8Array(withId3))).toBe(true);
+
+    // ID3v2.4 can have a footer of 10 bytes, which its size leaves out.
+    const tag = id3Tag(150);
+    tag[3] = 4;
+    tag[5] = 0x10;
+    const withFooter = Buffer.concat([tag, Buffer.alloc(10), silentMp3(2)]);
+    expect(isMp3(new Uint8Array(withFooter))).toBe(true);
   });
 
   it("refuses empty, truncated, non-MP3 and invalid-header files", () => {
@@ -67,5 +74,19 @@ describe("isMp3", () => {
       Buffer.from("not an mp3 frame"),
     ]);
     expect(isMp3(new Uint8Array(id3Garbage))).toBe(false);
+  });
+
+  it.each([
+    // 144 * 128,000 / 44,100 = 417, and one more with padding.
+    ["MPEG 1 with padding", [0xff, 0xfb, 0x92, 0xc4], 418],
+    // 72 * 64,000 / 22,050 = 208.
+    ["MPEG 2", [0xff, 0xf3, 0x80, 0xc4], 208],
+    // 72 * 64,000 / 11,025 = 417.
+    ["MPEG 2.5", [0xff, 0xe3, 0x80, 0xc4], 417],
+  ])("knows the length of a frame of %s", (_, header, length) => {
+    const frame = new Uint8Array(length);
+    frame.set(header);
+    expect(isMp3(frame)).toBe(true);
+    expect(isMp3(frame.subarray(0, length - 1))).toBe(false);
   });
 });

@@ -91,10 +91,6 @@ class FakeNode {
     this.targets.push(target);
     return target;
   }
-
-  disconnect(): void {
-    this.targets = [];
-  }
 }
 
 class FakeGain extends FakeNode {
@@ -107,33 +103,26 @@ class FakeGain extends FakeNode {
 }
 
 class FakeBuffer {
-  private readonly samples: Float32Array;
-
   constructor(
     readonly numberOfChannels: number,
     readonly length: number,
     readonly sampleRate: number,
-  ) {
-    this.samples = new Float32Array(length);
-  }
+  ) {}
 
   get duration(): number {
     return this.length / this.sampleRate;
   }
 
   copyToChannel(samples: Float32Array): void {
-    this.samples.set(samples);
-  }
-
-  getChannelData(): Float32Array {
-    return this.samples;
+    if (samples.length !== this.length) {
+      throw new Error("the samples do not fill the buffer");
+    }
   }
 }
 
 class FakeSource extends FakeNode {
   buffer: FakeBuffer | null = null;
   loop = false;
-  onended: (() => void) | null = null;
   startsAt = Infinity;
   stopsAt = Infinity;
 
@@ -157,8 +146,6 @@ class FakeSource extends FakeNode {
     }
     this.stopsAt = Math.max(time, this.audio.currentTime);
   }
-
-  addEventListener(): void {}
 }
 
 class FakeContext {
@@ -280,7 +267,6 @@ export function fakeMusic() {
     pause(): void {
       music.paused = true;
     },
-    addEventListener(): void {},
   };
   return {
     element: music as unknown as HTMLAudioElement,

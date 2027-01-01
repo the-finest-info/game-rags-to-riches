@@ -39,7 +39,7 @@ describe("loopsOf (US-12.1)", () => {
   it("has no steps when not walking", () => {
     const activities: readonly CharacterState["activity"][] = [
       { kind: "standing" },
-      { kind: "pickingUp", elapsedMs: 0, durationMs: 600 },
+      { kind: "pickingUp", itemId: 1, elapsedMs: 0, durationMs: 600 },
       { kind: "entering", elapsedMs: 0, durationMs: 1000, place: "foodShop" },
       {
         kind: "inside",

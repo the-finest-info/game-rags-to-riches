@@ -72,6 +72,8 @@ test("the build holds only the game", () => {
     "index.css",
     "index.html",
     "index.js",
+    "music.mp3",
+    "sounds.wav",
     "title.png",
   ]);
 });

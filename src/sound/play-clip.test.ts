@@ -147,4 +147,24 @@ describe("playClip", () => {
       { name: "fanfare", isLoop: false, loudness: 0.7 },
     ]);
   });
+
+  it("fades a loop out from the loudness it has reached when it is stopped early", () => {
+    const sounds = testSounds();
+    const audio = fakeAudio(sounds);
+    void audio.context.resume();
+    const { context } = audio;
+    const playing = playClip(
+      context,
+      context.destination,
+      sounds,
+      "steps",
+      1,
+      true,
+    );
+    audio.advance(LOOP_FADE_MS / 5);
+    playing.stop();
+    expect(audio.heard()[0].loudness).toBeCloseTo(0.2, 2);
+    audio.advance(LOOP_FADE_MS + 0.1);
+    expect(audio.heard()).toEqual([]);
+  });
 });

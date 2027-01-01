@@ -273,7 +273,7 @@ describe("prepareSounds", () => {
     const expectedFiles = new Set<string>(["music.mp3"]);
 
     expect(rows.get("music.mp3"), "music.mp3").toEqual(["in a loop"]);
-    for (const [name, info] of Object.entries(SOUNDS)) {
+    for (const [name, info] of Object.entries<SoundInfo>(SOUNDS)) {
       const file = `effects/${name}.wav`;
       expectedFiles.add(file);
       const mode = `${info.isLoop ? "in a loop" : "once"}${info.isOptional ? ", optional" : ""}`;

@@ -6,7 +6,7 @@ import { ConfigError, loadConfig } from "./config/config";
 import { createKeyboard, KEYS } from "./input/keyboard";
 import { runLoop } from "./loop/loop";
 import { fitScale } from "./loop/scale";
-import { type GameState, startGame, step } from "./rules/game";
+import { type Actions, type GameState, startGame, step } from "./rules/game";
 import { VIEW_WIDTH } from "./rules/map";
 import { createBankView } from "./status-view/bank-view";
 import { createEndView } from "./status-view/end-view";
@@ -14,7 +14,9 @@ import { createNewsView } from "./status-view/news-view";
 import { createProfileView } from "./status-view/profile-view";
 import { createStatusView } from "./status-view/status-view";
 import { createTitleView } from "./status-view/title-view";
+import { createGameSound } from "./sound/game-sound";
 import { createSavedGame, saveKeyOf } from "./storage/saved-game";
+import { createSettingsStore, soundKeyOf } from "./storage/sound-settings";
 import { createStreetView, VIEW_HEIGHT } from "./street-view/street-view";
 import { canvasSurface } from "./street-view/surface";
 
@@ -76,8 +78,24 @@ async function start(): Promise<void> {
     config,
     assets.artwork,
   );
+  const sound = createGameSound(
+    assets.sounds,
+    config,
+    createSettingsStore(
+      () => window.localStorage,
+      soundKeyOf(window.location.pathname),
+    ),
+    () => new AudioContext(),
+    () => new Audio(assets.music),
+  );
+  // Some browsers allow sound only while they handle a key.
+  window.addEventListener("keydown", () => sound.unlock());
+  const statusView = createStatusView(
+    find<HTMLElement>("#status"),
+    KEYS,
+    config,
+  );
   const views = [
-    createStatusView(find<HTMLElement>("#status"), KEYS, config),
     createNewsView(find<HTMLElement>("#news"), config),
     createBankView(find<HTMLElement>("#bank"), KEYS, config),
     createProfileView(find<HTMLElement>("#profile"), KEYS, config),
@@ -110,6 +128,19 @@ async function start(): Promise<void> {
     return presses.has("newGame") ? startGame(config, Math.random) : null;
   };
 
+  /** What the player wants in the game; the keys for the sound work at once, also after its end. */
+  const readActions = (): Actions => {
+    const { walk, presses } = keyboard.read();
+    const others = new Set(presses);
+    if (others.delete("toggleMusic")) {
+      sound.toggle("music");
+    }
+    if (others.delete("toggleSound")) {
+      sound.toggle("sound");
+    }
+    return { walk, presses: others };
+  };
+
   /** Null as long as the title screen is shown. */
   let state: GameState | null = null;
   runLoop({
@@ -121,13 +152,15 @@ async function start(): Promise<void> {
     },
     onStep: () => {
       if (state) {
-        state = step(state, keyboard.read(), config, Math.random);
+        state = step(state, readActions(), config, Math.random);
+        sound.update(state);
         savedGame.update(state);
         return;
       }
       state = chooseGame();
       if (state) {
         title.close();
+        sound.start();
         // A key held on the title screen does nothing in the game.
         keyboard.clear();
       }
@@ -137,11 +170,16 @@ async function start(): Promise<void> {
         return;
       }
       streetView.draw(state);
+      statusView.update(state, sound.settings);
       for (const view of views) {
         view.update(state);
       }
     },
-    onPause: () => keyboard.clear(),
+    onPause: () => {
+      keyboard.clear();
+      sound.pause();
+    },
+    onResume: () => sound.resume(),
   });
 }
 

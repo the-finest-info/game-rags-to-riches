@@ -13,11 +13,10 @@ function goertzelPower(
 ): number {
   const omega = (2 * Math.PI * frequency) / RECORDING_RATE;
   const coeff = 2 * Math.cos(omega);
-  let s0 = 0;
   let s1 = 0;
   let s2 = 0;
   for (let i = 0; i < length; i++) {
-    s0 = samples[start + i] + coeff * s1 - s2;
+    const s0 = samples[start + i] + coeff * s1 - s2;
     s2 = s1;
     s1 = s0;
   }
@@ -35,10 +34,8 @@ test("records every sound once, in a loop, and two at the same time", async ({
     loudness = 1,
   ) =>
     page.evaluate(
-      async ({ plays, seconds, loudness }) => {
-        const mod = (await import(
-          /* @vite-ignore */ "/src/testing/recording.ts"
-        )) as {
+      async ({ address, plays, seconds, loudness }) => {
+        const mod = (await import(address)) as {
           record(
             plays: readonly {
               readonly name: SoundName;
@@ -50,7 +47,7 @@ test("records every sound once, in a loop, and two at the same time", async ({
         };
         return mod.record(plays, seconds, loudness);
       },
-      { plays, seconds, loudness },
+      { address: "/src/testing/recording.ts", plays, seconds, loudness },
     );
 
   const markLen = Math.floor((MARK_SAMPLES * RECORDING_RATE) / SAMPLE_RATE);

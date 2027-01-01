@@ -1,3 +1,5 @@
+import { AssetError } from "./asset-error.ts";
+
 /** The group of the configuration that decides the loudness, e.g. "character" for sound.characterPercent. */
 export type SoundGroup = "character" | "surroundings" | "enemies";
 
@@ -44,6 +46,65 @@ export function readSounds<Name extends string>(
   index: SoundIndex<Name>,
   sounds: Readonly<Record<Name, SoundInfo>>,
 ): Sounds<Name>;
-export function readSounds(): Sounds<string> {
-  throw new Error("not yet written");
+export function readSounds(
+  file: ArrayBuffer,
+  { rate, clips }: SoundIndex<string>,
+  sounds: Readonly<Record<string, SoundInfo>> = SOUNDS,
+): Sounds<string> {
+  const samples = readSamples(file, rate);
+  const problems: string[] = [];
+  const cut = new Map<string, Float32Array<ArrayBuffer>>();
+  for (const [name, { isOptional }] of Object.entries(sounds)) {
+    const place = clips[name];
+    if (!place) {
+      if (!isOptional) {
+        problems.push(`the sound ${name} is missing`);
+      }
+      continue;
+    }
+    const { start, length } = place;
+    if (!(start >= 0 && length > 0 && start + length <= samples.length)) {
+      problems.push(`the sound ${name} is empty or not in the file`);
+      continue;
+    }
+    cut.set(
+      name,
+      Float32Array.from(
+        samples.subarray(start, start + length),
+        (sample) => sample / 32_768,
+      ),
+    );
+  }
+  if (problems.length > 0) {
+    throw new AssetError(problems.join("\n"));
+  }
+  return { rate, clip: (name) => cut.get(name) };
+}
+
+const PCM = 1;
+
+/** The samples of the one format that the build writes. */
+function readSamples(file: ArrayBuffer, rate: number): Int16Array {
+  const view = new DataView(file);
+  const nameAt = (at: number) =>
+    at + 4 <= file.byteLength
+      ? String.fromCharCode(...new Uint8Array(file, at, 4))
+      : "";
+  if (nameAt(0) !== "RIFF" || nameAt(8) !== "WAVE" || nameAt(36) !== "data") {
+    throw new AssetError("the file with the sounds is no WAV file");
+  }
+  const length = view.getUint32(40, true);
+  if (
+    view.getUint16(20, true) !== PCM ||
+    view.getUint16(22, true) !== 1 ||
+    view.getUint32(24, true) !== rate ||
+    view.getUint16(34, true) !== 16 ||
+    length % 2 !== 0 ||
+    44 + length > file.byteLength
+  ) {
+    throw new AssetError("the file with the sounds is damaged");
+  }
+  return Int16Array.from({ length: length / 2 }, (_, i) =>
+    view.getInt16(44 + 2 * i, true),
+  );
 }

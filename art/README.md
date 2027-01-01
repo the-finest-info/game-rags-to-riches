@@ -1,5 +1,7 @@
 # Guide for Artists
 
+For sounds and music there is a [guide of its own](../sound/README.md).
+
 All pictures of the game are PNG files in this folder. Change a file, and the game shows your picture. You need a program
 that draws single pixels, such as GIMP, Krita, Aseprite, Photopea or Photoshop, and no knowledge of programming.
 
