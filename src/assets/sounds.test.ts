@@ -105,6 +105,7 @@ describe("readSounds", () => {
     stereo.writeUInt16LE(2, 22);
     for (const file of [
       whole.subarray(0, whole.length - 1),
+      whole.subarray(0, 42),
       stereo,
       wavOf([0.5, -0.5], 44_100),
     ]) {

@@ -25,10 +25,12 @@ function endOfTag(file: Uint8Array): number {
   if (String.fromCharCode(...file.subarray(0, 3)) !== "ID3") {
     return 0;
   }
+  const sizes = file.subarray(6, 10);
   // Each byte of the size has seven bits only.
-  const size = file
-    .subarray(6, 10)
-    .reduce((sum, byte) => sum * 128 + (byte & 127), 0);
+  if (sizes.some((byte) => byte > 127)) {
+    return file.length;
+  }
+  const size = sizes.reduce((sum, byte) => sum * 128 + byte, 0);
   const hasFooter = (file[5] & 16) !== 0;
   return 10 + size + (hasFooter ? 10 : 0);
 }

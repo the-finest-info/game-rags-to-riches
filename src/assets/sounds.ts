@@ -82,15 +82,19 @@ export function readSounds(
 }
 
 const PCM = 1;
+const HEADER_LENGTH = 44;
 
 /** The samples of the one format that the build writes. */
 function readSamples(file: ArrayBuffer, rate: number): Int16Array {
   const view = new DataView(file);
   const nameAt = (at: number) =>
-    at + 4 <= file.byteLength
-      ? String.fromCharCode(...new Uint8Array(file, at, 4))
-      : "";
-  if (nameAt(0) !== "RIFF" || nameAt(8) !== "WAVE" || nameAt(36) !== "data") {
+    String.fromCharCode(...new Uint8Array(file, at, 4));
+  if (
+    file.byteLength < HEADER_LENGTH ||
+    nameAt(0) !== "RIFF" ||
+    nameAt(8) !== "WAVE" ||
+    nameAt(36) !== "data"
+  ) {
     throw new AssetError("the file with the sounds is no WAV file");
   }
   const length = view.getUint32(40, true);
@@ -100,11 +104,11 @@ function readSamples(file: ArrayBuffer, rate: number): Int16Array {
     view.getUint32(24, true) !== rate ||
     view.getUint16(34, true) !== 16 ||
     length % 2 !== 0 ||
-    44 + length > file.byteLength
+    HEADER_LENGTH + length > file.byteLength
   ) {
     throw new AssetError("the file with the sounds is damaged");
   }
   return Int16Array.from({ length: length / 2 }, (_, i) =>
-    view.getInt16(44 + 2 * i, true),
+    view.getInt16(HEADER_LENGTH + 2 * i, true),
   );
 }

@@ -68,6 +68,13 @@ describe("isMp3", () => {
     const cutId3 = id3Tag(200).subarray(0, 50);
     expect(isMp3(new Uint8Array(cutId3))).toBe(false);
 
+    // A size with a bit that has to be 0.
+    const badSize = id3Tag(0);
+    badSize[9] = 0x80;
+    expect(isMp3(new Uint8Array(Buffer.concat([badSize, silentMp3(2)])))).toBe(
+      false,
+    );
+
     // Valid ID3 tag followed by garbage.
     const id3Garbage = Buffer.concat([
       id3Tag(20),
