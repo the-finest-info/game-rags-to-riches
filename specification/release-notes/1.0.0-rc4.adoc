@@ -1,6 +1,9 @@
-== Release v1.0.0 (unreleased)
+== Release v1.0.0-rc4 (2027-01-01)
 
 Built with agent-skills v0.12.0.
+
+The fourth release candidate of 1.0.0, which is now feature complete. Enemies behave as in the original. There is no release 1.0.0-rc3: it was tagged but not published because its
+release notes were missing; the game is the same.
 
 === Features
 
