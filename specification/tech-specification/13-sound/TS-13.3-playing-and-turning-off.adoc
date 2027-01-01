@@ -9,6 +9,8 @@ type Press = /* as before */ | 'toggleMusic' | 'toggleSound'; // game.ts; the ru
 
 interface SoundSettings { readonly isMusicOff: boolean; readonly isSoundOff: boolean }
 interface SettingsStore { load(): SoundSettings; save(settings: SoundSettings): void }
+function createSettingsStore(storage: () => Storage, key = SOUND_KEY): SettingsStore;
+function soundKeyOf(path: string): string;             // like saveKeyOf
 
 interface GameSound {
   start(): void;                       // once, when the first game begins
@@ -32,6 +34,7 @@ function playClip(
 ----
 
 * *Sound effects.* Each clip becomes an `AudioBuffer` with the sample rate of the file. A loop is an `AudioBufferSourceNode` with `loop` and its own `GainNode`; `update` starts and stops them by the difference between `loopsOf` and what plays, and adapts the loudness. A single sound of `soundsBetween` is a node that plays once. A loop fades in when it starts and out when it is stopped, each in `LOOP_FADE_MS`, 5 ms, so that it does not click; between two rounds there is no fade, and a single sound has none.
+* *Blocked.* As long as the audio context is not running, `update` starts no loop and plays no single sound, so that they do not all come at once when it begins to run. A loop that still has its reason starts then.
 * *Music.* An audio element with `loop`. `start` begins it; `update` stops it and sets it back to its beginning when the game has ended, and starts it again with a new game. If it cannot be loaded or played, the game goes on without it.
 * *Loudness.* `GainNode` of the group × share of `loopsOf` for the effects, `volume` for the music.
 * *Turned off.* All sound off: the loudness of everything is 0; music off: only that of the music. Everything goes on silently, so that it is at the right place later.
@@ -41,7 +44,7 @@ function playClip(
 
 *Keys.* `KEYS` gets M, _toggleMusic_, and S, _toggleSound_, both with the mark `isForSound`, by which the title view (<<TS-11.1>>) leaves them out of its keys. `main.ts` takes them out of the actions before `step`, also when the game has ended, and ignores them on the title screen.
 
-*Status view.* `update(state, settings)` shows "M music off, S sound off" in the free cell between bottles and college, apart from the other keys, because the line of the keys has no room for it, and "on" in place of "off" while it is turned off, so that the line says what the key does. In addition SOUND OFF stands beside the clock while all sound is turned off, otherwise MUSIC OFF while the music is. The status view keeps its size, and nothing reaches beyond its cell.
+*Status view.* `update(state, settings)` shows "M music off, S sound off" in the free cell between bottles and college, apart from the other keys, because the line of the keys has no room for it, and "on" in place of "off" while it is turned off, so that the line says what the key does. The line has the class `sound-keys`. In addition SOUND OFF, with the class `sound-off`, stands beside the clock while all sound is turned off, otherwise MUSIC OFF while the music is. The status view keeps its size, and nothing reaches beyond its cell.
 
 *Storage.* A JSON text under `rags-to-riches.sound`, with the folder behind it like the saved game (<<TS-11.2>>). Nothing, a damaged text or a storage that refuses means that everything is on. It is written at each toggle and does not belong to the saved game, so that it outlives the end of a game.
 
@@ -57,6 +60,6 @@ function playClip(
 
 An own `config.json` needs the new group; without it the game names it as missing (<<TS-1.1>>).
 
-*Recording.* A test project of Playwright runs the development server with test sounds in place of those in `sound/`: for each name a tone of its own frequency and length, with a mark at the beginning and one at the end. In the browser a test imports `src/testing/recording.ts` (<<TS-3.2>>) and calls `playClip`, which `createGameSound` uses for everything but the music, with an `OfflineAudioContext` of 44,100 samples a second, other than that of the file, and lets it compute the sound; each sound, each loop and each pair of sounds has a context of its own, because its time only runs while it computes. A single sound is checked for its tone, both marks at the very beginning and end, and its length; a loop for its tone and, where its first round ends and the second begins, for both marks without silence between them, because its very beginning is faded in. It needs no audio device and runs in the pipeline.
+*Recording.* A test project of Playwright runs the development server with test sounds in place of those in `sound/`: for each name a tone of its own frequency and length, with a mark at the beginning and one at the end. In the browser a test imports `src/testing/recording.ts` (<<TS-3.2>>) and calls `playClip`, which `createGameSound` uses for everything but the music, with an `OfflineAudioContext` of 44,100 samples a second, other than that of the file, and lets it compute the sound; `src/testing/sound-folder.ts` writes the test sounds; each sound, each loop and each pair of sounds has a context of its own, because its time only runs while it computes. A single sound is checked for its tone, both marks at the very beginning and end, and its length; a loop for its tone and, where its first round ends and the second begins, for both marks without silence between them, because its very beginning is faded in. It needs no audio device and runs in the pipeline.
 
 Checked by unit and component tests with a replaced audio context and music: what starts and stops in which step, the loudness, both toggles alone and together, pause and resume, the end and a new game, music that fails; `resume` on the title screen, in the game and after its end; `unlock` before the start, with sound that is blocked, with sound that plays, and in a pause; each way in which a sound is not available: an optional one left out, once and as a loop, an error when it is created and when it is started, no Web Audio API, and that the game goes on and the next sound is heard; the store with each kind of damage and two folders; the keys on the title screen, in the game and after its end; the help in all four states; `checkConfig` for each key. By the recording: every sound once and in a loop, and two at the same time. Blackbox tests of the built game: the texts of the status view stay inside their cells, in all four states; M and S change the help and are remembered after loading the page again; a game starts the music file in a loop and the steps while walking, seen by a listener that the test puts into the page before it loads.

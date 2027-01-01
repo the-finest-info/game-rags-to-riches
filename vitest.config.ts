@@ -11,7 +11,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/main.ts"],
+      // The recording runs in the browser only.
+      exclude: ["src/**/*.test.ts", "src/main.ts", "src/testing/recording.ts"],
       // The gate fails below these values; raise them when coverage grows, never lower them.
       thresholds: { statements: 99, branches: 98, functions: 100, lines: 99 },
     },

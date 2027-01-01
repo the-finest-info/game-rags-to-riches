@@ -47,6 +47,8 @@ To offer the game to others, copy the content of the folder `game` to any web se
 | ↓       | leave the profile of a job or the counter of the bank           |
 | N       | start a new game, on the title screen or when the game has ended |
 | C       | continue the saved game, on the title screen                    |
+| M       | turn the music off and on                                       |
+| S       | turn all sound off and on                                       |
 
 The profile of a job and the counter of the bank show which keys work there.
 
@@ -81,7 +83,8 @@ The source is at <https://github.com/thst71/game-rags-to-riches>. With Node.js, 
 start the game from it.
 
 Artists can change every picture of the game without programming: see the
-[guide for artists](https://github.com/thst71/game-rags-to-riches/blob/main/art/README.md).
+[guide for artists](https://github.com/thst71/game-rags-to-riches/blob/main/art/README.md). The same holds for music
+and sounds: see the [guide for sounds](https://github.com/thst71/game-rags-to-riches/blob/main/sound/README.md).
 
 Development follows
 [AGENTS.md](https://github.com/thst71/game-rags-to-riches/blob/main/AGENTS.md) and the vendored

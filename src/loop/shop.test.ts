@@ -26,6 +26,7 @@ it("a press of the arrow up at a shop turns a bottle into money", () => {
     frames: browser.frames,
     visibility: fakeVisibility(),
     onPause: () => undefined,
+    onResume: () => undefined,
     onStep: () => {
       state = step(state, keyboard.read(), config, random);
     },

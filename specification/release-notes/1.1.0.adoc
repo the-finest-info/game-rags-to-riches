@@ -9,9 +9,13 @@ Artwork and sound come from files that artists can edit.
 * Pedestrians are put together from PNG files: outfit, head, beard, hair and hat, in colours from files. A beard, a hairstyle, an outfit or a colour that is added to a file appears in the game. The build refuses clothes that look like those of the robber or the police (<<US-11.3>>, <<NFR-7>>, <<FR-12.2>>).
 * Every building is a picture of its own, and so are the station, the junkyard with its dog, the open land, sky, pavement, road, doors, boards and letters. The build refuses fronts that are too low for their boards, and pictures that cannot be told apart by day or at night, such as an open door and its front (<<US-11.4>>, <<NFR-7>>).
 * A guide for artists with templates explains every picture and how to see the own work in the game, with and without Node.js (<<US-11.5>>, <<NFR-6>>).
+* A game has music, and the steps of the character are heard. The end of a lost game and a won one have a sound of their own. All of them come from files below `sound/`, which anybody can replace; the present ones are provisional tones (<<US-12.1>>, <<FR-13.1>>, <<NFR-6>>).
+* M turns the music off and on, S all sound. The game remembers both, and the words MUSIC OFF or SOUND OFF stand beside the clock (<<US-12.1>>, <<FR-13.1>>).
+* A guide explains the files of the sounds and the music (<<US-12.1>>, <<NFR-6>>).
 * If a file with the artwork cannot be loaded, the page says so instead of starting the game (<<US-11.1>>).
 
 === Changes
 
+* An own `config.json` needs the new group `sound` with the loudness of music and sounds; without it the game names it as missing (<<US-12.1>>).
 * A drunk character leans up to a pixel less than before (<<US-11.2>>, <<FR-6.3>>).
 * Every hairstyle of the pedestrians is as frequent as the others, for women and men (<<US-11.3>>, <<FR-12.2>>).

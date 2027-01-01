@@ -407,5 +407,11 @@
     "business": 58,
     "nightlife": 4,
     "punk": 1
+  },
+  "sound": {
+    "musicPercent": 40,
+    "characterPercent": 70,
+    "surroundingsPercent": 50,
+    "enemiesPercent": 70
   }
 }

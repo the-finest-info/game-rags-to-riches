@@ -53,7 +53,7 @@ body {
     "city food day" 1fr
     "money rest clock" 1fr
     "bank alcohol high-school" 1fr
-    "bottles . college" 1fr
+    "bottles sound-keys college" 1fr
     "bones job job" 1fr
     "tickets keys keys" 1fr
     / 2fr 3fr 2fr;
@@ -126,6 +126,15 @@ body {
 
 .keys {
   grid-area: keys;
+}
+
+.sound-keys {
+  grid-area: sound-keys;
+}
+
+/* On the left of the clock, in the same cell. */
+.sound-off {
+  grid-area: clock;
 }
 
 .day,

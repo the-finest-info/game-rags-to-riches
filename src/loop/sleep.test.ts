@@ -26,6 +26,7 @@ function playNight(isSleeping: boolean) {
     frames: browser.frames,
     visibility: fakeVisibility(),
     onPause: () => undefined,
+    onResume: () => undefined,
     onStep: () => {
       state = step(state, keyboard.read(), config, random);
     },

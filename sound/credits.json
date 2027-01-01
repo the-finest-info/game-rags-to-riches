@@ -1,0 +1,18 @@
+{
+  "effects/fanfare.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/game-over.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/steps.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "music.mp3": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  }
+}

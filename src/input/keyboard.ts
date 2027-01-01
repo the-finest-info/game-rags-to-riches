@@ -12,6 +12,8 @@ interface Key {
   readonly isForTitle?: boolean;
   /** Has an effect only while a job is looked at or at the counter of the bank. */
   readonly isForProfile?: boolean;
+  /** Turns music or sound off and on, at any time after the title screen. */
+  readonly isForSound?: boolean;
   /** A direction counts as long as the key is held, a press once. */
   readonly action:
     { readonly walk: NonNullable<Actions["walk"]> } | { readonly press: Press };
@@ -49,6 +51,20 @@ export const KEYS: readonly Key[] = [
     help: "continue",
     isForTitle: true,
     action: { press: "continueGame" },
+  },
+  {
+    name: "m",
+    label: "M",
+    help: "music",
+    isForSound: true,
+    action: { press: "toggleMusic" },
+  },
+  {
+    name: "s",
+    label: "S",
+    help: "sound",
+    isForSound: true,
+    action: { press: "toggleSound" },
   },
 ];
 

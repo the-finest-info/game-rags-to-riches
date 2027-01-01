@@ -40,6 +40,7 @@ function play(hidden: boolean) {
       keyboard.clear();
       pauses++;
     },
+    onResume: () => undefined,
   });
   return {
     visibility,

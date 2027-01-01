@@ -20,6 +20,7 @@ it("shows the hours of a whole day", () => {
     frames: browser.frames,
     visibility: fakeVisibility(),
     onPause: () => undefined,
+    onResume: () => undefined,
     onStep: () => {
       state = step(state, { walk: null, presses: new Set() }, config, random);
     },

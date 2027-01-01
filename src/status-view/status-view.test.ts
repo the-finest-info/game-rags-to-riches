@@ -42,10 +42,14 @@ describe("createStatusView", () => {
     expect(city().textContent).toBe("");
   });
 
-  it("shows every key with what it does", () => {
+  it("shows every key of the character with what it does", () => {
     const help = container.querySelector(".keys")?.textContent;
     for (const key of KEYS.filter(
-      (one) => !one.isForEnd && !one.isForTitle && !one.isForProfile,
+      (one) =>
+        !one.isForEnd &&
+        !one.isForTitle &&
+        !one.isForProfile &&
+        !one.isForSound,
     )) {
       expect(help).toContain(key.label);
       expect(help).toContain(key.help);

@@ -18,6 +18,8 @@ export interface LoopOptions {
   readonly onDraw: () => void;
   /** Called when the page becomes hidden; there are no steps until it is shown again. */
   readonly onPause: () => void;
+  /** Called when the page is shown again. */
+  readonly onResume: () => void;
 }
 
 /** Turns real time into steps of a fixed length and draws once per picture of the browser. */
@@ -27,6 +29,7 @@ export function runLoop({
   onStep,
   onDraw,
   onPause,
+  onResume,
 }: LoopOptions): void {
   let last: number | undefined;
   let store = 0;
@@ -57,6 +60,8 @@ export function runLoop({
       last = undefined;
       store = 0;
       onPause();
+    } else {
+      onResume();
     }
   });
   frames(picture);

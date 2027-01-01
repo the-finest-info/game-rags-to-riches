@@ -27,6 +27,7 @@ it("the message comes when the last value runs out and goes with N", () => {
     frames: browser.frames,
     visibility: fakeVisibility(),
     onPause: () => keyboard.clear(),
+    onResume: () => undefined,
     onStep: () => {
       state = step(state, keyboard.read(), config, random);
     },
