@@ -9,11 +9,15 @@ The artists work in two folders, `art/` for pictures and `sound/` for sounds (<<
 ----
 interface Sheet {
   readonly file: string;                          // below art/, without .png
-  readonly cell: { readonly width: number; readonly height: number } | 'whole'; // whole: the file is one clip
+  readonly cell: { readonly width: number; readonly height: number } | Whole;
   readonly columns: readonly string[] | 'frames'; // names, or as many positions of a movement as the file has
   readonly rows: readonly string[] | 'variants';  // names, or as many variants as the file has
   readonly light: 'moon' | 'lantern' | 'none';    // how it looks at night
   readonly isKeyed: boolean;                      // has key colours
+}
+interface Whole {                                 // the file is one clip
+  readonly width: number | 'any';
+  readonly minHeight: number; readonly maxHeight: number;
 }
 const SHEETS: Readonly<Record<SheetName, Sheet>>;
 ----
@@ -32,10 +36,10 @@ const SHEETS: Readonly<Record<SheetName, Sheet>>;
 |`people/punk-hair` |frames |variants |instead of `hair` for punks
 |`people/woollen-hats`, `people/helmets` |frames |variants |lie over the hair
 |`people/outfits/<name>` |frames |variants |body and legs; one file for each appearance and sex, for nightlife one for each of the three styles and sex
-|`colours/keys` |one pixel each |one |the key colours
-|`colours/skins`, `hairs`, `clothes`, `loud-clothes`, `evening-clothes`, `dinner-jackets`, `punk-clothes` |_light_, _shade_, one pixel each |variants |what replaces the key colours
-|`colours/night` |one pixel each |_day_, _night_ |the light at night and exceptions from it (<<TS-3.3>>)
-|`fronts/<building>` |whole |one |the front of each building of <<TS-2.2>>, as wide as the building
+|`colours/keys` |_erase_, then _skin_, _hair_, _top_, _bottom_, each followed by its shade, one pixel each |one |the key colours
+|`colours/skins`, `hairs`, `clothes`, `loud-clothes`, `evening-clothes`, `dinner-jackets`, `punk-clothes`, `worn-clothes`, `worn-trousers`, `dungarees` |_light_, _shade_, one pixel each |variants |what replaces the key colours; who wears what is described in <<TS-12.1>>
+|`colours/night` |one pixel each |_day_, _night_ |the light of the moon, that of the lantern, both white in the row _day_, and exceptions from them (<<TS-3.3>>)
+|`fronts/<building>` |whole |one |the front of each building of <<TS-2.2>>, named like its `BuildingId`, as wide as the building; the height is described below
 |`street/…` |see <<TS-3.4>> |see <<TS-3.4>> |ground, sky, open land, doors, station, cell, junkyard, dog, boards, items
 |`letters` |one for each letter |one |the letters on signs
 |`title` |whole |one |the picture of the title screen, 320 × 208 pixels
@@ -43,10 +47,11 @@ const SHEETS: Readonly<Record<SheetName, Sheet>>;
 
 * All figures face right and have cells of 24 × 40 pixels. They stand on the lower edge, in the middle of the cell. All clips of one figure fit when they lie over each other.
 * A sheet with _frames_ or _variants_ is as large as its content: its size divided by that of the cell gives their number. A file of a part may have a single column; it is then used for every position. All other files of the same kind of figure have the same number of columns.
-* A file has an 8-bit PNG format, with or without a palette and transparency, and is not interlaced. Keyed sheets have pixels that are either opaque or fully transparent.
-* `art/credits.json` and `sound/credits.json` name for every file who made it, whether it is from the project or from a third party, and the licence if it is from a third party.
-* `art/README.md` is the guide for artists: every file with size and content, the key colours with their use, the rows that are repeated (<<TS-3.3>>), a template with layers in the format of a common program for pictures, the command `npm run dev`, which shows a changed file at once, and the way through a pull request, whose build can be downloaded, for those who do not have Node.js.
+* A front is at most `GROUND_Y` high, and high enough for its door and its boards: 116 pixels for a regular job, the high school and the college, 84 for every other place, 64 for a building that has only a name, 44 for all others. The junkyard is at most 80 pixels high and has no lower limit, because its boards hang on posts.
+* A PNG file has colours, shades of grey or a palette, with or without transparency, with 8 bits for each value; a palette may have 1, 2 or 4 bits as well. It is not interlaced. Every pixel is either opaque or fully transparent. A file with a colour profile (`iCCP` or `cICP`) is refused, because programs show other colours than the game would; `sRGB`, `gAMA`, `cHRM` and all other additional data are ignored.
+* `art/credits.json` and `sound/credits.json` name for every file who made it and whether it is from the project or from a third party; for a third party the source and the licence as well.
+* `art/README.md` is the guide for artists: every file with size, smallest height and content, how to save a PNG file without a colour profile, the key colours with their use, the rows that are repeated (<<TS-3.3>>), a template with layers in the format of a common program for pictures, the command `npm run dev`, which shows a changed file at once, and the way through a pull request, whose build can be downloaded, for those who do not have Node.js.
 
 *First files.* They are drawn once from the pixel data and palettes of version 1.0 by a program that is not kept, so that the game looks as before. After that, the pixel data and the colours of pictures are removed from `src/`.
 
-Checked by unit tests: every file of the list is there and nothing else lies in the folders but the guide, the credits, the templates and the source of the title picture; the guide names every file and its size.
+Checked by unit tests: every file of the list is there and nothing else lies in the folders but `README.md`, `credits.json`, the folder `templates/` and `splash-screen.jpeg`, the source of the title picture; the guide names every file and its size.

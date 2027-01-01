@@ -131,5 +131,5 @@ LF-16 Play music and sounds
 
 <<NFR-1>> constrains <<LF-7>>, the keyboard is the only source of actions, and <<LF-9>>, which also
 shows the keys. <<NFR-2>> constrains <<LF-10>>, <<NFR-3>> constrains <<LF-8>>, <<LF-9>>
-and <<LF-15>>. <<NFR-6>>, <<NFR-7>> and <<NFR-8>> constrain <<LF-15>>, <<NFR-8>> also <<LF-16>>; <<NFR-7>> also constrains <<LF-8>> and, for the title
+and <<LF-15>>. <<NFR-6>>, <<NFR-7>>, <<NFR-8>> and <<NFR-9>> constrain <<LF-15>>, <<NFR-8>> and <<NFR-9>> also <<LF-16>>; <<NFR-7>> also constrains <<LF-8>> and, for the title
 picture, <<LF-9>>.

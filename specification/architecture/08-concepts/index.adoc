@@ -109,6 +109,8 @@ loops stop, although their reasons stay in the state. In a pause the sound effec
 Whether the music or all sound is turned off is no part of the state of the game: Sound keeps it, also in the browser (<<LF-14>>), and the rules do not learn of it. What is turned off goes on silently, so that it is heard at the right place when it is turned on again.
 How loud the sounds are together is set in the configuration.
 
+*Not available.* One rule holds for all sounds (<<NFR-9>>). Assets compares the table of sounds with the list before the game starts and refuses one that is not complete, so that a broken release is noticed at once. After that, a single place in Sound plays all clips; what cannot be played there is silent, and the game goes on.
+
 *Preparation.* The step checks every file before it writes anything: present unless optional, of the agreed format, of the expected size, in the coloured parts no colour that
 is nearly a key colour, and for third-party files a recorded origin and licence (<<NFR-3>>). It reports all problems at once, each with the name of the file. What the specification demands of the look, e.g. that no
 clothes look like those of an enemy (<<FR-12.2>>), is checked there too, because every new file can break it.
@@ -128,7 +130,7 @@ No test contains a copy of a picture or a sound, so that new artwork breaks no t
   even if two real ones are alike.
 * Sound: in place of the real WAV files, the build gets test files of different lengths, one for each name. Each has a tone of a frequency of its own and a mark at the
   beginning and at the end. The test plays every sound once and in a loop, records it and looks for the tones and marks: a foreign tone means a wrong index or an overlap, a missing mark
-  a shortened sound, silence between two rounds a gap in the loop. The marks have to be at the very beginning and end, and the length has to be right, so that added silence is noticed too.
+  a shortened sound, silence between two rounds a gap in the loop. The marks of a single sound have to be at its very beginning and end, those of a loop where one round follows the other, and the length has to be right, so that added silence is noticed too.
 * The recording has another sample rate than the combined file, as on many computers, so that the conversion by the browser is tested too.
 * The recording runs in the headless browser of the blackbox tests. The browser computes the sound into memory (`OfflineAudioContext`) and needs no audio device, so that the test
   can run in the pipeline. Playing in real time depends on the computer; a recording of it is an additional test for the computer of a developer.

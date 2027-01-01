@@ -12,9 +12,9 @@ function prepareSounds(folder: string): Prepared;    // sounds.wav, sounds.json,
 function assetsPlugin(folders: { readonly art: string; readonly sound: string }): Plugin; // for Vite
 ----
 
-* `prepareArtwork` reads every sheet, checks it, and packs all but the title picture into one picture, `artwork.png`, with 8 bits for each of red, green, blue and alpha. `artwork.json` has for each sheet the place of its upper left corner, the size of the cell and the numbers of columns and rows. `title.png` is passed on unchanged.
+* `prepareArtwork` reads every sheet, checks it, and packs all but the title picture into one picture, `artwork.png`, in rows, at most 4,096 pixels wide and high, with 8 bits for each of red, green, blue and alpha. `artwork.json` has for each sheet the place of its upper left corner, the size of the cell and the numbers of columns and rows. `title.png` is passed on unchanged.
 * `scripts/assets/png.ts` reads and writes PNG files with the compression of Node.js (`node:zlib`), only in the formats of <<TS-3.1>>. There is no new dependency.
-* `assetsPlugin` runs both in the build and in the development server. The module `virtual:assets` gives the game the addresses of the files, which have a hash in their names, and the two indexes. Only `src/main.ts` imports it and hands both to `loadAssets`, so that unit tests need no plugin. In the development server a change in one of the folders prepares anew and reloads the page.
+* `assetsPlugin` runs both in the build and in the development server. The module `virtual:assets` gives the game the addresses of the files, which have a hash in their names, and the two indexes. Only `src/main.ts` imports it and hands both to `loadAssets`, so that unit tests need no plugin; in addition `src/testing/recording.ts` does, a module for the recording (<<TS-13.3>>) that is no part of the built game. In the development server a change in one of the folders prepares anew and reloads the page.
 * If there are problems, the build writes each on a line of its own, with the file, and fails without a result. The development server shows them over the page.
 
 Problems are:
@@ -23,12 +23,12 @@ Problems are:
 |===
 |Kind |When
 
-|File |missing unless optional, not in the list, no PNG file or another format, without an entry in the credits
-|Size |not the expected size or no multiple of the cell, no column or row, a different number of columns than the other parts of the figure
-|Key colours |a colour in a keyed sheet that is not a key colour but at most `NEAR_KEY` away from one in each of red, green and blue; a half transparent pixel; a colour profile in the file
-|Enemies |a colour for clothes that could be taken for the robber or the police: the limits for nearly black and for blue are those of the test of version 1.0
+|File |missing unless optional, not in the list and none of the other files of <<TS-3.1>>, no PNG file or another format, a half transparent pixel, a colour profile, without an entry in the credits or with one that is not complete
+|Size |not the expected size, lower or higher than allowed, no multiple of the cell, no column or row, a different number of columns than the other parts of the figure
+|Key colours |a colour in a keyed sheet that is not a key colour but at most `NEAR_KEY` away from one in each of red, green and blue
+|Enemies |a colour in the column _light_ of all files below `art/colours/` but `keys`, `night`, `skins` and `hairs` that could be taken for the robber or the police: red + green + blue is at most 120; or its distance, the root of the sum of the three squares, is at most 45 to `#1c1b20` or at most 55 to `#2f4fa3` or `#1f3673`; or blue is more than 45 above red and more than 35 above green
 |Night |a colour that is lighter at night than by day
-|Contrast |below 3:1 between a clip and the ground behind it, by day and at night, for the pairs that the specification names (<<TS-2.5>>, <<TS-5.4>>, <<TS-4.3>>, <<TS-10.1>>); the most frequent colour of each counts, for the stairs of the station their edges against the dark behind them
+|Contrast |below 3:1, by day and at night, between the most frequent opaque colours of: each item and `street/road`; the open door and each front with a doorway, and the closed door; `letters` and the middle of `street/board`; each clip of the dog and `street/heap`. Figures are not checked: an enemy can be hard to see in front of some buildings (<<FR-10.1>>)
 |===
 
-Checked by unit tests in Node.js: PNG files read and written in every allowed format; for each kind of problem a file that has it and one that just has not; several problems at once; the index of sheets with one and with several frames and variants; each clip of `artwork.png` has the same pixels as in its file; the real files have no problems. A test of the build with a broken file shows that it fails and names the file.
+Checked by unit tests in Node.js: PNG files read and written in every allowed format; for each kind of problem a file that has it and one that just has not; several problems at once; the index of sheets with one and with several frames and variants; the size of `artwork.png`, also for sheets that are wider together than it may be; each clip of `artwork.png` has the same pixels as in its file; the real files have no problems. A test of the build with a broken file shows that it fails and names the file.

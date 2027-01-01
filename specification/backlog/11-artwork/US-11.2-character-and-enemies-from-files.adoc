@@ -7,7 +7,7 @@ Traces to:: <<TS-3.1>>, <<TS-3.3>>, <<TS-3.4>>, <<NFR-7>>, <<FR-5.7>>, <<FR-6.3>
 As an artist, I want to draw the character, its hair and the enemies in PNG files with a clip for each position, so that I can give them a new look and smoother steps.
 
 .Acceptance criteria
-. Character and enemies come from files and look as before in every position, direction and light, with and without a haircut, sober and drunk.
+. Character and enemies come from files and look as before in every position, direction and light, with and without a haircut, sober and drunk; a drunk one may lean a pixel less than before.
 . A file with more positions of a step is played with all of them, without a change of the code.
 . The hair of the character lies over its body as a part of its own.
 
@@ -18,6 +18,6 @@ As an artist, I want to draw the character, its hair and the enemies in PNG file
 
 .Test criteria
 * Unit test: composition, mirroring and lean of <<TS-3.3>> alone and together, nothing cut off; frames of a sheet with one, two and three columns; the build refuses a different number of columns in `character/walk` and `character/walk-hair`.
-* Component test: every activity of the character and each enemy equal their files; the tests of <<TS-6.2>> and <<TS-10.1>>; the character behind the bars.
+* Component test: every activity of the character and each enemy equal their files; the tests of <<TS-6.2>>, adapted to the lean of the cell, and <<TS-10.1>>, without the contrast of the enemies; the character behind the bars.
 * Integration test: none, the flow is that of <<US-11.1>>.
 * Blackbox test: the existing ones for walking, enemies and jail stay valid.

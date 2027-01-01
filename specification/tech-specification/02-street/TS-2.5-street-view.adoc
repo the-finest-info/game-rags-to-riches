@@ -4,7 +4,7 @@
 Implements <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>> and <<NFR-3>>. Function <<LF-8>>, block Street
 view (`src/street-view/`), decision <<ADR-1>>.
 
-`createStreetView(canvas, config, artwork)` returns `draw(state)`. From the configuration it takes only values that
+`createStreetView(surface, config, artwork)` (<<TS-3.4>>) returns `draw(state)`. From the configuration it takes only values that
 the street shows, e.g. a price. Stations, the character at them and the ride are described in <<TS-4.3>>.
 
 * The canvas is `VIEW_WIDTH` (<<TS-2.2>>) wide and 152 pixels high, which leaves room for the status view on

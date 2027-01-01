@@ -17,3 +17,5 @@ include::NFR-6-cooperation-with-artists.adoc[]
 include::NFR-7-artwork-in-png-files.adoc[]
 
 include::NFR-8-sound-files.adoc[]
+
+include::NFR-9-sound-that-is-not-available.adoc[]

@@ -28,3 +28,5 @@ What can be heard. How the sounds get into the game is in [§21](21-artwork-and-
 20. The background sound of an enemy is the sound of its chase.
 21. Winning the game has a fanfare.
 22. The browser remembers what the player has turned off.
+23. What happens without a sound is a general rule for all sounds, not one for each: the game goes on and ignores a
+    sound that is missing. It does not start if its table of sounds is not complete.

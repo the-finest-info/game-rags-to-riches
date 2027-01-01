@@ -73,7 +73,25 @@ A pedestrian is composed from outfit, head, beard, hair and hat (<<TS-3.3>>): a 
 * Homeless: a worn coat and a woollen hat. Blue-collar: dungarees over a shirt. Casual: a pullover and trousers, or a dress. Business: a coloured suit with a briefcase, or a costume with a skirt and a bag. Punk: a mohawk and a sleeveless jacket with studs.
 * Nightlife in South City: a short skirt, a short jacket over a top and high boots, or a shirt open at the chest and tight trousers, in loud colours; in West and East City: a party dress to the knee, or a jacket over a coloured shirt; in North City: a long evening gown, or a light dinner jacket with a bow tie.
 
-The colours for skin, hair, clothes, loud clothes, evening dress, dinner jackets and the clothes of punks are in files below `art/colours/` (<<TS-3.1>>). That none of the clothes is nearly black, like the robber, or blue, like the police, is checked in the build (<<TS-3.2>>).
+The colours are in files below `art/colours/` (<<TS-3.1>>). _skin_ comes from `skins`, _hair_ from `hairs`, for punks from `loud-clothes`; a beard has the colour of the hair. The others are:
+
+[cols="3,2,2"]
+|===
+|Who |_top_ |_bottom_
+
+|Homeless |`worn-clothes` |`worn-trousers`
+|Blue-collar |`clothes` |`dungarees`
+|Casual; business, woman |`clothes` |`clothes`
+|Business, man |`clothes` |none, the trousers belong to the jacket
+|Punk |`punk-clothes` |`loud-clothes`
+|Nightlife in South City |`loud-clothes` |`loud-clothes`
+|Nightlife in West and East City, woman |`loud-clothes` |none
+|Nightlife in West and East City, man |`clothes`, also the trousers |`loud-clothes`, for the shirt
+|Nightlife in North City, woman |`evening-clothes` |none
+|Nightlife in North City, man |`dinner-jackets` |none, the trousers have a fixed colour
+|===
+
+All other colours, e.g. of hats, shoes and bags, are fixed and painted in the files of the parts. That none of the clothes is nearly black, like the robber, or blue, like the police, is checked in the build (<<TS-3.2>>).
 
 *Saved game.* `update` writes the state without `pedestrians`; `load` sets them to an empty list, whatever was saved, and the structure that it compares with has no `pedestrians` either. So a game saved before this change can be continued, and `SAVE_VERSION` stays.
 

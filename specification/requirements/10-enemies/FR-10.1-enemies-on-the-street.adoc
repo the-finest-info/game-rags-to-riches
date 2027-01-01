@@ -12,7 +12,7 @@ The game shall let enemies appear on the street and chase the player.
 . As soon as a policeman is on the street, the robber stops chasing, turns away from the player and runs off, even if this is past the policeman; he does nothing to the player any more. No robber appears while a policeman is there. Tax collectors do not care.
 . An enemy catches the character when it touches it on the street.
 . Enemies walk at the same speed in the daytime and at night; the time of the game goes on while they chase.
-. The three kinds can be made out against the street and told apart from each other and from the character, in the daytime and at night.
+. The three kinds can be told apart from each other and from the character, in the daytime and at night. In front of a building of a similar colour an enemy can be hard to see.
 
-Stakeholder need:: SPEC.md §1.4, §4.24, §4.25, §4.26, §8.1, §8.4, §8.5, §8.6, §8.7, §8.8, §8.9, §8.12, §8.14, §8.15, §8.17 +
+Stakeholder need:: SPEC.md §1.4, §4.24, §4.25, §4.26, §8.1, §8.4, §8.5, §8.6, §8.7, §8.8, §8.9, §8.12, §8.14, §8.15, §8.17, §8.20 +
 Effort:: 8 h

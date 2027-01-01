@@ -12,8 +12,8 @@ function isDrunk(player: PlayerState, config: Config): boolean;
 * `isDrunk` holds while `alcohol` is greater than `drunk.aboveAlcohol`, a number from 0 to 100 in percent. It is derived and not part
   of the state. The rules of movement do not ask it.
 * The street view asks it for each picture and draws a drunk character leaning: the feet stay in place, and the
-  higher a row of the picture is, the further it is shifted to one side. The top row is shifted by 4 pixels while the character walks and
-  by 2 in every other picture.
+  higher a row of the picture is, the further it is shifted to one side. The top row of the cell (<<TS-3.1>>) is shifted by 4 pixels while the character walks and
+  by 2 in every other picture; the head of a figure that does not fill the cell moves less.
 * The side changes every 400 ms of `time.playedMs` (<<TS-2.1>>), so that neither a full hour nor a short one disturbs it. A drunk character is never drawn upright, so that each single
   picture differs from a sober one.
 * This applies to all pictures of the character on the street, with and without a haircut, also from behind and bent. Shifts and

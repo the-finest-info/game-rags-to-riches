@@ -21,5 +21,5 @@ Implements <<FR-4.1>>, <<FR-4.2>>, <<FR-4.3>> and <<NFR-3>>. Functions <<LF-8>> 
 
 Checked by component tests on a surface of the test (<<TS-3.4>>), by day and at night: sign, names, price and doors in every
 city, the closed door, whole and broken prices up to the largest one inside their space, the character
-while buying and boarding, nothing but the one colour while riding; names, price, stairs and window have a
+while buying and boarding, nothing but the one colour while riding; names and price have a
 contrast of at least 3:1 to what is behind them, checked in the build (<<TS-3.2>>); the status view during a ride.
