@@ -18,10 +18,11 @@ import { isDrunk, runDown } from "./survival";
 import { isDaytime, MORNING, stepTime } from "./time";
 import { trade } from "./trades";
 
-/** Two percent of food, one of rest and five of alcohol an hour. */
+/** Two percent of food, one of rest and five of alcohol an hour; nobody gets drunk, which would keep the rest. */
 const config: Config = {
   ...testConfig,
   runDown: { fullFoodHours: 50, fullRestHours: 100, fullAlcoholHours: 20 },
+  drunk: { aboveAlcohol: 100 },
 };
 const none: Actions = { walk: null, presses: new Set() };
 const DAY_HOUR = 10_000;
@@ -238,7 +239,7 @@ describe("isDrunk", () => {
     [10.001, true],
     [100, true],
   ])("with %d percent of alcohol above a level of 10 is %s", (alcohol, is) => {
-    expect(isDrunk({ ...gameAt(12).player, alcohol }, config)).toBe(is);
+    expect(isDrunk({ ...gameAt(12).player, alcohol }, testConfig)).toBe(is);
   });
 });
 

@@ -50,14 +50,18 @@ describe("trade", () => {
   );
 
   it.each([
-    ["allNightStore", 100, 20],
-    ["foodShop", 110, 15],
-    ["snackBar", 120, 25],
-    ["allNightSnackBar", 130, 30],
-    ["restaurant", 400, 90],
-  ] as const)("sells food in the %s", (place, price, gain) => {
-    const player = { moneyCents: price, food: 5 };
-    expect(changes(place, player)).toEqual({ moneyCents: 0, food: 5 + gain });
+    ["allNightStore", 100, 20, 6],
+    ["foodShop", 110, 15, 7],
+    ["snackBar", 120, 25, 8],
+    ["allNightSnackBar", 130, 30, 9],
+    ["restaurant", 400, 90, 23],
+  ] as const)("sells food in the %s", (place, price, food, rest) => {
+    const player = { moneyCents: price, food: 5, rest: 5 };
+    expect(changes(place, player)).toEqual({
+      moneyCents: 0,
+      food: 5 + food,
+      rest: 5 + rest,
+    });
     expect(changes(place, { moneyCents: price - 1 })).toBeUndefined();
   });
 
@@ -85,10 +89,13 @@ describe("trade", () => {
   );
 
   it("fills the values up to 100 only and trades also when they are full", () => {
-    const player = { moneyCents: 1000, food: 90, alcohol: 90 };
-    expect(changes("restaurant", player)).toMatchObject({ food: 100 });
+    const player = { moneyCents: 1000, food: 90, rest: 90, alcohol: 90 };
+    expect(changes("restaurant", player)).toMatchObject({
+      food: 100,
+      rest: 100,
+    });
     expect(changes("bar", player)).toMatchObject({ alcohol: 100 });
-    const full = { moneyCents: 1000, food: 100, alcohol: 100 };
+    const full = { moneyCents: 1000, food: 100, rest: 100, alcohol: 100 };
     expect(changes("restaurant", full)).toEqual({ moneyCents: 600 });
     expect(changes("bar", full)).toEqual({ moneyCents: 780 });
   });

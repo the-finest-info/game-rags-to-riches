@@ -15,16 +15,24 @@ function left(value: number, hours: number, fullHours: number): number {
   return without(value, (100 * hours) / fullHours);
 }
 
-/** The player after some hours of the game, or a part of one. */
+/** For how long the alcohol stays above the level that makes drunk. */
+function drunkHours({ alcohol }: PlayerState, config: Config): number {
+  const above = Math.max(alcohol - config.drunk.aboveAlcohol, 0);
+  return (above * config.runDown.fullAlcoholHours) / 100;
+}
+
+/** The player after some hours of the game, or a part of one. Nobody gets tired while drunk. */
 export function runDown(
   player: PlayerState,
   hours: number,
-  { runDown: { fullFoodHours, fullRestHours, fullAlcoholHours } }: Config,
+  config: Config,
 ): PlayerState {
+  const { fullFoodHours, fullRestHours, fullAlcoholHours } = config.runDown;
+  const soberHours = Math.max(hours - drunkHours(player, config), 0);
   return {
     ...player,
     food: left(player.food, hours, fullFoodHours),
-    rest: left(player.rest, hours, fullRestHours),
+    rest: left(player.rest, soberHours, fullRestHours),
     alcohol: left(player.alcohol, hours, fullAlcoholHours),
   };
 }
