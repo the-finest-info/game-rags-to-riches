@@ -26,3 +26,5 @@ School and college work as described here, not as in the original.
 10. A drunk player cannot learn, as at work (§10.3).
 11. Nobody needs a haircut to learn.
 12. A day of learning takes food and rest and can end the game, as work can.
+13. A day at school on the first day is deadly for a player who has not taken care of food and rest before. This is
+    intended: the player first has to learn to survive.
