@@ -111,6 +111,28 @@ describe("whole visits played with step()", () => {
     expect(singles).toEqual(["go-in", "come-out"]);
   });
 
+  it("plays go-in and come-out for sleep in an own room in the daytime, and nothing of the street meanwhile", () => {
+    const initial = startAt(doorwayOf("westRooms"), 12, {
+      moneyCents: 0,
+      roomUntilDay: { westRooms: 8 },
+    });
+    const loopsAsleep = new Set<number>();
+    const { singles } = playUntil(
+      initial,
+      enter,
+      (state) => {
+        if (state.character.activity.kind === "sleeping") {
+          loopsAsleep.add(loopsOf(state, config).size);
+        }
+        return none;
+      },
+      (state) => state.character.activity.kind === "standing",
+    );
+    expect(singles).toEqual(["go-in", "come-out"]);
+    // It has slept, and each time nothing was heard.
+    expect(loopsAsleep).toEqual(new Set([0]));
+  });
+
   it("plays go-in, subway loop during the ride, and come-out for a subway ride", () => {
     const south = cities[0];
     const door = south.station.doors.find(({ to }) => to === "West City")!;
