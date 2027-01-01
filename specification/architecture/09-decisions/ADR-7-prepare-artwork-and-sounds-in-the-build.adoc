@@ -1,0 +1,29 @@
+[[ADR-7]]
+=== ADR-7 The build prepares the files of the artists for the game
+
+Status:: Accepted (1.1.0) +
+Motivated by:: <<NFR-6>>, <<NFR-7>>, <<NFR-8>>
+
+.Context
+Until now the pictures of the street are pixel data in the code, which only a programmer can change. Artists work with
+programs for pictures and sounds and save PNG and WAV files. The game needs to know more than these files say, e.g. where a clip
+lies, and a mistake in a file should not first show while somebody plays.
+
+.Decision
+The files of the artists are sources in the repository, apart from the code. A step of the build checks them and writes the files that the game loads:
+pictures and sounds, each with an index of their clips. The results are not committed. The game loads only them, at the start.
+
+.Alternatives
+* The game loads the files of the artists as they are: no step in between, and an operator could replace them in a released game, but every mistake
+  shows only in the browser, and many small files are loaded.
+* Artists deliver files that are ready for the game, with their index: no step either, but the artists would do by hand what a program can do, and the index would
+  soon be wrong.
+* Pixel data in the code, as before: nothing to load, but no artist can work with it.
+
+.Consequences
+* Artists keep their programs, and mistakes are named before the game is delivered.
+* The same step runs during development, so that an artist sees a changed file after reloading the page.
+* The start waits for more files and fails when one cannot be loaded. The background music is an exception: it has no index, and the start does not wait for it (<<ADR-8>>).
+* A released game contains the prepared files; its artwork cannot be exchanged as easily as the configuration (<<ADR-5>>).
+* All existing pictures have to be moved from the code into PNG files once.
+* The sources make the repository larger with each version of a file, WAV files most of all.

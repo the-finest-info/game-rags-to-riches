@@ -58,7 +58,7 @@ LF-6 Keep the state of the player
 [[LF-7]]
 LF-7 Understand what the player wants
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>,
-<<FR-6.4>>, <<FR-7.4>>, <<FR-9.1>>, <<FR-9.3>>, <<FR-11.1>>, <<FR-11.2>>
+<<FR-6.4>>, <<FR-7.4>>, <<FR-9.1>>, <<FR-9.3>>, <<FR-11.1>>, <<FR-11.2>>, <<FR-13.1>>
 |Keys are translated into actions of the game; the rules know the actions only
 
 |
@@ -67,14 +67,14 @@ LF-8 Show the street
 |<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>>, <<FR-4.1>>, <<FR-4.2>>, <<FR-4.3>>,
 <<FR-5.1>>, <<FR-5.2>>, <<FR-5.7>>, <<FR-5.10>>, <<FR-5.11>>, <<FR-5.12>>,
 <<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.6>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>, <<FR-9.1>>, <<FR-10.1>>, <<FR-10.4>>, <<FR-12.1>>, <<FR-12.2>>
-|A canvas of low resolution, scaled up with sharp pixels (<<ADR-1>>)
+|A canvas of low resolution, scaled up with sharp pixels (<<ADR-1>>); all pictures are clips, and figures are composed from several (<<ADR-9>>)
 
 |
 [[LF-9]]
 LF-9 Show the state and the name of the city
 |<<FR-2.4>>, <<FR-2.5>>, <<FR-4.2>>, <<FR-4.3>>, <<FR-5.3>>, <<FR-5.9>>,
 <<FR-6.1>>, <<FR-6.2>>, <<FR-6.4>>, <<FR-7.2>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-7.7>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>,
-<<FR-9.1>>, <<FR-9.3>>, <<FR-10.3>>, <<FR-10.4>>, <<FR-11.1>>, <<FR-11.2>>
+<<FR-9.1>>, <<FR-9.3>>, <<FR-10.3>>, <<FR-10.4>>, <<FR-11.1>>, <<FR-11.2>>, <<FR-13.1>>
 |HTML elements below the street; what the game tells or asks lies over it (<<ADR-2>>)
 
 |
@@ -84,7 +84,8 @@ LF-10 Provide the values of the game mechanics
 <<FR-5.4>>, <<FR-5.5>>, <<FR-5.6>>, <<FR-5.7>>, <<FR-5.8>>, <<FR-5.9>>, <<FR-5.10>>, <<FR-5.11>>,
 <<FR-5.12>>,
 <<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>, <<FR-7.1>>, <<FR-7.3>>, <<FR-7.4>>, <<FR-7.5>>, <<FR-7.6>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>,
-<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.4>>, <<FR-11.1>>, <<FR-11.2>>, <<FR-12.1>>, <<FR-12.2>>
+<<FR-9.1>>, <<FR-9.2>>, <<FR-9.3>>, <<FR-10.1>>, <<FR-10.2>>, <<FR-10.4>>, <<FR-11.1>>, <<FR-11.2>>, <<FR-12.1>>, <<FR-12.2>>,
+<<FR-13.1>>, <<FR-13.2>>, <<FR-13.3>>, <<FR-13.4>>
 |A JSON file, loaded and checked at the start (<<ADR-5>>)
 
 |
@@ -111,9 +112,24 @@ LF-13 Move the enemies and the pedestrians
 |
 [[LF-14]]
 LF-14 Keep the game between two visits
-|<<FR-11.2>>, <<FR-12.1>>
-|The state of the game is plain data; it is written to the storage of the browser every morning, without the pedestrians, and read back when the page is loaded (<<ADR-6>>)
+|<<FR-11.2>>, <<FR-12.1>>, <<FR-13.1>>
+|The state of the game is plain data; it is written to the storage of the browser every morning, without the pedestrians, and read back when the page is loaded (<<ADR-6>>). What sound the player has turned off is kept apart from it
+
+|
+[[LF-15]]
+LF-15 Provide the artwork and the sounds
+|<<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>>, <<FR-4.1>>, <<FR-5.1>>, <<FR-5.7>>, <<FR-5.10>>, <<FR-7.1>>, <<FR-8.1>>, <<FR-9.1>>,
+<<FR-10.1>>, <<FR-10.4>>, <<FR-11.1>>, <<FR-12.2>>, <<FR-13.1>>, <<FR-13.2>>, <<FR-13.3>>, <<FR-13.4>>
+|Files of artists, prepared by the build (<<ADR-7>>) and loaded at the start; the game asks for a clip by its name. The sound effects are clips of one file; the music is a file of its own, for which the start does not wait (<<ADR-8>>)
+
+|
+[[LF-16]]
+LF-16 Play music and sounds
+|<<FR-2.6>>, <<FR-6.4>>, <<FR-13.1>>, <<FR-13.2>>, <<FR-13.3>>, <<FR-13.4>>
+|What is heard follows from the state, like the picture: a sound in a loop plays as long as its reason is in the state, and a single sound when the state has changed in a certain way
 |===
 
 <<NFR-1>> constrains <<LF-7>>, the keyboard is the only source of actions, and <<LF-9>>, which also
-shows the keys. <<NFR-2>> constrains <<LF-10>>, <<NFR-3>> constrains <<LF-8>> and <<LF-9>>.
+shows the keys. <<NFR-2>> constrains <<LF-10>>, <<NFR-3>> constrains <<LF-8>>, <<LF-9>>
+and <<LF-15>>. <<NFR-6>>, <<NFR-7>> and <<NFR-8>> constrain <<LF-15>>, <<NFR-8>> also <<LF-16>>; <<NFR-7>> also constrains <<LF-8>> and, for the title
+picture, <<LF-9>>.

@@ -1,0 +1,30 @@
+[[ADR-9]]
+=== ADR-9 Figures are composed from clips and coloured by the game
+
+Status:: Accepted (1.1.0) +
+Motivated by:: <<NFR-7>>, <<FR-2.7>>, <<FR-5.7>>, <<FR-12.2>>
+
+.Context
+A pedestrian has one of six appearances and random sex, hair, beard and colours. Every combination, with each position of a
+step and by day and night, would be far too many pictures to paint. The stakeholder wants the parts, e.g. beards and haircuts, to be listed in the files and
+composed by the game (SPEC.md §21.4).
+
+.Decision
+A figure is a stack of clips, drawn from the back to the front, e.g. legs, body, head, hair, beard, hat. All clips of one kind of figure have
+the same size and the same foot point, so that they fit without further positions. Parts whose colour the game chooses are painted in agreed key colours;
+a palette, which is a PNG file as well, says which colours replace them, by day and at night.
+
+.Alternatives
+* A complete picture for each figure: easiest to paint and to draw, but the number of pictures is the product of all variants.
+* Parts with a position for each clip: smaller clips, but the positions have to be kept beside the picture and in step with it.
+* Parts painted in every colour: no replacement of colours, but each new colour means painting all parts again.
+* Colours changed by filters of the canvas: no key colours, but the results are hard to foresee and can differ between browsers.
+
+.Consequences
+* A new beard is one more clip in a file.
+* An artist sees a figure as a whole only when the parts lie over each other; a template file with layers helps.
+* Artists have to keep to the key colours in the parts that the game colours, with exact values: no smoothed edges and no colour profile. Other colours, e.g. of a briefcase, stay as
+  they are painted, so that the build can find a slightly wrong key colour only as one that is nearly right.
+* A hat over hair lets high or wide hair stick out; the technical specification says whether a hat replaces the hair or the artists keep hair below it.
+* Each combination is composed once and kept while it is needed, because replacing colours for every picture of the screen costs time.
+* The different heights of pedestrians (<<FR-12.2>>) need rows that are repeated or left out in the composed figure, in all its layers alike; the technical specification says how the files mark them.

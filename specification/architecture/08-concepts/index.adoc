@@ -48,13 +48,92 @@ lost nor carried out twice.
 A value that tunes the game is in the configuration file and nowhere else. The specification names
 its key, never the value; the rules get it from the configuration.
 
+=== Artwork and Sound
+
+Artwork, music and sound effects belong to artists, not to the code (<<NFR-6>>). The code knows the names of the clips and when to
+use them; it contains no pixels, no colours of pictures and no samples.
+
+[plantuml,concept-artwork-and-sound,svg]
+----
+@startuml
+skinparam shadowing false
+left to right direction
+
+actor Artist
+artifact "PNG files" as png
+artifact "WAV files" as wav
+artifact "MP3 file\nof the music" as mp3
+rectangle "Build" {
+  rectangle "Check and\nprepare" as prepare
+}
+artifact "pictures\nand index" as pictures
+artifact "one WAV file\nand index" as sounds
+artifact "music" as music
+rectangle "Game in the browser" {
+  rectangle "Assets" as assets
+  rectangle "Views and Sound" as views
+}
+
+Artist --> png
+Artist --> wav
+Artist --> mp3
+png --> prepare
+wav --> prepare
+mp3 --> prepare
+prepare --> pictures
+prepare --> sounds
+prepare --> music
+pictures --> assets
+sounds --> assets
+music --> views : loaded while\nit plays
+assets --> views : clips by name
+@enduml
+----
+
+*Names.* One list of names is the contract between artists and code. It says which files there are, which clips a PNG file has and in which order, and
+which sound of the game a WAV or MP3 file is. The names are predefined; an artist fills them and does not invent any. Only the variants of a part, e.g. of a beard, are open in number:
+the game takes as many as the file holds.
+
+*Pictures.* A PNG file is a sheet of clips of the same size in rows and columns. A row is a movement or a variant, a column a position of the movement. All figures
+face right; the game mirrors them. Figures are composed and coloured as <<ADR-9>> describes. The random number that selects a
+variant comes from the rules; the view maps it to the variants that the file holds.
+
+*Sounds.* The sound map, the "mod map" of SPEC.md §21.5, leads from the name of a sound to its file. For the sound effects, the build replaces the file by the start and the
+length of the clip in the combined file; the music stays a file of its own (<<ADR-8>>).
+
+*Playing.* Sound is a view that is heard. The rules know no sounds; they only keep in the state what a sound needs. Two things are missing there so far: why the
+character is sent away, kept until it comes out, because the news can be gone by then; and whether a policeman who walks away has been after the character before. After each time step Sound compares the
+state with the one before: a loop starts when its reason appears and stops when it is gone, and a single sound is played when something has happened, e.g. an enemy has caught the character.
+It compares after every step, not after every picture, so that nothing is missed when a picture covers several steps. A continued or new game begins without the state before, so that no single sound is played by it; this holds for a new game after the end of another one, too. When the game has ended, all
+loops stop, although their reasons stay in the state. In a pause the sound effects and the music are halted and go on from the same place afterwards.
+Whether the music or all sound is turned off is no part of the state of the game: Sound keeps it, also in the browser (<<LF-14>>), and the rules do not learn of it. What is turned off goes on silently, so that it is heard at the right place when it is turned on again.
+How loud the sounds are together is set in the configuration.
+
+*Preparation.* The step checks every file before it writes anything: present unless optional, of the agreed format, of the expected size, in the coloured parts no colour that
+is nearly a key colour, and for third-party files a recorded origin and licence (<<NFR-3>>). It reports all problems at once, each with the name of the file. What the specification demands of the look, e.g. that no
+clothes look like those of an enemy (<<FR-12.2>>), is checked there too, because every new file can break it.
+
 === Testing
 
 * Rules, Configuration and Storage: unit tests without a browser.
-* Input, Street view and Status view: component tests with a given state or key.
+* Assets, Input, Street view, Status view and Sound: component tests with a given state or key.
 * Game loop: integration tests with the real rules and a clock under the control of the test.
 * The game in the browser: blackbox tests of the critical journeys; they read the status view
   and check the street by screenshot where needed.
+
+No test contains a copy of a picture or a sound, so that new artwork breaks no test (<<NFR-6>>):
+
+* Artwork: the test reads the pixels that the game has drawn and compares them with the picture that it expects from the loaded PNG file. It works this picture out itself, with
+  composition, colours, height and mirroring, and does not call the code of the game for it. Besides the real files there are test sheets in which every clip looks different, so that a clip taken from a wrong place is noticed
+  even if two real ones are alike.
+* Sound: in place of the real WAV files, the build gets test files of different lengths, one for each name. Each has a tone of a frequency of its own and a mark at the
+  beginning and at the end. The test plays every sound once and in a loop, records it and looks for the tones and marks: a foreign tone means a wrong index or an overlap, a missing mark
+  a shortened sound, silence between two rounds a gap in the loop. The marks have to be at the very beginning and end, and the length has to be right, so that added silence is noticed too.
+* The recording has another sample rate than the combined file, as on many computers, so that the conversion by the browser is tested too.
+* The recording runs in the headless browser of the blackbox tests. The browser computes the sound into memory (`OfflineAudioContext`) and needs no audio device, so that the test
+  can run in the pipeline. Playing in real time depends on the computer; a recording of it is an additional test for the computer of a developer.
+* Music: the audio element cannot be recorded in memory. A test in the browser checks that it can play the real file of the music, that it plays it in a loop, and that it is halted and silent when it has to be.
+* Without a browser, a test checks that each clip of the real sounds has the same samples as its WAV file after the conversion to the common sample rate.
 
 === Reference Material
 

@@ -35,8 +35,8 @@ state "Lost" as Lost
 state "Won" as Won
 
 [*] --> Loading : page opened
-Loading --> Error : configuration\nwrong or missing
-Loading --> Title : configuration\nchecked
+Loading --> Error : configuration wrong or missing, or\nartwork or sound effects not loaded
+Loading --> Title : all loaded,\nconfiguration checked
 Title --> Playing : N: new game
 Title --> Playing : C: continue\n[saved game exists]
 Playing --> Lost : food or rest, and\nalcohol empty

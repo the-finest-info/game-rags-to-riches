@@ -1,6 +1,6 @@
 == 3. Context and Scope
 
-rags-to-riches runs in the browser of the player. It loads the built game and its configuration from
+rags-to-riches runs in the browser of the player. It loads the built game, its configuration, its artwork and its sounds from
 a web server.
 
 [cols="1,3"]
@@ -11,11 +11,14 @@ a web server.
 |plays with the keyboard (<<NFR-1>>), sees the game in the browser
 
 |Web server
-|delivers the built game and the configuration file (<<NFR-2>>); for the public it is GitHub Pages, with every release and the latest build (<<NFR-5>>)
+|delivers the built game with its artwork and sounds and the configuration file (<<NFR-2>>); for the public it is GitHub Pages, with every release and the latest build (<<NFR-5>>)
 
 |Storage of the browser
 |keeps the saved game on the computer of the player (<<FR-11.2>>)
 
 |Operator
 |changes the configuration file on the web server between games (<<NFR-2>>)
+
+|Artist
+|delivers pictures as PNG files and sounds as WAV files and the music as an MP3 file to the project, before the game is built (<<NFR-6>>)
 |===
