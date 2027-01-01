@@ -71,6 +71,7 @@ deploy --> pages
 
 * A solid arrow is the next step, a dashed one goes from one workflow to another: it starts it or hands over its result.
 * The game in a release is the very build that has passed the tests, and the page takes it from the zip file of the release. It is never built a second time (<<NFR-4>>, <<NFR-5>>, <<TS-1.5>>).
+* The page goes to the deployment as an artifact whose name has the number of the attempt, and the workflow waits until GitHub lists it. So a failed deployment can be run again.
 * Every deployment replaces the whole page. Therefore it always collects all lines and all releases, and only the workflow of `main` may deploy. A push to `v1.0.x` only starts it (<<TS-11.2>>).
 * The lines are built apart from each other. If one fails, the run is marked as failed, but the page is published with the others.
 * A merge or a push does not run the tests again; they have run for the pull request.
