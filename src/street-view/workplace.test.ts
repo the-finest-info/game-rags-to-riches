@@ -5,9 +5,8 @@ import { VIEW_WIDTH } from "../rules/map";
 import { realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { clipOfFile, coveredPlaces, doorAt, readText } from "../testing/street";
 import { recordingSurface } from "../testing/surface";
-import { drawText } from "./font";
-import { daytime, night } from "./palette";
 import { GROUND_Y } from "./parts";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
@@ -29,44 +28,6 @@ function draw(
     character: { ...state.character, x, ...character },
   });
   return recording;
-}
-
-function shape(pixels: readonly (readonly [number, number])[]): string[] {
-  const left = Math.min(...pixels.map(([x]) => x));
-  const top = Math.min(...pixels.map(([, y]) => y));
-  return pixels.map(([x, y]) => `${x - left},${y - top}`).sort();
-}
-
-function shapeOfText(text: string): string[] {
-  const pixels: [number, number][] = [];
-  drawText(
-    (x, y, width, height) => {
-      for (let i = 0; i < width * height; i++) {
-        pixels.push([x + (i % width), y + Math.floor(i / width)]);
-      }
-    },
-    text,
-    0,
-    0,
-    2,
-  );
-  return shape(pixels);
-}
-
-function textIn(
-  recording: ReturnType<typeof draw>,
-  colour: string,
-  area: { x: number; width: number; top: number; bottom: number },
-): string[] {
-  const text: [number, number][] = [];
-  for (let y = area.top; y < area.bottom; y++) {
-    for (let x = area.x; x < area.x + area.width; x++) {
-      if (recording.at(middle + x, y) === colour) {
-        text.push([x, y]);
-      }
-    }
-  }
-  return shape(text);
 }
 
 const JOB_PLACES = new Set<string>([
@@ -125,18 +86,21 @@ function boardLines(
   recording: ReturnType<typeof draw>,
   width: number,
   hour: number,
-): string[][] {
+): string[] {
   const seen = Math.min(width, VIEW_WIDTH);
-  const { signText } = hour === 12 ? daytime : night;
   return [
     [GROUND_Y - 80, GROUND_Y - 66],
     [GROUND_Y - 42, GROUND_Y - 28],
     [GROUND_Y - 27, GROUND_Y - 12],
   ]
     .map(([top, bottom]) =>
-      textIn(recording, signText, { x: -seen / 2, width: seen, top, bottom }),
+      readText(
+        recording,
+        { left: middle - seen / 2, right: middle + seen / 2, top, bottom },
+        hour === 12,
+      ),
     )
-    .filter((text) => text.length > 0);
+    .filter((text) => text !== "");
 }
 
 describe("boards of irregular places of work", () => {
@@ -147,7 +111,7 @@ describe("boards of irregular places of work", () => {
     ({ hour, ...place }) => {
       const recording = drawPlace(place, hour);
       expect(boardLines(recording, place.width, hour)).toEqual(
-        expectedBoards[place.place].map(shapeOfText),
+        expectedBoards[place.place],
       );
     },
   );
@@ -160,7 +124,7 @@ describe("boards of irregular places of work", () => {
     };
     const recording = drawPlace(petrol, 12, config);
     expect(boardLines(recording, petrol.width, 12)).toEqual(
-      expectedBoards.carpets.map(shapeOfText),
+      expectedBoards.carpets,
     );
   });
 
@@ -169,7 +133,6 @@ describe("boards of irregular places of work", () => {
   )(
     "fits the longest title, hours and pay inside $id and left of its door at $hour o'clock",
     ({ hour, ...place }) => {
-      const palette = hour === 12 ? daytime : night;
       const longest = {
         opensAt: 10,
         closesAt: 23,
@@ -190,56 +153,32 @@ describe("boards of irregular places of work", () => {
         buildStages: longest,
       };
       const recording = drawPlace(place, hour, config);
-      expect(boardLines(recording, place.width, hour)).toEqual(
-        ["MON-FRI 10AM-11PM", "V X Z 01234567", "12H $999.99"].map(shapeOfText),
-      );
-
-      const frontLeft = middle - place.width / 2;
-      const frontRight = frontLeft + place.width;
-      const doorLeft = frontLeft + place.doorX;
-
-      // The front is at least 84 pixels high, so the wall covers the hours board.
-      const { wall, trim } = palette.walls[place.id];
-      expect([wall, trim]).toContain(recording.at(frontLeft, GROUND_Y - 84));
-      for (let x = frontLeft; x < frontRight; x++) {
-        expect(recording.at(x, GROUND_Y - 80)).not.toBe(palette.sky);
-      }
+      expect(boardLines(recording, place.width, hour)).toEqual([
+        "MON-FRI 10AM-11PM",
+        "V X Z 01234567",
+        "12H $999.99",
+      ]);
 
       // Every pixel of the boards stays inside the front and strictly left of the door.
-      for (let y = GROUND_Y - 80; y < GROUND_Y; y++) {
-        for (let x = frontLeft; x < frontRight; x++) {
-          const colour = recording.at(x, y);
-          if (colour === palette.sign || colour === palette.signText) {
-            expect(x, `board pixel at (${x},${y})`).toBeGreaterThanOrEqual(
-              frontLeft,
-            );
-            expect(x, `board pixel at (${x},${y})`).toBeLessThan(doorLeft);
-          }
-        }
-      }
+      const left = middle - place.width / 2;
+      expect(
+        coveredPlaces(recording, place.id, left, place.doorX, hour === 12),
+      ).toEqual([]);
     },
   );
 
-  it("has distinct glyphs for V, X and Z in the font", () => {
-    const shapes = ["V", "X", "Z"].map(shapeOfText);
-    for (const glyph of shapes) {
-      expect(glyph.length).toBeGreaterThan(0);
-    }
-    expect(new Set(shapes.map((glyph) => glyph.join(" "))).size).toBe(3);
-  });
-
   it("opens and closes the doorway of a place of work by its job's hours", () => {
     const [petrol] = workplaces.filter(({ place }) => place === "petrol");
-    const doorAt = (hour: number) => {
+    const doorOf = (hour: number) => {
       // Stand beside the door so the character does not cover it.
       const recording = draw(petrol.x + petrol.doorX + 50, {}, hour);
-      return recording.at(middle - 50 + 12, GROUND_Y - 30);
+      return doorAt(recording, middle - 50);
     };
-    expect([11, 12, 16, 17].map(doorAt)).toEqual([
-      daytime.door,
-      daytime.doorLight,
-      daytime.doorLight,
-      daytime.door,
+    expect([11, 12, 16, 17].map(doorOf)).toEqual([
+      "closed",
+      "open",
+      "open",
+      "closed",
     ]);
   });
 });
@@ -279,6 +218,6 @@ describe("dark picture while reading or working", () => {
         place: "petrol",
       },
     });
-    expect(recording.at(0, 0)).toBe(daytime.sky);
+    expect(recording.at(0, 0)).toBe(clipOfFile("street/sky").at(0, 0));
   });
 });

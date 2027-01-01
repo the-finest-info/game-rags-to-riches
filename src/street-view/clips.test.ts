@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import type { Artwork, Picture } from "../assets/artwork";
-import type { SheetName } from "../assets/sheets";
 import { createClips } from "./clips";
 
 type Rgba = readonly [number, number, number, number];

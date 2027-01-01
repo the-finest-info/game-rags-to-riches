@@ -180,7 +180,7 @@ describe("assetsPlugin", () => {
 
       // Repairing sends full-reload and restores virtual:assets.
       send.mockClear();
-      writeFile(artDir, "street/items.png", solid(36, 5, [50, 60, 70, 255]));
+      writeFile(artDir, "street/items.png", solid(36, 5, [150, 160, 170, 255]));
       await vi.waitFor(
         () => {
           expect(send).toHaveBeenCalledWith({ type: "full-reload" });
@@ -189,7 +189,7 @@ describe("assetsPlugin", () => {
       );
       const repaired = await server.transformRequest("virtual:assets");
       expect(repaired?.code).toContain("artworkIndex");
-      expect(await servedColour()).toEqual([50, 60, 70]);
+      expect(await servedColour()).toEqual([150, 160, 170]);
     } finally {
       await server.close();
     }

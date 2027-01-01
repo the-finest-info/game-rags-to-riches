@@ -1,7 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import type { Picture, SheetPlace } from "../../src/assets/artwork.ts";
+import {
+  cut,
+  type Picture,
+  type SheetPlace,
+} from "../../src/assets/artwork.ts";
+import { atNight } from "../../src/assets/night.ts";
 import { type Sheet, SHEETS, type Size } from "../../src/assets/sheets.ts";
+import { cities } from "../../src/rules/cities.ts";
 import { PngError, readPng, writePng } from "./png.ts";
 
 export interface Problem {
@@ -54,7 +60,8 @@ const NO_CLOTHES: readonly string[] = [
 /**
  * Checks the files of the sheets and makes artwork.png, artwork.json (an ArtworkIndex) and, if "title" is one of
  * the sheets, title.png, which is not in the other two. The checks of the night belong to the sheet
- * "colours/night", if it is one of the sheets; key colours are checked with "colours/keys".
+ * "colours/night", if it is one of the sheets; key colours are checked with "colours/keys", and a contrast
+ * only between sheets that are both there.
  */
 export function prepareArtwork(
   folder: string,
@@ -106,6 +113,13 @@ export function prepareArtwork(
     ...creditProblems(
       folder,
       [...expected, TITLE_SOURCE].filter((file) => found.includes(file)),
+    ),
+  );
+  problems.push(
+    ...contrastProblems(
+      pictures,
+      sheets,
+      problems.map(({ file }) => file),
     ),
   );
   if (problems.length > 0) {
@@ -338,6 +352,168 @@ function keyProblems(
     }
   }
   return problems;
+}
+
+/** One clip of a sheet; the numbers of row and column count from 0. */
+interface Side {
+  readonly name: string;
+  readonly row?: number;
+  readonly column?: number;
+  /** How it is called in the text of a problem. */
+  readonly title: string;
+}
+
+const CLOSED_DOOR: Side = { name: "street/doors", title: "the closed door" };
+const OPEN_DOOR: Side = { ...CLOSED_DOOR, column: 1, title: "the open door" };
+
+/** What has to stand out (first) from what (second). */
+const PAIRS: readonly (readonly [Side, Side])[] = [
+  ...["the coin", "the banknote", "the bottle"].map(
+    (title, column): [Side, Side] => [
+      { name: "street/items", column, title },
+      { name: "street/road", title: "the road" },
+    ],
+  ),
+  [OPEN_DOOR, CLOSED_DOOR],
+  ...cities
+    .flatMap(({ buildings }) => buildings)
+    .filter(({ doorway }) => doorway)
+    .map(({ id }): [Side, Side] => [
+      { name: `fronts/${id}`, title: "the front" },
+      OPEN_DOOR,
+    ]),
+  [
+    { name: "letters", title: "the letters" },
+    { name: "street/board", row: 1, column: 1, title: "the board" },
+  ],
+  ...["shut", "open", "with the bone"].map((mouth, column): [Side, Side] => [
+    { name: "street/dog", column, title: `the dog (${mouth})` },
+    { name: "street/heap", title: "the heap" },
+  ]),
+];
+
+/** Pairs of pictures that could not be told apart; what has another problem is left out. */
+function contrastProblems(
+  pictures: ReadonlyMap<string, Picture>,
+  sheets: Sheets,
+  wrongFiles: readonly string[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const isFine = (name: string) =>
+    pictures.has(name) && !wrongFiles.includes(pathOf(sheets[name]));
+  for (const pair of PAIRS) {
+    if (!pair.every(({ name }) => isFine(name))) {
+      continue;
+    }
+    const [one, other] = pair.map((side) => coloursOf(side, pictures, sheets));
+    const nights = isFine(NIGHT) ? [false, true] : [false];
+    for (const isNight of nights) {
+      const colours = [one, other].map((counts) =>
+        mostFrequent(isNight ? nightOf(counts, pictures) : counts),
+      );
+      const [first, second] = colours;
+      // An empty picture has no colour that could be seen.
+      if (!first || !second || contrast(first, second) >= MIN_CONTRAST) {
+        continue;
+      }
+      const [{ name, title }, { title: behind }] = pair;
+      const ratio = (Math.floor(contrast(first, second) * 100) / 100).toFixed(
+        2,
+      );
+      problems.push({
+        file: pathOf(sheets[name]),
+        text: `has too low a contrast ${isNight ? "at night" : "by day"}: ${title} ${nameOf(first)} and ${behind} ${nameOf(second)} have ${ratio}:1 instead of at least ${MIN_CONTRAST}:1`,
+      });
+    }
+  }
+  return problems;
+}
+
+/** The colours of a clip with the numbers of their pixels. */
+interface Counts {
+  readonly light: Sheet["light"];
+  readonly colours: readonly { readonly colour: Rgb; readonly count: number }[];
+}
+
+function coloursOf(
+  { name, row = 0, column = 0 }: Side,
+  pictures: ReadonlyMap<string, Picture>,
+  sheets: Sheets,
+): Counts {
+  const picture = pictures.get(name)!;
+  const { cell, light } = sheets[name];
+  const { width, height } = "minHeight" in cell ? picture : cell;
+  const { data } = cut(picture, column * width, row * height, {
+    width,
+    height,
+  });
+  // A front has many pixels, but only a few colours.
+  const counts = new Map<number, number>();
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] > 0) {
+      const colour = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+      counts.set(colour, (counts.get(colour) ?? 0) + 1);
+    }
+  }
+  const colours = [...counts].map(([colour, count]) => ({
+    colour: [colour >> 16, (colour >> 8) & 255, colour & 255] as const,
+    count,
+  }));
+  return { light, colours };
+}
+
+/** Adds the numbers of equal colours. */
+function added(colours: Counts["colours"]): Counts["colours"] {
+  const sums = new Map<string, { colour: Rgb; count: number }>();
+  for (const { colour, count } of colours) {
+    const key = nameOf(colour);
+    sums.set(key, { colour, count: count + (sums.get(key)?.count ?? 0) });
+  }
+  return [...sums.values()];
+}
+
+/** As the game shows them; different colours can become the same one. */
+function nightOf(
+  { light, colours }: Counts,
+  pictures: ReadonlyMap<string, Picture>,
+): Counts {
+  const night = pictures.get(NIGHT)!;
+  const data = colours.flatMap(({ colour }) => [...colour, 255]);
+  const dark = atNight(
+    { width: colours.length, height: 1, data: Uint8ClampedArray.from(data) },
+    light,
+    {
+      count: () => night.width,
+      clip: (_, row, column) =>
+        cut(night, Number(column), row === "day" ? 0 : 1, {
+          width: 1,
+          height: 1,
+        }),
+    },
+  );
+  const changed = [...pixelsOf(dark)].map(({ colour }, i) => ({
+    colour,
+    count: colours[i].count,
+  }));
+  return { light, colours: added(changed) };
+}
+
+function mostFrequent({ colours }: Counts): Rgb | undefined {
+  return [...colours].sort((one, other) => other.count - one.count)[0]?.colour;
+}
+
+/** The contrast of two colours after WCAG, from 1 to 21. */
+function contrast(one: Rgb, other: Rgb): number {
+  const [dark, bright] = [one, other].map(luminance).sort((a, b) => a - b);
+  return (bright + 0.05) / (dark + 0.05);
+}
+
+function luminance(colour: Rgb): number {
+  const [red, green, blue] = colour.map((value) => {
+    const share = value / 255;
+    return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
 /** The light of the moon and that of the lantern. */

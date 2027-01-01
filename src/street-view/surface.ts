@@ -7,14 +7,6 @@ export const VIEW_HEIGHT = 152;
 export interface Surface {
   /** Draws the opaque pixels; whole pixels, x and y are the upper left corner. */
   draw(picture: Picture, x: number, y: number): void;
-  /** For what is not yet drawn from files; goes away with US-11.4. */
-  fill(
-    colour: string,
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-  ): void;
 }
 
 /**
@@ -49,10 +41,6 @@ export function canvasSurface(canvas: HTMLCanvasElement): Surface {
   return {
     draw(picture, x, y) {
       context.drawImage(canvasOf(picture), x, y);
-    },
-    fill(colour, x, y, width, height) {
-      context.fillStyle = colour;
-      context.fillRect(x, y, width, height);
     },
   };
 }

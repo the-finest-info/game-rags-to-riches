@@ -75,6 +75,314 @@
     "author": "Claude Code, for this project",
     "origin": "project"
   },
+  "fronts/bakery.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/bank.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/barber.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/bikes.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/blueFlats.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/books.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/brickFlats.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/brownFlats.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/burgers.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/butcher.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/cafe.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/canteen.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/carpets.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/cinema.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/cityHall.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/clinic.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/college.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/copies.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/cornerStore.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/danceHall.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/dentist.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/depot.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/dorms.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/dryCleaner.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/florist.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/furs.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/gallery.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/garage.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/glassTower.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/glasses.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/greyFlats.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/grill.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/gym.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/hardware.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/highSchool.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/hotDogs.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/insurance.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/jail.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/junkyard.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/keys.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/laboratory.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/lawyers.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/library.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/liquor.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/motel.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/museum.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/music.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/news.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/nightDiner.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/nightStore.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/noodles.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/owlBar.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/paper.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/pawnShop.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/pawnbroker.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/petrol.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/pharmacy.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/printers.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/redFlats.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/sandFlats.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/shipping.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/snacks.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/soupKitchen.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/sportsHall.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/steakHouse.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/steel.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/stoneFlats.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/teaRoom.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/theatre.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/tobacco.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/tower.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/tradeHall.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/watches.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/whiteFlats.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/wines.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "fronts/yellowFlats.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "letters.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
   "people/beards.png": {
     "author": "Claude Code, for this project",
     "origin": "project"
@@ -167,7 +475,67 @@
     "author": "Nano Banana (image generator of Google), from a prompt by Gemini and Claude",
     "origin": "project"
   },
+  "street/board.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/cell-bars.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/dog.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/doors.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/heap.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/hills.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
   "street/items.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/junkyard-post.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/meadow.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/pavement.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/road.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/sign-post.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/sky.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/stairs.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/station.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "street/yard.png": {
     "author": "Claude Code, for this project",
     "origin": "project"
   },

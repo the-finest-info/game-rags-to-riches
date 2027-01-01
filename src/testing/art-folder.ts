@@ -19,7 +19,7 @@ export const TEST_KEYS: readonly (readonly [number, number, number])[] = [
 /** Dark, so that the white pictures stand out from them. */
 const DARK_FILES = ["street/road", "street/board", "street/dog"];
 
-/** Writes a small valid file for each sheet of the game and the credits, white or, where it has to be dark, #141414, so that a test needs to change only what it is about. */
+/** Writes a small valid file for each sheet of the game and the credits, white or, where it has to be dark, black or #141414, so that a test needs to change only what it is about. */
 export function writeArtFolder(folder: string): void {
   const credits: Record<string, { author: string; origin: string }> = {};
   for (const sheet of Object.values<Sheet>(SHEETS)) {
@@ -30,10 +30,13 @@ export function writeArtFolder(folder: string): void {
     const width = (cell.width === "any" ? 1 : cell.width) * across;
     const height = isWhole ? cell.minHeight : cell.height * down;
     const data = new Uint8ClampedArray(4 * width * height).fill(255);
-    const isDark = DARK_FILES.includes(file) || file.startsWith("fronts/");
+    const isFront = file.startsWith("fronts/");
     for (let i = 0; i < width * height; i++) {
       const isClosedDoor = file === "street/doors" && i % width < width / 2;
-      if (isDark || isClosedDoor) {
+      if (isFront || isClosedDoor) {
+        // The white door has to stand out from it in the light of the moon as well.
+        data.set([0, 0, 0], 4 * i);
+      } else if (DARK_FILES.includes(file)) {
         data.set([20, 20, 20], 4 * i);
       }
     }

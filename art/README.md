@@ -34,6 +34,21 @@ missing or does not fit:
 | `people/woollen-hats.png`, `people/helmets.png` | 24 × 40 for each hat * | lie over the hair, for homeless people and workers |
 | `people/outfits/homeless-woman.png`, `homeless-man.png`, `blue-collar-woman.png`, `blue-collar-man.png`, `casual-woman.png`, `casual-man.png`, `business-woman.png`, `business-man.png`, `punk-woman.png`, `punk-man.png` | 24 × 40 for each position of a step (across) and each outfit (down) | body and legs |
 | `people/outfits/nightlife-bold-woman.png`, `nightlife-bold-man.png`, `nightlife-party-woman.png`, `nightlife-party-man.png`, `nightlife-elegant-woman.png`, `nightlife-elegant-man.png` | the same | night life in South City (bold), West and East City (party) and North City (elegant) |
+| `fronts/<building>.png` | width of the building × height, see below | a building with wall, roof and windows, without its door, name and boards; `fronts/jail.png` with the cell, `fronts/junkyard.png` is the fence |
+| `street/sky.png` | any width × 124 | repeated from the left; it does not move |
+| `street/pavement.png` | any width × 21 | repeated; a width that divides 21,600 has no jump at the end of the line |
+| `street/road.png` | any width × 7 | repeated, with the kerb; it does not move |
+| `street/hills.png`, `street/meadow.png` | any width × at most 124 | repeated over the open land; the meadow with its fence lies over the hills |
+| `street/yard.png` | any width × at most 124 | repeated between the buildings |
+| `street/doors.png` | 48 × 44 | closed and open door side by side |
+| `street/stairs.png` | 24 × 44 | the open doors of the station |
+| `street/station.png` | 264 × 94 to 124 | the station with ticket window and counter, without doors and boards |
+| `street/cell-bars.png` | 100 × 42 | the bars of the cell, over the character in jail |
+| `street/heap.png` | 124 × at most 74 | the heap behind the fence of the junkyard |
+| `street/dog.png` | 102 × 20 | the dog behind this fence: mouth shut, open, with the bone |
+| `street/sign-post.png`, `street/junkyard-post.png` | 4 × 38, 4 × 80 | posts for the signs of the open land and the boards of the junkyard |
+| `street/board.png` | 6 × 6 | a board in nine cells of 2 × 2: the corners are used once, the others repeated between them |
+| `letters.png` | 258 × 10 | A to Z, 0 to 9, $, -, %, ., ←, → and the space, each in a cell of 6 × 10 |
 | `street/items.png` | 36 × 5 | coin, banknote and bottle side by side, each in a cell of 12 × 5 pixels, standing on the lower edge in the middle |
 | `colours/night.png` | at least 2 × 2 | upper row: colours by day, lower row: at night. First column the light of the moon, second that of the lantern (white by day); each further column is a colour that gets the one below it instead |
 | `colours/keys.png` | 9 × 1 | the key colours from left to right: erase, skin and its shade, hair and its shade, top and its shade, bottom and its shade; see below |
@@ -46,6 +61,27 @@ file. `npm run dev` shows a changed file at once.
 
 All figures face right and stand on the lower edge of their cell, in the middle; the game mirrors them. A step may have
 any number of positions, and the game changes to the next one every 8 pixels.
+
+## Street
+
+Everything stands on the upper edge of the pavement. The height of a front is up to you, from a smallest one that leaves
+room for its boards to 124:
+
+| Front | Height |
+|---|---|
+| `shipping`, `insurance`, `tradeHall`, `glassTower`, `highSchool` and `college` | 116 to 124 |
+| other buildings that can be entered | 84 to 124 |
+| buildings with a name only | 64 to 124 |
+| buildings without a name | 44 to 124 |
+| `junkyard` | 1 to 80 |
+
+The game hangs the boards over the front. Counted from its lower edge upwards, the offers cover the rows 13 to 42, the
+name 48 to 62, the hours 66 to 80 and the conditions of regular jobs and the college 83 to 112. They begin 12 pixels from
+the left end, on wide buildings 150 pixels left of the door. The door covers the lowest 44 rows.
+
+Some pictures have to stand out from each other, by day and at night. The build compares their most frequent colours and
+stops below a contrast of 3:1 (WCAG): items and road, open door and closed door, open door and each front that can be
+entered, letters and the middle of the board, dog and heap.
 
 ## People
 

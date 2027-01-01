@@ -6,10 +6,8 @@ import { VIEW_WIDTH } from "../rules/map";
 import { realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { coveredPlaces, doorAt, readText } from "../testing/street";
 import { recordingSurface } from "../testing/surface";
-import { drawText } from "./font";
-import { fronts } from "./fronts";
-import { daytime, night } from "./palette";
 import { GROUND_Y } from "./parts";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
@@ -51,50 +49,6 @@ function schoolBuilding(school: SchoolKind) {
   throw new Error(`there is no ${school}`);
 }
 
-function shape(pixels: readonly (readonly [number, number])[]): string[] {
-  if (pixels.length === 0) {
-    return [];
-  }
-  const left = Math.min(...pixels.map(([x]) => x));
-  const top = Math.min(...pixels.map(([, y]) => y));
-  return pixels.map(([x, y]) => `${x - left},${y - top}`).sort();
-}
-
-function shapeOfText(text: string): string[] {
-  const pixels: [number, number][] = [];
-  drawText(
-    (x, y, width, height) => {
-      for (let i = 0; i < width * height; i++) {
-        pixels.push([x + (i % width), y + Math.floor(i / width)]);
-      }
-    },
-    text,
-    0,
-    0,
-    2,
-  );
-  return shape(pixels);
-}
-
-function textIn(
-  recording: ReturnType<typeof draw>,
-  colour: string,
-  left: number,
-  right: number,
-  top: number,
-  bottom: number,
-): string[] {
-  const pixels: [number, number][] = [];
-  for (let y = top; y < bottom; y++) {
-    for (let x = left; x < right; x++) {
-      if (recording.at(x, y) === colour) {
-        pixels.push([x, y]);
-      }
-    }
-  }
-  return shape(pixels);
-}
-
 /** Draws a school front without the character covering it, centred so boards and doorway are visible. */
 function drawSchool(
   school: SchoolKind,
@@ -102,7 +56,6 @@ function drawSchool(
   config: Config = testConfig,
 ) {
   const { start, width, doorway } = schoolBuilding(school);
-  const { height } = fronts[school];
   const camera = Math.round(
     width <= VIEW_WIDTH ? start + width / 2 : start + doorway.x - 60,
   );
@@ -122,66 +75,44 @@ function drawSchool(
   );
   const left = Math.max(middle + (start - camera), 0);
   const doorLeft = middle + (start + doorway.x - camera);
-  const right = Math.min(middle + (start + width - camera), VIEW_WIDTH);
-  const palette = hour >= 7 && hour < 20 ? daytime : night;
-  return { recording, left, doorLeft, right, height, palette };
+  const isDay = hour >= 7 && hour < 20;
+  /** Where something covers the front at its door, right of it or above it. */
+  const covered = () =>
+    coveredPlaces(recording, school, middle + start - camera, doorway.x, isDay);
+  return { recording, left, doorLeft, covered, isDay };
 }
 
 describe("school and college fronts and boards", () => {
-  it("gives both fronts a height of at least 116 pixels inside the canvas", () => {
-    for (const school of ["highSchool", "college"] as const) {
-      expect(fronts[school].height, school).toBeGreaterThanOrEqual(116);
-      expect(fronts[school].height, school).toBeLessThanOrEqual(GROUND_Y - 3);
-    }
-  });
-
   it.each([12, 22])(
     "shows the sign and boards of the high school at %d o'clock",
     (hour) => {
-      const { recording, left, doorLeft, height, palette } = drawSchool(
+      const { recording, left, doorLeft, isDay } = drawSchool(
         "highSchool",
         hour,
       );
       const band = (top: number, bottom: number) =>
-        textIn(recording, palette.signText, left, doorLeft, top, bottom);
+        readText(recording, { left, right: doorLeft, top, bottom }, isDay);
 
-      expect(band(GROUND_Y - height, GROUND_Y - 80)).toEqual([]);
-      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual(
-        shapeOfText("MON-FRI 8AM-9AM"),
-      );
-      expect(band(GROUND_Y - 62, GROUND_Y - 47)).toEqual(
-        shapeOfText("HIGH SCHOOL"),
-      );
-      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual(shapeOfText("FREE"));
-      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual(shapeOfText("TO 3PM"));
+      expect(band(0, GROUND_Y - 80)).toBe("");
+      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual("MON-FRI 8AM-9AM");
+      expect(band(GROUND_Y - 62, GROUND_Y - 47)).toEqual("HIGH SCHOOL");
+      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual("FREE");
+      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual("TO 3PM");
     },
   );
 
   it.each([12, 22])(
     "shows the sign, diploma board and offer boards of the college at %d o'clock",
     (hour) => {
-      const { recording, left, doorLeft, height, palette } = drawSchool(
-        "college",
-        hour,
-      );
+      const { recording, left, doorLeft, isDay } = drawSchool("college", hour);
       const band = (top: number, bottom: number) =>
-        textIn(recording, palette.signText, left, doorLeft, top, bottom);
+        readText(recording, { left, right: doorLeft, top, bottom }, isDay);
 
-      expect(band(GROUND_Y - height, GROUND_Y - 80)).toEqual(
-        shapeOfText("HIGH SCHOOL"),
-      );
-      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual(
-        shapeOfText("MON-FRI 10AM-11AM"),
-      );
-      expect(band(GROUND_Y - 62, GROUND_Y - 47)).toEqual(
-        shapeOfText("COLLEGE"),
-      );
-      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual(
-        shapeOfText("BUSINESS"),
-      );
-      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual(
-        shapeOfText("$21 TO 6PM"),
-      );
+      expect(band(0, GROUND_Y - 80)).toEqual("HIGH SCHOOL");
+      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual("MON-FRI 10AM-11AM");
+      expect(band(GROUND_Y - 62, GROUND_Y - 47)).toEqual("COLLEGE");
+      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual("BUSINESS");
+      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual("$21 TO 6PM");
     },
   );
 
@@ -206,48 +137,23 @@ describe("school and college fronts and boards", () => {
         },
       };
       for (const school of ["highSchool", "college"] as const) {
-        const { recording, left, doorLeft, right, height, palette } =
-          drawSchool(school, hour, wide);
-        const band = (top: number, bottom: number) =>
-          textIn(recording, palette.signText, left, doorLeft, top, bottom);
-        expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual(
-          shapeOfText("MON-FRI 10AM-11AM"),
+        const { recording, left, doorLeft, covered, isDay } = drawSchool(
+          school,
+          hour,
+          wide,
         );
+        const band = (top: number, bottom: number) =>
+          readText(recording, { left, right: doorLeft, top, bottom }, isDay);
+        expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual("MON-FRI 10AM-11AM");
         if (school === "highSchool") {
-          expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual(
-            shapeOfText("TO 12PM"),
-          );
+          expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual("TO 12PM");
         } else {
-          expect(band(GROUND_Y - height, GROUND_Y - 80)).toEqual(
-            shapeOfText("HIGH SCHOOL"),
-          );
-          expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual(
-            shapeOfText("WWWWWWWWWWWWWW"),
-          );
-          expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual(
-            shapeOfText("$999.99 TO 12PM"),
-          );
+          expect(band(0, GROUND_Y - 80)).toEqual("HIGH SCHOOL");
+          expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual("WWWWWWWWWWWWWW");
+          expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual("$999.99 TO 12PM");
         }
 
-        // No board pixel bleeds onto or past the doorway, nor above the front.
-        for (let y = 0; y < GROUND_Y; y++) {
-          for (let x = doorLeft; x < right; x++) {
-            const colour = recording.at(x, y);
-            expect(colour, `${school} at ${x},${y}`).not.toBe(palette.sign);
-            expect(colour, `${school} at ${x},${y}`).not.toBe(palette.signText);
-          }
-        }
-        for (let y = 0; y < GROUND_Y - height; y++) {
-          for (let x = left; x < right; x++) {
-            const colour = recording.at(x, y);
-            expect(colour, `${school} above front at ${x},${y}`).not.toBe(
-              palette.sign,
-            );
-            expect(colour, `${school} above front at ${x},${y}`).not.toBe(
-              palette.signText,
-            );
-          }
-        }
+        expect(covered()).toEqual([]);
       }
     },
   );
@@ -265,27 +171,31 @@ describe("school and college fronts and boards", () => {
     };
     const high = drawSchool("highSchool", 12, midnight);
     expect(
-      textIn(
+      readText(
         high.recording,
-        high.palette.signText,
-        high.left,
-        high.doorLeft,
-        GROUND_Y - 27,
-        GROUND_Y - 12,
+        {
+          left: high.left,
+          right: high.doorLeft,
+          top: GROUND_Y - 27,
+          bottom: GROUND_Y - 12,
+        },
+        high.isDay,
       ),
-    ).toEqual(shapeOfText("TO 12AM"));
+    ).toEqual("TO 12AM");
 
     const college = drawSchool("college", 12, midnight);
     expect(
-      textIn(
+      readText(
         college.recording,
-        college.palette.signText,
-        college.left,
-        college.doorLeft,
-        GROUND_Y - 27,
-        GROUND_Y - 12,
+        {
+          left: college.left,
+          right: college.doorLeft,
+          top: GROUND_Y - 27,
+          bottom: GROUND_Y - 12,
+        },
+        college.isDay,
       ),
-    ).toEqual(shapeOfText("$20.50 TO 2AM"));
+    ).toEqual("$20.50 TO 2AM");
   });
 
   it("shows open and closed doors for both schools", () => {
@@ -293,20 +203,20 @@ describe("school and college fronts and boards", () => {
       const { start, doorway } = schoolBuilding(school);
       const doorMid = start + doorway.x + doorway.width / 2;
       const recording = draw(doorMid - 50, {}, { day, hour });
-      return recording.at(middle + 50, GROUND_Y - 30);
+      return doorAt(recording, middle + 38);
     };
     expect([
       doorColour("highSchool", 1, 7),
       doorColour("highSchool", 1, 8),
       doorColour("highSchool", 1, 9),
       doorColour("highSchool", 6, 8),
-    ]).toEqual([daytime.door, daytime.doorLight, daytime.door, daytime.door]);
+    ]).toEqual(["closed", "open", "closed", "closed"]);
     expect([
       doorColour("college", 1, 9),
       doorColour("college", 1, 10),
       doorColour("college", 1, 11),
       doorColour("college", 6, 10),
-    ]).toEqual([daytime.door, daytime.doorLight, daytime.door, daytime.door]);
+    ]).toEqual(["closed", "open", "closed", "closed"]);
   });
 
   it.each(["highSchool", "college"] as const)(

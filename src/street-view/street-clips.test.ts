@@ -4,7 +4,7 @@ import type { SheetName } from "../assets/sheets";
 import type { CharacterState } from "../rules/character";
 import { type Building, CELL_X, cities } from "../rules/cities";
 import { type GameState, startGame } from "../rules/game";
-import { distance, JAIL_X, LINE_LENGTH, VIEW_WIDTH, wrap } from "../rules/map";
+import { distance, JAIL_X, VIEW_WIDTH, wrap } from "../rules/map";
 import { realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
@@ -668,6 +668,29 @@ describe("street from clips in the street view", () => {
     expect(recJunk.at(dogScreenX, GROUND_Y - 50)).toBe(hex(40, 30, 25));
     expect(recJunk.at(dogScreenX, GROUND_Y - 51)).toBe(hex(10, 20, 30));
     expect(recJunk.at(dogScreenX - 30, GROUND_Y - 31)).toBe(hex(200, 190, 170));
+  });
+
+  it("ends the yards at the end of the city, whatever the height of the hills", () => {
+    const yard = solidPicture(16, 60, () => [120, 90, 70, 255]);
+    const low = solidPicture(10, 5, () => [20, 80, 40, 255]);
+    const withHighYard: Artwork = {
+      count: (sheet, what) => artwork.count(sheet, what),
+      clip(sheet, row, column) {
+        if (sheet === "street/yard") {
+          return yard;
+        }
+        return sheet === "street/hills" || sheet === "street/meadow"
+          ? low
+          : artwork.clip(sheet, row, column);
+      },
+    };
+    const recording = drawAt(cities[0].length, 12, withHighYard);
+    const sky = clipOfFile("street/sky");
+    const y = GROUND_Y - 10;
+    // The sign of the open land stands further right.
+    for (let x = MIDDLE; x < MIDDLE + 40; x++) {
+      expect(recording.at(x, y), `${x}`).toBe(sky.at(x % sky.width, y));
+    }
   });
 
   it("fails draw when a letter needed on a sign is missing in the Artwork", () => {

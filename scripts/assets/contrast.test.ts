@@ -334,6 +334,27 @@ describe("prepareArtwork contrast checks", () => {
     ).toBe(true);
   });
 
+  it("adds up colours by day that become the same one at night", () => {
+    const dir = makeArt();
+    // By day white is the most frequent colour; at night two others are the same dark one and more frequent.
+    const items = solid(36, 5, WHITE);
+    fillRect(items, 0, 0, 4, 5, [250, 250, 250, 255]);
+    fillRect(items, 4, 0, 3, 5, [240, 240, 240, 255]);
+    writeSheet(dir, "street/items", items);
+    const night = solid(4, 2, WHITE);
+    night.data.set([250, 250, 250, 255], 4 * 2);
+    night.data.set([240, 240, 240, 255], 4 * 3);
+    night.data.set(DARK, 4 * 6);
+    night.data.set(DARK, 4 * 7);
+    writeSheet(dir, "colours/night", night);
+    expect(prepareArtwork(dir).problems).toEqual([
+      {
+        file: "street/items.png",
+        text: expect.stringMatching(/contrast.*at night/),
+      },
+    ]);
+  });
+
   it("skips contrast when either file of the pair already has another problem", () => {
     const dir = makeArt();
     // street/road has wrong height (8 instead of 7) and is white (same as items).

@@ -1,74 +1,36 @@
 import type { City } from "../rules/cities";
-import type { Palette } from "./palette";
-import {
-  DOOR_HEIGHT,
-  drawBoard,
-  drawClosedDoor,
-  GROUND_Y,
-  priceText,
-} from "./parts";
-import type { Fill } from "./sprite";
-
-const HEIGHT = 94;
-
-/** Steps that lead down and get smaller. */
-function drawStairs(
-  fill: Fill,
-  palette: Palette,
-  x: number,
-  width: number,
-): void {
-  const top = GROUND_Y - DOOR_HEIGHT;
-  fill(palette.frame, x, top, width, DOOR_HEIGHT);
-  fill(palette.stairwell, x + 2, top + 2, width - 4, DOOR_HEIGHT - 2);
-  for (let i = 0; i < 5; i++) {
-    fill(palette.stairs, x + 2 + i, GROUND_Y - 3 - i * 5, width - 4 - 2 * i, 1);
-  }
-}
+import type { Stage } from "./figure";
+import { DOOR_HEIGHT, drawBoard, drawDoor, GROUND_Y, priceText } from "./parts";
 
 /** Draws the station of a city with its left edge at a column. */
 export function drawStation(
-  fill: Fill,
-  palette: Palette,
+  stage: Stage,
   left: number,
   { name, station }: City,
   ticketPriceCents: number,
 ): void {
-  const { width, doors, window } = station;
-  const top = GROUND_Y - HEIGHT;
-  fill(palette.station, left, top, width, HEIGHT);
-  for (let y = top + 6; y < GROUND_Y; y += 12) {
-    fill(palette.stationTrim, left, y, width, 1);
-  }
-  fill(palette.frame, left, top - 3, width, 3);
+  const { surface, clips } = stage;
+  const { doors, window } = station;
+  const wall = clips.clip("street/station", 0, 0);
+  surface.draw(wall, left, GROUND_Y - wall.height);
 
-  for (const { to, x, width: doorWidth } of doors) {
+  for (const { to, x, width } of doors) {
     const label = to.replace(" City", "").toUpperCase();
-    drawBoard(
-      fill,
-      palette,
-      label,
-      left + x + doorWidth / 2,
-      GROUND_Y - DOOR_HEIGHT - 16,
-    );
+    const middle = left + x + width / 2;
+    drawBoard(stage, label, middle, GROUND_Y - DOOR_HEIGHT - 16);
     if (to === name) {
-      drawClosedDoor(fill, palette, left + x);
+      drawDoor(stage, left + x, false);
     } else {
-      drawStairs(fill, palette, left + x, doorWidth);
+      const stairs = clips.clip("street/stairs", 0, 0);
+      surface.draw(stairs, left + x, GROUND_Y - DOOR_HEIGHT);
     }
   }
   const [first] = doors;
   const last = doors[doors.length - 1];
   const middleOfDoors = left + (first.x + last.x + last.width) / 2;
-  drawBoard(fill, palette, "SUBWAY", middleOfDoors, GROUND_Y - 84);
+  drawBoard(stage, "SUBWAY", middleOfDoors, GROUND_Y - 84);
 
-  const booth = left + window.x;
-  fill(palette.sign, booth, GROUND_Y - 78, window.width, 32);
-  const middle = booth + window.width / 2;
-  drawBoard(fill, palette, "TICKET", middle, GROUND_Y - 77);
-  drawBoard(fill, palette, priceText(ticketPriceCents), middle, GROUND_Y - 62);
-  fill(palette.frame, booth, GROUND_Y - 44, window.width, 30);
-  fill(palette.doorLight, booth + 3, GROUND_Y - 42, window.width - 6, 22);
-  // The counter.
-  fill(palette.door, booth - 3, GROUND_Y - 18, window.width + 6, 4);
+  const middle = left + window.x + window.width / 2;
+  drawBoard(stage, "TICKET", middle, GROUND_Y - 77);
+  drawBoard(stage, priceText(ticketPriceCents), middle, GROUND_Y - 62);
 }

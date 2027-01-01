@@ -5,10 +5,9 @@ import type { GameState } from "../rules/game";
 import { isCareerJob, openingHours } from "../rules/places";
 import { nightsLeft } from "../rules/rooms";
 import { endHour } from "../rules/time";
-import { textWidth } from "./font";
-import type { Palette } from "./palette";
-import { GROUND_Y, priceText, write } from "./parts";
-import type { Fill } from "./sprite";
+import type { Stage } from "./figure";
+import { GROUND_Y, priceText } from "./parts";
+import { textWidth, write } from "./texts";
 
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const;
 
@@ -57,15 +56,6 @@ function conditionTexts(
       ? [`${numberOf(daysBefore, "DAY")} ${config[before].title}`]
       : []),
   ];
-}
-
-/** The upper edge of the highest board; the windows of the wall end above it. */
-export function boardsTop(
-  place: DoorwayKind,
-  state: GameState,
-  config: Config,
-): number {
-  return GROUND_Y - 82 - conditionTexts(place, state, config).length * 15;
 }
 
 /** What the player gets or gives at a place, at most two lines. */
@@ -150,23 +140,22 @@ function offerTexts(
 
 /** Conditions and hours above the name of a place and its offers in the window, from a column to the right. */
 export function drawPlaceBoards(
-  fill: Fill,
-  palette: Palette,
+  { surface, clips }: Stage,
   place: DoorwayKind,
   state: GameState,
   config: Config,
   left: number,
 ): void {
   const drawLines = (lines: readonly string[], top: number) => {
-    const width = Math.max(...lines.map((line) => textWidth(line, 2))) + 12;
-    fill(palette.sign, left, top, width, lines.length * 15);
+    const width = Math.max(...lines.map((line) => textWidth(line))) + 12;
+    surface.draw(clips.board(width, lines.length * 15), left, top);
     lines.forEach((line, index) =>
-      write(fill, palette, line, left + 6, top + 2 + index * 15),
+      write(surface, clips, line, left + 6, top + 2 + index * 15),
     );
   };
   const conditions = conditionTexts(place, state, config);
   if (conditions.length > 0) {
-    drawLines(conditions, boardsTop(place, state, config));
+    drawLines(conditions, GROUND_Y - 82 - conditions.length * 15);
   }
   drawLines([hoursText(place, config)], GROUND_Y - 80);
   drawLines(offerTexts(place, state, config), GROUND_Y - 42);

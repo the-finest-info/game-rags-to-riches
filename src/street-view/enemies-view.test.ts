@@ -7,10 +7,9 @@ import { JAIL_X, LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
 import { artFile, realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { doorAt, readText } from "../testing/street";
 import { recordingSurface } from "../testing/surface";
-import { drawText } from "./font";
-import { fronts } from "./fronts";
-import { daytime, night } from "./palette";
+import { names } from "./fronts";
 import { GROUND_Y } from "./parts";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
@@ -97,35 +96,10 @@ function diff(
   return pixels;
 }
 
-function shape(pixels: readonly (readonly [number, number])[]): string[] {
-  if (pixels.length === 0) {
-    return [];
-  }
-  const left = Math.min(...pixels.map(([x]) => x));
-  const top = Math.min(...pixels.map(([, y]) => y));
-  return pixels.map(([x, y]) => `${x - left},${y - top}`).sort();
-}
-
-function shapeOfText(text: string): string[] {
-  const pixels: [number, number][] = [];
-  drawText(
-    (x, y, width, height) => {
-      for (let i = 0; i < width * height; i++) {
-        pixels.push([x + (i % width), y + Math.floor(i / width)]);
-      }
-    },
-    text,
-    0,
-    0,
-    2,
-  );
-  return shape(pixels);
-}
-
 const KINDS: readonly EnemyKind[] = ["robber", "police", "taxCollector"];
 const TIMES = [
-  { name: "daytime", hour: 12, palette: daytime, isDay: true },
-  { name: "night", hour: 22, palette: night, isDay: false },
+  { name: "daytime", hour: 12, isDay: true },
+  { name: "night", hour: 22, isDay: false },
 ] as const;
 
 describe("enemies in the street view", () => {
@@ -282,7 +256,7 @@ describe("enemies in the street view", () => {
 
   it.each(TIMES)(
     "writes TAX above the tax collector in $name",
-    ({ hour, palette }) => {
+    ({ hour, isDay }) => {
       const base = draw(1000, { character: { activity: HIDDEN }, hour });
       const shown = draw(1000, {
         character: { activity: HIDDEN },
@@ -297,10 +271,14 @@ describe("enemies in the street view", () => {
           },
         ],
       });
-      const letters = diff(base, shown)
-        .filter(({ colour }) => colour === palette.signText)
-        .map(({ x, y }) => [x, y] as const);
-      expect(shape(letters)).toEqual(shapeOfText("TAX"));
+      const area = {
+        left: MIDDLE - 15,
+        right: MIDDLE + 15,
+        top: FEET_Y - BOARD_TOP,
+        bottom: FEET_Y - BOARD_TOP + BOARD_HEIGHT,
+      };
+      expect(readText(shown, area, isDay)).toBe("TAX");
+      expect(readText(base, area, isDay)).toBe("");
       const top = Math.min(...diff(base, shown).map(({ y }) => y));
       expect(top).toBe(FEET_Y - BOARD_TOP);
     },
@@ -370,27 +348,22 @@ describe("the jail and the cell", () => {
     if (!jail) {
       throw new Error("jail missing");
     }
-    expect(fronts.jail.sign).toBe("CITY JAIL");
+    expect(names.jail).toBe("CITY JAIL");
 
-    for (const { hour, palette } of TIMES) {
+    for (const { hour, isDay } of TIMES) {
       const recording = draw(jail.x + jail.width / 2, {
         character: { activity: HIDDEN },
         hour,
       });
       const left = MIDDLE - jail.width / 2;
-      const right = MIDDLE + jail.width / 2;
-      const textPixels: [number, number][] = [];
-      for (let y = 0; y < GROUND_Y; y++) {
-        for (let x = left; x < right; x++) {
-          if (recording.at(x, y) === palette.signText) {
-            textPixels.push([x, y]);
-          }
-        }
-      }
-      expect(shape(textPixels)).toEqual(shapeOfText("CITY JAIL"));
-
-      const doorX = Math.round(left + jail.width - 38 + 12);
-      expect(recording.at(doorX, GROUND_Y - 30)).toBe(palette.door);
+      const area = {
+        left,
+        right: MIDDLE + jail.width / 2,
+        top: GROUND_Y - 62,
+        bottom: GROUND_Y - 47,
+      };
+      expect(readText(recording, area, isDay)).toBe("CITY JAIL");
+      expect(doorAt(recording, left + jail.width - 38, isDay)).toBe("closed");
     }
   });
 

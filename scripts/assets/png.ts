@@ -120,14 +120,18 @@ function unfilter(bytes: Buffer, header: Header): Buffer {
   const step = Math.max(1, (header.depth * header.channels) / 8);
   const rows = Buffer.alloc(header.height * length);
   for (let y = 0; y < header.height; y++) {
-    const filter = bytes[y * (length + 1)];
+    const start = y * (length + 1) + 1;
+    const filter = bytes[start - 1];
+    if (filter === 0) {
+      rows.set(bytes.subarray(start, start + length), y * length);
+      continue;
+    }
     for (let x = 0; x < length; x++) {
       const at = y * length + x;
       const left = x >= step ? rows[at - step] : 0;
       const above = y > 0 ? rows[at - length] : 0;
       const corner = x >= step && y > 0 ? rows[at - length - step] : 0;
-      rows[at] =
-        bytes[y * (length + 1) + 1 + x] + predict(filter, left, above, corner);
+      rows[at] = bytes[start + x] + predict(filter, left, above, corner);
     }
   }
   return rows;
@@ -140,8 +144,6 @@ function predict(
   corner: number,
 ): number {
   switch (filter) {
-    case 0:
-      return 0;
     case 1:
       return left;
     case 2:
@@ -170,6 +172,9 @@ function toPicture(
   transparency: Buffer | undefined,
 ): Picture {
   const { width, height, depth, type, channels } = header;
+  if (type === RGB_ALPHA) {
+    return { width, height, data: new Uint8ClampedArray(rows) };
+  }
   const length = rowLength(header);
   const data = new Uint8ClampedArray(4 * width * height);
   const clear =
@@ -193,7 +198,7 @@ function toPicture(
     const start = y * length + x * channels;
     const values = [...rows.subarray(start, start + channels)];
     const alpha =
-      type === GREY_ALPHA || type === RGB_ALPHA
+      type === GREY_ALPHA
         ? values[channels - 1]
         : clear?.every((value, i) => value === values[i])
           ? 0

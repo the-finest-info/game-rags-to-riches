@@ -7,6 +7,7 @@ import {
   type SheetName,
   SHEETS,
 } from "../assets/sheets";
+import type { Clips } from "./clips";
 import type { Surface } from "./surface";
 
 /** A part of a figure; the first one lies at the back. */
@@ -213,10 +214,11 @@ export function createFigures(artwork: Artwork): Figures {
   };
 }
 
-/** What is needed to draw a figure on the street. */
+/** What is needed to draw the street by day or at night. */
 export interface Stage {
   readonly surface: Surface;
   readonly artwork: Artwork;
   readonly figures: Figures;
+  readonly clips: Clips;
   readonly isDay: boolean;
 }

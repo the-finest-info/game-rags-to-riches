@@ -1,5 +1,6 @@
 import type { Picture } from "../assets/artwork";
 import { LETTERS, type SheetName, SHEETS } from "../assets/sheets";
+import type { BuildingId } from "../rules/cities";
 import { artFile } from "./artwork";
 import type { recordingSurface } from "./surface";
 
@@ -54,15 +55,25 @@ export function clipOfFile(
   const { file, cell, light } = SHEETS[sheet];
   const picture = fileOf(file);
   const { width, height } = "minHeight" in cell ? picture : cell;
+  // A clip has many pixels, but only a few colours.
+  const seen = new Map<number, string>();
   return {
     width,
     height,
     at(x, y) {
-      const rgba = rgbAt(picture, column * width + x, row * height + y);
-      if (rgba[3] === 0) {
+      const { data } = picture;
+      const at = 4 * ((row * height + y) * picture.width + column * width + x);
+      if (data[at + 3] === 0) {
         return undefined;
       }
-      return isDay || light === "none" ? hexOf(rgba) : nightOf(rgba, light);
+      const key = (data[at] << 16) | (data[at + 1] << 8) | data[at + 2];
+      let colour = seen.get(key);
+      if (colour === undefined) {
+        const rgb = [data[at], data[at + 1], data[at + 2]];
+        colour = isDay || light === "none" ? hexOf(rgb) : nightOf(rgb, light);
+        seen.set(key, colour);
+      }
+      return colour;
     },
   };
 }
@@ -88,6 +99,54 @@ export function differences(
         recording.at(left + x, top + y) !== colour
       ) {
         places.push(`${x},${y}`);
+      }
+    }
+  }
+  return places;
+}
+
+/** The upper edge of the pavement. */
+const GROUND_Y = 124;
+const DOOR_HEIGHT = 44;
+
+/** Which door of the files can be seen with its left edge at left, undefined if it is neither or covered. */
+export function doorAt(
+  recording: Recording,
+  left: number,
+  isDay = true,
+): "closed" | "open" | undefined {
+  return (["closed", "open"] as const).find((_, column) => {
+    const door = clipOfFile("street/doors", isDay, column);
+    const top = GROUND_Y - DOOR_HEIGHT;
+    return differences(recording, door, left, top).length === 0;
+  });
+}
+
+/**
+ * The places "x,y" in the picture where something covers a front from its door to its right end, except for the
+ * door itself, or the sky above the front; left is the left end of the front.
+ */
+export function coveredPlaces(
+  recording: Recording,
+  id: BuildingId,
+  left: number,
+  doorX: number,
+  isDay = true,
+): string[] {
+  const front = clipOfFile(`fronts/${id}`, isDay);
+  const top = GROUND_Y - front.height;
+  const isLeftOrDoor = (x: number, y: number) =>
+    x < doorX || (x < doorX + 24 && top + y >= GROUND_Y - DOOR_HEIGHT);
+  const places = differences(recording, front, left, top, isLeftOrDoor);
+  const sky = clipOfFile("street/sky", isDay);
+  for (let y = 0; y < top; y++) {
+    for (
+      let x = Math.max(left, 0);
+      x < Math.min(left + front.width, 320);
+      x++
+    ) {
+      if (recording.at(x, y) !== sky.at(x % sky.width, y)) {
+        places.push(`${x},${y} above the front`);
       }
     }
   }
