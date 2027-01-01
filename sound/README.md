@@ -24,7 +24,7 @@ The present sounds are simple, computed tones. They wait for somebody who makes 
 | `effects/robber-runs.wav` | once | when the robber gives up or has lost the character or has robbed it |
 | `effects/robber-catches.wav` | once | when the robber takes the cash |
 | `effects/police-chase.wav` | in a loop | in the background while the policeman is after the character |
-| `effects/police-steps.wav` | in a loop | steps of the policeman, from his appearance until he is out of the picture |
+| `effects/police-steps.wav` | in a loop | steps of a policeman who is after the character, from his appearance until he is out of the picture; one who wants nothing makes no sound |
 | `effects/police-runs.wav` | once | when the policeman gives up or has lost the character |
 | `effects/police-catches.wav` | once | when the policeman takes the character to jail |
 | `effects/tax-collector-chase.wav` | in a loop | in the background while the tax collector is after the character |
