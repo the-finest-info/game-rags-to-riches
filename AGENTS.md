@@ -60,7 +60,9 @@ Claude is the main author of the specification, Gemini its reviewer; the user de
 
 In the implementation of a story both write and both review:
 
-- **Tests**: Gemini writes them from the story and the technical specification, before the code. It changes no file: it answers with the whole content of each test file and open questions only, and Claude saves it. Claude reviews them against the specification and lists what it changed in the commit.
+- **Contract**: Claude first writes what both need to know and the specification leaves open: the signatures as empty functions, and the missing details in the technical specification.
+- **In parallel**: Then both work at the same time without seeing the work of the other. Gemini reads the checkout of the project on the branch `feature/<topic>-tests`; Claude writes the code on `feature/<topic>` in a worktree outside of it, and reads the tests only when the code is finished. Where the two do not fit together, the specification decides who is right; if it is not clear, it is corrected. Claude reports these cases to the user.
+- **Tests**: Gemini writes them from the story, the technical specification and the contract. It changes no file: it answers with the whole content of each test file and open questions only, and Claude saves it. Claude reviews them against the specification and lists what it changed in the commit.
 - **Code**: Claude writes it; Gemini reviews it like a chapter. Claude never bends a test to the code: a test that seems wrong is settled by the specification.
 
 Conversations with Gemini, to save quota:
