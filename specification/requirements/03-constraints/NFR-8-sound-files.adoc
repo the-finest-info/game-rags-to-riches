@@ -1,0 +1,16 @@
+[[NFR-8]]
+=== NFR-8 Files of the music and the sound effects
+
+All sound effects of the game shall come from WAV files and its background music from a compressed file, all with predefined names.
+
+.Acceptance criteria
+. The name of a file decides which sound of the game it is. Every sound of <<FR-13.1>> to <<FR-13.4>> has one.
+. The background music (<<FR-13.1>>) is in a compressed format like MP3. Every other sound, also one that plays in a loop, is a WAV file.
+. The browser loads all sound effects in one sound file, whatever their number, and the background music in another one.
+. Each sound effect can be played once on demand or in a loop.
+. A sound effect is played from its beginning to its end, without a part of another sound. In a loop its end is followed by its beginning without a gap. The background music may have a short gap there.
+. Automated tests record the sound effects that the game plays and show a wrong, shortened or overlapping sound and a gap in a loop. They run in the pipeline of every pull
+  request; what cannot run there runs on the computer of a developer.
+
+Stakeholder constraint:: SPEC.md §21.1, §21.5, §21.6, §21.8, §21.11, §21.12 +
+Effort:: 12 h

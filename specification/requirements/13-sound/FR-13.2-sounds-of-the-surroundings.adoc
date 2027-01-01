@@ -1,0 +1,17 @@
+[[FR-13.2]]
+=== FR-13.2 Sounds of the surroundings
+
+The game shall let the player hear the place where the character is.
+
+.Acceptance criteria
+. In a city each pedestrian in the picture (<<FR-12.1>>) adds murmuring and steps to the noise of the city, so that the street is louder with four pedestrians than with one. Without pedestrians the city has no noise of its own.
+. While the character is on the open land between two cities (<<FR-2.5>>), the wind blows. In a city it is not heard.
+. During a ride with the subway (<<FR-4.3>>) the sound of the ride is heard from its beginning to its end.
+. While the bar is open (<<FR-5.2>>) and in the picture, murmurs and the clinking of glasses are heard from it, if the game has this sound.
+. While the music hall, the building in East City with the sign MUSIC, is in the picture, music is heard from it at any hour, if the game has this sound.
+. While the street is not visible, e.g. during sleep, work, school, a visit to the bank or a ride, none of the sounds of the street is heard.
+
+The sounds of the bar and of the music hall are optional: the game can be delivered without them.
+
+Stakeholder need:: SPEC.md §22.7, §22.8, §22.11, §22.12, §22.18, §22.19 +
+Effort:: 6 h

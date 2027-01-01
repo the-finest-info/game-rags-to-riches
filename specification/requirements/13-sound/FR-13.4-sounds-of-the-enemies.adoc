@@ -1,0 +1,16 @@
+[[FR-13.4]]
+=== FR-13.4 Sounds of the enemies
+
+The game shall let the player hear the enemies, each kind with sounds of its own.
+
+.Acceptance criteria
+. Robber, policeman and tax collector each have four sounds: one in the background of the chase, one for the steps, one for running away and one for catching the character.
+. While an enemy chases the character, its background sound and its steps are heard, from its appearance on.
+. When an enemy stops chasing and turns away, for whatever reason (<<FR-10.1>>, <<FR-10.2>>, <<FR-10.3>>), its background sound ends and its sound for running away is heard once. Its steps are heard until it is out of the picture. It does not run away a second time, unless it has caught the character in between.
+. When an enemy catches the character, the sound of its kind is heard once. Robber and tax collector then run away with their sound for it; the policeman does not (<<FR-10.4>>).
+. When an enemy is gone at once, because the street is not visible any more or the character is in jail, its sounds end without the one for running away.
+. A policeman from whom the player has nothing to fear when he appears makes no sound at all. One who stops chasing because the player has got a haircut runs away like any other enemy.
+. Sounds of several enemies can be heard at the same time.
+
+Stakeholder need:: SPEC.md §22.3, §22.4, §22.5, §22.6, §22.20 +
+Effort:: 6 h

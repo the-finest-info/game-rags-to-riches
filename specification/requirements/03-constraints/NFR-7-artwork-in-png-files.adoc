@@ -1,0 +1,15 @@
+[[NFR-7]]
+=== NFR-7 Artwork in PNG files
+
+All artwork of the game shall come from PNG files, from which the game clips its pictures.
+
+.Acceptance criteria
+. Artwork is every picture in the game: figures, items, buildings, the subway, the street and its background, the letters on signs, and the title picture. The colours that the game chooses, e.g. for clothes or at night, are artwork as well.
+. Each position of a movement, e.g. of a step, is a clip of its own.
+. Figures are composed from clips of their parts. The files hold all variants of a part, e.g. of hair and beards, and a new variant
+  in them can appear in the game without a change of the code.
+. Automated tests show that the game draws each picture from the right clips of the loaded PNG files, at the right place, with the expected composition, colours, height and direction.
+. What the requirements say about the look of the game holds as before, e.g. <<FR-2.7>>, <<FR-5.7>> and <<FR-12.2>>.
+
+Stakeholder constraint:: SPEC.md §21.1, §21.3, §21.4, §21.7, §21.10 +
+Effort:: 40 h

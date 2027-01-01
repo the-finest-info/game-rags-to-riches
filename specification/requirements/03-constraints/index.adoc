@@ -11,3 +11,9 @@ include::NFR-3-no-material-of-the-original.adoc[]
 include::NFR-4-complete-release.adoc[]
 
 include::NFR-5-playable-online.adoc[]
+
+include::NFR-6-cooperation-with-artists.adoc[]
+
+include::NFR-7-artwork-in-png-files.adoc[]
+
+include::NFR-8-sound-files.adoc[]

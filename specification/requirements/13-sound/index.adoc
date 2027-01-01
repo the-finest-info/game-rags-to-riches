@@ -1,0 +1,13 @@
+== Sound
+
+What the player hears: music, the surroundings, the character and the enemies.
+
+Where the sounds come from and how they are delivered is in <<NFR-6>> and <<NFR-8>>.
+
+include::FR-13.1-music-of-the-game.adoc[]
+
+include::FR-13.2-sounds-of-the-surroundings.adoc[]
+
+include::FR-13.3-sounds-of-the-character.adoc[]
+
+include::FR-13.4-sounds-of-the-enemies.adoc[]
