@@ -14,6 +14,7 @@ interface Sheet {
   readonly rows: readonly string[] | 'variants';  // names, or as many variants as the file has
   readonly light: 'moon' | 'lantern' | 'none';    // how it looks at night
   readonly isKeyed: boolean;                      // has key colours
+  readonly figure?: 'character' | 'people';        // sheets of one figure with frames have the same number of columns
 }
 interface Whole {                                 // the file is one clip
   readonly width: number | 'any';
@@ -26,7 +27,7 @@ const SHEETS: Readonly<Record<SheetName, Sheet>>;
 |===
 |File below `art/` |Columns |Rows |Content
 
-|`character/body` |_stand_, _halfBent_, _bent_, _back_ |one |the character without hair and beard
+|`character/body` |_stand_, _halfBent_, _bent_, _back_ |one |the character without hair and beard, but with its eyes; skin where hair can lie
 |`character/hair` |as `body` |_unkempt_, _shaven_ |long hair and beard, short hair
 |`character/walk` |frames |one |the same, walking
 |`character/walk-hair` |frames |_unkempt_, _shaven_ |the hair for it

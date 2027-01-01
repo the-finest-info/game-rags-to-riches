@@ -70,7 +70,7 @@ function leaveJail(state: GameState, config: Config, random: Random): GameState;
 |===
 
 In South City the front `greenFlats` becomes `jail`, with the sign CITY JAIL, a closed door and one large barred window, the cell, around `JAIL_X`, high enough for the whole character. The street view draws _jailed_ like _standing_, but only in the cell, behind its bars, and not on the pavement. Enemies are drawn on the pavement
-like the character, in front of it, in the pictures of their kind with two positions of the legs: the robber in black with a mask, the policeman in blue with a cap and a raised club, the tax collector in a grey suit with a briefcase and TAX above him. All pictures are made for this project.
+like the character, in front of it, in the pictures of their kind with two positions of the legs: the robber in black with a mask, the policeman in blue with a cap and a raised club, the tax collector in a grey suit with a briefcase and TAX on a board above him, whose upper edge is 51 pixels above his feet. All pictures are made for this project.
 
 The news view (<<TS-7.3>>) shows `robbed` as "A robber took $12.00." or "The tax collector took $12.00." and `jailed` as "In jail: get a haircut.".
 
