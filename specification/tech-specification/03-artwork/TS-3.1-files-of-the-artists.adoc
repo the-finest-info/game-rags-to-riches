@@ -13,7 +13,7 @@ interface Sheet {
   readonly columns: readonly string[] | 'frames'; // names, or as many positions of a movement as the file has
   readonly rows: readonly string[] | 'variants';  // names, or as many variants as the file has
   readonly light: 'moon' | 'lantern' | 'none';    // how it looks at night
-  readonly isKeyed: boolean;                      // has key colours
+  readonly keys?: readonly KeyColour[];           // 'skin', 'hair', 'top', 'bottom': what the game replaces in it, erase is always allowed
   readonly figure?: 'character' | 'people';        // sheets of one figure with frames have the same number of columns
 }
 interface Whole {                                 // the file is one clip
@@ -36,7 +36,7 @@ const SHEETS: Readonly<Record<SheetName, Sheet>>;
 |`people/hair`, `people/beards` |frames |variants |lie over the head
 |`people/punk-hair` |frames |variants |instead of `hair` for punks
 |`people/woollen-hats`, `people/helmets` |frames |variants |lie over the hair
-|`people/outfits/<name>` |frames |variants |body and legs; one file for each appearance and sex, for nightlife one for each of the three styles and sex
+|`people/outfits/<name>` |frames |variants |body and legs; one file for each appearance and sex, e.g. `homeless-woman`, `blue-collar-man`, for nightlife one for each of the three styles and sex, e.g. `nightlife-bold-woman`, `nightlife-party-man`, `nightlife-elegant-man`
 |`colours/keys` |_erase_, then _skin_, _hair_, _top_, _bottom_, each followed by its shade, one pixel each |one |the key colours
 |`colours/skins`, `hairs`, `clothes`, `loud-clothes`, `evening-clothes`, `dinner-jackets`, `punk-clothes`, `worn-clothes`, `worn-trousers`, `dungarees` |_light_, _shade_, one pixel each |variants |what replaces the key colours; who wears what is described in <<TS-12.1>>
 |`colours/night` |one pixel each |_day_, _night_ |the light of the moon, that of the lantern, both white in the row _day_, and exceptions from them (<<TS-3.3>>)
