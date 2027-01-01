@@ -10,13 +10,21 @@ export interface Release {
   readonly assets: readonly string[];
 }
 
-export interface Site {
-  /** Owner and name. */
-  readonly repository: string;
-  /** Short hash of the latest build. */
+/** The latest build of a branch. */
+export interface Line {
+  /** Its folder on the page. */
+  readonly folder: string;
+  readonly branch: string;
+  /** Short hash of the build. */
   readonly commit: string;
   /** Date of this commit, YYYY-MM-DD. */
   readonly date: string;
+}
+
+export interface Site {
+  /** Owner and name. */
+  readonly repository: string;
+  readonly lines: readonly Line[];
 }
 
 const RELEASE_TAG = /^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
@@ -79,10 +87,18 @@ function releaseEntry(
         </li>`;
 }
 
-/** The page that lists all versions; tags, commit, repository and dates need no escaping in HTML. */
+function lineEntry({ folder, branch, commit, date }: Line): string {
+  return `
+        <li>
+          <strong>${folder}</strong> (${date}, branch ${branch}, commit ${commit}), unfinished: may have errors<br />
+          <a href="${folder}/">Play</a>
+        </li>`;
+}
+
+/** The page that lists all versions; tags, lines, repository and dates need no escaping in HTML. */
 export function startPage(
   releases: readonly Release[],
-  { repository, commit, date }: Site,
+  { repository, lines }: Site,
 ): string {
   const entries = playableReleases(releases).map((release) =>
     releaseEntry(release, repository),
@@ -110,12 +126,8 @@ export function startPage(
         A remake of the C64 game of 1985. Start on the street and own a million dollars in as few days as
         possible. It is played with the keyboard. Every version keeps its own saved game in your browser.
       </p>
-      <h2>Latest Build</h2>
-      <ul>
-        <li>
-          <strong>latest</strong> (${date}, commit ${commit}), unfinished: may have errors<br />
-          <a href="latest/">Play</a>
-        </li>
+      <h2>Latest Builds</h2>
+      <ul>${lines.map(lineEntry).join("")}
       </ul>
       <h2>Releases</h2>
       ${list}
@@ -126,18 +138,23 @@ export function startPage(
 `;
 }
 
-function run([command, file, repository, commit, date]: string[]): string {
-  const releases = () => JSON.parse(readFileSync(file, "utf8")) as Release[];
+function run([command, file, linesFile, repository]: string[]): string {
+  const read = (name: string): unknown =>
+    JSON.parse(readFileSync(name, "utf8"));
+  const releases = () => read(file) as Release[];
   if (command === "tags" && file) {
     return playableReleases(releases())
       .map(({ tagName }) => `${tagName}\n`)
       .join("");
   }
-  if (command === "page" && date) {
-    return startPage(releases(), { repository, commit, date });
+  if (command === "page" && repository) {
+    return startPage(releases(), {
+      repository,
+      lines: read(linesFile) as Line[],
+    });
   }
   throw new Error(
-    "usage: start-page.ts tags <releases.json> | page <releases.json> <repository> <commit> <date>",
+    "usage: start-page.ts tags <releases.json> | page <releases.json> <lines.json> <repository>",
   );
 }
 

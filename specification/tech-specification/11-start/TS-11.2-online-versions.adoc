@@ -17,10 +17,15 @@ interface Release {
   readonly publishedAt: string;            // ISO 8601, UTC
   readonly assets: readonly string[];      // names of the attached files
 }
+interface Line {                           // the latest build of a branch
+  readonly folder: string;                 // on the page
+  readonly branch: string;
+  readonly commit: string;                 // short
+  readonly date: string;                   // of this commit, YYYY-MM-DD
+}
 interface Site {
   readonly repository: string;             // owner/name
-  readonly commit: string;                 // of the latest build, short
-  readonly date: string;                   // of this commit, YYYY-MM-DD
+  readonly lines: readonly Line[];
 }
 function playableReleases(releases: readonly Release[]): readonly Release[];
 function startPage(releases: readonly Release[], site: Site): string; // the whole HTML document
@@ -31,22 +36,25 @@ for `location.pathname`. GitHub Pages redirects a folder without a `/` at its en
 
 *Releases.* The version is the tag without its `v`. `playableReleases` keeps a release if it is no draft, if its tag is `v<major>.<minor>.<patch>` with an optional `-` and letters, digits, dots and hyphens, and if `rags-to-riches-<version>.zip` is among its assets. A tag with `+build` is not supported. The result is sorted by `publishedAt`, the newest first.
 
-*Start page.* `startPage` shows the `playableReleases` only; their tags, the commit, the repository and the dates have no character that HTML needs to escape.
+*Start page.* `startPage` shows the `playableReleases` only; their tags, the lines, the repository and the dates have no character that HTML needs to escape.
 
-* `latest` comes first, with the link "Play" to `latest/`, the word "unfinished", the commit and the date.
+* The lines come first, each with its folder, the link "Play" to it, the word "unfinished", the branch, the commit and the date.
 * Each release has its tag, the first ten characters of `publishedAt`, the word "pre-release" if it is one, and the links "Play" to `<tag>/`, "Release notes" to `https://github.com/<repository>/releases/tag/<tag>` and "Download" to `https://github.com/<repository>/releases/download/<tag>/rags-to-riches-<version>.zip`.
 * Without a release, the page says "No release yet."
 * It has the picture `title.png` with the alternative text "Rags to Riches", one level 1 heading, `lang="en"`, a title, and its style in the page; no script.
 
-*Commands.* Importing the module does nothing else. Run by Node.js, `start-page.ts tags <releases.json>` prints the tags of the `playableReleases`, one per line, and `start-page.ts page <releases.json> <repository> <commit> <date>` prints the page.
+*Commands.* Importing the module does nothing else. Run by Node.js, `start-page.ts tags <releases.json>` prints the tags of the `playableReleases`, one per line, and `start-page.ts page <releases.json> <lines.json> <repository>` prints the page.
 
-*Site.* `scripts/build-site.sh <releases.json> <folder of the zip files> <latest build> <repository> <commit> <date>` creates `site/` anew: `latest/`; for each tag the content of `rags-to-riches-<version>/game/` from `rags-to-riches-<version>.zip` in `<tag>/`; `title.png` from `src/status-view/`; `index.html`. It fails if a zip file is missing or a folder has no `index.html`, so that no link leads nowhere.
+*Site.* `scripts/build-site.sh <releases.json> <folder of the zip files> <folder of the lines> <repository>` creates `site/` anew: a folder for each line, from `<folder>/game/` and described by `<folder>/line.json`, a `Line`; for each tag the content of `rags-to-riches-<version>/game/` from `rags-to-riches-<version>.zip` in `<tag>/`; `title.png` from `src/status-view/`; `index.html`. It fails if there is no line, a zip file is missing or a folder has no `index.html`, so that no link leads nowhere.
+
+*Lines.* `main` has the folder `latest`, `v1.0.x` has `latest-1.0`. Only `main` may deploy, and a deployment replaces the whole page. Therefore `v1.0.x` has a `pages.yml` of its own, which does nothing but start the workflow of `main` after a push. A new line gets an entry in the matrix of `pages.yml` and a `pages.yml` like that of `v1.0.x`, with its own name, in its branch.
 
 *Workflow.* `pages.yml` runs after a push to `main`, by hand, and after a run of the workflow `release`, then only if it was successful. A release published by a workflow starts no other workflow, therefore it waits for the run. A release that is changed or deleted by hand shows with the next run: such an event would run for the tag, but only `main` may deploy.
 
-* It checks out `main`, builds the game and reads all releases, page by page, from the interface of GitHub.
+* A job for each line checks out its branch and builds the game. If one fails, the run fails, but the page is published without this line.
+* The job that deploys checks out `main` and reads all releases, page by page, from the interface of GitHub.
 * For each tag it downloads the zip file and `checksums.txt` into a folder of its own and compares the line of the zip file; a missing line or a wrong sum ends the run.
 * It builds the site and deploys it as a whole with the actions of GitHub, in the environment `github-pages`. GitHub Pages is set to deploy from GitHub Actions.
-* The rights are `contents: read`, `pages: write` and `id-token: write`, which the deployment needs to identify itself. Only one run deploys at a time, and none is cancelled.
+* The workflow has the right `contents: read`, and only the job that deploys has `pages: write` and `id-token: write` as well, which the deployment needs to identify itself; the file in `v1.0.x` has `actions: write` only, to start the workflow. Only one run deploys at a time, and none is cancelled.
 
-Checked by unit tests of `saveKeyOf`, of `createSavedGame` with two keys on one storage, also saving and removing, of `playableReleases`: order, drafts, wrong tags, no zip file, and of `startPage`: pre-releases, links, another repository, no release, `latest`, no script. A blackbox test opens the build in two folders of one address: the game saved in one is not offered in the other. After the first deployment the page is opened once, and `latest` and a release are started.
+Checked by unit tests of `saveKeyOf`, of `createSavedGame` with two keys on one storage, also saving and removing, of `playableReleases`: order, drafts, wrong tags, no zip file, and of `startPage`: pre-releases, links, another repository, no release, one and two lines, no script. A blackbox test opens the build in two folders of one address: the game saved in one is not offered in the other. After the first deployment the page is opened once, and `latest` and a release are started.

@@ -9,3 +9,5 @@
    to play, to the release notes and to the download.
 5. The areas are separate: a saved game of one version does not appear in another one.
 6. The README names the page first; the zip file is for playing offline.
+7. A branch that keeps an older version alive, e.g. `v1.0.x`, is built and published like `main`, independently of
+   it. Its latest build has an area of its own.

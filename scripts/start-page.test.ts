@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import {
+  type Line,
   playableReleases,
   type Release,
   type Site,
@@ -20,10 +21,23 @@ function release(overrides: Partial<Release> = {}): Release {
   };
 }
 
-const defaultSite: Site = {
-  repository: "thst71/game-rags-to-riches",
+const mainLine: Line = {
+  folder: "latest",
+  branch: "main",
   commit: "abc1234",
   date: "2026-04-10",
+};
+
+const oldLine: Line = {
+  folder: "latest-1.0",
+  branch: "v1.0.x",
+  commit: "fed9876",
+  date: "2026-04-03",
+};
+
+const defaultSite: Site = {
+  repository: "thst71/game-rags-to-riches",
+  lines: [mainLine],
 };
 
 function parse(html: string): Document {
@@ -196,8 +210,8 @@ describe("startPage", () => {
 
     expect(body).toMatch(/\blatest\b/i);
     expect(body).toMatch(/\bunfinished\b/i);
-    expect(body).toContain(defaultSite.commit);
-    expect(body).toContain(defaultSite.date);
+    expect(body).toContain(mainLine.commit);
+    expect(body).toContain(mainLine.date);
     expect(body).toContain("v1.0.0");
     expect(body).toContain("2026-04-02");
     expect(body).toContain("v1.0.0-rc1");
@@ -206,6 +220,26 @@ describe("startPage", () => {
     expect(body).not.toContain("v1.0.1");
     expect(body).not.toContain("v1.0.2+build");
     expect(body).not.toContain("No release yet.");
+  });
+
+  it("lists each line with its own folder, branch, commit and date", () => {
+    const site: Site = { ...defaultSite, lines: [mainLine, oldLine] };
+    const doc = parse(startPage([release()], site));
+    const entries = [...doc.querySelectorAll("li")].map((entry) => ({
+      text: entry.textContent ?? "",
+      play: entry.querySelector("a")?.getAttribute("href"),
+    }));
+
+    expect(entries.map(({ play }) => play)).toEqual([
+      "latest/",
+      "latest-1.0/",
+      "v1.0.0/",
+    ]);
+    [mainLine, oldLine].forEach(({ branch, commit, date }, index) => {
+      for (const part of [branch, commit, date, "unfinished"]) {
+        expect(entries[index].text).toContain(part);
+      }
+    });
   });
 
   it("marks pre-releases and does not mark full releases as pre-release", () => {
@@ -229,8 +263,7 @@ describe("startPage", () => {
   it("uses the repository from site for release notes and download links", () => {
     const otherSite: Site = {
       repository: "alice/rags-fork",
-      commit: "def5678",
-      date: "2026-05-01",
+      lines: [mainLine],
     };
     const doc = parse(startPage([release({ tagName: "v1.2.3" })], otherSite));
     const links = [...doc.querySelectorAll("a")];
@@ -263,8 +296,8 @@ describe("startPage", () => {
       expect(body).toContain("No release yet.");
       expect(body).toMatch(/\blatest\b/i);
       expect(body).toMatch(/\bunfinished\b/i);
-      expect(body).toContain(defaultSite.commit);
-      expect(body).toContain(defaultSite.date);
+      expect(body).toContain(mainLine.commit);
+      expect(body).toContain(mainLine.date);
       expect(
         links
           .filter((link) => link.textContent?.trim() === "Play")
