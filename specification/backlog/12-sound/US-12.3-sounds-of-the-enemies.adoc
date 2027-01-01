@@ -1,0 +1,23 @@
+[[US-12.3]]
+=== US-12.3 Sounds of the enemies
+
+Effort:: 6 h +
+Traces to:: <<TS-13.1>>, <<TS-13.2>>, <<TS-10.1>>, <<FR-13.4>>
+
+As a player, I want to hear which enemy is after me and when it gives up, so that I can react before I see it.
+
+.Acceptance criteria
+. Each kind of enemy has its own sounds for the chase, the steps, running away and catching.
+. A policeman who has nothing against the player makes no sound.
+. An enemy that gives up, loses the player or has robbed them runs away with its sound once.
+
+.Technical tasks
+. The sounds in the map, provisional tones, the guide.
+. Rules: `hasChased` in `enemies.ts`.
+. `heard.ts`: the rows of <<TS-13.2>> for the enemies.
+
+.Test criteria
+* Unit test: these rows of <<TS-13.2>> for each kind and each way in which a chase ends, also by hiding, with no second sound later; a robbery by one that is passing; enemies that are gone at once; a policeman with and without a haircut of the player; an enemy from an older saved game.
+* Component test: none beyond <<US-12.1>>, the player of the sounds does not change.
+* Integration test: the recording of the new sounds.
+* Blackbox test: the robbery with a chance of 100% is heard.

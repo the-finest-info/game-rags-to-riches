@@ -1,0 +1,24 @@
+[[US-11.4]]
+=== US-11.4 Street from files
+
+Effort:: 16 h +
+Traces to:: <<TS-3.1>>, <<TS-3.2>>, <<TS-3.4>>, <<NFR-7>>, <<FR-2.5>>, <<FR-2.7>>, <<FR-4.1>>, <<FR-5.1>>, <<FR-5.2>>, <<FR-5.10>>
+
+As an artist, I want to paint each building and the land between the cities as a whole picture, so that the cities get a face of their own.
+
+.Acceptance criteria
+. Fronts, doors, station, cell, junkyard with the dog, open land, ground, sky, boards and letters come from files, and the street looks as before, by day and at night.
+. Names, prices and hours on the signs still follow the configuration and can be read on every front.
+. A pair of pictures whose contrast is too low stops the build.
+. No picture and no colour of a picture is left in `src/`.
+
+.Technical tasks
+. The sheets of `fronts/`, `street/` and `letters`, drawn once from the code.
+. Street view: `street-view.ts`, `place.ts`, `parts.ts`, `font.ts`, `station.ts`, `jail.ts`, `junkyard.ts` use clips; `fronts.ts` keeps the names only; `palette.ts` and `sprite.ts` removed.
+. Problems of the kind contrast.
+
+.Test criteria
+* Unit test: the kind contrast by day and at night, just enough and just too low; boards of different sizes; a letter that is missing.
+* Component test: each front, door and clip of the street equals its file where nothing lies over it, by day and at night and at the end of the line; the tests of <<TS-2.5>>, <<TS-4.3>> and <<TS-5.4>> about places and texts; a search in `src/` finds no colour but those that <<TS-3.4>> allows and those of the HTML elements.
+* Integration test: none, the flow is that of <<US-11.1>>.
+* Blackbox test: the canvas of the built game shows the pixels of the sky and of the first front.

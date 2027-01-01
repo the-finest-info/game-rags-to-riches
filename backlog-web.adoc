@@ -25,3 +25,7 @@ include::specification/backlog/08-enemies/index.adoc[]
 include::specification/backlog/09-start/index.adoc[]
 
 include::specification/backlog/10-pedestrians/index.adoc[]
+
+include::specification/backlog/11-artwork/index.adoc[]
+
+include::specification/backlog/12-sound/index.adoc[]

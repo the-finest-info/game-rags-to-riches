@@ -1,0 +1,20 @@
+[[US-11.5]]
+=== US-11.5 Guide for artists
+
+Effort:: 4 h +
+Traces to:: <<TS-3.1>>, <<NFR-6>>, <<NFR-3>>
+
+As an artist, I want a guide with templates, so that I can work on the game without asking a programmer.
+
+.Acceptance criteria
+. The guide lists every picture with name, size and content, explains key colours, repeated rows, light at night and credits, and shows where boards can cover a front.
+. It tells how to see the own work, with Node.js on the own computer and without it through a pull request.
+. A template with layers shows how the parts of a figure lie over each other.
+. The README of the project leads to it.
+
+.Technical tasks
+. `art/README.md`, templates, link in `README.md`.
+
+.Test criteria
+* Unit test: every sheet of the list with its size is in the guide, and every file in the folder is in the list.
+* Component, integration and blackbox test: none, there is no code of the game.

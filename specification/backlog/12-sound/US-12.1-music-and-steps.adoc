@@ -1,0 +1,27 @@
+[[US-12.1]]
+=== US-12.1 Music and steps
+
+Effort:: 14 h +
+Traces to:: <<TS-13.1>>, <<TS-13.2>>, <<TS-13.3>>, <<NFR-6>>, <<NFR-8>>, <<FR-13.1>>, <<FR-13.3>>
+
+As a player, I want to hear music and my own steps and to turn them off, so that the game is livelier and I can still play it in a quiet place.
+
+.Acceptance criteria
+. Music plays from the start of a game to its end, steps while the character walks; losing and winning have a sound each. The title screen is silent.
+. M turns the music off and on, S all sound; the screen shows both, and the browser remembers it.
+. In another tab nothing is heard; afterwards the sound goes on.
+. Without sound, or if the music cannot be loaded, the game runs as before.
+. An artist replaces a sound by a file of the same name; a wrong file stops the build.
+
+.Technical tasks
+. `src/assets/sounds.ts` with the sounds of this story; `sound/` with provisional tones, music and `credits.json`; a part for sounds in the guide.
+. `scripts/assets/`: reading WAV files, mixing, conversion, joining, index, the check of the MP3 file; the plugin and `loadAssets` deliver and load the sounds as well.
+. Block Sound: `heard.ts`, `playClip`, `createGameSound`; `onResume` in the loop; `main.ts`.
+. Keys M and S, help and state in the status view, the title view without both keys, `sound-settings.ts` in Storage, the group `sound` in the configuration.
+. The test project for the recording.
+
+.Test criteria
+* Unit test: WAV files in each allowed format, mixing and conversion; each problem of <<TS-13.1>>, also of the MP3 file; each clip of the real `sounds.wav` equals its file; `steps`, `game-over` and `fanfare` of <<TS-13.2>>, each just applying and just not; the store with nothing, a damaged text, a storage that refuses, and two folders; `checkConfig` for the group; the guide names every sound.
+* Component test: `createGameSound` with a replaced audio context and music: start, stop, loudness, both toggles, pause and resume, the end and a new game, music that fails, no Web Audio API; M and S on the title screen, in the game and after its end; the title view without them; the help and the words beside the clock in all four states.
+* Integration test: the recording of every sound of this story, once and in a loop, and of two at the same time; the game loop that calls `onPause` and `onResume`.
+* Blackbox test: M and S and their memory; the files of the built game; the real music, silent on the title screen, in a loop during the game, silent when it is turned off and after the end; the steps while walking.

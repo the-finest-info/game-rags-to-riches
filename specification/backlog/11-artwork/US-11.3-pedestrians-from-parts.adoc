@@ -1,0 +1,25 @@
+[[US-11.3]]
+=== US-11.3 Pedestrians from parts
+
+Effort:: 10 h +
+Traces to:: <<TS-3.1>>, <<TS-3.2>>, <<TS-3.3>>, <<TS-12.1>>, <<NFR-7>>, <<FR-12.2>>
+
+As an artist, I want to add a beard, a haircut or an outfit to a file, so that new people walk through the streets without a change of the code.
+
+.Acceptance criteria
+. Pedestrians are composed of outfit, head, beard, hair and hat from files, in the colours of the files below `art/colours/`; all appearances can be told apart as before.
+. A variant that is added to a file appears in the game.
+. Clothes that could be taken for the robber or the police, a colour that is nearly a key colour, half transparent pixels and a colour profile stop the build.
+
+.Technical tasks
+. The sheets of `people/` and `colours/`, drawn once from the pixel data.
+. `composeFigure`: key colours, _erase_, height.
+. Rules: the numbers for the variants in `Look`.
+. `pedestrians.ts` of the street view uses them; pixel data and `people-colours.ts` removed.
+. Problems of the kinds key colours and enemies.
+
+.Test criteria
+* Unit test: key colours, a missing one, _erase_ and each height of <<TS-3.3>>; each variant at both ends of its range; the two kinds of problem with a file that has it and one that just has not; the rules of <<TS-12.1>> with the new numbers.
+* Component test: the tests of <<TS-12.1>> about appearance; a test sheet with an additional variant shows it.
+* Integration test: none, the flow is that of <<US-11.1>>.
+* Blackbox test: the existing one for pedestrians stays valid.
