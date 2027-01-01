@@ -15,7 +15,51 @@
     "author": "Claude Code, for this project",
     "origin": "project"
   },
+  "colours/clothes.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/dinner-jackets.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/dungarees.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/evening-clothes.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/hairs.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/keys.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/loud-clothes.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
   "colours/night.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/punk-clothes.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/skins.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/worn-clothes.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "colours/worn-trousers.png": {
     "author": "Claude Code, for this project",
     "origin": "project"
   },
@@ -28,6 +72,94 @@
     "origin": "project"
   },
   "enemies/tax-collector.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/beards.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/hair.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/heads.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/helmets.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/blue-collar-man.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/blue-collar-woman.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/business-man.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/business-woman.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/casual-man.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/casual-woman.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/homeless-man.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/homeless-woman.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/nightlife-bold-man.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/nightlife-bold-woman.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/nightlife-elegant-man.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/nightlife-elegant-woman.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/nightlife-party-man.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/nightlife-party-woman.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/punk-man.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/outfits/punk-woman.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/punk-hair.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "people/woollen-hats.png": {
     "author": "Claude Code, for this project",
     "origin": "project"
   },

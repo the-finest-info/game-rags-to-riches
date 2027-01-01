@@ -62,6 +62,7 @@ export function drawCharacter(
       ? frameAt(artwork, WALKING, character.x)
       : positionOf(character),
     isMirrored: character.facing === "left",
+    tallerPixels: 0,
     lean: leanOf(state, config),
     isDay,
   });

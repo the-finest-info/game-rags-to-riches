@@ -34,7 +34,7 @@ function createFigures(artwork: Artwork): Figures;
 * `composeFigure` works on pixels only and does not know the canvas, so that a test needs no browser. The order is fixed:
 .. Replace the key colours of each layer by its own `colours`: _skin_, _hair_, _top_, _bottom_, each with its shade. A key colour that has no replacement in its layer is an error.
 .. Lay the clips over each other, the first one at the back. The key colour _erase_ makes the pixel transparent again, whatever lies below; a hat uses it to cut off the hair that would stick out.
-.. Make the figure taller or shorter at the rows of `STRETCH_ROWS`, two in the body and two in the legs: half of the pixels, rounded towards 0, in the body, the rest in the legs. Taller repeats the first of the two rows, shorter leaves rows out from there on.
+.. Make the figure taller or shorter at the rows of `STRETCH_ROWS`, two in the body from row 20 of the cell on and two in the legs from row 34 on, counted from 0: half of the pixels, rounded towards 0, in the body, the rest in the legs. Taller repeats the first of the two rows, shorter leaves rows out from there on.
 .. Mirror it, then shift the rows of a leaning one (<<TS-6.2>>), from 0 in the last row to `lean` in the first row of the cell, in equal steps, rounded to whole pixels, a half away from 0, so that both sides are alike.
    The picture grows by `tallerPixels` in height and by the amount of `lean` on both sides in width, so that nothing is cut off; the feet stay in the last row, and the middle of the cell stays the middle of the picture.
 .. Change the colours for the night, with the light of the sheet of the first layer.
@@ -42,6 +42,6 @@ function createFigures(artwork: Artwork): Figures;
 * *Cache.* The street view keeps each composed figure as long as somebody on the screen needs it, and each clip for day and night. `Figures` returns the same picture for the same layers and pose; `forgetUnused`, called after each picture of the street, forgets those that nobody has asked for since the last call. The rules are not involved.
 * *Movement.* The position of a walking figure is its place on the line divided by `STRIDE`, 8 pixels, rounded down, modulo the number of frames (`frameAt`). If sheets of the figure have different numbers, because one has a single column, the largest counts.
 
-*Layers of a pedestrian:* outfit, head, beard, hair, hat. `Look` (<<TS-12.1>>) has a number from 0 inclusive to 1 exclusive for each choice; the view multiplies it by the number of variants and rounds down. So new variants need no change of the code.
+*Layers of a pedestrian:* outfit, head, beard, hair, hat. `Look` (<<TS-12.1>>) has a number from 0 inclusive to 1 exclusive for each choice; the view multiplies it by the number of variants and rounds down (`variantOf`). So new variants need no change of the code.
 
 Checked by unit tests with small sheets made for the test, in which every clip differs: each step of the composition alone and all together, against a picture that the test works out itself; each variant at both ends of its range; a sheet with one column; day and night with and without an exception; a missing key colour, and two layers that replace the same key colour differently; files that cannot be loaded.

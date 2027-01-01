@@ -136,6 +136,7 @@ describe("composeFigure", () => {
     const result = composeFigure(artwork, layers, {
       frame: "stand",
       isMirrored: false,
+      tallerPixels: 0,
       lean: 0,
       isDay: true,
     });
@@ -155,6 +156,7 @@ describe("composeFigure", () => {
     const result = composeFigure(artwork, layers, {
       frame: "stand",
       isMirrored: true,
+      tallerPixels: 0,
       lean: 0,
       isDay: true,
     });
@@ -183,6 +185,7 @@ describe("composeFigure", () => {
       const result = composeFigure(edgeArt, layers, {
         frame: 0,
         isMirrored: false,
+        tallerPixels: 0,
         lean,
         isDay: true,
       });
@@ -204,6 +207,7 @@ describe("composeFigure", () => {
     const pose: Pose = {
       frame: "stand",
       isMirrored: true,
+      tallerPixels: 0,
       lean: -2,
       isDay: false,
     };
@@ -225,6 +229,7 @@ describe("composeFigure", () => {
     const frame1 = composeFigure(artwork, layers, {
       frame: 1,
       isMirrored: false,
+      tallerPixels: 0,
       lean: 0,
       isDay: true,
     });
@@ -238,6 +243,7 @@ describe("composeFigure", () => {
       composeFigure(artwork, [{ sheet: "character/body", row: "one" }], {
         frame: "missing",
         isMirrored: false,
+        tallerPixels: 0,
         lean: 0,
         isDay: true,
       }),
@@ -282,6 +288,7 @@ describe("createFigures", () => {
   const pose: Pose = {
     frame: "stand",
     isMirrored: false,
+    tallerPixels: 0,
     lean: 0,
     isDay: true,
   };

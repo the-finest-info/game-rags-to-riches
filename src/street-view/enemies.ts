@@ -26,6 +26,7 @@ export function drawEnemy(
   const picture = figures.picture([{ sheet, row: 0 }], {
     frame: frameAt(artwork, [sheet], position),
     isMirrored: facing === "left",
+    tallerPixels: 0,
     lean: 0,
     isDay,
   });

@@ -6,8 +6,10 @@ Artwork and sound come from files that artists can edit.
 
 * The title picture and the items on the street come from PNG files below `art/`. Whoever changes a file sees it in the next build, and at once while `npm run dev` runs. The build names every file that is missing or does not fit (<<US-11.1>>, <<NFR-6>>, <<NFR-7>>).
 * The character and the enemies come from PNG files as well. The hair of the character is a part of its own, and a step may have any number of positions (<<US-11.2>>, <<NFR-7>>).
+* Pedestrians are put together from PNG files: outfit, head, beard, hair and hat, in colours from files. A beard, a hairstyle, an outfit or a colour that is added to a file appears in the game. The build refuses clothes that look like those of the robber or the police (<<US-11.3>>, <<NFR-7>>, <<FR-12.2>>).
 * If a file with the artwork cannot be loaded, the page says so instead of starting the game (<<US-11.1>>).
 
 === Changes
 
 * A drunk character leans up to a pixel less than before (<<US-11.2>>, <<FR-6.3>>).
+* Every hairstyle of the pedestrians is as frequent as the others, for women and men (<<US-11.3>>, <<FR-12.2>>).

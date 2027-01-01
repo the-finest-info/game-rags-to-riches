@@ -47,7 +47,6 @@ const CHARACTER_SHEETS: Readonly<Record<string, Sheet>> = {
     columns: ["stand", "halfBent", "bent", "back"],
     rows: ["one"],
     light: "none",
-    isKeyed: false,
     figure: "character",
   },
   "character/walk": {
@@ -56,7 +55,6 @@ const CHARACTER_SHEETS: Readonly<Record<string, Sheet>> = {
     columns: "frames",
     rows: ["one"],
     light: "none",
-    isKeyed: false,
     figure: "character",
   },
   "character/walk-hair": {
@@ -65,7 +63,6 @@ const CHARACTER_SHEETS: Readonly<Record<string, Sheet>> = {
     columns: "frames",
     rows: ["unkempt", "shaven"],
     light: "none",
-    isKeyed: false,
     figure: "character",
   },
 };
@@ -123,7 +120,6 @@ describe("column count checks for figure sheets", () => {
         columns: "frames",
         rows: ["one"],
         light: "none",
-        isKeyed: false,
       },
       "enemies/police": {
         file: "enemies/police",
@@ -131,7 +127,6 @@ describe("column count checks for figure sheets", () => {
         columns: "frames",
         rows: ["one"],
         light: "none",
-        isKeyed: false,
       },
     };
     // Named-column body has 4, walk & walk-hair have 2, enemies have 3 and 5.

@@ -146,14 +146,14 @@ export const daytime: Palette = {
   signText: "#f3e3b0",
 };
 
-export type Tint = readonly [red: number, green: number, blue: number];
+type Tint = readonly [red: number, green: number, blue: number];
 
 /** Moonlight takes most of the red and green away. */
 const MOONLIGHT: Tint = [0.3, 0.34, 0.55];
-/** Pedestrians and the texts of signs stay easier to see than the street. */
-export const LANTERN: Tint = [0.7, 0.7, 0.8];
+/** The texts of signs stay easier to see than the street. */
+const LANTERN: Tint = [0.7, 0.7, 0.8];
 
-export function tint(colour: string, factors: Tint): string {
+function tint(colour: string, factors: Tint): string {
   const parts = factors.map((factor, index) => {
     const value = parseInt(colour.slice(1 + 2 * index, 3 + 2 * index), 16);
     return Math.round(value * factor)
@@ -174,7 +174,7 @@ function moonlit({ walls, ...colours }: Palette): Palette {
   };
 }
 
-export function mapValues<K extends string, V>(
+function mapValues<K extends string, V>(
   values: Readonly<Record<K, V>>,
   change: (value: V) => V,
 ): Record<K, V> {
