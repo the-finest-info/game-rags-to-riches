@@ -17,7 +17,7 @@ function runDown(player: PlayerState, hours: number, config: Config): PlayerStat
   that hour. If a step reaches into further hours, each part counts with the length of its own hour.
 * `passHour` changes none of the three values. Whoever skips time therefore calls `runDown` once with the hours skipped, so that no
   hour counts twice.
-* `wakeUp` (<<TS-5.3>>) does so with `hoursUntilMorning`, and then replaces two results: the rest is the one before the
+* `wakeUp` (<<TS-5.3>>) does so with the hours slept, and then replaces two results: the rest is the one before the
   sleep plus the gain, up to 100; the food is at least the smaller one of `sleep.foodLeft` and the food before the sleep.
 * The status view shows the three values rounded up to whole percent, so that a meter is empty only when the value is, and an
   element does not change with every picture.

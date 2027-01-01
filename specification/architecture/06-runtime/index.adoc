@@ -202,8 +202,8 @@ Street --> Entering : Up\n[open doorway]
 Street --> Buying : Up [ticket window,\nenough money]
 Street --> Boarding : Up [station door,\nticket]
 Street --> Jailed : caught by\nthe police
-Entering --> Inside : [shop, room by day, no bed,\nrefused or dismissed]
-Entering --> Sleeping : [room or hostel,\nnight and bed]
+Entering --> Inside : [shop, no bed, room\nrented by day,\nrefused or dismissed]
+Entering --> Sleeping : [own room, or\nbed paid at night]
 Entering --> Banking : [bank]
 Entering --> Reading : [irregular job]
 Entering --> Working : [school or regular\njob, accepted]
@@ -238,7 +238,7 @@ Not drawn, to keep the picture readable:
 |Reading the profile |yes |no |nothing; Up takes the job if there is no reason against it |<<TS-7.1>>, <<TS-7.2>>
 |At the bank counter |yes |no |paying in and taking out, as often as the player likes |<<TS-9.1>>
 |Working or learning |no |no |at its end the hours are skipped; pay, a day of work or a day at school only if the player lives through it |<<TS-7.2>>, <<TS-7.4>>, <<TS-8.1>>
-|Sleeping |no |no |at its end the hours until 7 am are skipped; rest rises |<<TS-5.3>>
+|Sleeping |no |no |at its end the hours until 7 am are skipped, in the daytime a fixed number of hours; rest rises |<<TS-5.3>>
 |Buying a ticket |yes |yes |the ticket, paid at its end |<<TS-4.2>>
 |Boarding, riding |yes |no |takes the ticket when boarding begins; arrives in the other city |<<TS-4.2>>
 |In jail |no |no |at its end the hours are skipped; food and rest rise |<<TS-10.1>>

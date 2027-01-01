@@ -260,13 +260,12 @@ describe("Inside.refusal for hostel and rented rooms", () => {
     expectInside(paidByDay, null);
     expect((paidByDay.character.activity as Inside).traded).toBe(true);
 
-    // Day, already paid, no money -> inside with refusal null.
+    // Day, already paid, no money -> sleeping as well.
     const alreadyPaid = enterPlace("westRooms", {
       hour: 12,
       player: { moneyCents: 0, roomUntilDay: { westRooms: 8 } },
     });
-    expectInside(alreadyPaid, null);
-    expect((alreadyPaid.character.activity as Inside).traded).toBe(false);
+    expect(alreadyPaid.character.activity.kind).toBe("sleeping");
   });
 });
 

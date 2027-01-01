@@ -12,7 +12,7 @@ count.
   and rest together, keep it going.
 . Food, drink or a bed in the last moment saves the character if it leaves something to live on. Otherwise nothing is paid, taken or
   begun any more.
-. Nobody dies during sleep. Whoever has nothing to live on in the morning stands at the door, and the game is over.
+. Nobody dies during sleep. Whoever has nothing to live on when waking up stands at the door, and the game is over.
 . A message over the street says that the game is over, what was missing, the day and the time, and that N starts a new game. Street and status
   display stay visible with their last values and stand still; no other key has an effect.
 . N starts a new game like the first one, with place, day, time and values of the start, new items on the street and no rooms,

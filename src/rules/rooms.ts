@@ -3,7 +3,7 @@ import type { CharacterState } from "./character";
 import type { RoomKind } from "./cities";
 import type { GameState, PlayerState, Random } from "./game";
 import { runDown } from "./survival";
-import { hoursUntilMorning, isDaytime, skipToMorning } from "./time";
+import { hoursUntilMorning, isDaytime, skipHours, skipToMorning } from "./time";
 import { buy, goInside, missesMoney } from "./trades";
 
 /** Being asleep in a bed; the time of the game stands still until the character wakes up. */
@@ -52,10 +52,9 @@ export function goToRoom(
   config: Config,
 ): GameState {
   const player = payForBed(place, state, config);
-  const hasBed =
-    player !== undefined ||
-    (place !== "hostel" && nightsLeft(place, state) > 0);
-  if (!hasBed || isDaytime(state.time.hour)) {
+  const hasRoom = place !== "hostel" && nightsLeft(place, state) > 0;
+  const paysForNight = player !== undefined && !isDaytime(state.time.hour);
+  if (!hasRoom && !paysForNight) {
     const refusal = missesMoney(state, (visitor) =>
       payForBed(place, visitor, config),
     );
@@ -74,7 +73,10 @@ export function goToRoom(
   };
 }
 
-/** The next morning, with what the hours slept bring and take; sleep alone never empties the food. */
+/**
+ * The next morning or, after sleep in the daytime, some hours later, with what the hours slept bring and
+ * take; sleep alone never empties the food.
+ */
 export function wakeUp(
   state: GameState,
   { restPerHour }: Sleeping,
@@ -82,7 +84,8 @@ export function wakeUp(
   random: Random,
 ): GameState {
   const { player, time } = state;
-  const hours = hoursUntilMorning(time, config);
+  const isNap = isDaytime(time.hour);
+  const hours = isNap ? config.sleep.napHours : hoursUntilMorning(time, config);
   const later = runDown(player, hours, config);
   const leastFood = Math.min(player.food, config.sleep.foodLeft);
   const rested: PlayerState = {
@@ -94,5 +97,8 @@ export function wakeUp(
     ...state.character,
     activity: { kind: "standing" },
   };
-  return skipToMorning({ ...state, character, player: rested }, config, random);
+  const awake = { ...state, character, player: rested };
+  return isNap
+    ? skipHours(awake, hours, config, random)
+    : skipToMorning(awake, config, random);
 }

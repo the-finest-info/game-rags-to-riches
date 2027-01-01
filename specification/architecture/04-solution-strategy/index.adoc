@@ -43,7 +43,7 @@ LF-4 Offer items and hand them over
 LF-5 Let the character into buildings and out again
 |<<FR-2.3>>, <<FR-5.2>>, <<FR-5.3>>, <<FR-5.11>>, <<FR-5.12>>, <<FR-7.1>>, <<FR-7.2>>, <<FR-8.1>>, <<FR-8.2>>, <<FR-8.3>>, <<FR-9.1>>, <<FR-10.2>>
 |Being inside is an activity of the character; the street and the time go on unchanged. A closed place lets nobody in;
-sleeping skips the time until the morning
+sleeping skips the time until the morning, in the daytime some hours
 
 |
 [[LF-6]]

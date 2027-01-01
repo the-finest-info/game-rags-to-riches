@@ -31,9 +31,9 @@ function isOver(state: GameState): boolean;
   after the time and still over after the character, the step returns the state between the two: nothing moves, begins, is handed over or
   paid in it. So only a trade or sleep that leaves something to live on counts in the last moment.
 * The table makes no exception for sleep without food, so that going to bed then does not count either. It cannot
-  occur later in the night.
+  occur later in the sleep.
 * The values stand still while the character sleeps and change when it wakes up. The game can therefore not end in the middle of the
-  night. If it is over on waking up, the character stands at the doorway, and a held direction does not move it.
+  sleep. If it is over on waking up, the character stands at the doorway, and a held direction does not move it.
 * A press of _newGame_ while the game goes on has no effect and is used up.
 * `KEYS` gets N, with the action _newGame_ and the help "new game". The
   key is marked as one for the end: the help in the status view leaves it out, the message shows it.

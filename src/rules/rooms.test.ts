@@ -1,7 +1,14 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { checkConfig } from "../config/config";
 import { testConfig as config } from "../testing/config";
 import { seededRandom } from "../testing/random";
-import { cities, type PlaceKind, type RoomKind } from "./cities";
+import {
+  cities,
+  type DoorwayKind,
+  type PlaceKind,
+  type RoomKind,
+} from "./cities";
 import {
   type Actions,
   type GameState,
@@ -13,6 +20,7 @@ import {
 import type { Item } from "./items";
 import { doorwayAt } from "./map";
 import { goToRoom, nightsLeft } from "./rooms";
+import { isOver } from "./survival";
 import type { TimeState } from "./time";
 
 const start = startGame(config, seededRandom());
@@ -136,11 +144,27 @@ describe("going to a house with rooms", () => {
     });
   });
 
-  it("costs nothing in the daytime while there is a room", () => {
-    const state = gameWith(at(7, 12), { moneyCents: 5000, ...roomUntil(8) });
-    expect(visit("westRooms", state)).toMatchObject({
+  it.each([7, 12, 19])(
+    "lets sleep for nothing at %d in the daytime while there is a room",
+    (hour) => {
+      const state = gameWith(at(7, hour), {
+        moneyCents: 5000,
+        ...roomUntil(8),
+      });
+      expect(visit("westRooms", state)).toEqual({
+        kind: "sleeping",
+        moneyCents: 5000,
+        ...roomUntil(8),
+      });
+    },
+  );
+
+  it("rents anew without sleep in the daytime after the last night", () => {
+    const state = gameWith(at(8, 7), { moneyCents: 1000, ...roomUntil(8) });
+    expect(visit("westRooms", state)).toEqual({
       kind: "inside",
-      moneyCents: 5000,
+      moneyCents: 0,
+      ...roomUntil(15),
     });
   });
 
@@ -154,8 +178,8 @@ describe("going to a house with rooms", () => {
   });
 });
 
-describe("a night in a bed", () => {
-  function gameAt(place: PlaceKind, time: TimeState, player = {}): GameState {
+describe("sleep in a bed", () => {
+  function gameAt(place: DoorwayKind, time: TimeState, player = {}): GameState {
     let cityStart = 0;
     for (const { buildings, length, openLand } of cities) {
       for (const { x, doorway } of buildings) {
@@ -176,9 +200,10 @@ describe("a night in a bed", () => {
     actions: Actions,
     steps = 1,
     random = seededRandom(),
+    rules = config,
   ): GameState {
     for (let i = 0; i < steps; i++) {
-      state = step(state, actions, config, random);
+      state = step(state, actions, rules, random);
     }
     return state;
   }
@@ -280,5 +305,137 @@ describe("a night in a bed", () => {
     expect(awake.nextItemId).toBe(outside.nextItemId);
     const places = ({ items }: GameState) => items.map(({ x }) => x);
     expect(places(awake)).not.toEqual(places(game));
+  });
+
+  // An hour of the test configuration, in which a nap takes three hours.
+  const DAY_HOUR = config.time.daytimeHourSeconds * 1000;
+  const NIGHT_HOUR = config.time.nightHourSeconds * 1000;
+
+  it("lasts some hours in the daytime and brings rest for them", () => {
+    const game = gameAt("westRooms", at(2, 15, DAY_HOUR / 2), {
+      ...roomUntil(8),
+      rest: 10,
+    });
+    const asleep = fallAsleep(game);
+    expect(play(asleep, everything, SLEEP - 1).time).toEqual(asleep.time);
+    const awake = play(asleep, none, SLEEP);
+    expect(awake.time).toMatchObject({ day: 2, hour: 18 });
+    expect(awake.time.elapsedMs).toBeCloseTo(asleep.time.elapsedMs);
+    expect(awake.player.rest).toBeCloseTo(10 + 5 * 3);
+    expect(awake.player.moneyCents).toBe(game.player.moneyCents);
+    expect(awake.player.roomUntilDay).toEqual(game.player.roomUntilDay);
+    expect(awake.items).toEqual(game.items);
+    expect(awake.character).toEqual({
+      ...asleep.character,
+      activity: { kind: "standing" },
+    });
+  });
+
+  it("can go on until the morning after a nap into the night", () => {
+    const asleep = fallAsleep(gameAt("westRooms", at(2, 19), roomUntil(8)));
+    const part = asleep.time.elapsedMs / DAY_HOUR;
+    const awake = play(asleep, none, SLEEP);
+    expect(awake.time).toMatchObject({ day: 2, hour: 22 });
+    // The hour at night is shorter, but the same part of it has passed.
+    expect(awake.time.elapsedMs).toBeCloseTo(part * NIGHT_HOUR);
+    const morning = play(fallAsleep(awake), none, SLEEP);
+    expect(morning.time).toMatchObject({ day: 3, hour: 7, elapsedMs: 0 });
+  });
+
+  it("can be rented and used twice on the same day", () => {
+    const rich = { moneyCents: 1000, rest: 10 };
+    const rented = fallAsleep(gameAt("westRooms", at(2, 8), rich));
+    expect(rented.character.activity.kind).toBe("inside");
+    expect(rented.player).toMatchObject({ moneyCents: 0, rest: 10 });
+    const out = play(rented, none, config.doorway.insideDurationSeconds * 100);
+    expect(out.character.activity.kind).toBe("standing");
+    const first = play(fallAsleep(out), none, SLEEP);
+    expect(first.time).toMatchObject({ day: 2, hour: 11 });
+    const second = play(fallAsleep(first), none, SLEEP);
+    expect(second.time).toMatchObject({ day: 2, hour: 14 });
+    expect(second.player.rest).toBeCloseTo(10 + 2 * 5 * 3);
+    expect(second.player.roomUntilDay).toEqual({ westRooms: 9 });
+  });
+
+  it("lets a drink wear off during a nap", () => {
+    const sober = {
+      ...config,
+      runDown: { ...config.runDown, fullAlcoholHours: 10 },
+    };
+    const asleep = goToRoom(
+      "westRooms",
+      gameWith(at(2, 15), { ...roomUntil(8), alcohol: 50 }),
+      sober,
+    );
+    const awake = play(asleep, none, SLEEP, seededRandom(), sober);
+    expect(awake.player.alcohol).toBeCloseTo(20);
+  });
+
+  it("takes food for a nap, but leaves the remainder", () => {
+    const hungry = {
+      ...config,
+      runDown: { ...config.runDown, fullFoodHours: 10 },
+    };
+    const foodAfter = (food: number) => {
+      const asleep = goToRoom(
+        "westRooms",
+        gameWith(at(2, 15), { ...roomUntil(8), food }),
+        hungry,
+      );
+      return play(asleep, none, SLEEP, seededRandom(), hungry).player.food;
+    };
+    expect(foodAfter(90)).toBeCloseTo(60);
+    expect(foodAfter(30)).toBe(10);
+    expect(foodAfter(5)).toBe(5);
+  });
+
+  it("saves the evening after a day at school with the delivered file", () => {
+    const file = checkConfig(
+      JSON.parse(readFileSync("public/config.json", "utf8")),
+    );
+    // Jail would bring rest.
+    const nobody = { dayChancePercent: 0, nightChancePercent: 0 };
+    const delivered = {
+      ...file,
+      robber: { ...file.robber, ...nobody },
+      police: { ...file.police, ...nobody },
+      taxCollector: { ...file.taxCollector, ...nobody },
+    };
+    const random = seededRandom();
+    const until = (state: GameState, isDone: (now: GameState) => boolean) => {
+      for (let i = 0; i < 100_000 && !isDone(state) && !isOver(state); i++) {
+        state = play(state, none, 1, random, delivered);
+      }
+      return state;
+    };
+    const isOut = ({ character }: GameState) =>
+      character.activity.kind === "standing";
+    const isEvening = ({ time }: GameState) => time.hour >= 20;
+
+    // Has slept as little as at the start of a game, but has eaten.
+    const morning = gameAt("highSchool", at(1, 8), {
+      ...roomUntil(8),
+      food: 100,
+      rest: delivered.start.rest - 100 / delivered.runDown.fullRestHours,
+      alcohol: 0,
+    });
+    const goIn = (state: GameState) =>
+      until(play(state, enter, 1, random, delivered), isOut);
+    const learned = goIn(morning);
+    expect(learned.time).toMatchObject({ day: 1, hour: 15 });
+    expect(learned.player.diplomaSteps).toBe(1);
+    // Without sleep the game ends before a hostel opens.
+    const tooLate = until(learned, isEvening);
+    expect(isOver(tooLate)).toBe(true);
+    expect(tooLate.time.hour).toBe(19);
+
+    const { x } = gameAt("westRooms", learned.time).character;
+    const atRoom = { ...learned, character: { ...learned.character, x } };
+    const rested = goIn(atRoom);
+    expect(rested.time).toMatchObject({ day: 1, hour: 19 });
+    expect(rested.player.rest).toBeGreaterThan(learned.player.rest + 30);
+    const evening = until(rested, isEvening);
+    expect(isOver(evening)).toBe(false);
+    expect(evening.time.hour).toBe(20);
   });
 });

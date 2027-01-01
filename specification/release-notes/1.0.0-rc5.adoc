@@ -1,0 +1,16 @@
+== Release v1.0.0-rc5 (unreleased)
+
+Built with agent-skills v0.12.0.
+
+=== Fixes
+
+* A rented room can be used at any time of the day. Whoever enters it in the daytime sleeps for 4 hours, for nothing, and gets the rest of these hours; at night the sleep still lasts until 7 am. Renting a room in the daytime stays a quick visit; enter again to sleep.
+  Before, a day at school could leave so little rest that the game ended before the night, with no way to sleep (<<FR-5.12>>, <<FR-6.1>>, <<FR-8.1>>).
+
+=== Changes
+
+* Hiding from an enemy in an own room in the daytime now takes these 4 hours as well; before, it was a quick visit (<<FR-5.12>>, <<FR-10.2>>).
+
+=== Upgrade Notes
+
+* An own `config.json` needs the new key `napHours` in the group `sleep`, a whole number from 1 to 11, by default 4. Without it the game names it as missing and does not start (<<TS-1.1>>).
