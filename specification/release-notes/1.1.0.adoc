@@ -13,12 +13,15 @@ Artwork and sound come from files that artists can edit.
 * The surroundings are heard: voices and steps of the pedestrians, louder the more of them there are, the wind on the open land, the ride with the subway, the open bar and the music hall. Whoever builds the game can leave out the last two (<<US-12.2>>, <<FR-13.2>>).
 * Going into a building and coming out are heard. Who is sent away for lack of money, drunk or unshaved hears which of them it is. The dog of the junkyard barks, and happily when it gets a bone (<<US-12.2>>, <<FR-13.3>>).
 * Robber, policeman and tax collector each have sounds of their own: for the chase, their steps, running away and catching the character. A policeman who wants nothing from the player is not heard (<<US-12.3>>, <<FR-13.4>>).
+* Eating brings rest as well: a snack 10%, a meal 25% (<<US-3.1>>, <<FR-5.5>>).
+* A drunk character does not get tired: its rest falls only after the drink has worn off (<<US-4.1>>, <<FR-6.1>>).
 * M turns the music off and on, S all sound. The game remembers both, and the words MUSIC OFF or SOUND OFF stand beside the clock (<<US-12.1>>, <<FR-13.1>>).
 * A guide explains the files of the sounds and the music (<<US-12.1>>, <<NFR-6>>).
 * If a file with the artwork cannot be loaded, the page says so instead of starting the game (<<US-11.1>>).
 
 === Changes
 
+* An own `config.json` needs the new key `rest`, a number from 0 to 100, in the groups `allNightStore`, `foodShop`, `snackBar`, `allNightSnackBar` and `restaurant`; without it the game names it as missing (<<US-3.1>>).
 * An own `config.json` needs the new group `sound` with the loudness of music and sounds; without it the game names it as missing (<<US-12.1>>).
 * A drunk character leans up to a pixel less than before (<<US-11.2>>, <<FR-6.3>>).
 * Every hairstyle of the pedestrians is as frequent as the others, for women and men (<<US-11.3>>, <<FR-12.2>>).

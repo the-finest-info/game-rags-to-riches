@@ -2,7 +2,7 @@
 === US-4.1 Hunger, tiredness and alcohol
 
 Effort:: 6 h +
-Traces to:: <<TS-1.1>>, <<TS-2.1>>, <<TS-2.6>>, <<TS-5.3>>, <<TS-6.1>>, <<FR-5.11>>, <<FR-5.12>>, <<FR-6.1>>, <<FR-6.2>>
+Traces to:: <<TS-1.1>>, <<TS-2.1>>, <<TS-2.6>>, <<TS-5.3>>, <<TS-6.1>>, <<FR-5.11>>, <<FR-5.12>>, <<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>
 
 As a player, I want food, rest and alcohol to run down, so that I have to plan my day.
 
@@ -11,6 +11,7 @@ As a player, I want food, rest and alcohol to run down, so that I have to plan m
   not below empty. How long a full value lasts is set in `config.json`.
 . After sleep in a bed the food and the alcohol have fallen by the hours slept and the rest has risen. The food does not fall below the
   remainder set in `config.json`; if it was already below it, it stays as it is.
+. While the character is drunk, the rest does not fall; it falls again as soon as the drink has worn off.
 . A meter is shown empty only when its value is.
 . The delivered values meet the defaults of <<FR-6.1>> and <<FR-6.2>>.
 
@@ -21,11 +22,12 @@ As a player, I want food, rest and alcohol to run down, so that I have to plan m
 
 .Test criteria
 * Unit test: `checkConfig` for every new key; `runDown` for each value, down to 0 and not below, and with a remainder that is only a rounding
-  error; an hour by day and at night, across 8 pm and 7 am, hours shorter than a step, each activity except sleeping; a night with
+  error; the rest of a drunk character, also when the drink wears off in between, in one call and in many steps; a meal on the way that saves the
+  evening after a day at the high school, with the delivered configuration; an hour by day and at night, across 8 pm and 7 am, hours shorter than a step, each activity except sleeping; a night with
   food above, at and below the remainder, both when it takes more food than there is and when more than the remainder is left, and the
   alcohol and the rest after it; the defaults of <<FR-6.1>> and <<FR-6.2>> played with the delivered configuration: the food of the start
   past the opening of the soup kitchen and the rest past 8 pm on day 1, full food for 24 hours, full rest for more than a
   day but not until 8 pm after a skipped night, a drink for five hours, the remainder for at least an hour.
 * Component test: a meter with a fraction, with less than one percent and with 0; no change of the element within a percent.
 * Integration test: from the picture of the browser to the falling meter in the status view.
-* Blackbox test: with a short day and alcohol at the start the player waits and reads falling food, rest and alcohol.
+* Blackbox test: with a short day and alcohol at the start the player waits and reads falling food and alcohol, and falling rest once the alcohol is gone.

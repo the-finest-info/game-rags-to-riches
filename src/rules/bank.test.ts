@@ -493,7 +493,7 @@ describe("time, closing time and game over at the bank counter", () => {
     const atCounter = gameAt(
       "bank",
       at(MONDAY, 19, 9990),
-      { moneyCents: 1000, bankCents: 0, food: 50, rest: 50, alcohol: 20 },
+      { moneyCents: 1000, bankCents: 0, food: 50, rest: 50, alcohol: 10 },
       { kind: "banking", amount: 5, walk: null },
       draining,
     );
@@ -506,7 +506,7 @@ describe("time, closing time and game over at the bank counter", () => {
     });
     expect(pastClosing.player.food).toBeLessThan(50);
     expect(pastClosing.player.rest).toBeLessThan(50);
-    expect(pastClosing.player.alcohol).toBeLessThan(20);
+    expect(pastClosing.player.alcohol).toBeLessThan(10);
     expect(pastClosing.character.activity.kind).toBe("banking");
 
     // Still able to pay in after closing, then leave, then cannot re-enter.

@@ -15,7 +15,7 @@ street is worth something.
 . An open place has an open, lit doorway, a closed one a closed door. ↑ at a closed place does nothing. Closing time does not end a
   visit.
 . A visit makes one trade as soon as the character is in: bottles are sold first, all at once; without bottles food or
-  alcohol is bought. The soup kitchen fills the food for free. The pawn shop buys one ticket.
+  alcohol is bought. A snack or a meal brings food and some rest. The soup kitchen fills the food for free. The pawn shop buys one ticket.
 . Without the money or the goods the character goes in and comes out with nothing changed.
 . The status display shows the day of the week after the day; day 1 is a Monday, and it changes at 7 am.
 . All of this can be made out in the daytime and at night.
@@ -29,9 +29,9 @@ street is worth something.
 
 .Test criteria
 * Unit test: `checkConfig` for every new key and the defaults of the requirements, also that a meal brings more than four
-  snacks; the map: kinds in each city, width, doorway inside the building, no overlap, unchanged lengths; `isOpen` for the cases of
+  snacks, and the rest that each of them brings; the map: kinds in each city, width, doorway inside the building, no overlap, unchanged lengths; `isOpen` for the cases of
   <<TS-5.1>>; `weekday` over more than a week and for day 0; `trade` for each row of the places of this story with configured numbers: exactly
-  enough money and one cent less, bottles before buying, several bottles, full values, one of several tickets, no ticket;
+  enough money and one cent less, bottles before buying, several bottles, full values, the rest from each kind of food up to 100 and configured as 0, one of several tickets, no ticket;
   the moment of the trade; one trade for a held ↑; a closed place with and without a held direction; closing time while going in.
 * Component test: on a recording canvas in both palettes the boards of every place, hours of every form, whole and broken
   prices up to the largest one inside the front; the doorway before and after closing time; contrast of the boards; every day

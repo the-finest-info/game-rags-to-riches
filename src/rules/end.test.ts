@@ -164,6 +164,7 @@ describe("the last step of the game", () => {
 
   it.each<[string, PlaceKind, Partial<PlayerState>, Partial<PlayerState>]>([
     ["a snack", "allNightStore", { food: LAST }, { moneyCents: 4900 }],
+    ["a snack", "allNightStore", { rest: LAST }, { moneyCents: 4900 }],
     ["a free meal", "soupKitchen", { food: LAST }, { moneyCents: 5000 }],
     ["a drink", "bar", { rest: LAST }, { moneyCents: 4780, alcohol: 50 }],
     ["a drink", "bar", { food: LAST }, { moneyCents: 4780, alcohol: 50 }],
@@ -176,7 +177,7 @@ describe("the last step of the game", () => {
   });
 
   it.each<[string, PlaceKind, Partial<PlayerState>]>([
-    ["a snack without rest", "allNightStore", { rest: LAST }],
+    ["a free meal without rest", "soupKitchen", { rest: LAST }],
     ["a snack without the money", "snackBar", { food: LAST, moneyCents: 5 }],
     ["bones", "butcher", { food: LAST }],
   ])("is not prevented by %s, and nothing is paid", (_, place, player) => {

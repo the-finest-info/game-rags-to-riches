@@ -11,12 +11,15 @@ The game shall let food and rest run down while time passes.
 . While the character sleeps (<<FR-5.11>>, <<FR-5.12>>), the rest rises instead. The food falls for the hours slept as on
   the street, but sleep alone never empties it: a small, configurable remainder is left at the end of the sleep. Food that is
   already below the remainder stays as it is.
+. While the character is drunk (<<FR-6.3>>), the rest does not fall. It falls again from the moment on in which the character is
+  sober. The food falls all the same.
 . Neither value falls below empty.
 . With the defaults full food lasts 24 hours. Full rest lasts longer than a day, so that the character can stay up late, but
-  whoever wakes up at 7 am with full rest and does not sleep again has none left before 8 pm of the following day.
+  whoever wakes up at 7 am with full rest and then neither sleeps nor eats nor drinks has none left before 8 pm of the
+  following day.
 . With the defaults the food of the start of a game is not yet empty when the soup kitchen opens for the first time
   (<<FR-5.2>>), and the rest is not yet empty at 8 pm of day 1, without eating or sleeping before.
 . With the defaults the remainder after sleep lasts for at least an hour.
 
-Stakeholder need:: SPEC.md §1.1, §1.4, §1.6, §2.7, §3.7, §4.19, §5.15, §7.1, §7.7, §7.8 +
+Stakeholder need:: SPEC.md §1.1, §1.4, §1.6, §2.7, §3.7, §4.19, §5.15, §7.1, §7.7, §7.8, §7.12 +
 Effort:: 4 h

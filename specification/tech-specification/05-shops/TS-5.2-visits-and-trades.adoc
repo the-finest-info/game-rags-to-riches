@@ -35,7 +35,7 @@ was made, for the view. The place is not asked again whether it is open.
 |money of at least `priceCents` |as below for food or alcohol
 
 |`allNightStore`, `foodShop`, `snackBar`, `allNightSnackBar`, `restaurant`
-|money of at least `priceCents` |`priceCents` for `food`
+|money of at least `priceCents` |`priceCents` for `food` and `rest`
 
 |`soupKitchen` |none |food becomes 100
 |`wineShop`, `liquorStore`, `bar` |money of at least `priceCents` |`priceCents` for `alcohol`
@@ -47,7 +47,7 @@ was made, for the view. The place is not asked again whether it is open.
 |`hostel`, rooms |<<TS-5.3>> |<<TS-5.3>>
 |===
 
-* Food and alcohol are added and cut off at 100. Full values do not prevent a trade.
+* Food, rest and alcohol are added and cut off at 100. Full values do not prevent a trade.
 * `hasHaircut` holds while the current day is before `haircutUntilDay`; nothing has to change at 7 am.
 * `startGame` sets `haircutUntilDay` to 1 plus `start.haircutDays` and begins without rooms.
 
@@ -59,6 +59,7 @@ Keys of the groups named after the places, in addition to the hours:
 
 |`priceCents` of each place that sells something |integer 1 to 99,999 |price of the trade
 |`food` of the places that sell food |number > 0, at most 100 |gain in percent
+|`rest` of the places that sell food |number 0 to 100 |gain in percent, 0 for none
 |`alcohol` of the places that sell alcohol |number > 0, at most 100 |gain in percent
 |`barber.haircutDays` |integer ≥ 1 |days a haircut lasts, the first one included
 |`pawnShop.ticketCents`, `bottles.refundCents` |integer 1 to 99,999 |what a ticket and a bottle bring
@@ -70,5 +71,5 @@ Checked by unit tests for each row of the first table: exactly enough and one ce
 buying, full values, one of several tickets, a bottle limit partly and completely used, configured numbers; a closed place with
 and without a held direction; closing time while going in; one trade a visit, also when _enter_ is held; the haircut on its last day and on the
 morning after, and renewed before that; the start with and without a haircut. A test of the delivered configuration checks the defaults of the
-requirements, also that a meal brings more than four snacks. A blackbox test sells bottles, buys food and reads
+requirements, also that a meal brings more than four snacks, and the rest that each of them brings. A blackbox test sells bottles, buys food and reads
 money, bottles and food.

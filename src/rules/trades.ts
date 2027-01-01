@@ -34,7 +34,10 @@ function buyFood(
   player: PlayerState,
   offer: Config["foodShop"],
 ): PlayerState | undefined {
-  return buy(player, offer, { food: Math.min(player.food + offer.food, 100) });
+  return buy(player, offer, {
+    food: Math.min(player.food + offer.food, 100),
+    rest: Math.min(player.rest + offer.rest, 100),
+  });
 }
 
 function buyAlcohol(

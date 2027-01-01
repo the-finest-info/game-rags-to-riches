@@ -8,8 +8,9 @@ The game shall show on the street whether the character is drunk.
 . A drunk character is unsteady: it staggers while it walks and sways while it stands. It can be told apart from a
   sober one in the daytime and at night, with and without a haircut (<<FR-5.7>>).
 . The change shows as soon as the alcohol rises above the level or falls to it, without an action of the player.
+. A drunk character does not get tired (<<FR-6.1>>).
 . Being unsteady is only a look: it changes neither the movement, i.e. speed, direction and stopping, nor the place where the
   character picks up or enters.
 
-Stakeholder need:: SPEC.md §1.4, §4.20, §7.3, §7.4, §7.10 +
+Stakeholder need:: SPEC.md §1.4, §4.20, §7.3, §7.4, §7.10, §7.12 +
 Effort:: 4 h
