@@ -8,6 +8,15 @@ Implements <<NFR-7>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>>, <<FR-4.1>>, <<FR-5.1>>
 interface Surface { draw(picture: Picture, x: number, y: number): void } // whole pixels, upper left corner
 function canvasSurface(canvas: HTMLCanvasElement): Surface;
 function createStreetView(surface: Surface, config: Config, artwork: Artwork): StreetView;
+
+interface Clips {                      // by day or at night, each picture is made once
+  clip(sheet: SheetName, row: string | number, column: string | number): Picture;
+  repeated(sheet: SheetName, width: number): Picture; // side by side from the left, cut off at the width
+  board(width: number, height: number): Picture;      // at least 4 × 4
+}
+function createClips(artwork: Artwork, isDay: boolean): Clips;
+function textWidth(text: string): number;             // 6 for each letter, 2 between them
+function write(surface: Surface, clips: Clips, text: string, x: number, y: number): void;
 ----
 
 `Surface` is all that the street view needs of the canvas. `canvasSurface` makes the real one, which draws from a small canvas for each picture and keeps it; the one in the tests writes into an array. Until <<US-11.4>> it also has `fill(colour, x, y, width, height)` for what is still drawn by the code.
@@ -33,6 +42,9 @@ function createStreetView(surface: Surface, config: Config, artwork: Artwork): S
 
 * A front is painted as a whole, with wall, roof and windows and without its door, its name and its boards. Its height is that of the file, at most `GROUND_Y`. Boards and name cover what is painted behind them; the guide shows where they can hang.
 * Names, prices and hours are still written by the game, because they come from the code and the configuration; it puts them together from the clips of `letters` with a distance that is fixed in the code. A letter that the sheet does not have is an error.
+* *Places.* Fronts, station, hills, meadow, yard and doors stand on the upper edge of the pavement, `GROUND_Y`. Meadow lies over hills, a front over the yard. The pavement begins at `GROUND_Y`, the road 21 pixels below it. A tile of the pavement begins at every position on the line that is a multiple of its width, so that only a width that divides the length of the line has no jump at its end; the guide says so. The sky does not move.
+  Heap and dog stand on the upper edge of `fronts/junkyard`, whatever its height, with their middle 226 pixels from its left end; the order is heap, dog, posts, front. The posts are 20 and 70 pixels from the left end. The bars of the cell lie over `fronts/jail`, their middle at `CELL_X` and their lower edge 3 pixels above the pavement, with and without somebody in the cell.
+* *Letters* have cells of 6 × 10 pixels: A to Z, 0 to 9, $, -, %, ., ←, → and the space, in this order.
 * What is repeated begins at the left or upper edge of its area and is cut off at the other one, so that it never reaches beyond it, e.g. from the open land into a city.
 * The dark picture while the street is not visible is one colour and no artwork.
 * The title view shows `title.png` from Assets; `art/splash-screen.jpeg` remains its source. `scripts/build-site.sh` takes it from `art/`.
