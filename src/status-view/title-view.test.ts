@@ -22,7 +22,7 @@ beforeEach(() => {
   status = document.createElement("div");
   container = document.createElement("div");
   game.append(street, status, container);
-  view = createTitleView(container, KEYS, testConfig);
+  view = createTitleView(container, KEYS, testConfig, "title.png");
 });
 
 const lines = () =>
@@ -58,7 +58,7 @@ describe("createTitleView", () => {
     const image = container.querySelector("img");
     expect(image).not.toBeNull();
     expect(image?.getAttribute("alt")).toBe("Rags to Riches");
-    expect(image?.getAttribute("src")).toBeTruthy();
+    expect(image?.getAttribute("src")).toBe("title.png");
     expect(lines()).toEqual([
       "Own $1,000,000 in as few days as possible.",
       "← → walk, ↑ go in or buy, Space pick up",
@@ -85,7 +85,7 @@ describe("createTitleView", () => {
     [5, "Own $0.05 in as few days as possible."],
   ])("formats a configured goal of %d cents as %s", (moneyCents, expected) => {
     const config: Config = { ...testConfig, goal: { moneyCents } };
-    createTitleView(container, KEYS, config).show(null);
+    createTitleView(container, KEYS, config, "title.png").show(null);
     expect(lines()[0]).toBe(expected);
   });
 
@@ -141,9 +141,9 @@ describe("keys in status view and end view", () => {
   });
 });
 
-describe("src/status-view/title.png", () => {
+describe("art/title.png", () => {
   it("is 320 x 208 pixels with at most 32 Amiga 1000 colours", () => {
-    const chunks = pngChunks(readFileSync("src/status-view/title.png"));
+    const chunks = pngChunks(readFileSync("art/title.png"));
 
     const ihdr = chunks.get("IHDR");
     expect(ihdr).toBeDefined();

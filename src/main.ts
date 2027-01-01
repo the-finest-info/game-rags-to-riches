@@ -1,4 +1,7 @@
+import files from "virtual:assets";
 import "./style.css";
+import type { Picture } from "./assets/artwork";
+import { AssetError, loadAssets } from "./assets/assets";
 import { ConfigError, loadConfig } from "./config/config";
 import { createKeyboard, KEYS } from "./input/keyboard";
 import { runLoop } from "./loop/loop";
@@ -13,6 +16,7 @@ import { createStatusView } from "./status-view/status-view";
 import { createTitleView } from "./status-view/title-view";
 import { createSavedGame, saveKeyOf } from "./storage/saved-game";
 import { createStreetView, VIEW_HEIGHT } from "./street-view/street-view";
+import { canvasSurface } from "./street-view/surface";
 
 const STATUS_HEIGHT = 56;
 const VIEW = { width: VIEW_WIDTH, height: VIEW_HEIGHT + STATUS_HEIGHT };
@@ -31,18 +35,46 @@ function scalePage(): void {
   document.documentElement.style.setProperty("--scale", String(scale));
 }
 
-function showError(error: ConfigError): void {
+/** Has the browser decode a PNG file. */
+async function decode(file: Blob): Promise<Picture> {
+  const image = await createImageBitmap(file, {
+    colorSpaceConversion: "none",
+  });
+  const { width, height } = image;
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("the browser cannot draw on a canvas");
+  }
+  context.drawImage(image, 0, 0);
+  image.close();
+  return {
+    width,
+    height,
+    data: context.getImageData(0, 0, width, height).data,
+  };
+}
+
+function showError(error: ConfigError | AssetError): void {
+  const advice =
+    error instanceof ConfigError
+      ? "Please check config.json:"
+      : "A file of the game is missing or damaged:";
   const message = document.createElement("p");
   message.setAttribute("role", "alert");
-  message.textContent = `The game cannot start. Please check config.json:\n${error.message}`;
+  message.textContent = `The game cannot start. ${advice}\n${error.message}`;
   find("#game").replaceWith(message);
 }
 
 async function start(): Promise<void> {
-  const config = await loadConfig((url, init) => fetch(url, init));
+  const [config, assets] = await Promise.all([
+    loadConfig((url, init) => fetch(url, init)),
+    loadAssets(files, (url) => fetch(url), decode),
+  ]);
   const streetView = createStreetView(
-    find<HTMLCanvasElement>("#street"),
+    canvasSurface(find<HTMLCanvasElement>("#street")),
     config,
+    assets.artwork,
   );
   const views = [
     createStatusView(find<HTMLElement>("#status"), KEYS, config),
@@ -61,7 +93,12 @@ async function start(): Promise<void> {
     saveKeyOf(window.location.pathname),
   );
   const saved = savedGame.load();
-  const title = createTitleView(find<HTMLElement>("#title"), KEYS, config);
+  const title = createTitleView(
+    find<HTMLElement>("#title"),
+    KEYS,
+    config,
+    assets.title,
+  );
   title.show(saved);
 
   /** The game that a key on the title screen asks for. */
@@ -109,7 +146,7 @@ async function start(): Promise<void> {
 }
 
 start().catch((error: unknown) => {
-  if (!(error instanceof ConfigError)) {
+  if (!(error instanceof ConfigError || error instanceof AssetError)) {
     throw error;
   }
   showError(error);

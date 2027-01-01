@@ -4,8 +4,10 @@ import { CAREER } from "../rules/career";
 import { type CareerJob, cities } from "../rules/cities";
 import { type GameState, type PlayerState, startGame } from "../rules/game";
 import { VIEW_WIDTH } from "../rules/map";
+import { realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { recordingSurface } from "../testing/surface";
 import { drawText } from "./font";
 import { fronts } from "./fronts";
 import { daytime, night } from "./palette";
@@ -14,34 +16,6 @@ import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
 const middle = VIEW_WIDTH / 2;
 
-function recordingCanvas() {
-  const pixels = new Array<string | undefined>(VIEW_WIDTH * VIEW_HEIGHT).fill(
-    undefined,
-  );
-  const context = {
-    fillStyle: "",
-    fillRect(x: number, y: number, width: number, height: number) {
-      for (const value of [x, y, width, height]) {
-        expect(Number.isInteger(value)).toBe(true);
-      }
-      const right = Math.min(x + width, VIEW_WIDTH);
-      const bottom = Math.min(y + height, VIEW_HEIGHT);
-      for (let py = Math.max(y, 0); py < bottom; py++) {
-        for (let px = Math.max(x, 0); px < right; px++) {
-          pixels[py * VIEW_WIDTH + px] = this.fillStyle;
-        }
-      }
-    },
-  };
-  const canvas = { width: 0, height: 0, getContext: () => context };
-  return {
-    canvas: canvas as unknown as HTMLCanvasElement,
-    at: (x: number, y: number) => pixels[y * VIEW_WIDTH + x],
-    count: () => pixels.filter(Boolean).length,
-    picture: () => pixels.join(),
-  };
-}
-
 function draw(
   x: number,
   character: Partial<GameState["character"]> = {},
@@ -49,9 +23,9 @@ function draw(
   config = testConfig,
   career: Partial<PlayerState["career"]> = {},
 ) {
-  const recording = recordingCanvas();
+  const recording = recordingSurface();
   const state = startGame(config, seededRandom());
-  createStreetView(recording.canvas, config).draw({
+  createStreetView(recording.surface, config, realArtwork()).draw({
     ...state,
     time: {
       ...state.time,

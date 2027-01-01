@@ -10,7 +10,7 @@ function canvasSurface(canvas: HTMLCanvasElement): Surface;
 function createStreetView(surface: Surface, config: Config, artwork: Artwork): StreetView;
 ----
 
-`Surface` is all that the street view needs of the canvas. `canvasSurface` makes the real one, which draws from a small canvas for each picture and keeps it; the one in the tests writes into an array.
+`Surface` is all that the street view needs of the canvas. `canvasSurface` makes the real one, which draws from a small canvas for each picture and keeps it; the one in the tests writes into an array. Until <<US-11.4>> it also has `fill(colour, x, y, width, height)` for what is still drawn by the code.
 
 [cols="2,2,4"]
 |===

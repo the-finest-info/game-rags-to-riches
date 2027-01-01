@@ -5,8 +5,10 @@ import type { ItemKind } from "../rules/items";
 import { LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
 import { runDown as runDownOf } from "../rules/survival";
 import { trade } from "../rules/trades";
+import { realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { recordingSurface } from "../testing/surface";
 import { drawText } from "./font";
 import { daytime, night } from "./palette";
 import { GROUND_Y } from "./parts";
@@ -15,35 +17,6 @@ import { createStreetView, VIEW_HEIGHT } from "./street-view";
 const [south] = cities;
 const middle = VIEW_WIDTH / 2;
 
-/** A canvas that keeps the colour of every pixel drawn on it. */
-function recordingCanvas() {
-  const pixels = new Array<string | undefined>(VIEW_WIDTH * VIEW_HEIGHT).fill(
-    undefined,
-  );
-  const context = {
-    fillStyle: "",
-    fillRect(x: number, y: number, width: number, height: number) {
-      for (const value of [x, y, width, height]) {
-        expect(Number.isInteger(value)).toBe(true);
-      }
-      const right = Math.min(x + width, VIEW_WIDTH);
-      const bottom = Math.min(y + height, VIEW_HEIGHT);
-      for (let py = Math.max(y, 0); py < bottom; py++) {
-        for (let px = Math.max(x, 0); px < right; px++) {
-          pixels[py * VIEW_WIDTH + px] = this.fillStyle;
-        }
-      }
-    },
-  };
-  const canvas = { width: 0, height: 0, getContext: () => context };
-  return {
-    canvas: canvas as unknown as HTMLCanvasElement,
-    at: (x: number, y: number) => pixels[y * VIEW_WIDTH + x],
-    count: () => pixels.filter(Boolean).length,
-    picture: () => pixels.join(),
-  };
-}
-
 function draw(
   x: number,
   character: Partial<GameState["character"]> = {},
@@ -51,9 +24,9 @@ function draw(
   config = testConfig,
   player: Partial<GameState["player"]> = {},
 ) {
-  const recording = recordingCanvas();
+  const recording = recordingSurface();
   const state = startGame(config, seededRandom());
-  createStreetView(recording.canvas, config).draw({
+  createStreetView(recording.surface, config, realArtwork()).draw({
     ...state,
     time: {
       ...state.time,
@@ -66,15 +39,8 @@ function draw(
 }
 
 describe("createStreetView", () => {
-  it("sets the size of the canvas and fills every pixel", () => {
-    const { canvas, count } = draw(1000);
-    expect([canvas.width, canvas.height]).toEqual([VIEW_WIDTH, VIEW_HEIGHT]);
-    expect(count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
-  });
-
-  it("fails without a drawing context", () => {
-    const canvas = { getContext: () => null } as unknown as HTMLCanvasElement;
-    expect(() => createStreetView(canvas, testConfig)).toThrow();
+  it("fills every pixel", () => {
+    expect(draw(1000).count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
   });
 
   it("draws the front of a building where the map places it", () => {
@@ -137,8 +103,8 @@ describe("createStreetView", () => {
   });
 
   it("uses the night palette from 8 pm to 7 am", () => {
-    const { canvas, at } = recordingCanvas();
-    const view = createStreetView(canvas, testConfig);
+    const { surface, at } = recordingSurface();
+    const view = createStreetView(surface, testConfig, realArtwork());
     const state = startGame(testConfig, seededRandom());
     for (let hour = 0; hour < 24; hour++) {
       view.draw({ ...state, time: { ...state.time, hour } });
@@ -161,13 +127,24 @@ describe("createStreetView", () => {
       ...Object.values(others),
       ...Object.values(walls).flatMap(({ wall, trim }) => [wall, trim]),
     ]);
-    const used = new Set(draw(x, {}, 22).picture().split(","));
+    // The items have colours of their own, from their file.
+    const withoutItems = {
+      ...startGame(testConfig, seededRandom()),
+      items: [],
+    };
+    const recording = recordingSurface();
+    createStreetView(recording.surface, testConfig, realArtwork()).draw({
+      ...withoutItems,
+      time: { ...withoutItems.time, hour: 22 },
+      character: { ...withoutItems.character, x },
+    });
+    const used = new Set(recording.picture().split(","));
     expect([...used].filter((colour) => !colours.has(colour))).toEqual([]);
   });
 
   it("goes back to the daytime palette on the same canvas", () => {
-    const { canvas, at } = recordingCanvas();
-    const view = createStreetView(canvas, testConfig);
+    const { surface, at } = recordingSurface();
+    const view = createStreetView(surface, testConfig, realArtwork());
     const state = startGame(testConfig, seededRandom());
     view.draw({ ...state, time: { ...state.time, hour: 6 } });
     expect(at(0, 0)).toBe(night.sky);
@@ -177,17 +154,18 @@ describe("createStreetView", () => {
 
   /** Draws one item at a way from the character and returns its pixels as "x,y" from its middle. */
   function drawItem(kind: ItemKind, x: number, itemX: number): string[] {
-    const { canvas, at } = recordingCanvas();
+    const { surface, at } = recordingSurface();
     const state = startGame(testConfig, seededRandom());
-    createStreetView(canvas, testConfig).draw({
+    createStreetView(surface, testConfig, realArtwork()).draw({
       ...state,
       items: [{ id: 1, kind, x: itemX }],
       character: { ...state.character, x },
     });
     const pixels: string[] = [];
-    for (let py = 0; py < VIEW_HEIGHT; py++) {
+    // Nothing else lies on the road.
+    for (let py = 147; py < VIEW_HEIGHT; py++) {
       for (let px = 0; px < VIEW_WIDTH; px++) {
-        if (at(px, py) === daytime[kind]) {
+        if (at(px, py) !== daytime.road) {
           pixels.push(`${px - middle},${py}`);
         }
       }
@@ -367,8 +345,8 @@ describe("createStreetView", () => {
   );
 
   it("draws the front of every building", () => {
-    const { canvas, at } = recordingCanvas();
-    const view = createStreetView(canvas, testConfig);
+    const { surface, at } = recordingSurface();
+    const view = createStreetView(surface, testConfig, realArtwork());
     const state = startGame(testConfig, seededRandom());
     for (const { start, buildings } of places) {
       for (const { id, x } of buildings) {

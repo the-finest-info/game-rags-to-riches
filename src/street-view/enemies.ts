@@ -135,7 +135,7 @@ const bodies: Readonly<Record<EnemyKind, Sprite>> = {
       u: "uniform",
       v: "uniformShade",
       p: "uniformShade",
-      g: "coin",
+      g: "badge",
       a: "leather",
     },
   },

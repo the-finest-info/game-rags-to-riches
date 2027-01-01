@@ -10,8 +10,10 @@ import {
   type Look,
   type Pedestrian,
 } from "../rules/pedestrians";
+import { realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { recordingSurface } from "../testing/surface";
 import { drawCharacter } from "./character";
 import { drawEnemy } from "./enemies";
 import { daytime, night } from "./palette";
@@ -28,32 +30,6 @@ import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
 const middle = VIEW_WIDTH / 2;
 const FEET_Y = 144;
-
-function recordingCanvas() {
-  const pixels = new Array<string | undefined>(VIEW_WIDTH * VIEW_HEIGHT).fill(
-    undefined,
-  );
-  const context = {
-    fillStyle: "",
-    fillRect(x: number, y: number, width: number, height: number) {
-      for (const value of [x, y, width, height]) {
-        expect(Number.isInteger(value)).toBe(true);
-      }
-      const right = Math.min(x + width, VIEW_WIDTH);
-      const bottom = Math.min(y + height, VIEW_HEIGHT);
-      for (let py = Math.max(y, 0); py < bottom; py++) {
-        for (let px = Math.max(x, 0); px < right; px++) {
-          pixels[py * VIEW_WIDTH + px] = this.fillStyle;
-        }
-      }
-    },
-  };
-  const canvas = { width: 0, height: 0, getContext: () => context };
-  return {
-    canvas: canvas as unknown as HTMLCanvasElement,
-    at: (x: number, y: number) => pixels[y * VIEW_WIDTH + x],
-  };
-}
 
 function makeFill() {
   const pixels = new Map<string, string>();
@@ -87,9 +63,9 @@ function draw(
     hour = 12,
   } = {},
 ) {
-  const recording = recordingCanvas();
+  const recording = recordingSurface();
   const state = startGame(testConfig, seededRandom());
-  createStreetView(recording.canvas, testConfig).draw({
+  createStreetView(recording.surface, testConfig, realArtwork()).draw({
     ...state,
     time: { ...state.time, hour },
     character: { ...state.character, x, ...character },
