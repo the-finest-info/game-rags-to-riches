@@ -194,7 +194,7 @@ of the building; the height is up to you, from a smallest one that leaves room f
 
 The numbers are the rows, counted from the lower edge upwards. The boards begin 12 pixels from the left end, on wide
 buildings 150 pixels left of the door, and are as wide as their text, but never reach the door. What you paint there can
-be covered. The door is 24 pixels wide and covers the lowest 44 rows.
+be covered. The door is 24 pixels wide, ends 14 pixels before the right end and covers the lowest 44 rows.
 
 `fronts/jail.png` contains the cell, and `fronts/junkyard.png` is the fence, with its boards on posts.
 
