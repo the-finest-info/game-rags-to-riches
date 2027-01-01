@@ -291,6 +291,13 @@ const TABLE = {
   westPedestrians: pedestriansOfCity,
   eastPedestrians: pedestriansOfCity,
   northPedestrians: pedestriansOfCity,
+  /** Loudness. */
+  sound: {
+    musicPercent: percent,
+    characterPercent: percent,
+    surroundingsPercent: percent,
+    enemiesPercent: percent,
+  },
   regularWork: {
     onTimeHours: wholeNumberBetween(1, 12),
     /** So many in a week lead to the dismissal. */

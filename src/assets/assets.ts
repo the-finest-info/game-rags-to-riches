@@ -4,7 +4,11 @@ import {
   createArtwork,
   type Picture,
 } from "./artwork";
+import { AssetError } from "./asset-error";
 import { SHEETS } from "./sheets";
+import type { SoundIndex, Sounds } from "./sounds";
+
+export { AssetError };
 
 /** What the module virtual:assets gives the game. */
 export interface AssetFiles {
@@ -13,25 +17,25 @@ export interface AssetFiles {
   readonly artworkIndex: Omit<ArtworkIndex, "title">;
   /** Address of title.png. */
   readonly title: string;
+  /** Address of sounds.wav. */
+  readonly sounds: string;
+  readonly soundIndex: SoundIndex;
+  /** Address of music.mp3. */
+  readonly music: string;
 }
 
 export interface Assets {
   readonly artwork: Artwork;
   /** Address of the title picture. */
   readonly title: string;
-}
-
-/** A prepared file cannot be loaded; the message names its address. */
-export class AssetError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "AssetError";
-  }
+  readonly sounds: Sounds;
+  /** Address of the music, which is loaded while it plays. */
+  readonly music: string;
 }
 
 type Fetch = (url: string) => Promise<Response>;
 
-/** Every failure, of fetch, of the answer of the server or of decode, becomes an AssetError. */
+/** Every failure, of fetch, of the answer of the server, of decode or of readSounds, becomes an AssetError. */
 export async function loadAssets(
   files: AssetFiles,
   fetch: Fetch,

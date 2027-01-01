@@ -29,6 +29,7 @@ it("a press of the arrow up at a door leads to another city", () => {
     frames: browser.frames,
     visibility: fakeVisibility(),
     onPause: () => undefined,
+    onResume: () => undefined,
     onStep: () => {
       state = step(state, keyboard.read(), config, random);
     },

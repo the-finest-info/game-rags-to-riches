@@ -2,6 +2,7 @@ import type { Config } from "../config/config";
 import { jobAfter } from "../rules/career";
 import type { GameState, PlayerState } from "../rules/game";
 import { cityAt } from "../rules/map";
+import type { SoundSettings } from "../storage/sound-settings";
 import { moneyText } from "./money-text";
 import { clockText, dayText, daysText } from "./time-text";
 
@@ -14,10 +15,13 @@ export interface KeyHelp {
   readonly isForTitle?: boolean;
   /** Has an effect only while a job is looked at or at the counter of the bank. */
   readonly isForProfile?: boolean;
+  /** Turns music or sound off and on; the help is what it turns, e.g. "music". */
+  readonly isForSound?: boolean;
 }
 
 export interface StatusView {
-  update(state: GameState): void;
+  /** Without settings nothing is turned off. */
+  update(state: GameState, settings?: SoundSettings): void;
 }
 
 /** How to leave a job profile or the bank. */

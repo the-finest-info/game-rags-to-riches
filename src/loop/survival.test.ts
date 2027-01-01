@@ -23,6 +23,7 @@ it("the pictures of the browser let the meters fall", () => {
     frames: browser.frames,
     visibility: fakeVisibility(),
     onPause: () => undefined,
+    onResume: () => undefined,
     onStep: () => {
       state = step(state, { walk: null, presses: new Set() }, config, random);
     },

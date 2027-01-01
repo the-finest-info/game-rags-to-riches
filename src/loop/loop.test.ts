@@ -18,6 +18,7 @@ function walk(times: readonly number[]) {
     frames: browser.frames,
     visibility: fakeVisibility(),
     onPause: () => undefined,
+    onResume: () => undefined,
     onStep: () => {
       state = step(
         state,

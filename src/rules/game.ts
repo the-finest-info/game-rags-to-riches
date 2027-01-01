@@ -63,8 +63,15 @@ export interface GameState {
   readonly news: News;
 }
 
-/** What a key can ask for once; the rules ignore "continueGame", it is for the title screen. */
-export type Press = "pickUp" | "enter" | "newGame" | "leave" | "continueGame";
+/** What a key can ask for once; the rules ignore "continueGame", which is for the title screen, and both toggles. */
+export type Press =
+  | "pickUp"
+  | "enter"
+  | "newGame"
+  | "leave"
+  | "continueGame"
+  | "toggleMusic"
+  | "toggleSound";
 
 /** What the player wants during one step. */
 export interface Actions {

@@ -24,6 +24,7 @@ it("a press of Space at a coin raises the money in the status display", () => {
     frames: browser.frames,
     visibility: fakeVisibility(),
     onPause: () => undefined,
+    onResume: () => undefined,
     onStep: () => {
       state = step(state, keyboard.read(), config, random);
     },

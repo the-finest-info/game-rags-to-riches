@@ -273,4 +273,10 @@ export const testConfig: Config = {
     nightlife: 4,
     punk: 1,
   },
+  sound: {
+    musicPercent: 40,
+    characterPercent: 80,
+    surroundingsPercent: 50,
+    enemiesPercent: 60,
+  },
 };
