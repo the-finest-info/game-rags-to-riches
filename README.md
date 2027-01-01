@@ -80,6 +80,9 @@ a text editor and load the page again. If a value is wrong, the game names it an
 The source is at <https://github.com/thst71/game-rags-to-riches>. With Node.js, `npm ci` and `npm run dev`
 start the game from it.
 
+Artists can change every picture of the game without programming: see the
+[guide for artists](https://github.com/thst71/game-rags-to-riches/blob/main/art/README.md).
+
 Development follows
 [AGENTS.md](https://github.com/thst71/game-rags-to-riches/blob/main/AGENTS.md) and the vendored
 [agent-skills](https://github.com/thst71/agent-skills) library in `.agents/skills/`. The specification starts
