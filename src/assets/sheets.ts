@@ -1,3 +1,6 @@
+import { type Building, type BuildingId, cities } from "../rules/cities.ts";
+import { names } from "../street-view/fronts.ts";
+
 /** The list of names that the artists, the build, the game and the tests share (TS-3.1). */
 export interface Sheet {
   /** Below art/, without .png. */
@@ -72,7 +75,13 @@ const OUTFIT = {
 /** An outfit without a second colour. */
 const PLAIN_OUTFIT = { ...OUTFIT, keys: ["skin", "top"] } as const;
 
-export const SHEETS = {
+/** A file that is one clip. */
+const WHOLE = { columns: ONE, rows: ONE, light: "moon" } as const;
+
+/** The letters that signs and boards can have, in the order of their sheet. */
+export const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$-%.←→ "];
+
+const FIXED = {
   // Without hair and beard, but with the eyes.
   "character/body": {
     file: "character/body",
@@ -243,6 +252,97 @@ export const SHEETS = {
     rows: ONE,
     light: "lantern",
   },
+  "street/sky": {
+    file: "street/sky",
+    cell: { width: "any", minHeight: 124, maxHeight: 124 },
+    ...WHOLE,
+  },
+  "street/pavement": {
+    file: "street/pavement",
+    cell: { width: "any", minHeight: 21, maxHeight: 21 },
+    ...WHOLE,
+  },
+  // With the kerb.
+  "street/road": {
+    file: "street/road",
+    cell: { width: "any", minHeight: 7, maxHeight: 7 },
+    ...WHOLE,
+  },
+  "street/hills": {
+    file: "street/hills",
+    cell: { width: "any", minHeight: 1, maxHeight: 124 },
+    ...WHOLE,
+  },
+  // With the fence.
+  "street/meadow": {
+    file: "street/meadow",
+    cell: { width: "any", minHeight: 1, maxHeight: 124 },
+    ...WHOLE,
+  },
+  "street/yard": {
+    file: "street/yard",
+    cell: { width: "any", minHeight: 1, maxHeight: 124 },
+    ...WHOLE,
+  },
+  "street/doors": {
+    file: "street/doors",
+    cell: { width: 24, height: 44 },
+    columns: ["closed", "open"],
+    rows: ONE,
+    light: "moon",
+  },
+  "street/stairs": {
+    file: "street/stairs",
+    cell: { width: 24, minHeight: 44, maxHeight: 44 },
+    ...WHOLE,
+  },
+  "street/station": {
+    file: "street/station",
+    cell: { width: 264, minHeight: 94, maxHeight: 124 },
+    ...WHOLE,
+  },
+  "street/cell-bars": {
+    file: "street/cell-bars",
+    cell: { width: 100, minHeight: 42, maxHeight: 42 },
+    ...WHOLE,
+  },
+  "street/heap": {
+    file: "street/heap",
+    cell: { width: 124, minHeight: 1, maxHeight: 74 },
+    ...WHOLE,
+    light: "lantern",
+  },
+  "street/dog": {
+    file: "street/dog",
+    cell: { width: 34, height: 20 },
+    columns: ["shut", "open", "bone"],
+    rows: ONE,
+    light: "moon",
+  },
+  "street/sign-post": {
+    file: "street/sign-post",
+    cell: { width: 4, minHeight: 38, maxHeight: 38 },
+    ...WHOLE,
+  },
+  "street/junkyard-post": {
+    file: "street/junkyard-post",
+    cell: { width: 4, minHeight: 80, maxHeight: 80 },
+    ...WHOLE,
+  },
+  "street/board": {
+    file: "street/board",
+    cell: { width: 2, height: 2 },
+    columns: ["left", "middle", "right"],
+    rows: ["top", "middle", "bottom"],
+    light: "moon",
+  },
+  letters: {
+    file: "letters",
+    cell: { width: 6, height: 10 },
+    columns: LETTERS,
+    rows: ONE,
+    light: "lantern",
+  },
   title: {
     file: "title",
     cell: { width: 320, minHeight: 208, maxHeight: 208 },
@@ -252,4 +352,47 @@ export const SHEETS = {
   },
 } as const satisfies Readonly<Record<string, Sheet>>;
 
-export type SheetName = keyof typeof SHEETS;
+type FrontName = `fronts/${BuildingId}`;
+export type SheetName = keyof typeof FIXED | FrontName;
+
+const CAREER_AND_SCHOOLS: readonly string[] = [
+  "packer",
+  "clerk",
+  "manager",
+  "director",
+  "highSchool",
+  "college",
+];
+/** The upper edge of the pavement, on which all fronts stand. */
+const GROUND = 124;
+
+/** A front is high enough for its door and for the boards that hang on it (TS-3.1). */
+function heightsOf({ id, doorway }: Building): Omit<Whole, "width"> {
+  if (id === "junkyard") {
+    // Its boards hang on posts.
+    return { minHeight: 1, maxHeight: 80 };
+  }
+  const minHeight = doorway
+    ? CAREER_AND_SCHOOLS.includes(doorway.place)
+      ? 116
+      : 84
+    : names[id]
+      ? 64
+      : 44;
+  return { minHeight, maxHeight: GROUND };
+}
+
+const FRONTS = Object.fromEntries(
+  cities
+    .flatMap(({ buildings }) => buildings)
+    .map((building): [string, Sheet] => {
+      const file = `fronts/${building.id}`;
+      const cell = { width: building.width, ...heightsOf(building) };
+      return [file, { file, cell, ...WHOLE }];
+    }),
+) as Readonly<Record<FrontName, Sheet>>;
+
+export const SHEETS: Readonly<Record<SheetName, Sheet>> = {
+  ...FIXED,
+  ...FRONTS,
+};

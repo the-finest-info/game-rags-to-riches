@@ -7,8 +7,8 @@ import { trade } from "../rules/trades";
 import { artFile, realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { doorAt } from "../testing/street";
 import { recordingSurface } from "../testing/surface";
-import { daytime } from "./palette";
 import { GROUND_Y } from "./parts";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
 import type { Surface } from "./surface";
@@ -377,14 +377,13 @@ describe("character from files in the street view", () => {
     const standing = draw(914, { activity: { kind: "standing" } });
     expect(inside.picture()).not.toBe(standing.picture());
     // The door that it has gone through is seen where it stood.
-    expect(inside.at(MIDDLE, GROUND_Y - 30)).toBe(daytime.doorLight);
+    expect(doorAt(inside, MIDDLE - 12)).toBe("open");
   });
 
   it("keeps a composed figure while it is seen and forgets it afterwards", () => {
     const drawn: Picture[] = [];
     const surface: Surface = {
       draw: (picture) => drawn.push(picture),
-      fill: () => undefined,
     };
     const state = { ...startGame(testConfig, seededRandom()), items: [] };
     const view = createStreetView(surface, testConfig, artwork);
@@ -397,12 +396,13 @@ describe("character from files in the street view", () => {
       return [...drawn];
     };
     const standing: Activity = { kind: "standing" };
-    const [first] = see(standing);
+    // The character is drawn last, because there is nobody else.
+    const first = see(standing).at(-1);
     expect(first).toBeDefined();
-    expect(see(standing)[0]).toBe(first);
-    expect(see(INSIDE)).toEqual([]);
+    expect(see(standing).at(-1)).toBe(first);
+    expect(see(INSIDE)).not.toContain(first);
     see(INSIDE);
-    const [again] = see(standing);
+    const again = see(standing).at(-1);
     expect(again).not.toBe(first);
     expect(again).toEqual(first);
   });

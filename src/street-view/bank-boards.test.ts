@@ -6,10 +6,9 @@ import { VIEW_WIDTH } from "../rules/map";
 import { realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { coveredPlaces, doorAt, readText } from "../testing/street";
 import { recordingSurface } from "../testing/surface";
-import { drawText } from "./font";
-import { fronts } from "./fronts";
-import { daytime, night } from "./palette";
+import { names } from "./fronts";
 import { GROUND_Y } from "./parts";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
@@ -51,53 +50,8 @@ function bankBuilding() {
   throw new Error("there is no bank");
 }
 
-function shape(pixels: readonly (readonly [number, number])[]): string[] {
-  if (pixels.length === 0) {
-    return [];
-  }
-  const left = Math.min(...pixels.map(([x]) => x));
-  const top = Math.min(...pixels.map(([, y]) => y));
-  return pixels.map(([x, y]) => `${x - left},${y - top}`).sort();
-}
-
-function shapeOfText(text: string): string[] {
-  const pixels: [number, number][] = [];
-  drawText(
-    (x, y, width, height) => {
-      for (let i = 0; i < width * height; i++) {
-        pixels.push([x + (i % width), y + Math.floor(i / width)]);
-      }
-    },
-    text,
-    0,
-    0,
-    2,
-  );
-  return shape(pixels);
-}
-
-function textIn(
-  recording: ReturnType<typeof draw>,
-  colour: string,
-  left: number,
-  right: number,
-  top: number,
-  bottom: number,
-): string[] {
-  const pixels: [number, number][] = [];
-  for (let y = top; y < bottom; y++) {
-    for (let x = left; x < right; x++) {
-      if (recording.at(x, y) === colour) {
-        pixels.push([x, y]);
-      }
-    }
-  }
-  return shape(pixels);
-}
-
 function drawBank(hour: number, config: Config = testConfig) {
   const { id, start, width, doorway } = bankBuilding();
-  const { height } = fronts[id];
   const camera = Math.round(start + width / 2);
   const recording = draw(
     camera,
@@ -115,36 +69,30 @@ function drawBank(hour: number, config: Config = testConfig) {
   );
   const left = Math.max(middle + (start - camera), 0);
   const doorLeft = middle + (start + doorway.x - camera);
-  const right = Math.min(middle + (start + width - camera), VIEW_WIDTH);
-  const palette = hour >= 7 && hour < 20 ? daytime : night;
-  return { recording, left, doorLeft, right, height, palette };
+  const isDay = hour >= 7 && hour < 20;
+  /** Where something covers the front at its door, right of it or above it. */
+  const covered = () =>
+    coveredPlaces(recording, id, middle + start - camera, doorway.x, isDay);
+  return { recording, left, doorLeft, covered, isDay };
 }
 
 describe("bank front, boards and dark picture", () => {
-  it("gives the bank front the sign BANK and at least 84 pixels of height", () => {
+  it("gives the bank front the sign BANK", () => {
     const { id } = bankBuilding();
-    expect(fronts[id].height).toBeGreaterThanOrEqual(84);
-    expect(fronts[id].height).toBeLessThanOrEqual(GROUND_Y - 3);
-    expect(fronts[id].sign).toBe("BANK");
+    expect(names[id]).toBe("BANK");
   });
 
   it.each([12, 22])(
     "shows hours, BANK and interest boards at %d o'clock",
     (hour) => {
-      const { recording, left, doorLeft, palette } = drawBank(hour);
+      const { recording, left, doorLeft, isDay } = drawBank(hour);
       const band = (top: number, bottom: number) =>
-        textIn(recording, palette.signText, left, doorLeft, top, bottom);
+        readText(recording, { left, right: doorLeft, top, bottom }, isDay);
 
-      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual(
-        shapeOfText("9AM-8PM"),
-      );
-      expect(band(GROUND_Y - 62, GROUND_Y - 47)).toEqual(shapeOfText("BANK"));
-      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual(
-        shapeOfText("INTEREST"),
-      );
-      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual(
-        shapeOfText("2% A DAY"),
-      );
+      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual("9AM-8PM");
+      expect(band(GROUND_Y - 62, GROUND_Y - 47)).toEqual("BANK");
+      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual("INTEREST");
+      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual("2% A DAY");
     },
   );
 
@@ -159,17 +107,14 @@ describe("bank front, boards and dark picture", () => {
       ...testConfig,
       bank: { ...testConfig.bank, interestPercent },
     };
-    const { recording, left, doorLeft, palette } = drawBank(12, config);
+    const { recording, left, doorLeft, isDay } = drawBank(12, config);
     expect(
-      textIn(
+      readText(
         recording,
-        palette.signText,
-        left,
-        doorLeft,
-        GROUND_Y - 27,
-        GROUND_Y - 12,
+        { left, right: doorLeft, top: GROUND_Y - 27, bottom: GROUND_Y - 12 },
+        isDay,
       ),
-    ).toEqual(shapeOfText(expected));
+    ).toEqual(expected);
   });
 
   it.each([12, 22])(
@@ -184,41 +129,18 @@ describe("bank front, boards and dark picture", () => {
           interestPercent: 99.99,
         },
       };
-      const { recording, left, doorLeft, right, height, palette } = drawBank(
+      const { recording, left, doorLeft, covered, isDay } = drawBank(
         hour,
         wide,
       );
       const band = (top: number, bottom: number) =>
-        textIn(recording, palette.signText, left, doorLeft, top, bottom);
+        readText(recording, { left, right: doorLeft, top, bottom }, isDay);
 
-      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual(
-        shapeOfText("MON-FRI 10AM-11PM"),
-      );
-      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual(
-        shapeOfText("INTEREST"),
-      );
-      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual(
-        shapeOfText("99.99% A DAY"),
-      );
+      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual("MON-FRI 10AM-11PM");
+      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual("INTEREST");
+      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual("99.99% A DAY");
 
-      for (let y = 0; y < GROUND_Y; y++) {
-        for (let x = doorLeft; x < right; x++) {
-          const colour = recording.at(x, y);
-          expect(colour, `bank at ${x},${y}`).not.toBe(palette.sign);
-          expect(colour, `bank at ${x},${y}`).not.toBe(palette.signText);
-        }
-      }
-      for (let y = 0; y < GROUND_Y - height; y++) {
-        for (let x = left; x < right; x++) {
-          const colour = recording.at(x, y);
-          expect(colour, `bank above front at ${x},${y}`).not.toBe(
-            palette.sign,
-          );
-          expect(colour, `bank above front at ${x},${y}`).not.toBe(
-            palette.signText,
-          );
-        }
-      }
+      expect(covered()).toEqual([]);
     },
   );
 
@@ -226,18 +148,13 @@ describe("bank front, boards and dark picture", () => {
     const { start, doorway } = bankBuilding();
     const doorMid = start + doorway.x + doorway.width / 2;
     const doorColour = (hour: number) =>
-      draw(doorMid - 50, {}, hour).at(middle + 50, GROUND_Y - 30);
+      doorAt(draw(doorMid - 50, {}, hour), middle + 38, hour >= 7 && hour < 20);
     expect([
       doorColour(8),
       doorColour(9),
       doorColour(19),
       doorColour(20),
-    ]).toEqual([
-      daytime.door,
-      daytime.doorLight,
-      daytime.doorLight,
-      night.door,
-    ]);
+    ]).toEqual(["closed", "open", "open", "closed"]);
 
     const dark = draw(doorMid, {
       activity: { kind: "banking", amount: 5, walk: null },

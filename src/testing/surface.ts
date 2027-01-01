@@ -17,26 +17,19 @@ export function recordingSurface() {
       expect(Number.isInteger(value)).toBe(true);
     }
   };
+  // Pictures have many pixels, but only a few colours.
+  const colours = new Map<number, string>();
   const surface: Surface = {
     draw({ width, height, data }, x, y) {
       expectWhole(x, y);
       for (let i = 0; i < width * height; i++) {
-        const [red, green, blue, alpha] = data.subarray(4 * i, 4 * i + 4);
-        if (alpha > 0) {
-          const colour = [red, green, blue]
-            .map((value) => value.toString(16).padStart(2, "0"))
-            .join("");
-          set(x + (i % width), y + Math.floor(i / width), `#${colour}`);
-        }
-      }
-    },
-    fill(colour, x, y, width, height) {
-      expectWhole(x, y, width, height);
-      const right = Math.min(x + width, VIEW_WIDTH);
-      const bottom = Math.min(y + height, VIEW_HEIGHT);
-      for (let py = Math.max(y, 0); py < bottom; py++) {
-        for (let px = Math.max(x, 0); px < right; px++) {
-          pixels[py * VIEW_WIDTH + px] = colour;
+        if (data[4 * i + 3] > 0) {
+          const key =
+            (data[4 * i] << 16) | (data[4 * i + 1] << 8) | data[4 * i + 2];
+          const colour =
+            colours.get(key) ?? `#${key.toString(16).padStart(6, "0")}`;
+          colours.set(key, colour);
+          set(x + (i % width), y + Math.floor(i / width), colour);
         }
       }
     },

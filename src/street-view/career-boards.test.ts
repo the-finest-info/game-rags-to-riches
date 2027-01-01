@@ -7,10 +7,9 @@ import { VIEW_WIDTH } from "../rules/map";
 import { realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import { coveredPlaces, doorAt, readText } from "../testing/street";
 import { recordingSurface } from "../testing/surface";
-import { drawText } from "./font";
-import { fronts } from "./fronts";
-import { daytime, night } from "./palette";
+import { names } from "./fronts";
 import { GROUND_Y } from "./parts";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
@@ -57,50 +56,6 @@ function jobBuilding(job: CareerJob) {
   throw new Error(`there is no ${job}`);
 }
 
-function shape(pixels: readonly (readonly [number, number])[]): string[] {
-  if (pixels.length === 0) {
-    return [];
-  }
-  const left = Math.min(...pixels.map(([x]) => x));
-  const top = Math.min(...pixels.map(([, y]) => y));
-  return pixels.map(([x, y]) => `${x - left},${y - top}`).sort();
-}
-
-function shapeOfText(text: string): string[] {
-  const pixels: [number, number][] = [];
-  drawText(
-    (x, y, width, height) => {
-      for (let i = 0; i < width * height; i++) {
-        pixels.push([x + (i % width), y + Math.floor(i / width)]);
-      }
-    },
-    text,
-    0,
-    0,
-    2,
-  );
-  return shape(pixels);
-}
-
-function textIn(
-  recording: ReturnType<typeof draw>,
-  colour: string,
-  left: number,
-  right: number,
-  top: number,
-  bottom: number,
-): string[] {
-  const pixels: [number, number][] = [];
-  for (let y = top; y < bottom; y++) {
-    for (let x = left; x < right; x++) {
-      if (recording.at(x, y) === colour) {
-        pixels.push([x, y]);
-      }
-    }
-  }
-  return shape(pixels);
-}
-
 function drawJob(
   job: CareerJob,
   hour: number,
@@ -109,7 +64,6 @@ function drawJob(
   day = 1,
 ) {
   const { id, start, width, doorway } = jobBuilding(job);
-  const { height } = fronts[id];
   const camera = Math.round(
     width <= VIEW_WIDTH ? start + width / 2 : start + doorway.x - 60,
   );
@@ -130,18 +84,18 @@ function drawJob(
   );
   const left = Math.max(middle + (start - camera), 0);
   const doorLeft = middle + (start + doorway.x - camera);
-  const right = Math.min(middle + (start + width - camera), VIEW_WIDTH);
-  const palette = hour >= 7 && hour < 20 ? daytime : night;
-  return { recording, left, doorLeft, right, height, palette };
+  const isDay = hour >= 7 && hour < 20;
+  /** Where something covers the front at its door, right of it or above it. */
+  const covered = () =>
+    coveredPlaces(recording, id, middle + start - camera, doorway.x, isDay);
+  return { recording, left, doorLeft, covered, isDay };
 }
 
 describe("regular job fronts and boards", () => {
-  it("gives every regular job front a sign and at least 116 pixels of height", () => {
+  it("gives every regular job front a sign", () => {
     for (const job of CAREER) {
       const { id } = jobBuilding(job);
-      expect(fronts[id].height, id).toBeGreaterThanOrEqual(116);
-      expect(fronts[id].height, id).toBeLessThanOrEqual(GROUND_Y - 3);
-      expect(fronts[id].sign, id).toBeTruthy();
+      expect(names[id], id).toBeTruthy();
     }
   });
 
@@ -173,21 +127,19 @@ describe("regular job fronts and boards", () => {
   it.each(CAREER.flatMap((job) => [12, 22].map((hour) => ({ job, hour }))))(
     "shows the boards of $job at $hour o'clock",
     ({ job, hour }) => {
-      const { recording, left, doorLeft, height, palette } = drawJob(job, hour);
+      const { recording, left, doorLeft, isDay } = drawJob(job, hour);
       const band = (top: number, bottom: number) =>
-        textIn(recording, palette.signText, left, doorLeft, top, bottom);
+        readText(recording, { left, right: doorLeft, top, bottom }, isDay);
 
       const { conditions, offer } = expectedBoards[job];
       const shownConditions = [
-        band(GROUND_Y - height, GROUND_Y - 97),
+        band(0, GROUND_Y - 97),
         band(GROUND_Y - 97, GROUND_Y - 80),
-      ].filter((pixels) => pixels.length > 0);
-      expect(shownConditions).toEqual(conditions.map(shapeOfText));
-      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual(
-        shapeOfText("MON-FRI 8AM-9AM"),
-      );
-      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual(shapeOfText(offer[0]));
-      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual(shapeOfText(offer[1]));
+      ].filter((text) => text !== "");
+      expect(shownConditions).toEqual(conditions);
+      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual("MON-FRI 8AM-9AM");
+      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual(offer[0]);
+      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual(offer[1]);
     },
   );
 
@@ -196,17 +148,13 @@ describe("regular job fronts and boards", () => {
       ...testConfig,
       clerk: { ...testConfig.clerk, daysBefore: 1 },
     };
-    const { recording, left, doorLeft, height, palette } = drawJob(
-      "clerk",
-      12,
-      oneDay,
-    );
+    const { recording, left, doorLeft, isDay } = drawJob("clerk", 12, oneDay);
     const band = (top: number, bottom: number) =>
-      textIn(recording, palette.signText, left, doorLeft, top, bottom);
+      readText(recording, { left, right: doorLeft, top, bottom }, isDay);
     expect([
-      band(GROUND_Y - height, GROUND_Y - 97),
+      band(0, GROUND_Y - 97),
       band(GROUND_Y - 97, GROUND_Y - 80),
-    ]).toEqual([shapeOfText("HIGH SCHOOL"), shapeOfText("1 DAY PACKER")]);
+    ]).toEqual(["HIGH SCHOOL", "1 DAY PACKER"]);
 
     const zeroDays: Config = {
       ...testConfig,
@@ -214,18 +162,18 @@ describe("regular job fronts and boards", () => {
     };
     const noSecond = drawJob("clerk", 12, zeroDays);
     const bandZero = (top: number, bottom: number) =>
-      textIn(
+      readText(
         noSecond.recording,
-        noSecond.palette.signText,
-        noSecond.left,
-        noSecond.doorLeft,
-        top,
-        bottom,
+        {
+          left: noSecond.left,
+          right: noSecond.doorLeft,
+          top: top,
+          bottom: bottom,
+        },
+        noSecond.isDay,
       );
-    expect(bandZero(GROUND_Y - noSecond.height, GROUND_Y - 97)).toEqual([]);
-    expect(bandZero(GROUND_Y - 97, GROUND_Y - 80)).toEqual(
-      shapeOfText("HIGH SCHOOL"),
-    );
+    expect(bandZero(0, GROUND_Y - 97)).toBe("");
+    expect(bandZero(GROUND_Y - 97, GROUND_Y - 80)).toEqual("HIGH SCHOOL");
   });
 
   it.each([12, 22])(
@@ -236,31 +184,33 @@ describe("regular job fronts and boards", () => {
       };
       const whileBlocked = drawJob("clerk", hour, testConfig, blocked, 2);
       const band = (top: number, bottom: number) =>
-        textIn(
+        readText(
           whileBlocked.recording,
-          whileBlocked.palette.signText,
-          whileBlocked.left,
-          whileBlocked.doorLeft,
-          top,
-          bottom,
+          {
+            left: whileBlocked.left,
+            right: whileBlocked.doorLeft,
+            top: top,
+            bottom: bottom,
+          },
+          whileBlocked.isDay,
         );
-      expect(band(GROUND_Y - whileBlocked.height, GROUND_Y - 97)).toEqual([]);
-      expect(band(GROUND_Y - 97, GROUND_Y - 80)).toEqual(
-        shapeOfText("BLOCKED TO MONDAY"),
-      );
+      expect(band(0, GROUND_Y - 97)).toBe("");
+      expect(band(GROUND_Y - 97, GROUND_Y - 80)).toEqual("BLOCKED TO MONDAY");
 
       // Once Monday arrives (day 8), the normal condition board returns.
       const unblocked = drawJob("clerk", hour, testConfig, blocked, 8);
       expect(
-        textIn(
+        readText(
           unblocked.recording,
-          unblocked.palette.signText,
-          unblocked.left,
-          unblocked.doorLeft,
-          GROUND_Y - 97,
-          GROUND_Y - 80,
+          {
+            left: unblocked.left,
+            right: unblocked.doorLeft,
+            top: GROUND_Y - 97,
+            bottom: GROUND_Y - 80,
+          },
+          unblocked.isDay,
         ),
-      ).toEqual(shapeOfText("3 DAYS PACKER"));
+      ).toEqual("3 DAYS PACKER");
     },
   );
 
@@ -280,47 +230,20 @@ describe("regular job fronts and boards", () => {
         },
         regularWork: { ...testConfig.regularWork, onTimeHours: 1 },
       };
-      const { recording, left, doorLeft, right, height, palette } = drawJob(
+      const { recording, left, doorLeft, covered, isDay } = drawJob(
         "director",
         hour,
         wide,
       );
       const band = (top: number, bottom: number) =>
-        textIn(recording, palette.signText, left, doorLeft, top, bottom);
-      expect(band(GROUND_Y - height, GROUND_Y - 97)).toEqual(
-        shapeOfText("COLLEGE"),
-      );
-      expect(band(GROUND_Y - 97, GROUND_Y - 80)).toEqual(
-        shapeOfText("99 DAYS WWWWWWWWW"),
-      );
-      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual(
-        shapeOfText("MON-FRI 10AM-11AM"),
-      );
-      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual(
-        shapeOfText("VVVVVVVVV"),
-      );
-      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual(
-        shapeOfText("$99999.99 TO 12PM"),
-      );
+        readText(recording, { left, right: doorLeft, top, bottom }, isDay);
+      expect(band(0, GROUND_Y - 97)).toEqual("COLLEGE");
+      expect(band(GROUND_Y - 97, GROUND_Y - 80)).toEqual("99 DAYS WWWWWWWWW");
+      expect(band(GROUND_Y - 80, GROUND_Y - 65)).toEqual("MON-FRI 10AM-11AM");
+      expect(band(GROUND_Y - 42, GROUND_Y - 27)).toEqual("VVVVVVVVV");
+      expect(band(GROUND_Y - 27, GROUND_Y - 12)).toEqual("$99999.99 TO 12PM");
 
-      for (let y = 0; y < GROUND_Y; y++) {
-        for (let x = doorLeft; x < right; x++) {
-          const colour = recording.at(x, y);
-          expect(colour, `director at ${x},${y}`).not.toBe(palette.sign);
-          expect(colour, `director at ${x},${y}`).not.toBe(palette.signText);
-        }
-      }
-      for (let y = 0; y < GROUND_Y - height; y++) {
-        for (let x = left; x < right; x++) {
-          const colour = recording.at(x, y);
-          expect(colour, `director above front at ${x},${y}`).not.toBe(
-            palette.sign,
-          );
-          expect(colour, `director above front at ${x},${y}`).not.toBe(
-            palette.signText,
-          );
-        }
-      }
+      expect(covered()).toEqual([]);
     },
   );
 
@@ -328,13 +251,13 @@ describe("regular job fronts and boards", () => {
     const { start, doorway } = jobBuilding("packer");
     const doorMid = start + doorway.x + doorway.width / 2;
     const doorColour = (day: number, hour: number) =>
-      draw(doorMid - 50, {}, { day, hour }).at(middle + 50, GROUND_Y - 30);
+      doorAt(draw(doorMid - 50, {}, { day, hour }), middle + 38);
     expect([
       doorColour(1, 7),
       doorColour(1, 8),
       doorColour(1, 9),
       doorColour(6, 8),
-    ]).toEqual([daytime.door, daytime.doorLight, daytime.door, daytime.door]);
+    ]).toEqual(["closed", "open", "closed", "closed"]);
 
     const dark = draw(doorMid, {
       activity: {

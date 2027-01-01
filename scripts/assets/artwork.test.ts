@@ -202,7 +202,7 @@ describe("prepareArtwork", () => {
     // Half-transparent pixel vs fully transparent (0) and opaque (255)
     const dirHalf = makeDir();
     makeValidArt(dirHalf);
-    const half = solidPicture(36, 5, [10, 20, 30, 255]);
+    const half = solidPicture(36, 5, [200, 150, 50, 255]);
     half.data[3] = 128;
     writeFile(dirHalf, "street/items.png", writePng(half));
     expect(prepareArtwork(dirHalf).problems).toContainEqual({
@@ -220,7 +220,7 @@ describe("prepareArtwork", () => {
     writeFile(
       dirProfile,
       "street/items.png",
-      pngWithIccp(solidPicture(36, 5, [10, 20, 30, 255])),
+      pngWithIccp(solidPicture(36, 5, [200, 150, 50, 255])),
     );
     expect(prepareArtwork(dirProfile).problems).toContainEqual({
       file: "street/items.png",
@@ -628,13 +628,12 @@ describe("prepareArtwork", () => {
       const place = index[name as keyof typeof index];
       const raw = readPng(readFileSync(`art/${sheet.file}.png`));
       for (let y = 0; y < raw.height; y++) {
-        for (let x = 0; x < raw.width; x++) {
-          const src = (y * raw.width + x) * 4;
-          const dst = ((place.y + y) * atlas.width + (place.x + x)) * 4;
-          expect(atlas.data.subarray(dst, dst + 4)).toEqual(
-            raw.data.subarray(src, src + 4),
-          );
-        }
+        const length = 4 * raw.width;
+        const start = 4 * ((place.y + y) * atlas.width + place.x);
+        expect(
+          atlas.data.subarray(start, start + length).join(),
+          `${name}, row ${y}`,
+        ).toBe(raw.data.subarray(length * y, length * (y + 1)).join());
       }
     }
   });

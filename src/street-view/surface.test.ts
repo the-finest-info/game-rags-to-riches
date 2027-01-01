@@ -18,8 +18,6 @@ function fakeMainCanvas(options?: {
 }) {
   const created: FakeSmallCanvas[] = [];
   const mainContext = {
-    fillStyle: "",
-    fillRect: vi.fn(),
     drawImage: vi.fn(),
   };
   const ownerDocument = {
@@ -61,14 +59,10 @@ function fakeMainCanvas(options?: {
 }
 
 describe("canvasSurface", () => {
-  it("sets the canvas size to the street view and forwards fill", () => {
-    const { canvas, mainContext } = fakeMainCanvas();
-    const surface = canvasSurface(canvas);
+  it("sets the canvas size to the street view", () => {
+    const { canvas } = fakeMainCanvas();
+    canvasSurface(canvas);
     expect([canvas.width, canvas.height]).toEqual([VIEW_WIDTH, VIEW_HEIGHT]);
-
-    surface.fill("#123456", 4, 5, 10, 20);
-    expect(mainContext.fillStyle).toBe("#123456");
-    expect(mainContext.fillRect).toHaveBeenCalledWith(4, 5, 10, 20);
   });
 
   it("throws an Error when the canvas has no 2d context", () => {

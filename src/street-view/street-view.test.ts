@@ -1,19 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { cities, type DoorwayKind, type PlaceKind } from "../rules/cities";
+import {
+  type BuildingId,
+  cities,
+  type DoorwayKind,
+  type PlaceKind,
+} from "../rules/cities";
 import { type GameState, startGame } from "../rules/game";
 import type { ItemKind } from "../rules/items";
+import { type SheetName, SHEETS } from "../assets/sheets";
 import { LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
-import { realArtwork } from "../testing/artwork";
+import { artFile, realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
+import {
+  type Area,
+  clipOfFile,
+  differences,
+  doorAt,
+  readText,
+} from "../testing/street";
 import { recordingSurface } from "../testing/surface";
-import { drawText } from "./font";
-import { daytime, night } from "./palette";
 import { GROUND_Y } from "./parts";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
 const [south] = cities;
 const middle = VIEW_WIDTH / 2;
+
+/** The colours of the files that the tests look for. */
+const SKY = clipOfFile("street/sky").at(0, 0);
+const NIGHT_SKY = clipOfFile("street/sky", false).at(0, 0);
+
+/** The colour of the lowest row of the meadow; x counts from the left end of the open land. */
+function grassAt(x: number): string | undefined {
+  const meadow = clipOfFile("street/meadow");
+  return meadow.at(x % meadow.width, meadow.height - 1);
+}
+
+/** The colour of a front three pixels above the pavement; x counts from its left end, from the right one if negative. */
+function wallOf(id: BuildingId, x: number): string | undefined {
+  const front = clipOfFile(`fronts/${id}`);
+  return front.at(x < 0 ? front.width + x : x, front.height - 3);
+}
 
 function draw(
   x: number,
@@ -45,36 +72,45 @@ describe("createStreetView", () => {
     const [building] = south.buildings;
     const edge = building.x + building.width;
     const recording = draw(edge + 100);
-    const wall = daytime.walls[building.id].wall;
+    const wall = wallOf(building.id, -1);
     const row = GROUND_Y - 3;
     expect(recording.at(middle - 101, row)).toBe(wall);
-    expect(recording.at(middle - 100, row)).not.toBe(wall);
+    const next = south.buildings[1];
+    const yard = clipOfFile("street/yard");
+    expect(recording.at(middle - 100, row)).toBe(
+      next.x === edge
+        ? wallOf(next.id, 0)
+        : yard.at(edge % yard.width, yard.height - 3),
+    );
   });
 
   it("draws open land beside the city", () => {
     const recording = draw(south.length);
-    expect(recording.at(middle + 60, GROUND_Y - 1)).toBe(daytime.grass);
-    expect(recording.at(middle - 60, GROUND_Y - 1)).not.toBe(daytime.grass);
-    expect(recording.at(middle, 0)).toBe(daytime.sky);
+    const last = south.buildings[south.buildings.length - 1];
+    const sky = clipOfFile("street/sky");
+    expect(recording.at(middle + 60, GROUND_Y - 1)).toBe(grassAt(60));
+    expect(recording.at(middle - 60, GROUND_Y - 3)).toBe(wallOf(last.id, -60));
+    expect(recording.at(middle, 0)).toBe(sky.at(middle % sky.width, 0));
   });
 
   it("hides the end of the line", () => {
     // Open land on the left, the first building of South City on the right.
     const recording = draw(0);
-    expect(recording.at(middle - 60, GROUND_Y - 1)).toBe(daytime.grass);
+    const { length } = cities[cities.length - 1].openLand;
+    expect(recording.at(middle - 60, GROUND_Y - 1)).toBe(grassAt(length - 60));
     expect(recording.at(middle + 60, GROUND_Y - 3)).toBe(
-      daytime.walls[south.buildings[0].id].wall,
+      wallOf(south.buildings[0].id, 60),
     );
     expect(draw(LINE_LENGTH - 0.2).picture()).toBe(recording.picture());
   });
 
-  it("uses the night palette from 8 pm to 7 am", () => {
+  it("uses the colours of the night from 8 pm to 7 am", () => {
     const { surface, at } = recordingSurface();
     const view = createStreetView(surface, testConfig, realArtwork());
     const state = startGame(testConfig, seededRandom());
     for (let hour = 0; hour < 24; hour++) {
       view.draw({ ...state, time: { ...state.time, hour } });
-      const { sky } = hour >= 7 && hour < 20 ? daytime : night;
+      const sky = hour >= 7 && hour < 20 ? SKY : NIGHT_SKY;
       expect(at(0, 0), `hour ${hour}`).toBe(sky);
     }
   });
@@ -88,12 +124,23 @@ describe("createStreetView", () => {
     ["at a sign", south.length + 100],
     ["at the station", south.station.x + 160],
   ])("draws everything %s in the colours of the night", (_, x) => {
-    const { walls, ...others } = night;
-    const colours = new Set([
-      ...Object.values(others),
-      ...Object.values(walls).flatMap(({ wall, trim }) => [wall, trim]),
-    ]);
-    // Items and character have colours of their own, from their files.
+    const colours = new Set<string | undefined>();
+    for (const name of Object.keys(SHEETS) as SheetName[]) {
+      if (/^(street|fronts|letters)/.test(name)) {
+        const { file, cell } = SHEETS[name];
+        const { width, height } = artFile(file);
+        const size = "minHeight" in cell ? { width, height } : cell;
+        for (let column = 0; column < width / size.width; column++) {
+          for (let row = 0; row < height / size.height; row++) {
+            const clip = clipOfFile(name, false, column, row);
+            for (let i = 0; i < size.width * size.height; i++) {
+              const at = [i % size.width, Math.floor(i / size.width)] as const;
+              colours.add(clip.at(...at));
+            }
+          }
+        }
+      }
+    }
     const emptyStreet = {
       ...startGame(testConfig, seededRandom()),
       items: [],
@@ -118,14 +165,14 @@ describe("createStreetView", () => {
     expect([...used].filter((colour) => !colours.has(colour))).toEqual([]);
   });
 
-  it("goes back to the daytime palette on the same canvas", () => {
+  it("goes back to the colours of the day on the same canvas", () => {
     const { surface, at } = recordingSurface();
     const view = createStreetView(surface, testConfig, realArtwork());
     const state = startGame(testConfig, seededRandom());
     view.draw({ ...state, time: { ...state.time, hour: 6 } });
-    expect(at(0, 0)).toBe(night.sky);
+    expect(at(0, 0)).toBe(NIGHT_SKY);
     view.draw(state);
-    expect(at(0, 0)).toBe(daytime.sky);
+    expect(at(0, 0)).toBe(SKY);
   });
 
   /** Draws one item at a way from the character and returns its pixels as "x,y" from its middle. */
@@ -137,11 +184,12 @@ describe("createStreetView", () => {
       items: [{ id: 1, kind, x: itemX }],
       character: { ...state.character, x },
     });
+    const road = clipOfFile("street/road");
     const pixels: string[] = [];
     // Nothing else lies on the road.
     for (let py = 147; py < VIEW_HEIGHT; py++) {
       for (let px = 0; px < VIEW_WIDTH; px++) {
-        if (at(px, py) !== daytime.road) {
+        if (at(px, py) !== road.at(px % road.width, py - 145)) {
           pixels.push(`${px - middle},${py}`);
         }
       }
@@ -178,18 +226,18 @@ describe("createStreetView", () => {
 
   it("shows an open, lit doorway and closed doors elsewhere", () => {
     // Beside each door, so that the character does not cover it.
-    const doorAt = (x: number) => {
-      const recording = draw(x + 60);
-      return recording.at(middle - 60, GROUND_Y - 30);
-    };
-    expect(doorAt(914)).toBe(daytime.doorLight);
+    const doorOf = (x: number) => doorAt(draw(x + 60), middle - 72);
+    expect(doorOf(914)).toBe("open");
     // The shop with the tools cannot be entered.
-    expect(doorAt(4894)).toBe(daytime.door);
+    expect(doorOf(4894)).toBe("closed");
   });
 
   /** Each city with its position on the line. */
   const places = cities.map((city, index) => ({
     ...city,
+    /** The length of the open land on its left. */
+    landBefore:
+      cities[(index + cities.length - 1) % cities.length].openLand.length,
     start: cities
       .slice(0, index)
       .reduce((sum, { length, openLand }) => sum + length + openLand.length, 0),
@@ -197,17 +245,17 @@ describe("createStreetView", () => {
 
   it.each(places)(
     "draws both edges of $name",
-    ({ start, length, buildings }) => {
+    ({ start, length, buildings, landBefore }) => {
       const row = GROUND_Y - 3;
       const first = buildings[0];
       const last = buildings[buildings.length - 1];
       // The character stands beside the edge and does not cover it.
       const left = draw(start + 50);
-      expect(left.at(middle - 53, GROUND_Y - 1)).toBe(daytime.grass);
-      expect(left.at(middle - 47, row)).toBe(daytime.walls[first.id].wall);
+      expect(left.at(middle - 53, GROUND_Y - 1)).toBe(grassAt(landBefore - 3));
+      expect(left.at(middle - 47, row)).toBe(wallOf(first.id, 3));
       const right = draw(start + length - 50);
-      expect(right.at(middle + 47, row)).toBe(daytime.walls[last.id].wall);
-      expect(right.at(middle + 53, GROUND_Y - 1)).toBe(daytime.grass);
+      expect(right.at(middle + 47, row)).toBe(wallOf(last.id, -3));
+      expect(right.at(middle + 53, GROUND_Y - 1)).toBe(grassAt(3));
     },
   );
 
@@ -219,33 +267,10 @@ describe("createStreetView", () => {
       for (const { id, x } of buildings) {
         const character = { ...state.character, x: start + x + 50 };
         view.draw({ ...state, character });
-        expect(at(middle - 47, GROUND_Y - 3), id).toBe(daytime.walls[id].wall);
+        expect(at(middle - 47, GROUND_Y - 3), id).toBe(wallOf(id, 3));
       }
     }
   });
-
-  /** Moves pixels to the top left corner, so that only their shape counts. */
-  function shape(pixels: readonly (readonly [number, number])[]): string[] {
-    const left = Math.min(...pixels.map(([x]) => x));
-    const top = Math.min(...pixels.map(([, y]) => y));
-    return pixels.map(([x, y]) => `${x - left},${y - top}`).sort();
-  }
-
-  function shapeOfText(text: string): string[] {
-    const pixels: [number, number][] = [];
-    drawText(
-      (x, y, width, height) => {
-        for (let i = 0; i < width * height; i++) {
-          pixels.push([x + (i % width), y + Math.floor(i / width)]);
-        }
-      },
-      text,
-      0,
-      0,
-      2,
-    );
-    return shape(pixels);
-  }
 
   it.each(
     places.flatMap(({ start, length, openLand }) =>
@@ -253,21 +278,15 @@ describe("createStreetView", () => {
     ),
   )("draws the sign between $left and $right at $x", ({ x, left, right }) => {
     const recording = draw(x);
-    const text: [number, number][] = [];
-    for (let py = 0; py < GROUND_Y; py++) {
-      for (let px = middle - 60; px < middle + 60; px++) {
-        if (recording.at(px, py) === daytime.signText) {
-          text.push([px, py]);
-        }
-      }
-    }
-    expect(text.length).toBeGreaterThan(0);
-    // Two lines of letters that are 10 pixels high.
-    const top = Math.min(...text.map(([, y]) => y));
-    const upper = text.filter(([, y]) => y < top + 10);
-    const lower = text.filter(([, y]) => y >= top + 10);
-    expect(shape(upper)).toEqual(shapeOfText(`← ${left.toUpperCase()}`));
-    expect(shape(lower)).toEqual(shapeOfText(`${right.toUpperCase()} →`));
+    const line = (top: number) =>
+      readText(recording, {
+        left: middle - 60,
+        right: middle + 60,
+        top,
+        bottom: top + 14,
+      });
+    expect(line(GROUND_Y - 70)).toBe(`← ${left.toUpperCase()}`);
+    expect(line(GROUND_Y - 56)).toBe(`${right.toUpperCase()} →`);
   });
 
   const stations = places.map(({ name, start, station }) => ({
@@ -276,90 +295,99 @@ describe("createStreetView", () => {
     start: start + station.x,
   }));
 
-  /** The shape of all text inside an area; x is from the middle of the picture. */
+  /** The text inside an area; x is from the middle of the picture. */
   function textIn(
     recording: ReturnType<typeof draw>,
-    colour: string,
-    area: { x: number; width: number; top: number; bottom: number },
-  ): string[] {
-    const text: [number, number][] = [];
-    for (let y = area.top; y < area.bottom; y++) {
-      for (let x = area.x; x < area.x + area.width; x++) {
-        if (recording.at(middle + x, y) === colour) {
-          text.push([x, y]);
-        }
-      }
-    }
-    return shape(text);
+    isDay: boolean,
+    {
+      x,
+      width,
+      ...rows
+    }: { x: number; width: number } & Omit<Area, "left" | "right">,
+  ): string {
+    const left = middle + x;
+    return readText(recording, { left, right: left + width, ...rows }, isDay);
   }
 
-  const palettes = [
-    { hour: 12, palette: daytime },
-    { hour: 22, palette: night },
+  const TIMES = [
+    { hour: 12, isDay: true },
+    { hour: 22, isDay: false },
   ];
 
   it.each(
     stations.flatMap((station) =>
-      palettes.map((time) => ({ ...station, ...time })),
+      TIMES.map((time) => ({ ...station, ...time })),
     ),
   )(
     "draws the station in $name at $hour o'clock",
-    ({ name, start, window, doors, hour, palette }) => {
+    ({ name, start, window, doors, hour, isDay }) => {
       for (const { to, x, width } of doors) {
         const label = to.replace(" City", "").toUpperCase();
         // The character stands beside the door and does not cover it.
         const recording = draw(start + x + width + 10, {}, hour);
         const left = -width - 10;
-        const rows = Array.from({ length: 40 }, (_, i) => GROUND_Y - 1 - i);
-        const colours = rows.map((y) => recording.at(middle + left + 10, y));
-        const open = to !== name;
-        expect(colours.includes(palette.stairs), to).toBe(open);
-        expect(colours.includes(palette.stairwell), to).toBe(open);
-        expect(colours.includes(palette.door), to).toBe(!open);
-        expect(colours).not.toContain(palette.doorLight);
+        const file = to === name ? "street/doors" : "street/stairs";
+        const door = clipOfFile(file, isDay);
         expect(
-          textIn(recording, palette.signText, {
+          differences(recording, door, middle + left, GROUND_Y - 44),
+          to,
+        ).toEqual([]);
+        expect(
+          textIn(recording, isDay, {
             x: left - 9,
             width: width + 18,
             top: GROUND_Y - 62,
             bottom: GROUND_Y - 44,
           }),
           to,
-        ).toEqual(shapeOfText(label));
+        ).toBe(label);
       }
 
       const recording = draw(start + window.x + window.width + 20, {}, hour);
       const left = -window.width - 20;
       const glass = recording.at(middle + left + 10, GROUND_Y - 36);
-      expect(glass).toBe(palette.doorLight);
+      const file = clipOfFile("street/station", isDay);
+      expect(glass).toBe(file.at(window.x + 10, file.height - 36));
       // Unlike a doorway it does not reach the ground.
       expect(recording.at(middle + left + 10, GROUND_Y - 1)).not.toBe(glass);
       expect(
-        textIn(recording, palette.signText, {
+        textIn(recording, isDay, {
           x: left,
           width: window.width,
           top: GROUND_Y - 78,
           bottom: GROUND_Y - 62,
         }),
-      ).toEqual(shapeOfText("TICKET"));
+      ).toBe("TICKET");
       expect(
-        textIn(recording, palette.signText, {
+        textIn(recording, isDay, {
           x: left,
           width: window.width,
           top: GROUND_Y - 62,
           bottom: GROUND_Y - 46,
         }),
-      ).toEqual(shapeOfText("$1.50"));
+      ).toBe("$1.50");
 
       const middleOfDoors = draw(start + 96, {}, hour);
       expect(
-        textIn(middleOfDoors, palette.signText, {
+        textIn(middleOfDoors, isDay, {
           x: -60,
           width: 120,
           top: GROUND_Y - 86,
           bottom: GROUND_Y - 66,
         }),
-      ).toEqual(shapeOfText("SUBWAY"));
+      ).toBe("SUBWAY");
+      // The board is two pixels larger than its text on each side: SUBWAY is 46 wide.
+      const column = (name: number) =>
+        clipOfFile("street/board", isDay, name, 1);
+      const y = GROUND_Y - 84 + 2;
+      expect(middleOfDoors.at(middle - 25, y)).toBe(column(0).at(0, 0));
+      expect(middleOfDoors.at(middle + 24, y)).toBe(column(2).at(1, 0));
+      for (const x of [-26, 25]) {
+        // 96 is the middle of the doors.
+        expect(middleOfDoors.at(middle + x, y)).toBe(
+          file.at(96 + x, y - GROUND_Y + file.height),
+        );
+      }
     },
   );
 
@@ -418,7 +446,7 @@ describe("createStreetView", () => {
     hour: number,
     config = testConfig,
     player: Partial<GameState["player"]> = {},
-  ): string[][] {
+  ): string[] {
     // Nobody stands before the front while the character is inside.
     const activity = {
       kind: "inside",
@@ -430,24 +458,22 @@ describe("createStreetView", () => {
     const recording = draw(x + width / 2, { activity }, hour, config, player);
     // The motel is wider than the picture.
     const seen = Math.min(width, VIEW_WIDTH);
-    const { signText } = hour === 12 ? daytime : night;
+    const isDay = hour === 12;
     return [
       [GROUND_Y - 80, GROUND_Y - 66],
       [GROUND_Y - 42, GROUND_Y - 28],
       [GROUND_Y - 27, GROUND_Y - 12],
     ]
       .map(([top, bottom]) =>
-        textIn(recording, signText, { x: -seen / 2, width: seen, top, bottom }),
+        textIn(recording, isDay, { x: -seen / 2, width: seen, top, bottom }),
       )
-      .filter((text) => text.length > 0);
+      .filter((text) => text !== "");
   }
 
   it.each(shops.flatMap((shop) => [12, 22].map((hour) => ({ ...shop, hour }))))(
     "shows the boards of $id in $name at $hour o'clock",
     ({ hour, ...shop }) => {
-      expect(boardsOfShop(shop, hour)).toEqual(
-        boards[shop.place].map(shapeOfText),
-      );
+      expect(boardsOfShop(shop, hour)).toEqual(boards[shop.place]);
     },
   );
 
@@ -456,13 +482,13 @@ describe("createStreetView", () => {
     for (const { id, x, width, place } of shops) {
       if (beds.includes(place)) {
         const recording = draw(x + width - 26);
-        const offer = textIn(recording, daytime.signText, {
+        const offer = textIn(recording, true, {
           x: -middle,
           width: middle,
           top: GROUND_Y - 42,
           bottom: GROUND_Y - 28,
         });
-        expect(offer, id).toEqual(shapeOfText(boards[place][1]));
+        expect(offer, id).toEqual(boards[place][1]);
       }
     }
   });
@@ -475,7 +501,7 @@ describe("createStreetView", () => {
   ])("writes the hours %j as %s", (hours, expected) => {
     const foodShop = { ...testConfig.foodShop, ...hours };
     const [first] = boardsOf("foodShop", 12, { ...testConfig, foodShop });
-    expect(first).toEqual(shapeOfText(expected));
+    expect(first).toEqual(expected);
   });
 
   it.each([12, 22])("has room for the largest prices at %d o'clock", (hour) => {
@@ -496,19 +522,14 @@ describe("createStreetView", () => {
       pawnShop: { ...pawnShop, ticketCents: priceCents },
     };
     const offers = (place: PlaceKind) => boardsOf(place, hour, config).slice(1);
-    const shapes = (...lines: string[]) => lines.map(shapeOfText);
-    expect(offers("foodShop")).toEqual(
-      shapes("BOTTLES $999.99", "SNACK $999.99"),
-    );
-    expect(offers("bar")).toEqual(shapes("DRINK $999.99"));
-    expect(offers("barber")).toEqual(shapes("HAIRCUT $999.99"));
-    expect(offers("butcher")).toEqual(shapes("99 BONES $999.99"));
-    expect(offers("junkyard")).toEqual(shapes("BONE FOR 99 BOTTLES"));
-    expect(offers("hostel")).toEqual(shapes("NIGHT $999.99"));
-    expect(offers("westRooms")).toEqual(shapes("WEEK $999.99"));
-    expect(offers("pawnShop")).toEqual(
-      shapes("WE BUY TICKETS", "$999.99 EACH"),
-    );
+    expect(offers("foodShop")).toEqual(["BOTTLES $999.99", "SNACK $999.99"]);
+    expect(offers("bar")).toEqual(["DRINK $999.99"]);
+    expect(offers("barber")).toEqual(["HAIRCUT $999.99"]);
+    expect(offers("butcher")).toEqual(["99 BONES $999.99"]);
+    expect(offers("junkyard")).toEqual(["BONE FOR 99 BOTTLES"]);
+    expect(offers("hostel")).toEqual(["NIGHT $999.99"]);
+    expect(offers("westRooms")).toEqual(["WEEK $999.99"]);
+    expect(offers("pawnShop")).toEqual(["WE BUY TICKETS", "$999.99 EACH"]);
   });
 
   it.each(
@@ -519,14 +540,13 @@ describe("createStreetView", () => {
     // It is day 1.
     const until = (day: number) =>
       boardsOf(room, hour, testConfig, { roomUntilDay: { [room]: day } });
-    const shapes = (...lines: string[]) => lines.map(shapeOfText);
-    expect(until(8)).toEqual(shapes("24 HOURS", "YOUR ROOM", "7 NIGHTS"));
-    expect(until(2)).toEqual(shapes("24 HOURS", "YOUR ROOM", "1 NIGHT"));
-    expect(until(1)).toEqual(boards[room].map(shapeOfText));
+    expect(until(8)).toEqual(["24 HOURS", "YOUR ROOM", "7 NIGHTS"]);
+    expect(until(2)).toEqual(["24 HOURS", "YOUR ROOM", "1 NIGHT"]);
+    expect(until(1)).toEqual(boards[room]);
     const other = room === "westRooms" ? "westFlat" : "westRooms";
     expect(
       boardsOf(other, hour, testConfig, { roomUntilDay: { [room]: 8 } }),
-    ).toEqual(boards[other].map(shapeOfText));
+    ).toEqual(boards[other]);
   });
 
   it("writes a single bone and bottle", () => {
@@ -537,25 +557,9 @@ describe("createStreetView", () => {
       junkyard: { ...junkyard, bottles: 1 },
     };
     const offer = (place: PlaceKind) => boardsOf(place, 12, config)[1];
-    expect(offer("butcher")).toEqual(shapeOfText("1 BONE $1.40"));
-    expect(offer("junkyard")).toEqual(shapeOfText("BONE FOR 1 BOTTLE"));
+    expect(offer("butcher")).toBe("1 BONE $1.40");
+    expect(offer("junkyard")).toBe("BONE FOR 1 BOTTLE");
   });
-
-  /** Every pixel in one of some colours as "x,y", from the middle of the picture. */
-  function pixelsOf(
-    recording: ReturnType<typeof draw>,
-    ...colours: readonly string[]
-  ): string[] {
-    const pixels: string[] = [];
-    for (let y = 0; y < VIEW_HEIGHT; y++) {
-      for (let x = 0; x < VIEW_WIDTH; x++) {
-        if (colours.includes(recording.at(x, y) ?? "")) {
-          pixels.push(`${x - middle},${y}`);
-        }
-      }
-    }
-    return pixels;
-  }
 
   describe("the junkyard", () => {
     const [{ x, width }] = shops.filter(({ place }) => place === "junkyard");
@@ -576,13 +580,20 @@ describe("createStreetView", () => {
     });
     const times = Array.from({ length: 10 }, (_, i) => i * 100);
 
-    it.each(palettes)("has a dog at $hour o'clock", ({ hour, palette }) => {
+    it.each(TIMES)("has a dog at $hour o'clock", ({ hour, isDay }) => {
+      const fence = clipOfFile("fronts/junkyard", isDay);
+      const dogs = ["shut", "open", "bone"].map((name, column) => ({
+        name,
+        clip: clipOfFile("street/dog", isDay, column),
+      }));
+      /** The clip of the dog that is seen, undefined without a dog. */
       const see = (activity: Activity) => {
         const recording = draw(door, { activity }, hour);
-        return {
-          dog: pixelsOf(recording, palette.dog),
-          bone: pixelsOf(recording, palette.bone),
-        };
+        const left = middle + x - door + 226 - 17;
+        const top = GROUND_Y - fence.height - 20;
+        return dogs.find(
+          ({ clip }) => differences(recording, clip, left, top).length === 0,
+        )?.name;
       };
       // Neither before nor after a visit, nor while somebody is in another place.
       for (const activity of [
@@ -591,38 +602,17 @@ describe("createStreetView", () => {
         { ...entering(0), place: "foodShop" },
         { ...inside(0, false), place: "foodShop" },
       ] as Activity[]) {
-        expect(see(activity)).toEqual({ dog: [], bone: [] });
+        expect(see(activity)).toBeUndefined();
       }
 
-      const pictures = (activities: Activity[]) =>
-        new Set(activities.map((activity) => JSON.stringify(see(activity))));
-      const barking = pictures(times.map(entering));
-      expect(barking.size).toBe(2);
-      expect(pictures(times.map((ms) => inside(ms, false)))).toEqual(barking);
-      const [first] = [...barking].map(
-        (picture) => JSON.parse(picture) as ReturnType<typeof see>,
+      const barking = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900].map(
+        (ms) => (ms % 500 < 250 ? "open" : "shut"),
       );
-      expect(first.dog.length).toBeGreaterThan(50);
-      expect(first.bone).toEqual([]);
-
-      const quiet = pictures(times.map((ms) => inside(ms, true)));
-      expect(quiet.size).toBe(1);
-      const { dog, bone } = see(inside(0, true));
-      expect(dog.length).toBeGreaterThan(50);
-      expect(bone.length).toBeGreaterThan(0);
-      // The bone lies in the dark jaws and never directly on the heap.
-      const around = new Set([...dog, ...bone]);
-      for (const pixel of bone) {
-        const [px, py] = pixel.split(",").map(Number);
-        for (const [dx, dy] of [
-          [-1, 0],
-          [1, 0],
-          [0, -1],
-          [0, 1],
-        ]) {
-          expect(around).toContain(`${px + dx},${py + dy}`);
-        }
-      }
+      expect(times.map((ms) => see(entering(ms)))).toEqual(barking);
+      expect(times.map((ms) => see(inside(ms, false)))).toEqual(barking);
+      expect(new Set(times.map((ms) => see(inside(ms, true))))).toEqual(
+        new Set(["bone"]),
+      );
     });
 
     it("has a gate that is open or closed", () => {
@@ -633,34 +623,34 @@ describe("createStreetView", () => {
           junkyard: { ...testConfig.junkyard, ...junkyard },
         };
         const recording = draw(door + 40, {}, hour, config);
-        return recording.at(middle - 40, GROUND_Y - 30);
+        return doorAt(recording, middle - 52, hour < 20);
       };
       expect([8, 9, 21, 22].map(gateAt)).toEqual([
-        daytime.door,
-        daytime.doorLight,
-        night.doorLight,
-        night.door,
+        "closed",
+        "open",
+        "open",
+        "closed",
       ]);
     });
   });
 
   it("closes the doorway of a shop at its closing time", () => {
-    const doorAt = (hour: number, kind: PlaceKind) => {
+    const doorOf = (hour: number, kind: PlaceKind) => {
       const [{ x, width }] = shops.filter(({ place }) => place === kind);
       // Beside the door, so that the character does not cover it.
       const recording = draw(x + width + 20, {}, hour);
-      return recording.at(middle - 20 - 26, GROUND_Y - 30);
+      return doorAt(recording, middle - 58, hour < 20);
     };
-    expect([8, 9, 16, 17].map((hour) => doorAt(hour, "foodShop"))).toEqual([
-      daytime.door,
-      daytime.doorLight,
-      daytime.doorLight,
-      daytime.door,
+    expect([8, 9, 16, 17].map((hour) => doorOf(hour, "foodShop"))).toEqual([
+      "closed",
+      "open",
+      "open",
+      "closed",
     ]);
     // The snack bar closes at night.
-    expect([21, 22].map((hour) => doorAt(hour, "snackBar"))).toEqual([
-      night.doorLight,
-      night.door,
+    expect([21, 22].map((hour) => doorOf(hour, "snackBar"))).toEqual([
+      "open",
+      "closed",
     ]);
   });
 
@@ -676,13 +666,13 @@ describe("createStreetView", () => {
       ...testConfig,
       subway,
     });
-    const price = textIn(recording, daytime.signText, {
+    const price = textIn(recording, true, {
       x: -window.width - 20,
       width: window.width,
       top: GROUND_Y - 62,
       bottom: GROUND_Y - 46,
     });
-    expect(price).toEqual(shapeOfText(expected));
+    expect(price).toEqual(expected);
   });
 
   it("shows the street until the character is in at a door of the station", () => {
@@ -694,7 +684,7 @@ describe("createStreetView", () => {
       to: "West City",
     } as const;
     const recording = draw(x, { activity });
-    expect(recording.at(0, 0)).toBe(daytime.sky);
+    expect(recording.at(0, 0)).toBe(SKY);
     expect(recording.at(middle, GROUND_Y + 2)).not.toBe(recording.at(0, 0));
   });
 
