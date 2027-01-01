@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Artwork, Picture } from "../assets/artwork";
-import type { CityName } from "../rules/cities";
 import type { EnemyKind } from "../rules/enemies";
 import { type GameState, startGame } from "../rules/game";
 import { VIEW_WIDTH } from "../rules/map";
-import type { Appearance, Look, Pedestrian } from "../rules/pedestrians";
+import type { Look, Pedestrian } from "../rules/pedestrians";
 import { artFile, realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
@@ -484,8 +483,11 @@ describe("pedestrians from parts in the street view", () => {
   it.each(allStyles)(
     "draws $label matching the files by day and at night",
     ({ look }) => {
+      // Each number differs from the others, so that none can be taken for another.
+      const mixed = { skin: 0.9, hair: 0.1, top: 0.4, bottom: 0.7 };
       for (const hour of [12, 22]) {
         expectMatches(makePedestrian({ look }), hour);
+        expectMatches(makePedestrian({ look: { ...look, ...mixed } }), hour);
       }
     },
   );
@@ -598,47 +600,52 @@ describe("pedestrians from parts in the street view", () => {
     },
   );
 
-  it("shows an additional variant added to people/beards and an outfit without code changes", () => {
-    const outfitSheet = "people/outfits/casual-man" as const;
-    const beardSheet = "people/beards" as const;
-    const outfitRows = artwork.count(outfitSheet, "rows");
-    const beardRows = artwork.count(beardSheet, "rows");
-
-    const solidPixel = (pxX: number, pxY: number, colour: Rgba): Picture => {
+  it.each([
+    { sheet: "people/outfits/casual-man", look: { outfit: 0.9999 } },
+    { sheet: "people/hair", look: { hairStyle: 0.9999 } },
+    {
+      sheet: "people/beards",
+      look: { isBearded: true, beardStyle: 0.9999 },
+    },
+    {
+      sheet: "people/punk-hair",
+      look: { appearance: "punk", hairStyle: 0.9999 },
+    },
+    {
+      sheet: "people/woollen-hats",
+      look: { appearance: "homeless", hatStyle: 0.9999 },
+    },
+    {
+      sheet: "people/helmets",
+      look: { appearance: "blueCollar", hasHelmet: true, hatStyle: 0.9999 },
+    },
+  ] as const)(
+    "shows an additional variant in $sheet without code changes",
+    ({ sheet: changed, look }) => {
+      const rows = artwork.count(changed, "rows");
+      // A pixel in the corner of the cell, which no other part covers.
       const data = new Uint8ClampedArray(CELL_W * CELL_H * 4);
-      data.set(colour, 4 * (pxY * CELL_W + pxX));
-      return { width: CELL_W, height: CELL_H, data };
-    };
-    const extraOutfit = solidPixel(2, 30, [250, 10, 10]);
-    const extraBeard = solidPixel(20, 8, [10, 250, 10]);
-
-    const extended: Artwork = {
-      count(sheet, what) {
-        if (sheet === outfitSheet && what === "rows") return outfitRows + 1;
-        if (sheet === beardSheet && what === "rows") return beardRows + 1;
-        return artwork.count(sheet, what);
-      },
-      clip(sheet, row, column) {
-        if (sheet === outfitSheet && row === outfitRows) return extraOutfit;
-        if (sheet === beardSheet && row === beardRows) return extraBeard;
-        return artwork.clip(sheet, row, column);
-      },
-    };
-
-    const ped = makePedestrian({
-      x: 1040,
-      look: makeLook({
-        appearance: "casual",
-        sex: "man",
-        isBearded: true,
-        outfit: 0.9999,
-        beardStyle: 0.9999,
-      }),
-    });
-    const recording = draw([ped], 12, extended);
-    const left = MIDDLE + 40 - Math.floor(CELL_W / 2);
-    const top = FEET_Y - CELL_H;
-    expect(recording.at(left + 2, top + 30)).toBe(hex(250, 10, 10));
-    expect(recording.at(left + 20, top + 8)).toBe(hex(10, 250, 10));
-  });
+      data.set([250, 10, 10, 255], 0);
+      const extra: Picture = { width: CELL_W, height: CELL_H, data };
+      const extended: Artwork = {
+        count: (sheet, what) =>
+          artwork.count(sheet, what) +
+          (sheet === changed && what === "rows" ? 1 : 0),
+        clip: (sheet, row, column) =>
+          sheet === changed && row === rows
+            ? extra
+            : artwork.clip(sheet, row, column),
+      };
+      const cornerOf = (shown: Look) =>
+        draw([makePedestrian({ look: shown })], 12, extended).at(
+          MIDDLE + 40 - CELL_W / 2,
+          FEET_Y - CELL_H,
+        );
+      expect(cornerOf(makeLook(look))).toBe(hex(250, 10, 10));
+      const others = { outfit: 0, hairStyle: 0, beardStyle: 0, hatStyle: 0 };
+      expect(cornerOf(makeLook({ ...look, ...others }))).not.toBe(
+        hex(250, 10, 10),
+      );
+    },
+  );
 });

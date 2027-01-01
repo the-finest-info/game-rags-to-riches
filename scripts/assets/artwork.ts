@@ -37,11 +37,20 @@ const TEMPLATES = "templates/";
 /** Sheets that the preparation knows by name. */
 const TITLE = "title";
 const NIGHT = "colours/night";
+const KEYS = "colours/keys";
+const COLOURS = "colours/";
+/** The files of colours that are no clothes. */
+const NO_CLOTHES: readonly string[] = [
+  KEYS,
+  NIGHT,
+  "colours/skins",
+  "colours/hairs",
+];
 
 /**
  * Checks the files of the sheets and makes artwork.png, artwork.json (an ArtworkIndex) and, if "title" is one of
  * the sheets, title.png, which is not in the other two. The checks of the night belong to the sheet
- * "colours/night", if it is one of the sheets.
+ * "colours/night", if it is one of the sheets; key colours are checked with "colours/keys".
  */
 export function prepareArtwork(
   folder: string,
@@ -64,6 +73,10 @@ export function prepareArtwork(
       const texts = [
         ...transparencyProblems(picture),
         ...sizeProblems(picture, sheet),
+        ...(name.startsWith(COLOURS) ? holeProblems(picture) : []),
+        ...(name.startsWith(COLOURS) && !NO_CLOTHES.includes(name)
+          ? enemyProblems(picture)
+          : []),
         ...(name === NIGHT ? nightProblems(picture) : []),
       ];
       problems.push(...texts.map((text) => ({ file, text })));
@@ -75,6 +88,7 @@ export function prepareArtwork(
     }
   }
   problems.push(...columnProblems(pictures, sheets));
+  problems.push(...keyProblems(pictures, sheets));
   for (const file of found) {
     const isKnown =
       expected.includes(file) ||
@@ -212,6 +226,111 @@ function columnProblems(
   return problems;
 }
 
+function holeProblems({ data }: Picture): string[] {
+  return data.some((value, i) => i % 4 === 3 && value === 0)
+    ? ["has a transparent pixel, which is no colour"]
+    : [];
+}
+
+type Rgb = readonly [red: number, green: number, blue: number];
+
+/** The opaque pixels with their places. */
+function* pixelsOf({ width, data }: Picture) {
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] > 0) {
+      const colour: Rgb = [data[i], data[i + 1], data[i + 2]];
+      yield { x: (i / 4) % width, y: Math.floor(i / 4 / width), colour };
+    }
+  }
+}
+
+function nameOf(colour: Rgb): string {
+  return `#${colour.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** How near a colour may come to those of the enemies, as the root of the sum of the squares. */
+const ENEMY_COLOURS: readonly { colour: Rgb; nearest: number }[] = [
+  { colour: [0x1c, 0x1b, 0x20], nearest: 45 },
+  { colour: [0x2f, 0x4f, 0xa3], nearest: 55 },
+  { colour: [0x1f, 0x36, 0x73], nearest: 55 },
+];
+
+function isLikeEnemy(colour: Rgb): boolean {
+  const [red, green, blue] = colour;
+  return (
+    red + green + blue <= 120 ||
+    (blue > red + 45 && blue > green + 35) ||
+    ENEMY_COLOURS.some(
+      ({ colour: other, nearest }) =>
+        Math.hypot(...colour.map((value, i) => value - other[i])) <= nearest,
+    )
+  );
+}
+
+/** Looks at the first column only; the other one has the shades. */
+function enemyProblems(picture: Picture): string[] {
+  return [...pixelsOf(picture)]
+    .filter(({ x, colour }) => x === 0 && isLikeEnemy(colour))
+    .map(
+      ({ y, colour }) =>
+        `has the colour ${nameOf(colour)} in row ${y + 1}, which could be taken for that of one of the enemies`,
+    );
+}
+
+/** Each wrong colour of a sheet is named once, with the first place where it is. */
+function keyProblems(
+  pictures: ReadonlyMap<string, Picture>,
+  sheets: Sheets,
+): Problem[] {
+  const names = sheets[KEYS]?.columns;
+  const picture = pictures.get(KEYS);
+  // A wrong size of the key colours is a problem of its own.
+  if (!picture || !Array.isArray(names) || picture.width !== names.length) {
+    return [];
+  }
+  const keys = [...pixelsOf(picture)].map(({ x, colour }) => ({
+    name: names[x] as string,
+    colour,
+  }));
+  const problems: Problem[] = [];
+  for (const [name, one] of pictures) {
+    const sheet = sheets[name];
+    if (!sheet.keys) {
+      continue;
+    }
+    const allowed = [
+      "erase",
+      ...sheet.keys.flatMap((key) => [key, `${key}Shade`]),
+    ];
+    const textOf = (colour: Rgb): string | undefined => {
+      const distanceTo = (key: Rgb) =>
+        Math.max(...key.map((value, i) => Math.abs(value - colour[i])));
+      const same = keys.find((key) => distanceTo(key.colour) === 0);
+      if (same) {
+        return allowed.includes(same.name)
+          ? undefined
+          : `is the key colour ${same.name}, which the game does not replace in this file`;
+      }
+      const near = keys.find((key) => distanceTo(key.colour) <= NEAR_KEY);
+      return near && `is nearly the key colour ${near.name}`;
+    };
+    const seen = new Set<string>();
+    for (const { x, y, colour } of pixelsOf(one)) {
+      const hex = nameOf(colour);
+      if (seen.has(hex)) {
+        continue;
+      }
+      seen.add(hex);
+      const text = textOf(colour);
+      if (text) {
+        const at = `has the colour ${hex} at ${x}, ${y}, which ${text}`;
+        problems.push({ file: pathOf(sheet), text: at });
+      }
+    }
+  }
+  return problems;
+}
+
 /** The light of the moon and that of the lantern. */
 const LIGHTS = 2;
 
@@ -222,9 +341,6 @@ function nightProblems({ width, height, data }: Picture): string[] {
     ];
   }
   const texts: string[] = [];
-  if (data.some((value, i) => i % 4 === 3 && value === 0)) {
-    texts.push("has a transparent pixel, which is no colour for the night");
-  }
   for (let x = 0; x < width && height === 2; x++) {
     const [day, night] = [0, 1].map((y) =>
       data.subarray(4 * (y * width + x), 4 * (y * width + x) + 3),

@@ -502,7 +502,10 @@ describe("prepareArtwork", () => {
     night.data.set([0, 0, 0, 0], night.data.length - 4);
     writeFile(dir, "colours/night.png", writePng(night));
     expect(prepareArtwork(dir).problems).toEqual([
-      { file: "colours/night.png", text: expect.stringContaining("night") },
+      {
+        file: "colours/night.png",
+        text: expect.stringContaining("transparent"),
+      },
     ]);
   });
 

@@ -1,6 +1,12 @@
 import type { Artwork, Picture } from "../assets/artwork";
 import { atNight } from "../assets/night";
-import { type KeyColour, type SheetName, SHEETS } from "../assets/sheets";
+import {
+  KEY_COLOURS,
+  type KeyColour,
+  type Sheet,
+  type SheetName,
+  SHEETS,
+} from "../assets/sheets";
 import type { Surface } from "./surface";
 
 /** A part of a figure; the first one lies at the back. */
@@ -48,45 +54,125 @@ export function variantOf(
   sheet: SheetName,
   value: number,
 ): number {
-  throw new Error("not written yet");
+  return Math.floor(value * artwork.count(sheet, "rows"));
+}
+
+type Pixel = Uint8ClampedArray;
+
+/** Red, green and blue as one number. */
+function colourOf([red, green, blue]: Pixel): number {
+  return (red << 16) | (green << 8) | blue;
+}
+
+const NOTHING: Pixel = new Uint8ClampedArray(4);
+const KEYS = "colours/keys";
+
+/** Gives the pixel that takes the place of an opaque one, with the colours of a layer. */
+function replacer(
+  artwork: Artwork,
+  { sheet, colours = {} }: Layer,
+): (pixel: Pixel) => Pixel {
+  const { keys }: Sheet = SHEETS[sheet];
+  if (!keys) {
+    return (pixel) => pixel;
+  }
+  const replacements = new Map<number, Pixel | undefined>();
+  const replace = (key: string, by: Pixel | undefined) =>
+    replacements.set(colourOf(artwork.clip(KEYS, 0, key).data), by);
+  for (const key of KEY_COLOURS) {
+    const colour = colours[key];
+    replace(key, colour && artwork.clip(...colour, "light").data);
+    replace(`${key}Shade`, colour && artwork.clip(...colour, "shade").data);
+  }
+  replace("erase", NOTHING);
+  return (pixel) => {
+    const colour = colourOf(pixel);
+    if (!replacements.has(colour)) {
+      return pixel;
+    }
+    const replacement = replacements.get(colour);
+    if (!replacement) {
+      throw new Error(`a key colour of "${sheet}" has no replacement`);
+    }
+    return replacement;
+  };
+}
+
+/** The clips with their own colours over each other. */
+function layOver(
+  artwork: Artwork,
+  layers: readonly Layer[],
+  frame: string | number,
+): Picture {
+  const clips = layers.map(({ sheet, row }) => {
+    const isSingle = artwork.count(sheet, "columns") === 1;
+    return artwork.clip(sheet, row, isSingle ? 0 : frame);
+  });
+  const { width, height } = clips[0];
+  const data = new Uint8ClampedArray(4 * width * height);
+  clips.forEach((clip, index) => {
+    const replace = replacer(artwork, layers[index]);
+    for (let i = 0; i < data.length; i += 4) {
+      const pixel = clip.data.subarray(i, i + 4);
+      if (pixel[3] > 0) {
+        data.set(replace(pixel), i);
+      }
+    }
+  });
+  return { width, height, data };
+}
+
+/** Repeats the first of the rows from there on, or leaves rows out if by is negative. */
+function stretch(rows: readonly number[], from: number, by: number): number[] {
+  const repeated = Array<number>(Math.max(0, by)).fill(rows[from]);
+  return [
+    ...rows.slice(0, from),
+    ...repeated,
+    ...rows.slice(from + Math.max(0, -by)),
+  ];
+}
+
+/** The rows of a cell that a taller or shorter figure shows, from top to bottom. */
+function rowsOf(height: number, tallerPixels: number): readonly number[] {
+  const body = Math.trunc(tallerPixels / 2);
+  const all = Array.from({ length: height }, (_, row) => row);
+  // The legs first, so that the rows of the body are still at their places.
+  const legs = stretch(all, STRETCH_ROWS.legs, tallerPixels - body);
+  return stretch(legs, STRETCH_ROWS.body, body);
 }
 
 /**
  * Puts a figure together in the order of TS-3.3. Key colours are looked for only in sheets that have keys in
  * SHEETS; one without a replacement in its layer is an Error. The result is tallerPixels higher than the cell
- * and 2 * |lean| pixels wider. At night it has the light of the sheet of the first layer.
+ * and 2 * |lean| pixels wider.
  */
 export function composeFigure(
   artwork: Artwork,
   layers: readonly Layer[],
   pose: Pose,
 ): Picture {
-  const { isMirrored, lean, isDay } = pose;
-  const clips = layers.map(({ sheet, row }) => {
-    const isSingle = artwork.count(sheet, "columns") === 1;
-    return artwork.clip(sheet, row, isSingle ? 0 : pose.frame);
-  });
-  const { width, height } = clips[0];
+  const { isMirrored, tallerPixels, lean, isDay } = pose;
+  const { width, height, data } = layOver(artwork, layers, pose.frame);
+  const rows = tallerPixels === 0 ? undefined : rowsOf(height, tallerPixels);
   const wider = Math.abs(lean);
   const picture = {
     width: width + 2 * wider,
-    height,
-    data: new Uint8ClampedArray(4 * (width + 2 * wider) * height),
+    height: height + tallerPixels,
+    data: new Uint8ClampedArray(
+      4 * (width + 2 * wider) * (height + tallerPixels),
+    ),
   };
-  for (const { data } of clips) {
-    for (let y = 0; y < height; y++) {
-      // From 0 for the last row to 1 for the first.
-      const share = (height - 1 - y) / (height - 1);
-      const left = wider + Math.sign(lean) * Math.round(wider * share);
-      for (let x = 0; x < width; x++) {
-        const from = 4 * (y * width + (isMirrored ? width - 1 - x : x));
-        if (data[from + 3] > 0) {
-          picture.data.set(
-            data.subarray(from, from + 4),
-            4 * (y * picture.width + left + x),
-          );
-        }
-      }
+  const last = picture.height - 1;
+  for (let y = 0; y <= last; y++) {
+    const left =
+      wider + Math.sign(lean) * Math.round((wider * (last - y)) / last);
+    for (let x = 0; x < width; x++) {
+      const row = rows ? rows[y] : y;
+      const from = 4 * (row * width + (isMirrored ? width - 1 - x : x));
+      picture.data.set(
+        data.subarray(from, from + 4),
+        4 * (y * picture.width + left + x),
+      );
     }
   }
   return isDay
@@ -108,9 +194,10 @@ export function createFigures(artwork: Artwork): Figures {
   return {
     picture(layers, pose) {
       const key = JSON.stringify([
-        layers.map(({ sheet, row }) => [sheet, row]),
+        layers.map(({ sheet, row, colours }) => [sheet, row, colours]),
         pose.frame,
         pose.isMirrored,
+        pose.tallerPixels,
         pose.lean,
         pose.isDay,
       ]);

@@ -88,7 +88,10 @@ function look(overrides: Partial<Look> = {}): Look {
     appearance: "casual",
     city: "South City",
     sex: "woman",
-    isLongHaired: true,
+    outfit: 0,
+    hairStyle: 0,
+    beardStyle: 0,
+    hatStyle: 0,
     isBearded: false,
     hasHelmet: false,
     skin: 0.5,
@@ -529,7 +532,10 @@ describe("movement, removal and street visibility", () => {
         appearance: "nightlife",
         city: "South City",
         sex: "man",
-        isLongHaired: false,
+        outfit: 0,
+        hairStyle: 0,
+        beardStyle: 0,
+        hatStyle: 0,
         isBearded: true,
         hasHelmet: false,
         skin: 0.2,
@@ -714,11 +720,6 @@ describe("random attributes, shares and boundary settings", () => {
     const men = people.filter((p) => p.look.sex === "man");
     expect(women.length).toBeGreaterThan(500);
     expect(men.length).toBeGreaterThan(500);
-
-    expect(women.some((p) => p.look.isLongHaired)).toBe(true);
-    expect(women.some((p) => !p.look.isLongHaired)).toBe(true);
-    expect(men.some((p) => p.look.isLongHaired)).toBe(true);
-    expect(men.some((p) => !p.look.isLongHaired)).toBe(true);
 
     // No woman has a beard; men occur both with and without one.
     expect(women.some((p) => p.look.isBearded)).toBe(false);

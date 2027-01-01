@@ -330,7 +330,7 @@ export function createStreetView(
         if (x !== undefined) {
           seen.push({
             feet,
-            draw: () => drawPedestrian(fill, pedestrian, isDay, x, feet),
+            draw: () => drawPedestrian(stage, pedestrian, x, feet),
           });
         }
       }

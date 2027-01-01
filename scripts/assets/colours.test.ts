@@ -141,6 +141,20 @@ describe("prepareArtwork colour checks", () => {
     expect(prepareArtwork(dirUnkeyed).problems).toEqual([]);
   });
 
+  it("names only the size of a file of key colours that is too wide", () => {
+    const dir = makeArt();
+    const data = Uint8ClampedArray.from(
+      [...TEST_KEYS, [255, 255, 255]].flatMap((key) => [...key, 255]),
+    );
+    writeFileSync(
+      join(dir, "colours/keys.png"),
+      writePng({ width: TEST_KEYS.length + 1, height: 1, data }),
+    );
+    expect(prepareArtwork(dir).problems).toEqual([
+      { file: "colours/keys.png", text: expect.stringContaining("size") },
+    ]);
+  });
+
   it.each([
     ["sum <= 120", [80, 40, 0], [81, 40, 0]],
     ["distance <= 45 to robber #1c1b20", [73, 27, 32], [74, 27, 32]],

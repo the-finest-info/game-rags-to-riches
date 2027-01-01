@@ -29,7 +29,8 @@ export interface Whole {
   readonly maxHeight: number;
 }
 
-export type KeyColour = "skin" | "hair" | "top" | "bottom";
+export const KEY_COLOURS = ["skin", "hair", "top", "bottom"] as const;
+export type KeyColour = (typeof KEY_COLOURS)[number];
 
 /** How a sheet looks at night. */
 export type Light = "moon" | "lantern" | "none";
@@ -119,6 +120,7 @@ export const SHEETS = {
   "colours/keys": {
     file: "colours/keys",
     cell: { width: 1, height: 1 },
+    // The shade of a key colour is its name with "Shade".
     columns: [
       "erase",
       "skin",

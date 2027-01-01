@@ -57,7 +57,6 @@ const GROUPS = {
   "North City": "northPedestrians",
 } as const satisfies Record<CityName, keyof Config>;
 
-const LONG_HAIR_CHANCE = { woman: 0.7, man: 0.2 };
 const BEARD_CHANCE = 0.35;
 const HELMET_CHANCE = 0.4;
 
@@ -85,9 +84,12 @@ function createLook(city: City, config: Config, random: Random): Look {
     appearance,
     city: city.name,
     sex,
-    isLongHaired: random() < LONG_HAIR_CHANCE[sex],
     isBearded: sex === "man" && random() < BEARD_CHANCE,
     hasHelmet: appearance === "blueCollar" && random() < HELMET_CHANCE,
+    outfit: random(),
+    hairStyle: random(),
+    beardStyle: random(),
+    hatStyle: random(),
     skin: random(),
     hair: random(),
     top: random(),
