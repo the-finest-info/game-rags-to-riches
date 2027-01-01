@@ -9,7 +9,7 @@ export interface Problem {
   readonly file: string;
   /**
    * What is wrong. It contains the word in quotes for: "missing"; "not in the list"; "transparent" (half
-   * transparent pixel); "profile"; "credits" (no entry for the file or not a complete one); "size"; "night"
+   * transparent pixel); "profile"; "credits" (no entry for the file or not a complete one); "size"; "columns" (not as many as the other sheets of the figure); "night"
    * (lighter than by day, or the first two columns are not white by day).
    */
   readonly text: string;

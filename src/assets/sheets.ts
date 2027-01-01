@@ -10,6 +10,8 @@ export interface Sheet {
   readonly light: Light;
   /** Has key colours. */
   readonly isKeyed: boolean;
+  /** Sheets with frames of the same figure have the same number of columns, or a single one. */
+  readonly figure?: "character";
 }
 
 export interface Size {
@@ -30,7 +32,60 @@ export type Light = "moon" | "lantern" | "none";
 /** The only row or column of a sheet. */
 const ONE = ["one"] as const;
 
+/** The cell of all figures, which stand on its lower edge in the middle. */
+const FIGURE = { width: 24, height: 40 } as const;
+const POSITIONS = ["stand", "halfBent", "bent", "back"] as const;
+const HAIRCUTS = ["unkempt", "shaven"] as const;
+
+const ENEMY = {
+  cell: FIGURE,
+  columns: "frames",
+  rows: ONE,
+  light: "lantern",
+  isKeyed: false,
+} as const;
+
 export const SHEETS = {
+  // Without hair and beard, but with the eyes.
+  "character/body": {
+    file: "character/body",
+    cell: FIGURE,
+    columns: POSITIONS,
+    rows: ONE,
+    light: "lantern",
+    isKeyed: false,
+    figure: "character",
+  },
+  "character/hair": {
+    file: "character/hair",
+    cell: FIGURE,
+    columns: POSITIONS,
+    rows: HAIRCUTS,
+    light: "lantern",
+    isKeyed: false,
+    figure: "character",
+  },
+  "character/walk": {
+    file: "character/walk",
+    cell: FIGURE,
+    columns: "frames",
+    rows: ONE,
+    light: "lantern",
+    isKeyed: false,
+    figure: "character",
+  },
+  "character/walk-hair": {
+    file: "character/walk-hair",
+    cell: FIGURE,
+    columns: "frames",
+    rows: HAIRCUTS,
+    light: "lantern",
+    isKeyed: false,
+    figure: "character",
+  },
+  "enemies/robber": { file: "enemies/robber", ...ENEMY },
+  "enemies/police": { file: "enemies/police", ...ENEMY },
+  "enemies/tax-collector": { file: "enemies/tax-collector", ...ENEMY },
   "colours/night": {
     file: "colours/night",
     cell: { width: 1, height: 1 },
