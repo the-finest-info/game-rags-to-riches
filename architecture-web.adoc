@@ -13,6 +13,8 @@ include::specification/architecture/05-building-blocks/index.adoc[]
 
 include::specification/architecture/06-runtime/index.adoc[]
 
+include::specification/architecture/07-deployment/index.adoc[]
+
 include::specification/architecture/08-concepts/index.adoc[]
 
 include::specification/architecture/09-decisions/index.adoc[]

@@ -1,0 +1,76 @@
+== 7. Deployment View
+
+How a change becomes a game that can be played. The game is a set of files; GitHub Actions builds it, GitHub Pages and the releases deliver it.
+
+[[deployment-pipeline]]
+=== Build Pipeline
+
+Three workflows in `.github/workflows/` share the work. A pull request is checked, a signed tag is released, and every new state of a line is published.
+
+[plantuml,deployment-pipeline,svg]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultTextAlignment center
+top to bottom direction
+
+rectangle "pull request" as pr
+rectangle "merge to main" as main
+rectangle "push to v1.0.x" as old
+rectangle "signed tag v<version>" as tag
+
+package "pull-request.yml" {
+  rectangle "check\n(lint, types, tests,\nspecification, blackbox)" as prcheck
+  rectangle "package\n(documentation, zip file)" as prpackage
+}
+
+package "release.yml" {
+  rectangle "verify\n(signature)" as verify
+  rectangle "build\n(as check)" as rbuild
+  rectangle "docs" as docs
+  rectangle "publish" as publish
+}
+
+package "pages.yml of v1.0.x" {
+  rectangle "start pages" as start
+}
+
+package "pages.yml of main" {
+  rectangle "build main" as bmain
+  rectangle "build v1.0.x" as bold
+  rectangle "deploy\n(all lines and\nall releases)" as deploy
+}
+
+artifact "zip file to try out" as trial
+artifact "GitHub release\n(zip file, documentation)" as release
+cloud "GitHub Pages\n(latest, latest-1.0,\none folder for each release)" as pages
+
+pr --> prcheck
+prcheck --> prpackage
+prpackage --> trial
+
+tag --> verify
+verify --> rbuild
+rbuild --> docs
+docs --> publish
+publish --> release
+
+main --> bmain
+main --> bold
+old --> start
+start ..> bmain
+start ..> bold
+publish ..> bmain : after success
+publish ..> bold : after success
+bmain --> deploy
+bold --> deploy
+release ..> deploy : zip files
+deploy --> pages
+@enduml
+----
+
+* A solid arrow is the next step, a dashed one goes from one workflow to another: it starts it or hands over its result.
+* The game in a release is the very build that has passed the tests, and the page takes it from the zip file of the release. It is never built a second time (<<NFR-4>>, <<NFR-5>>, <<TS-1.5>>).
+* Every deployment replaces the whole page. Therefore it always collects all lines and all releases, and only the workflow of `main` may deploy. A push to `v1.0.x` only starts it (<<TS-11.2>>).
+* The lines are built apart from each other. If one fails, the run is marked as failed, but the page is published with the others.
+* A merge or a push does not run the tests again; they have run for the pull request.
