@@ -2,7 +2,7 @@
 === US-4.1 Hunger, tiredness and alcohol
 
 Effort:: 6 h +
-Traces to:: <<TS-1.1>>, <<TS-2.1>>, <<TS-2.6>>, <<TS-5.3>>, <<TS-6.1>>, <<FR-5.11>>, <<FR-5.12>>, <<FR-6.1>>, <<FR-6.2>>
+Traces to:: <<TS-1.1>>, <<TS-2.1>>, <<TS-2.6>>, <<TS-5.3>>, <<TS-6.1>>, <<FR-5.11>>, <<FR-5.12>>, <<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>>
 
 As a player, I want food, rest and alcohol to run down, so that I have to plan my day.
 

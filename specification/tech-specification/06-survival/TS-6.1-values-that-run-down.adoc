@@ -1,7 +1,7 @@
 [[TS-6.1]]
 === TS-6.1 Values that run down
 
-Implements <<FR-6.1>>, <<FR-6.2>> and <<NFR-2>>. Functions <<LF-1>>, <<LF-6>>, <<LF-9>> and <<LF-10>>, blocks Rules
+Implements <<FR-6.1>>, <<FR-6.2>>, <<FR-6.3>> and <<NFR-2>>. Functions <<LF-1>>, <<LF-6>>, <<LF-9>> and <<LF-10>>, blocks Rules
 (`src/rules/survival.ts`, called by `src/rules/time.ts` and `src/rules/rooms.ts`), Status view and Configuration, concept Time of the Game and
 Time Steps. Extends <<TS-1.1>>, <<TS-2.1>>, <<TS-2.6>> and <<TS-5.3>>.
 
@@ -39,4 +39,4 @@ and 7 am, when an hour is shorter than a step, and down to 0 but not below; a ni
 below `sleep.foodLeft` before it, the alcohol and the rest after it. A test of the delivered configuration plays the defaults of the
 requirements: food and rest of the start on day 1, full food for 24 hours, a skipped night, a drink for five hours, the
 remainder for an hour. Rest while drunk: unchanged above the level, falling at it and below it; a time in which the drink wears off, in
-one call and in many steps with the same result; food and alcohol as without this rule; the hours in jail. A component test covers the rounding of the meters.
+one call and in many steps with the same result; food and alcohol as without this rule. A component test covers the rounding of the meters.

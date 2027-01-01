@@ -12,7 +12,7 @@ The game shall let food and rest run down while time passes.
   the street, but sleep alone never empties it: a small, configurable remainder is left at the end of the sleep. Food that is
   already below the remainder stays as it is.
 . While the character is drunk (<<FR-6.3>>), the rest does not fall. It falls again from the moment on in which the character is
-  sober, also within hours that pass at once, e.g. in jail. The food falls all the same.
+  sober. The food falls all the same.
 . Neither value falls below empty.
 . With the defaults full food lasts 24 hours. Full rest lasts longer than a day, so that the character can stay up late, but
   whoever wakes up at 7 am with full rest and then neither sleeps nor eats nor drinks has none left before 8 pm of the
