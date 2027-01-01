@@ -53,7 +53,7 @@ To offer the game to others, copy the content of the folder `game` to any web se
 The profile of a job and the counter of the bank show which keys work there.
 
 - Collect money and bottles; some shops buy bottles.
-- Eat and sleep. Alcohol keeps you alive when food or rest run out, but neither work nor
+- Eat and sleep. Food brings a bit of rest as well. Alcohol keeps you alive when food or rest run out, but neither work nor
   school accepts a drunk. When the alcohol is empty as well, the game is over.
 - Get a haircut: without one there is no work, and the police bring you to jail.
 - Beware of robbers and, in North City, of the tax collector: they take all your cash. Go into an open

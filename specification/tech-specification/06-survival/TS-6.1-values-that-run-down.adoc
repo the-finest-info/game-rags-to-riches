@@ -13,12 +13,15 @@ function runDown(player: PlayerState, hours: number, config: Config): PlayerStat
 
 * `runDown` takes 100 times `hours` divided by the key of the value (table below) from food, rest and alcohol. A
   result below `EMPTY_BELOW`, a constant of a billionth, becomes 0, so that rounding errors keep nobody alive.
+* The rest falls only for the hours in which the character is sober (`isDrunk`, <<TS-6.2>>): with an alcohol above `drunk.aboveAlcohol` the
+  first (`alcohol` - `drunk.aboveAlcohol`) × `fullAlcoholHours` / 100 of the `hours` do not count for it, at most all of them. So the
+  result is the same for one long time as for many short ones.
 * `stepTime` calls it in each step with the part of the hour that has passed: the time spent divided by the length of
   that hour. If a step reaches into further hours, each part counts with the length of its own hour.
 * `passHour` changes none of the three values. Whoever skips time therefore calls `runDown` once with the hours skipped, so that no
   hour counts twice.
 * `wakeUp` (<<TS-5.3>>) does so with the hours slept, and then replaces two results: the rest is the one before the
-  sleep plus the gain, up to 100; the food is at least the smaller one of `sleep.foodLeft` and the food before the sleep.
+  sleep plus the gain, up to 100, also for a drunk one; the food is at least the smaller one of `sleep.foodLeft` and the food before the sleep.
 * The status view shows the three values rounded up to whole percent, so that a meter is empty only when the value is, and an
   element does not change with every picture.
 
@@ -35,4 +38,5 @@ Checked by unit tests: each value after an hour in the daytime and at night, in 
 and 7 am, when an hour is shorter than a step, and down to 0 but not below; a night that takes more food than there is, food above, at and
 below `sleep.foodLeft` before it, the alcohol and the rest after it. A test of the delivered configuration plays the defaults of the
 requirements: food and rest of the start on day 1, full food for 24 hours, a skipped night, a drink for five hours, the
-remainder for an hour. A component test covers the rounding of the meters.
+remainder for an hour. Rest while drunk: unchanged above the level, falling at it and below it; a time in which the drink wears off, in
+one call and in many steps with the same result; food and alcohol as without this rule; the hours in jail. A component test covers the rounding of the meters.

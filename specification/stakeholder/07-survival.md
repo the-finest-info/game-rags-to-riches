@@ -12,5 +12,8 @@
    of it is configurable.
 8. Hunger goes on during sleep, but a small remainder is always left in the morning. Nobody dies in bed.
 9. A drink wears off in five hours.
-10. Being drunk only shows: the character is unsteady, but neither slower nor off its way. Its price comes with the
+10. Being drunk makes the character unsteady, but neither slower nor off its way. Its price comes with the
     jobs, which refuse a drunk player (§10.3, §10.15).
+11. Eating brings rest as well: a meal for $4 brings 25%, any snack 10%. Otherwise the player can lose the game for
+    lack of rest on the way from work to the bed.
+12. The rest does not fall while the player is drunk.
