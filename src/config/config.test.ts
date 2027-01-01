@@ -100,6 +100,7 @@ describe("checkConfig", () => {
     ["start", "haircutDays", [-1, 0.5, "1"], "whole number"],
     ["sleep", "durationSeconds", [0, -1, "1"], "greater than 0"],
     ["sleep", "foodLeft", [-1, 101, "1"], "from 0 to 100"],
+    ["sleep", "napHours", [0, 12, 0.5, "1"], "from 1 to 11"],
     ["drunk", "aboveAlcohol", [-1, 101, "1"], "from 0 to 100"],
     ["runDown", "fullFoodHours", [0, -1, "1"], "greater than 0"],
     ["runDown", "fullRestHours", [0, -1, "1"], "greater than 0"],
@@ -111,6 +112,11 @@ describe("checkConfig", () => {
     ["pawnShop", "ticketCents", [0, 100000, 0.5, "1"], "from 1 to 99999"],
   ] as const)("checks %s.%s", (group, key, wrong, expected) => {
     checkKey(group, key, wrong, expected);
+  });
+
+  it.each([1, 11])("allows %d hours of sleep in the daytime", (napHours) => {
+    const sleep = { ...valid.sleep, napHours };
+    expect(problemsOf({ ...valid, sleep })).toEqual([]);
   });
 
   it.each(PLACES)("checks the opening hours of %s", (place) => {
@@ -301,7 +307,8 @@ describe("the delivered file", () => {
 
   it("lets the player sleep as required", () => {
     const config = checkConfig(json);
-    const { hostel, westRooms } = config;
+    const { hostel, westRooms, sleep } = config;
+    expect(sleep.napHours).toBe(4);
     expect(hostel.priceCents).toBe(200);
     expect(ROOMS.map((room) => config[room].priceCents)).toEqual([
       1000, 2000, 2000, 4000,

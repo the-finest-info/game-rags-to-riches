@@ -9,7 +9,7 @@ As a player, I want food, rest and alcohol to run down, so that I have to plan m
 .Acceptance criteria
 . The meters of food, rest and alcohol fall evenly with the time of the game, by day and at night, whatever the character does outside sleep, and
   not below empty. How long a full value lasts is set in `config.json`.
-. In the morning after a night in a bed the food and the alcohol have fallen by the hours slept and the rest has risen. The food does not fall below the
+. After sleep in a bed the food and the alcohol have fallen by the hours slept and the rest has risen. The food does not fall below the
   remainder set in `config.json`; if it was already below it, it stays as it is.
 . A meter is shown empty only when its value is.
 . The delivered values meet the defaults of <<FR-6.1>> and <<FR-6.2>>.

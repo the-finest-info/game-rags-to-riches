@@ -17,3 +17,9 @@
 9. The longer the player sleeps, the more rest it brings; a full night from 20:00 on fills it.
 10. A week is seven nights. The rent is $10 and $20 in West City, $20 in East City and $40 in North City. A dearer room
     brings more rest for the same sleep, and the house shows how many nights are left.
+11. The player can use a rented room at any time of the day. It is theirs: the rent is paid for the week, and nobody cares
+    when they lie down for a rest.
+12. Whoever lies down in the daytime, e.g. after school, wakes up 4 hours later, with the rest of 4 hours of sleep. Whoever
+    lies down at night wakes up at 7 am of the next day.
+13. This is needed for school: it ends at 3 pm and makes so tired that the player could otherwise die before the night
+    begins.

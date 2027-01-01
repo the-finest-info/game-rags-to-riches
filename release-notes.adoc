@@ -3,6 +3,8 @@
 
 include::specification/release-notes/1.1.0.adoc[]
 
+include::specification/release-notes/1.0.0-rc5.adoc[]
+
 include::specification/release-notes/1.0.0-rc4.adoc[]
 
 include::specification/release-notes/1.0.0-rc2.adoc[]

@@ -5,7 +5,7 @@ Effort:: 12 h +
 Traces to:: <<TS-1.1>>, <<TS-1.2>>, <<TS-2.1>>, <<TS-2.2>>, <<TS-2.3>>, <<TS-5.1>>, <<TS-5.3>>, <<TS-5.4>>, <<FR-5.1>>, <<FR-5.11>>,
 <<FR-5.12>>
 
-As a player, I want to pay for a bed or rent a room for a week, so that I am rested in the morning.
+As a player, I want to pay for a bed or rent a room for a week, so that I can rest when I need it.
 
 .Acceptance criteria
 . Hostels are in South and East City, houses with rooms by the week in West, East and North City, with boards and opening hours
@@ -16,7 +16,8 @@ As a player, I want to pay for a bed or rent a room for a week, so that I am res
 . Without the money, or when it is 7 am before the character is in, it comes out after a quick visit and has paid nothing.
 . ↑ at a house without a room there takes the rent for a week, at any time of the day, and at night the character sleeps in the same
   visit; without the money it is a quick visit without sleep. For seven nights the character sleeps there without paying, with
-  more rest an hour in a dearer room. Unused nights are lost. In the daytime a visit costs nothing.
+  more rest an hour in a dearer room. Unused nights are lost. In the daytime the character
+  sleeps in a room it already has for the hours set in `config.json`, by default 4, without paying; renting it then is a quick visit.
 . While the player has a room, the house shows YOUR ROOM and the nights left. Rooms in several houses are possible.
 . During sleep the clock stands still and no key has an effect.
 
@@ -31,7 +32,8 @@ As a player, I want to pay for a bed or rent a room for a week, so that I am res
   <<FR-5.1>> on the map; each row of the table in <<TS-5.3>> with exactly enough money and one cent less; in at 7 am;
   sleeping from 8 pm, across midnight and in a part of an hour; rest up to 100; day, items and clock after waking up as
   after a night on the street; clock and actions during sleep; the seven nights from a rent in the daytime, in the evening and after midnight, and
-  the rent after them; rooms in several houses; a held direction while waking up.
+  the rent after them; rooms in several houses; a held direction while waking up; sleep in an own room in the daytime, also
+  after a day at the high school with the delivered configuration.
 * Component test: on a recording canvas in both palettes the boards of the hostel and of a house before the rent, with several nights and
   with one night left, also with the largest prices inside the front; nothing but the one dark colour during sleep.
 * Integration test: a night from ↑ to the next day in the status view, with the same items on the street as after a night
