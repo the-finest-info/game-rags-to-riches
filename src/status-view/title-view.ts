@@ -3,7 +3,6 @@ import type { GameState } from "../rules/game";
 import { moneyText } from "./money-text";
 import { type KeyHelp, keyHelp } from "./status-view";
 import { dayText } from "./time-text";
-import picture from "./title.png";
 
 export interface TitleView {
   /** The saved game is offered if there is one. */
@@ -16,6 +15,8 @@ export function createTitleView(
   container: HTMLElement,
   keys: readonly KeyHelp[],
   config: Config,
+  /** Address of the title picture. */
+  picture: string,
 ): TitleView {
   const page = container.ownerDocument;
   const goal = moneyText(config.goal.moneyCents).replace(/\.00$/, "");

@@ -41,5 +41,5 @@ while IFS= read -r tag; do
 	mv "$work/$name/game" "site/$tag"
 done <<<"$tags"
 
-cp "$(dirname "$0")/../src/status-view/title.png" site/
+cp "$(dirname "$0")/../art/title.png" site/
 node "$page" page "$releases" "$work/lines.json" "$4" >site/index.html

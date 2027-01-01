@@ -1,3 +1,6 @@
+import type { Artwork, Picture } from "../assets/artwork";
+import { atNight } from "../assets/night";
+import { SHEETS } from "../assets/sheets";
 import type { Config } from "../config/config";
 import {
   type Building,
@@ -7,6 +10,7 @@ import {
   type Sign,
 } from "../rules/cities";
 import type { GameState } from "../rules/game";
+import type { ItemKind } from "../rules/items";
 import { distance, LINE_LENGTH, VIEW_WIDTH, wrap } from "../rules/map";
 import { isStreetVisible } from "../rules/news";
 import { isOpen } from "../rules/places";
@@ -15,17 +19,16 @@ import { drawCharacter } from "./character";
 import { drawEnemy } from "./enemies";
 import { textWidth } from "./font";
 import { fronts } from "./fronts";
-import { itemSprites } from "./items";
 import { drawCell } from "./jail";
 import { drawJunkyard } from "./junkyard";
 import { daytime, night } from "./palette";
 import { drawClosedDoor, drawDoorway, GROUND_Y, write } from "./parts";
 import { boardsTop, drawPlaceBoards } from "./place";
 import { drawPedestrian } from "./pedestrians";
-import { drawSprite, type Fill } from "./sprite";
+import type { Fill } from "./sprite";
 import { drawStation } from "./station";
+import { type Surface, VIEW_HEIGHT } from "./surface";
 
-export const VIEW_HEIGHT = 152;
 const KERB_Y = 145;
 const FEET_Y = 144;
 /** What is seen while the street is not; it has neither day nor night. */
@@ -33,6 +36,7 @@ const DARK = "#0e0f14";
 const MIDDLE = VIEW_WIDTH / 2;
 /** How far outside the picture the middle of a visible item can be. */
 const ITEM_MARGIN = 8;
+const ITEMS = "street/items";
 /** The same for figures; the tax collector has the widest picture. */
 const FIGURE_MARGIN = 20;
 
@@ -42,25 +46,36 @@ interface Figure {
   readonly draw: () => void;
 }
 
+export { VIEW_HEIGHT };
+
 export interface StreetView {
   draw(state: GameState): void;
 }
 
 export function createStreetView(
-  canvas: HTMLCanvasElement,
+  surface: Surface,
   config: Config,
+  artwork: Artwork,
 ): StreetView {
-  canvas.width = VIEW_WIDTH;
-  canvas.height = VIEW_HEIGHT;
-  const context = canvas.getContext("2d");
-  if (!context) {
-    throw new Error("the browser cannot draw on a canvas");
-  }
   let palette = daytime;
+  const fill: Fill = (...area) => surface.fill(...area);
 
-  const fill: Fill = (colour, x, y, width, height) => {
-    context.fillStyle = colour;
-    context.fillRect(x, y, width, height);
+  const clips = {
+    day: new Map<ItemKind, Picture>(),
+    night: new Map<ItemKind, Picture>(),
+  };
+  /** Kept, because the surface prepares each picture that it does not know yet. */
+  const itemClip = (kind: ItemKind, isDay: boolean): Picture => {
+    const kept = isDay ? clips.day : clips.night;
+    let clip = kept.get(kind);
+    if (!clip) {
+      clip = artwork.clip(ITEMS, 0, kind);
+      if (!isDay) {
+        clip = atNight(clip, SHEETS[ITEMS].light, artwork);
+      }
+      kept.set(kind, clip);
+    }
+    return clip;
   };
 
   /** Draws an object at every multiple of a distance that can be seen from left to right. */
@@ -313,7 +328,9 @@ export function createStreetView(
       for (const item of items) {
         const x = MIDDLE + distance(camera, Math.round(item.x));
         if (x > -ITEM_MARGIN && x < VIEW_WIDTH + ITEM_MARGIN) {
-          drawSprite(fill, itemSprites[item.kind], palette, x, VIEW_HEIGHT);
+          const clip = itemClip(item.kind, isDay);
+          const left = x - Math.floor(clip.width / 2);
+          surface.draw(clip, left, VIEW_HEIGHT - clip.height);
         }
       }
     },

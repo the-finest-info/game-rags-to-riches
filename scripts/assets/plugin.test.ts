@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -10,7 +11,8 @@ import { dirname, join } from "node:path";
 import { build, createServer } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Picture } from "../../src/assets/artwork";
-import { writePng } from "./png";
+import type { AssetFiles } from "../../src/assets/assets";
+import { readPng, writePng } from "./png";
 import { assetsPlugin } from "./plugin";
 
 const tempDirs: string[] = [];
@@ -122,6 +124,7 @@ describe("assetsPlugin", () => {
     }
     expect(message).toContain("art/street/items.png");
     expect(message).toContain("art/extra.png");
+    expect(existsSync(join(dir, "dist"))).toBe(false);
   });
 
   it("reloads on valid changes, reports problems, and recovers when repaired", async () => {
@@ -137,6 +140,21 @@ describe("assetsPlugin", () => {
     try {
       await server.listen();
       const send = vi.spyOn(server.ws, "send");
+      /** What the browser gets: the colour of the first coin pixel in artwork.png. */
+      const servedColour = async () => {
+        const { default: files } = (await server.ssrLoadModule(
+          "virtual:assets",
+        )) as { default: AssetFiles };
+        const url = new URL(files.artwork, server.resolvedUrls!.local[0]);
+        const response = await fetch(url);
+        const { width, data } = readPng(
+          new Uint8Array(await response.arrayBuffer()),
+        );
+        const { x, y } = files.artworkIndex["street/items"];
+        const start = 4 * (y * width + x);
+        return [...data.subarray(start, start + 3)];
+      };
+      expect(await servedColour()).toEqual([200, 150, 50]);
 
       const loaded = await server.transformRequest("virtual:assets");
       expect(loaded?.code).toContain("artworkIndex");
@@ -149,6 +167,7 @@ describe("assetsPlugin", () => {
         },
         { timeout: 5000 },
       );
+      expect(await servedColour()).toEqual([10, 200, 30]);
 
       // Broken file sends an error overlay and fails virtual:assets transform.
       send.mockClear();
@@ -181,6 +200,7 @@ describe("assetsPlugin", () => {
       );
       const repaired = await server.transformRequest("virtual:assets");
       expect(repaired?.code).toContain("artworkIndex");
+      expect(await servedColour()).toEqual([50, 60, 70]);
     } finally {
       await server.close();
     }

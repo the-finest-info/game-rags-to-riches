@@ -1,4 +1,10 @@
-import type { Artwork, ArtworkIndex, Picture } from "./artwork";
+import {
+  type Artwork,
+  type ArtworkIndex,
+  createArtwork,
+  type Picture,
+} from "./artwork";
+import { SHEETS } from "./sheets";
 
 /** What the module virtual:assets gives the game. */
 export interface AssetFiles {
@@ -31,5 +37,18 @@ export async function loadAssets(
   fetch: Fetch,
   decode: (file: Blob) => Promise<Picture>,
 ): Promise<Assets> {
-  throw new Error("not written yet");
+  let picture: Picture;
+  try {
+    const response = await fetch(files.artwork);
+    if (!response.ok) {
+      throw new Error(`the server answers ${response.status}`);
+    }
+    picture = await decode(await response.blob());
+  } catch (error) {
+    throw new AssetError(`${files.artwork} cannot be read: ${String(error)}`);
+  }
+  return {
+    artwork: createArtwork(picture, files.artworkIndex, SHEETS),
+    title: files.title,
+  };
 }

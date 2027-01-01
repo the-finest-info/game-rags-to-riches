@@ -44,17 +44,12 @@ export interface Palette {
   readonly coatShade: string;
   readonly trousers: string;
   readonly boots: string;
-  readonly coin: string;
-  readonly coinShade: string;
-  readonly banknote: string;
-  readonly banknoteInk: string;
-  readonly bottle: string;
-  readonly bottleLabel: string;
   /** The enemies. */
   readonly robber: string;
   readonly mask: string;
   readonly uniform: string;
   readonly uniformShade: string;
+  readonly badge: string;
   readonly suit: string;
   readonly suitShade: string;
   /** Club and briefcase. */
@@ -177,16 +172,11 @@ export const daytime: Palette = {
   coatShade: "#64401f",
   trousers: "#3d4a63",
   boots: "#1d1a1a",
-  coin: "#f5c838",
-  coinShade: "#a87d17",
-  banknote: "#a5dc8f",
-  banknoteInk: "#2f6a35",
-  bottle: "#e0954f",
-  bottleLabel: "#f6ecd2",
   robber: "#1c1b20",
   mask: "#4a4852",
   uniform: "#2f4fa3",
   uniformShade: "#1f3673",
+  badge: "#f5c838",
   suit: "#8b9097",
   suitShade: "#5c6169",
   leather: "#5b321a",
@@ -249,16 +239,11 @@ export const night: Palette = {
   coatShade: tint(daytime.coatShade, LANTERN),
   trousers: tint(daytime.trousers, LANTERN),
   boots: tint(daytime.boots, LANTERN),
-  coin: tint(daytime.coin, LANTERN),
-  coinShade: tint(daytime.coinShade, LANTERN),
-  banknote: tint(daytime.banknote, LANTERN),
-  banknoteInk: tint(daytime.banknoteInk, LANTERN),
-  bottle: tint(daytime.bottle, LANTERN),
-  bottleLabel: tint(daytime.bottleLabel, LANTERN),
   robber: tint(daytime.robber, LANTERN),
   mask: tint(daytime.mask, LANTERN),
   uniform: tint(daytime.uniform, LANTERN),
   uniformShade: tint(daytime.uniformShade, LANTERN),
+  badge: tint(daytime.badge, LANTERN),
   suit: tint(daytime.suit, LANTERN),
   suitShade: tint(daytime.suitShade, LANTERN),
   leather: tint(daytime.leather, LANTERN),

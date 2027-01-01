@@ -1,8 +1,6 @@
 import { expect } from "vitest";
 import { VIEW_WIDTH } from "../rules/map";
-import type { Surface } from "../street-view/surface";
-
-const VIEW_HEIGHT = 152;
+import { type Surface, VIEW_HEIGHT } from "../street-view/surface";
 
 /** A surface that keeps the colour of every pixel drawn on it, e.g. "#f5c838". */
 export function recordingSurface() {
@@ -38,7 +36,7 @@ export function recordingSurface() {
       const bottom = Math.min(y + height, VIEW_HEIGHT);
       for (let py = Math.max(y, 0); py < bottom; py++) {
         for (let px = Math.max(x, 0); px < right; px++) {
-          set(px, py, colour);
+          pixels[py * VIEW_WIDTH + px] = colour;
         }
       }
     },

@@ -67,6 +67,7 @@ test("the build holds only the game", () => {
     .filter((entry) => entry.isFile())
     .map((entry) => entry.name.replace(/-[\w-]{8}\./, "."));
   expect(files.sort()).toEqual([
+    "artwork.png",
     "config.json",
     "index.css",
     "index.html",

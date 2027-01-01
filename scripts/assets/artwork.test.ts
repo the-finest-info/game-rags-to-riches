@@ -440,6 +440,77 @@ describe("prepareArtwork", () => {
     expect(problems.some((p) => p.file === "extra.png")).toBe(true);
   });
 
+  it.each([
+    ["wider", 4097, 1],
+    ["higher", 1, 4097],
+  ])("refuses sheets that are %s than 4,096 pixels", (_, width, height) => {
+    const dir = makeDir();
+    const picture = solidPicture(width, height, [1, 2, 3, 255]);
+    writeFile(dir, "large.png", writePng(picture));
+    writeFile(
+      dir,
+      "credits.json",
+      JSON.stringify({ "large.png": { author: "A", origin: "project" } }),
+    );
+    const sheets: Record<string, Sheet> = {
+      large: {
+        file: "large",
+        cell: { width: "any", minHeight: 1, maxHeight: 5000 },
+        columns: ["one"],
+        rows: ["one"],
+        light: "none",
+        isKeyed: false,
+      },
+    };
+    const { files, problems } = prepareArtwork(dir, sheets);
+    expect(files.size).toBe(0);
+    expect(problems).toEqual([
+      { file: "artwork.png", text: expect.stringContaining("size") },
+    ]);
+  });
+
+  it.each([
+    ["is missing", undefined],
+    ["is no JSON", "{"],
+    ["is no group", "[]"],
+  ])("names a problem when credits.json %s", (_, content) => {
+    const dir = makeDir();
+    makeValidArt(dir);
+    rmSync(join(dir, "credits.json"));
+    if (content !== undefined) {
+      writeFile(dir, "credits.json", content);
+    }
+    const { files, problems } = prepareArtwork(dir);
+    expect(files.size).toBe(0);
+    expect(problems.length).toBeGreaterThan(0);
+    for (const { text } of problems) {
+      expect(text).toContain("credits");
+    }
+  });
+
+  it("names every file when the folder does not exist", () => {
+    const { problems } = prepareArtwork(join(makeDir(), "nothing"));
+    for (const { file } of Object.values(SHEETS)) {
+      expect(problems).toContainEqual({
+        file: `${file}.png`,
+        text: expect.stringContaining("missing"),
+      });
+    }
+  });
+
+  it("needs a column for the light of the moon and one for the lantern", () => {
+    const dir = makeDir();
+    makeValidArt(dir);
+    writeFile(
+      dir,
+      "colours/night.png",
+      writePng(solidPicture(1, 2, [255, 255, 255, 255])),
+    );
+    expect(prepareArtwork(dir).problems).toEqual([
+      { file: "colours/night.png", text: expect.stringContaining("size") },
+    ]);
+  });
+
   it("packs wide sheets onto multiple rows within 4096 pixels", () => {
     const dir = makeDir();
     const sheets: Record<string, Sheet> = {};

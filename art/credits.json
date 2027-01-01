@@ -1,0 +1,18 @@
+{
+  "colours/night.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "splash-screen.jpeg": {
+    "author": "Nano Banana (image generator of Google), from a prompt by Gemini and Claude",
+    "origin": "project"
+  },
+  "street/items.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "title.png": {
+    "author": "Nano Banana (image generator of Google), from a prompt by Gemini and Claude",
+    "origin": "project"
+  }
+}

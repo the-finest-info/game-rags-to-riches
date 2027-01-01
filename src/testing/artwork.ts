@@ -4,8 +4,15 @@ import { readPng } from "../../scripts/assets/png";
 import { type Artwork, createArtwork, type Picture } from "../assets/artwork";
 import { SHEETS } from "../assets/sheets";
 
+let artwork: Artwork | undefined;
+
 /** The artwork of the game, made from the real files as the build does it. */
 export function realArtwork(): Artwork {
+  artwork ??= prepareReal();
+  return artwork;
+}
+
+function prepareReal(): Artwork {
   const { files, problems } = prepareArtwork("art");
   const [picture, index] = ["artwork.png", "artwork.json"].map((name) =>
     files.get(name),

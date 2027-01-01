@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { Picture } from "../assets/artwork";
+import { atNight } from "../assets/night";
 import { cities } from "../rules/cities";
+import { realArtwork } from "../testing/artwork";
 import { daytime, night, type Palette } from "./palette";
 
 /** Brightness of a colour from 0 to 255. */
@@ -38,15 +41,31 @@ function contrast(one: string, other: string): number {
   return (bright + 0.05) / (dark + 0.05);
 }
 
-describe("both palettes", () => {
-  it.each([
-    ["daytime", daytime],
-    ["night", night],
-  ])("make every item stand out from the road: %s", (_, palette) => {
-    for (const item of ["coin", "banknote", "bottle"] as const) {
-      expect(contrast(palette[item], palette.road), item).toBeGreaterThan(3);
+/** The most frequent opaque colour. */
+function mainColour({ data }: Picture): string {
+  const counts = new Map<string, number>();
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] > 0) {
+      const colour = [...data.subarray(i, i + 3)]
+        .map((value) => value.toString(16).padStart(2, "0"))
+        .join("");
+      counts.set(`#${colour}`, (counts.get(`#${colour}`) ?? 0) + 1);
     }
-  });
+  }
+  return [...counts].sort(([, one], [, other]) => other - one)[0][0];
+}
+
+describe("both palettes", () => {
+  it.each(["coin", "banknote", "bottle"])(
+    "make every item stand out from the road: %s",
+    (item) => {
+      const artwork = realArtwork();
+      const clip = artwork.clip("street/items", 0, item);
+      expect(contrast(mainColour(clip), daytime.road)).toBeGreaterThan(3);
+      const dark = atNight(clip, "lantern", artwork);
+      expect(contrast(mainColour(dark), night.road)).toBeGreaterThan(3);
+    },
+  );
 
   it.each([
     ["daytime", daytime],
