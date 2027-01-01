@@ -148,7 +148,14 @@ describe("enemies in the street view", () => {
               character: { activity: HIDDEN },
               hour,
               enemies: [
-                { kind, x: enemyX, facing, mode: "chasing", chasedMs: 0 },
+                {
+                  kind,
+                  x: enemyX,
+                  facing,
+                  mode: "chasing",
+                  chasedMs: 0,
+                  hasChased: true,
+                },
               ],
             });
             const frame = Math.floor(enemyX / STRIDE) % frames;
@@ -187,7 +194,14 @@ describe("enemies in the street view", () => {
       const far = draw(1000, {
         character: { activity: HIDDEN },
         enemies: [
-          { kind, x: 1300, facing: "right", mode: "chasing", chasedMs: 0 },
+          {
+            kind,
+            x: 1300,
+            facing: "right",
+            mode: "chasing",
+            chasedMs: 0,
+            hasChased: true,
+          },
         ],
       });
       expect(diff(base, far)).toEqual([]);
@@ -198,7 +212,14 @@ describe("enemies in the street view", () => {
       const shownEnd = draw(LINE_LENGTH - 20, {
         character: { activity: HIDDEN },
         enemies: [
-          { kind, x: 30, facing: "right", mode: "chasing", chasedMs: 0 },
+          {
+            kind,
+            x: 30,
+            facing: "right",
+            mode: "chasing",
+            chasedMs: 0,
+            hasChased: true,
+          },
         ],
       });
       const endPixels = diff(baseEnd, shownEnd);
@@ -231,7 +252,14 @@ describe("enemies in the street view", () => {
             character: { activity: HIDDEN },
             hour,
             enemies: [
-              { kind, x: 1600, facing: "right", mode: "chasing", chasedMs: 0 },
+              {
+                kind,
+                x: 1600,
+                facing: "right",
+                mode: "chasing",
+                chasedMs: 0,
+                hasChased: true,
+              },
             ],
           }),
         );
@@ -241,7 +269,14 @@ describe("enemies in the street view", () => {
             character: { activity: HIDDEN },
             hour,
             enemies: [
-              { kind, x: 1600, facing: "left", mode: "chasing", chasedMs: 0 },
+              {
+                kind,
+                x: 1600,
+                facing: "left",
+                mode: "chasing",
+                chasedMs: 0,
+                hasChased: true,
+              },
             ],
           }),
         );
@@ -269,6 +304,7 @@ describe("enemies in the street view", () => {
             facing: "left",
             mode: "chasing",
             chasedMs: 0,
+            hasChased: true,
           },
         ],
       });
@@ -296,6 +332,7 @@ describe("enemies in the street view", () => {
           facing: "right",
           mode: "chasing",
           chasedMs: 0,
+          hasChased: true,
         },
       ],
     });
@@ -308,6 +345,7 @@ describe("enemies in the street view", () => {
           facing: "right",
           mode: "chasing",
           chasedMs: 0,
+          hasChased: true,
         },
       ],
     });

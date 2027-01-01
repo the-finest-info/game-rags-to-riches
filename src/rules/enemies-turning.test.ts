@@ -71,7 +71,14 @@ function enemy(
   mode: Enemy["mode"] = "chasing",
   chasedMs = 0,
 ): Enemy {
-  return { kind, x: wrap(x), facing, mode, chasedMs };
+  return {
+    kind,
+    x: wrap(x),
+    facing,
+    mode,
+    chasedMs,
+    hasChased: mode !== "leaving",
+  };
 }
 
 function game({

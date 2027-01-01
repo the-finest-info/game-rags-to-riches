@@ -40,7 +40,16 @@ function loadSignatures(names: readonly SoundName[]): SoundSignature[] {
   });
 }
 
-const SIGNATURES = loadSignatures(["steps", "go-in", "come-out", "no-money"]);
+const SIGNATURES = loadSignatures([
+  "steps",
+  "go-in",
+  "come-out",
+  "no-money",
+  "robber-chase",
+  "robber-steps",
+  "robber-catches",
+  "robber-runs",
+]);
 
 async function installSoundProbe(page: Page): Promise<void> {
   await page.addInitScript((signatures: readonly SoundSignature[]) => {
@@ -349,4 +358,53 @@ test("plays no-money and not come-out when visiting a shop without money", async
     })
     .toBe(true);
   expect((await probe(page)).startedSingles).not.toContain("come-out");
+});
+
+test("plays robber-chase, robber-steps, robber-catches and robber-runs on a robbery", async ({
+  page,
+}) => {
+  await installSoundProbe(page);
+  await changeConfig(page, {
+    time: { daytimeHourSeconds: 0.2, nightHourSeconds: 0.2 },
+    robber: {
+      speedPixelsPerSecond: 120,
+      chaseSeconds: 10,
+      dayChancePercent: 100,
+      nightChancePercent: 100,
+    },
+    start: {
+      moneyCents: 1200,
+      haircutDays: 5,
+      food: 100,
+      rest: 100,
+      alcohol: 0,
+    },
+    runDown: { fullFoodHours: 1e9, fullRestHours: 1e9 },
+  });
+  await openGame(page);
+
+  await expect
+    .poll(async () => {
+      const { activeLoops } = await probe(page);
+      return (
+        activeLoops.includes("robber-chase") &&
+        activeLoops.includes("robber-steps")
+      );
+    })
+    .toBe(true);
+
+  await expect(page.locator("#news")).toContainText("A robber took $12.00.", {
+    timeout: 10_000,
+  });
+
+  const after = await probe(page);
+  expect(
+    after.startedSingles.filter((name) => name === "robber-catches"),
+  ).toHaveLength(1);
+  expect(
+    after.startedSingles.filter((name) => name === "robber-runs"),
+  ).toHaveLength(1);
+  await expect
+    .poll(async () => (await probe(page)).activeLoops.includes("robber-chase"))
+    .toBe(false);
 });

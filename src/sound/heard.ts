@@ -1,6 +1,7 @@
 import type { SoundName } from "../assets/sounds";
 import type { Config } from "../config/config";
 import type { CharacterState, Entering, Inside } from "../rules/character";
+import type { EnemyKind } from "../rules/enemies";
 import type { GameState } from "../rules/game";
 import { type Refusal, refusals } from "../rules/jobs";
 import { cityAt, distance, isFrontVisible, VIEW_WIDTH } from "../rules/map";
@@ -27,6 +28,15 @@ export function loopsOf(
   }
   if (activity.kind === "riding") {
     loops.set("subway", 1);
+  }
+  for (const { kind, mode, hasChased } of state.enemies) {
+    if (mode === "chasing") {
+      loops.set(`${SOUND_NAMES[kind]}-chase`, 1);
+    }
+    // Missing in a game that was saved before the enemies were heard.
+    if (hasChased) {
+      loops.set(`${SOUND_NAMES[kind]}-steps`, 1);
+    }
   }
   if (!isStreetVisible(state)) {
     return loops;
@@ -78,6 +88,48 @@ export function soundsBetween(
   const isOnStreet = to.kind === "standing" || to.kind === "walking";
   if (isOnStreet && isBehindDoor(from)) {
     sounds.push(soundOf(reasonToLeave(before, config)));
+  }
+  sounds.push(...soundsOfEnemies(before, after));
+  return sounds;
+}
+
+/** The first part of the names of their sounds. */
+const SOUND_NAMES = {
+  robber: "robber",
+  police: "police",
+  taxCollector: "tax-collector",
+} as const satisfies Record<EnemyKind, string>;
+
+/** Catching the character and running away, at most once for each enemy. */
+function soundsOfEnemies(
+  before: GameState,
+  after: GameState,
+): readonly SoundName[] {
+  const sounds: SoundName[] = [];
+  const runners = new Set<EnemyKind>();
+  // Of each kind there is one at most.
+  for (const { kind, mode } of after.enemies) {
+    const wasChasing = before.enemies.some(
+      (enemy) => enemy.kind === kind && enemy.mode === "chasing",
+    );
+    if (wasChasing && mode !== "chasing") {
+      runners.add(kind);
+    }
+  }
+  for (const item of after.news.items) {
+    // The same object, because two robberies can be equal.
+    if (before.news.items.includes(item)) {
+      continue;
+    }
+    if (item.kind === "jailed") {
+      sounds.push("police-catches");
+    } else if (item.kind === "robbed") {
+      sounds.push(`${SOUND_NAMES[item.by]}-catches`);
+      runners.add(item.by);
+    }
+  }
+  for (const kind of runners) {
+    sounds.push(`${SOUND_NAMES[kind]}-runs`);
   }
   return sounds;
 }

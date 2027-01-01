@@ -156,6 +156,7 @@ describe("caught by the police", () => {
             facing: "right",
             mode: "chasing",
             chasedMs: 0,
+            hasChased: true,
           },
           {
             kind: "taxCollector",
@@ -163,6 +164,7 @@ describe("caught by the police", () => {
             facing: "left",
             mode: "chasing",
             chasedMs: 0,
+            hasChased: true,
           },
         ],
       });
@@ -208,6 +210,7 @@ describe("caught by the police", () => {
           facing: "right",
           mode: "chasing",
           chasedMs: 0,
+          hasChased: true,
         },
       ],
     });
@@ -229,6 +232,7 @@ describe("caught by the police", () => {
           facing: "right",
           mode: "chasing",
           chasedMs: 0,
+          hasChased: true,
         },
       ],
     });
@@ -249,6 +253,7 @@ describe("caught by the police", () => {
           facing: "right",
           mode: "chasing",
           chasedMs: 0,
+          hasChased: true,
         },
       ],
     });

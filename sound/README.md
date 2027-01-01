@@ -19,6 +19,18 @@ The present sounds are simple, computed tones. They wait for somebody who makes 
 | `effects/unshaved.wav` | once | instead of `come-out`, when it was sent away because it is not shaved |
 | `effects/dog-angry.wav` | in a loop | while the dog of the junkyard barks; its mouth opens twice a second |
 | `effects/dog-happy.wav` | once | when the dog gets a bone |
+| `effects/robber-chase.wav` | in a loop | in the background while the robber is after the character |
+| `effects/robber-steps.wav` | in a loop | steps of the robber, from his appearance until he is out of the picture |
+| `effects/robber-runs.wav` | once | when the robber gives up or has lost the character or has robbed it |
+| `effects/robber-catches.wav` | once | when the robber takes the cash |
+| `effects/police-chase.wav` | in a loop | in the background while the policeman is after the character |
+| `effects/police-steps.wav` | in a loop | steps of a policeman who is after the character, from his appearance until he is out of the picture; one who wants nothing makes no sound |
+| `effects/police-runs.wav` | once | when the policeman gives up or has lost the character |
+| `effects/police-catches.wav` | once | when the policeman takes the character to jail |
+| `effects/tax-collector-chase.wav` | in a loop | in the background while the tax collector is after the character |
+| `effects/tax-collector-steps.wav` | in a loop | steps of the tax collector, from his appearance until he is out of the picture |
+| `effects/tax-collector-runs.wav` | once | when the tax collector gives up or has lost the character or has robbed it |
+| `effects/tax-collector-catches.wav` | once | when the tax collector takes the cash |
 | `effects/murmur.wav` | in a loop | voices of the pedestrians in the picture; with four of them at full loudness, with one at a quarter |
 | `effects/pedestrian-steps.wav` | in a loop | steps of the pedestrians, as loud as their voices |
 | `effects/wind.wav` | in a loop | on the open land between two cities |

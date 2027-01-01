@@ -50,6 +50,8 @@ A front is in the picture if at least one column of it is; the picture is `VIEW_
 |`<enemy>-runs` |an enemy of this kind that was _chasing_ is still there and is not any more; or it has robbed the character
 |===
 
+`<enemy>` is `robber`, `police` or `tax-collector`. The order of the sounds of one step has no meaning, and none is in the list twice: an enemy that was _chasing_ when it robbed the character runs away once.
+
 News are new if the same object is not among those of the state before; equal ones can come twice. An enemy is the same if its kind is the same, because there is at most one of each.
 
 Checked by unit tests: each row of both tables with the state in which it just applies and one in which it just does not; the end of each activity on the street, in jail and at the end of the game; each refusal of each kind of place, alone and behind another one; each way in which an enemy stops chasing (<<TS-10.1>>), also by hiding and later, without a second sound, and a robbery by one that is _passing_; enemies that are gone at once; a policeman with and without a haircut of the player, also one who gets it during the chase; 0 to 4 pedestrians, also beyond the edge of the picture; a new game after the end, and a continued one.
