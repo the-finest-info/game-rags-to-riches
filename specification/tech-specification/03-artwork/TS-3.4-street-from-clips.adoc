@@ -19,7 +19,7 @@ function textWidth(text: string): number;             // 6 for each letter, 2 be
 function write(surface: Surface, clips: Clips, text: string, x: number, y: number): void;
 ----
 
-`Surface` is all that the street view needs of the canvas. `canvasSurface` makes the real one, which draws from a small canvas for each picture and keeps it; the one in the tests writes into an array. Until <<US-11.4>> it also has `fill(colour, x, y, width, height)` for what is still drawn by the code.
+`Surface` is all that the street view needs of the canvas. `canvasSurface` makes the real one, which draws from a small canvas for each picture and keeps it; the one in the tests writes into an array.
 
 [cols="2,2,4"]
 |===
