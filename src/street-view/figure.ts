@@ -1,18 +1,24 @@
 import type { Artwork, Picture } from "../assets/artwork";
 import { atNight } from "../assets/night";
-import { type SheetName, SHEETS } from "../assets/sheets";
+import { type KeyColour, type SheetName, SHEETS } from "../assets/sheets";
 import type { Surface } from "./surface";
 
 /** A part of a figure; the first one lies at the back. */
 export interface Layer {
   readonly sheet: SheetName;
   readonly row: string | number;
+  /** For a sheet with keys: the sheet and its row that replace a key colour and its shade. */
+  readonly colours?: Readonly<
+    Partial<Record<KeyColour, readonly [sheet: SheetName, variant: number]>>
+  >;
 }
 
 export interface Pose {
   /** The column of each layer; a sheet with a single column uses that one instead. */
   readonly frame: string | number;
   readonly isMirrored: boolean;
+  /** Rows more, or fewer if negative, than the cell; from -4 to 4. */
+  readonly tallerPixels: number;
   /** How far the first row is moved, to the left if negative; the last row stays. */
   readonly lean: number;
   readonly isDay: boolean;
@@ -33,8 +39,21 @@ export function frameAt(
   return Math.floor(x / STRIDE) % frames;
 }
 
+/** The rows of the cell, counted from 0, from which on a figure gets taller or shorter: two in the body, two in the legs. */
+export const STRETCH_ROWS = { body: 20, legs: 34 } as const;
+
+/** The row that a number from 0 inclusive to 1 exclusive takes from the variants of a sheet. */
+export function variantOf(
+  artwork: Pick<Artwork, "count">,
+  sheet: SheetName,
+  value: number,
+): number {
+  throw new Error("not written yet");
+}
+
 /**
- * Puts a figure together (TS-3.3). Key colours and height come with US-11.3. The result is as high as the cell
+ * Puts a figure together in the order of TS-3.3. Key colours are looked for only in sheets that have keys in
+ * SHEETS; one without a replacement in its layer is an Error. The result is tallerPixels higher than the cell
  * and 2 * |lean| pixels wider. At night it has the light of the sheet of the first layer.
  */
 export function composeFigure(

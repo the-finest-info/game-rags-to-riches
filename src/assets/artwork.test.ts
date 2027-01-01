@@ -38,7 +38,6 @@ const TEST_SHEETS = {
     columns: ["left", "right"],
     rows: ["top", "bottom"],
     light: "none",
-    isKeyed: false,
   },
   frames: {
     file: "frames",
@@ -46,7 +45,6 @@ const TEST_SHEETS = {
     columns: "frames",
     rows: "variants",
     light: "none",
-    isKeyed: false,
   },
   title: {
     file: "title",
@@ -54,7 +52,6 @@ const TEST_SHEETS = {
     columns: ["one"],
     rows: ["one"],
     light: "none",
-    isKeyed: false,
   },
 } as const satisfies Readonly<Record<string, Sheet>>;
 

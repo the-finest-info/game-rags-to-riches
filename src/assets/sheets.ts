@@ -8,10 +8,13 @@ export interface Sheet {
   /** Names, or as many variants as the file has. */
   readonly rows: readonly string[] | "variants";
   readonly light: Light;
-  /** Has key colours. */
-  readonly isKeyed: boolean;
+  /**
+   * The key colours, with their shades, that the game replaces in it; "erase" is always allowed besides. A
+   * sheet without this has no key colours.
+   */
+  readonly keys?: readonly KeyColour[];
   /** Sheets with frames of the same figure have the same number of columns, or a single one. */
-  readonly figure?: "character";
+  readonly figure?: "character" | "people";
 }
 
 export interface Size {
@@ -25,6 +28,8 @@ export interface Whole {
   readonly minHeight: number;
   readonly maxHeight: number;
 }
+
+export type KeyColour = "skin" | "hair" | "top" | "bottom";
 
 /** How a sheet looks at night. */
 export type Light = "moon" | "lantern" | "none";
@@ -42,8 +47,29 @@ const ENEMY = {
   columns: "frames",
   rows: ONE,
   light: "lantern",
-  isKeyed: false,
 } as const;
+
+const COLOURS = {
+  cell: { width: 1, height: 1 },
+  columns: ["light", "shade"],
+  rows: "variants",
+  light: "none",
+} as const;
+
+const PERSON = {
+  cell: FIGURE,
+  columns: "frames",
+  light: "lantern",
+  figure: "people",
+} as const;
+
+const OUTFIT = {
+  ...PERSON,
+  rows: "variants",
+  keys: ["skin", "top", "bottom"],
+} as const;
+/** An outfit without a second colour. */
+const PLAIN_OUTFIT = { ...OUTFIT, keys: ["skin", "top"] } as const;
 
 export const SHEETS = {
   // Without hair and beard, but with the eyes.
@@ -53,7 +79,6 @@ export const SHEETS = {
     columns: POSITIONS,
     rows: ONE,
     light: "lantern",
-    isKeyed: false,
     figure: "character",
   },
   "character/hair": {
@@ -62,7 +87,6 @@ export const SHEETS = {
     columns: POSITIONS,
     rows: HAIRCUTS,
     light: "lantern",
-    isKeyed: false,
     figure: "character",
   },
   "character/walk": {
@@ -71,7 +95,6 @@ export const SHEETS = {
     columns: "frames",
     rows: ONE,
     light: "lantern",
-    isKeyed: false,
     figure: "character",
   },
   "character/walk-hair": {
@@ -80,7 +103,6 @@ export const SHEETS = {
     columns: "frames",
     rows: HAIRCUTS,
     light: "lantern",
-    isKeyed: false,
     figure: "character",
   },
   "enemies/robber": { file: "enemies/robber", ...ENEMY },
@@ -93,7 +115,124 @@ export const SHEETS = {
     columns: "frames",
     rows: ["day", "night"],
     light: "none",
-    isKeyed: false,
+  },
+  "colours/keys": {
+    file: "colours/keys",
+    cell: { width: 1, height: 1 },
+    columns: [
+      "erase",
+      "skin",
+      "skinShade",
+      "hair",
+      "hairShade",
+      "top",
+      "topShade",
+      "bottom",
+      "bottomShade",
+    ],
+    rows: ONE,
+    light: "none",
+  },
+  "colours/skins": { file: "colours/skins", ...COLOURS },
+  "colours/hairs": { file: "colours/hairs", ...COLOURS },
+  "colours/clothes": { file: "colours/clothes", ...COLOURS },
+  "colours/loud-clothes": { file: "colours/loud-clothes", ...COLOURS },
+  "colours/evening-clothes": { file: "colours/evening-clothes", ...COLOURS },
+  "colours/dinner-jackets": { file: "colours/dinner-jackets", ...COLOURS },
+  "colours/punk-clothes": { file: "colours/punk-clothes", ...COLOURS },
+  "colours/worn-clothes": { file: "colours/worn-clothes", ...COLOURS },
+  "colours/worn-trousers": { file: "colours/worn-trousers", ...COLOURS },
+  "colours/dungarees": { file: "colours/dungarees", ...COLOURS },
+  "people/heads": {
+    file: "people/heads",
+    ...PERSON,
+    rows: ["woman", "man"],
+    keys: ["skin"],
+  },
+  "people/hair": {
+    file: "people/hair",
+    ...PERSON,
+    rows: "variants",
+    keys: ["hair"],
+  },
+  "people/beards": {
+    file: "people/beards",
+    ...PERSON,
+    rows: "variants",
+    keys: ["hair"],
+  },
+  "people/punk-hair": {
+    file: "people/punk-hair",
+    ...PERSON,
+    rows: "variants",
+    keys: ["hair"],
+  },
+  "people/woollen-hats": {
+    file: "people/woollen-hats",
+    ...PERSON,
+    rows: "variants",
+    keys: [],
+  },
+  "people/helmets": {
+    file: "people/helmets",
+    ...PERSON,
+    rows: "variants",
+    keys: [],
+  },
+  "people/outfits/homeless-woman": {
+    file: "people/outfits/homeless-woman",
+    ...OUTFIT,
+  },
+  "people/outfits/homeless-man": {
+    file: "people/outfits/homeless-man",
+    ...OUTFIT,
+  },
+  "people/outfits/blue-collar-woman": {
+    file: "people/outfits/blue-collar-woman",
+    ...OUTFIT,
+  },
+  "people/outfits/blue-collar-man": {
+    file: "people/outfits/blue-collar-man",
+    ...OUTFIT,
+  },
+  "people/outfits/casual-woman": {
+    file: "people/outfits/casual-woman",
+    ...OUTFIT,
+  },
+  "people/outfits/casual-man": { file: "people/outfits/casual-man", ...OUTFIT },
+  "people/outfits/business-woman": {
+    file: "people/outfits/business-woman",
+    ...OUTFIT,
+  },
+  "people/outfits/business-man": {
+    file: "people/outfits/business-man",
+    ...PLAIN_OUTFIT,
+  },
+  "people/outfits/punk-woman": { file: "people/outfits/punk-woman", ...OUTFIT },
+  "people/outfits/punk-man": { file: "people/outfits/punk-man", ...OUTFIT },
+  "people/outfits/nightlife-bold-woman": {
+    file: "people/outfits/nightlife-bold-woman",
+    ...OUTFIT,
+  },
+  "people/outfits/nightlife-bold-man": {
+    file: "people/outfits/nightlife-bold-man",
+    ...OUTFIT,
+  },
+  "people/outfits/nightlife-party-woman": {
+    file: "people/outfits/nightlife-party-woman",
+    ...PLAIN_OUTFIT,
+  },
+  "people/outfits/nightlife-party-man": {
+    file: "people/outfits/nightlife-party-man",
+    ...OUTFIT,
+  },
+  "people/outfits/nightlife-elegant-woman": {
+    file: "people/outfits/nightlife-elegant-woman",
+    ...PLAIN_OUTFIT,
+  },
+  "people/outfits/nightlife-elegant-man": {
+    file: "people/outfits/nightlife-elegant-man",
+    ...PLAIN_OUTFIT,
   },
   "street/items": {
     file: "street/items",
@@ -101,7 +240,6 @@ export const SHEETS = {
     columns: ["coin", "banknote", "bottle"],
     rows: ONE,
     light: "lantern",
-    isKeyed: false,
   },
   title: {
     file: "title",
@@ -109,7 +247,6 @@ export const SHEETS = {
     columns: ONE,
     rows: ONE,
     light: "none",
-    isKeyed: false,
   },
 } as const satisfies Readonly<Record<string, Sheet>>;
 

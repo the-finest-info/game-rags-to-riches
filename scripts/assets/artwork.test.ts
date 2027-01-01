@@ -266,7 +266,6 @@ describe("prepareArtwork", () => {
         columns: "frames",
         rows: "variants",
         light: "none",
-        isKeyed: false,
       },
       front: {
         file: "front",
@@ -274,7 +273,6 @@ describe("prepareArtwork", () => {
         columns: ["one"],
         rows: ["one"],
         light: "none",
-        isKeyed: false,
       },
     };
     const credits = JSON.stringify({
@@ -459,7 +457,6 @@ describe("prepareArtwork", () => {
         columns: ["one"],
         rows: ["one"],
         light: "none",
-        isKeyed: false,
       },
     };
     const { files, problems } = prepareArtwork(dir, sheets);
@@ -534,7 +531,6 @@ describe("prepareArtwork", () => {
         columns: ["one"],
         rows: ["one"],
         light: "none",
-        isKeyed: false,
       };
       credits[`${name}.png`] = { author: "A", origin: "project" };
       writeFile(
@@ -570,7 +566,6 @@ describe("prepareArtwork", () => {
       columns: "frames",
       rows: "variants",
       light: "none",
-      isKeyed: false,
     });
     const sheets = { one: sheet("one"), several: sheet("parts/several") };
     // Every pixel differs, so that a clip from a wrong place is noticed.

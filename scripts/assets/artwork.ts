@@ -8,12 +8,17 @@ export interface Problem {
   /** Path below the folder, with / and with the ending, e.g. "street/items.png". */
   readonly file: string;
   /**
-   * What is wrong. It contains the word in quotes for: "missing"; "not in the list"; "transparent" (half
-   * transparent pixel); "profile"; "credits" (no entry for the file or not a complete one); "size"; "columns" (not as many as the other sheets of the figure); "night"
+   * What is wrong. It contains the words in quotes for: "missing"; "not in the list"; "transparent" (half
+   * transparent pixel, or a transparent one in a file of colours); "profile"; "credits" (no entry for the file or not a complete one); "size"; "columns"
+   * (not as many as the other sheets of the figure); "key colour" (nearly one, or one that the game does not
+   * replace in this sheet); "enemies" (a colour for clothes that could be taken for one of them); "night"
    * (lighter than by day, or the first two columns are not white by day).
    */
   readonly text: string;
 }
+
+/** A colour that is at most this far from a key colour in each of red, green and blue, but not equal, is a mistake. */
+export const NEAR_KEY = 8;
 
 export interface Prepared {
   /** Empty if there are problems. */

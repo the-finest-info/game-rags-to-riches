@@ -20,12 +20,15 @@ export interface Look {
   /** Where the pedestrian has appeared. */
   readonly city: CityName;
   readonly sex: "woman" | "man";
-  readonly isLongHaired: boolean;
   /** Men only. */
   readonly isBearded: boolean;
   /** Blue-collar only. */
   readonly hasHelmet: boolean;
-  /** Which colour of a list, as the others: 0 inclusive to 1 exclusive. */
+  /** Each 0 inclusive to 1 exclusive; the view takes a variant or a colour with it. */
+  readonly outfit: number;
+  readonly hairStyle: number;
+  readonly beardStyle: number;
+  readonly hatStyle: number;
   readonly skin: number;
   readonly hair: number;
   readonly top: number;
