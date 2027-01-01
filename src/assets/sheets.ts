@@ -1,5 +1,5 @@
-import { type Building, type BuildingId, cities } from "../rules/cities";
-import { names } from "../street-view/fronts";
+import { type Building, type BuildingId, cities } from "../rules/cities.ts";
+import { names } from "../street-view/fronts.ts";
 
 /** The list of names that the artists, the build, the game and the tests share (TS-3.1). */
 export interface Sheet {

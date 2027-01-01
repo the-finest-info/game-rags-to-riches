@@ -29,7 +29,12 @@ const middle = VIEW_WIDTH / 2;
 /** The colours of the files that the tests look for. */
 const SKY = clipOfFile("street/sky").at(0, 0);
 const NIGHT_SKY = clipOfFile("street/sky", false).at(0, 0);
-const GRASS = clipOfFile("street/meadow").at(0, 23);
+
+/** The colour of the lowest row of the meadow; x counts from the left end of the open land. */
+function grassAt(x: number): string | undefined {
+  const meadow = clipOfFile("street/meadow");
+  return meadow.at(x % meadow.width, meadow.height - 1);
+}
 
 /** The colour of a front three pixels above the pavement; x counts from its left end, from the right one if negative. */
 function wallOf(id: BuildingId, x: number): string | undefined {
@@ -70,20 +75,29 @@ describe("createStreetView", () => {
     const wall = wallOf(building.id, -1);
     const row = GROUND_Y - 3;
     expect(recording.at(middle - 101, row)).toBe(wall);
-    expect(recording.at(middle - 100, row)).not.toBe(wall);
+    const next = south.buildings[1];
+    const yard = clipOfFile("street/yard");
+    expect(recording.at(middle - 100, row)).toBe(
+      next.x === edge
+        ? wallOf(next.id, 0)
+        : yard.at(edge % yard.width, yard.height - 3),
+    );
   });
 
   it("draws open land beside the city", () => {
     const recording = draw(south.length);
-    expect(recording.at(middle + 60, GROUND_Y - 1)).toBe(GRASS);
-    expect(recording.at(middle - 60, GROUND_Y - 1)).not.toBe(GRASS);
-    expect(recording.at(middle, 0)).toBe(SKY);
+    const last = south.buildings[south.buildings.length - 1];
+    const sky = clipOfFile("street/sky");
+    expect(recording.at(middle + 60, GROUND_Y - 1)).toBe(grassAt(60));
+    expect(recording.at(middle - 60, GROUND_Y - 3)).toBe(wallOf(last.id, -60));
+    expect(recording.at(middle, 0)).toBe(sky.at(middle % sky.width, 0));
   });
 
   it("hides the end of the line", () => {
     // Open land on the left, the first building of South City on the right.
     const recording = draw(0);
-    expect(recording.at(middle - 60, GROUND_Y - 1)).toBe(GRASS);
+    const { length } = cities[cities.length - 1].openLand;
+    expect(recording.at(middle - 60, GROUND_Y - 1)).toBe(grassAt(length - 60));
     expect(recording.at(middle + 60, GROUND_Y - 3)).toBe(
       wallOf(south.buildings[0].id, 60),
     );
@@ -170,12 +184,12 @@ describe("createStreetView", () => {
       items: [{ id: 1, kind, x: itemX }],
       character: { ...state.character, x },
     });
-    const road = clipOfFile("street/road").at(0, 6);
+    const road = clipOfFile("street/road");
     const pixels: string[] = [];
     // Nothing else lies on the road.
     for (let py = 147; py < VIEW_HEIGHT; py++) {
       for (let px = 0; px < VIEW_WIDTH; px++) {
-        if (at(px, py) !== road) {
+        if (at(px, py) !== road.at(px % road.width, py - 145)) {
           pixels.push(`${px - middle},${py}`);
         }
       }
@@ -221,6 +235,9 @@ describe("createStreetView", () => {
   /** Each city with its position on the line. */
   const places = cities.map((city, index) => ({
     ...city,
+    /** The length of the open land on its left. */
+    landBefore:
+      cities[(index + cities.length - 1) % cities.length].openLand.length,
     start: cities
       .slice(0, index)
       .reduce((sum, { length, openLand }) => sum + length + openLand.length, 0),
@@ -228,17 +245,17 @@ describe("createStreetView", () => {
 
   it.each(places)(
     "draws both edges of $name",
-    ({ start, length, buildings }) => {
+    ({ start, length, buildings, landBefore }) => {
       const row = GROUND_Y - 3;
       const first = buildings[0];
       const last = buildings[buildings.length - 1];
       // The character stands beside the edge and does not cover it.
       const left = draw(start + 50);
-      expect(left.at(middle - 53, GROUND_Y - 1)).toBe(GRASS);
+      expect(left.at(middle - 53, GROUND_Y - 1)).toBe(grassAt(landBefore - 3));
       expect(left.at(middle - 47, row)).toBe(wallOf(first.id, 3));
       const right = draw(start + length - 50);
       expect(right.at(middle + 47, row)).toBe(wallOf(last.id, -3));
-      expect(right.at(middle + 53, GROUND_Y - 1)).toBe(GRASS);
+      expect(right.at(middle + 53, GROUND_Y - 1)).toBe(grassAt(3));
     },
   );
 
@@ -360,17 +377,17 @@ describe("createStreetView", () => {
         }),
       ).toBe("SUBWAY");
       // The board is two pixels larger than its text on each side: SUBWAY is 46 wide.
-      const board = clipOfFile("street/board", isDay, 1, 1).at(0, 0);
-      const row = GROUND_Y - 84 + 7;
-      const colours = [-26, -25, 24, 25].map((x) =>
-        middleOfDoors.at(middle + x, row),
-      );
-      expect(colours.map((colour) => colour === board)).toEqual([
-        false,
-        true,
-        true,
-        false,
-      ]);
+      const column = (name: number) =>
+        clipOfFile("street/board", isDay, name, 1);
+      const y = GROUND_Y - 84 + 2;
+      expect(middleOfDoors.at(middle - 25, y)).toBe(column(0).at(0, 0));
+      expect(middleOfDoors.at(middle + 24, y)).toBe(column(2).at(1, 0));
+      for (const x of [-26, 25]) {
+        // 96 is the middle of the doors.
+        expect(middleOfDoors.at(middle + x, y)).toBe(
+          file.at(96 + x, y - GROUND_Y + file.height),
+        );
+      }
     },
   );
 
