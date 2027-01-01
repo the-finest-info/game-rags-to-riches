@@ -32,12 +32,12 @@ game, takes its state, otherwise _newGame_ takes `startGame(config, random)`; th
 *Title view.* The container `#title` lies over canvas and status view and is as large as both. `show` fills it with the picture, an `img` with the alternative text "Rags to Riches", and with these lines, one element each, in the dark area of the picture at the lower right:
 
 . "Own $1,000,000 in as few days as possible.", with the configured goal, formatted as in the status view; ".00" at its end is left out, other cents are not;
-. the keys while playing, as in the status view: "← → walk, ↑ go in or buy, Space pick up";
+. the keys while playing, as in the status view but without those for the sound (<<TS-13.3>>): "← → walk, ↑ go in or buy, Space pick up";
 . "N new game", and with a saved game "C continue: Day 12, Friday" before it.
 
 The picture is scaled with sharp pixels (`image-rendering: pixelated`). While the title is shown, the other elements of the game below it are `inert`, so that a screen reader passes over them. `close` ends this and empties and hides the container.
 
-*Picture.* `src/status-view/title.png`, 320 × 208 pixels, is made from `art/splash-screen.jpeg`; `art/README.md` tells its origin and how it is converted.
+*Picture.* `art/title.png`, 320 × 208 pixels, is prepared as described in <<TS-3.2>>. It is made from `art/splash-screen.jpeg`; `art/README.md` tells its origin and how it is converted.
 
 *Saved game.* A JSON text `{ version, state }` under `SAVE_KEY`; the state is without the pedestrians (<<TS-12.1>>).
 

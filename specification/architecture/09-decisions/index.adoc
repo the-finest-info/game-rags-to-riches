@@ -11,3 +11,9 @@ include::ADR-4-fixed-time-steps.adoc[]
 include::ADR-5-load-the-configuration-at-the-start.adoc[]
 
 include::ADR-6-save-the-game-in-the-browser.adoc[]
+
+include::ADR-7-prepare-artwork-and-sounds-in-the-build.adoc[]
+
+include::ADR-8-sound-effects-in-one-wav-file-music-apart.adoc[]
+
+include::ADR-9-compose-figures-from-clips.adoc[]

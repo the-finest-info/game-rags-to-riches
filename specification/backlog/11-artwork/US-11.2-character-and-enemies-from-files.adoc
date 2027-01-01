@@ -1,0 +1,23 @@
+[[US-11.2]]
+=== US-11.2 Character and enemies from files
+
+Effort:: 10 h +
+Traces to:: <<TS-3.1>>, <<TS-3.3>>, <<TS-3.4>>, <<NFR-7>>, <<FR-5.7>>, <<FR-6.3>>, <<FR-10.1>>
+
+As an artist, I want to draw the character, its hair and the enemies in PNG files with a clip for each position, so that I can give them a new look and smoother steps.
+
+.Acceptance criteria
+. Character and enemies come from files and look as before in every position, direction and light, with and without a haircut, sober and drunk; a drunk one may lean a pixel less than before.
+. A file with more positions of a step is played with all of them, without a change of the code.
+. The hair of the character lies over its body as a part of its own.
+
+.Technical tasks
+. The sheets of `character/` and `enemies/`, drawn once from the pixel data.
+. `composeFigure` with layers, mirroring and lean; the cache of the street view; the number of frames.
+. `character.ts`, `enemies.ts` and `jail.ts` of the street view use them; the pixel data removed.
+
+.Test criteria
+* Unit test: composition, mirroring and lean of <<TS-3.3>> alone and together, nothing cut off; frames of a sheet with one, two and three columns; the build refuses a different number of columns in `character/walk` and `character/walk-hair`.
+* Component test: every activity of the character and each enemy equal their files; the tests of <<TS-6.2>>, adapted to the lean of the cell, and <<TS-10.1>>, without the contrast of the enemies; the character behind the bars.
+* Integration test: none, the flow is that of <<US-11.1>>.
+* Blackbox test: the existing ones for walking, enemies and jail stay valid.

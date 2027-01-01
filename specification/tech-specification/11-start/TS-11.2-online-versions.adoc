@@ -45,7 +45,7 @@ for `location.pathname`. GitHub Pages redirects a folder without a `/` at its en
 
 *Commands.* Importing the module does nothing else. Run by Node.js, `start-page.ts tags <releases.json>` prints the tags of the `playableReleases`, one per line, and `start-page.ts page <releases.json> <lines.json> <repository>` prints the page.
 
-*Site.* `scripts/build-site.sh <releases.json> <folder of the zip files> <folder of the lines> <repository>` creates `site/` anew: a folder for each line, from `<folder>/game/` and described by `<folder>/line.json`, a `Line`; for each tag the content of `rags-to-riches-<version>/game/` from `rags-to-riches-<version>.zip` in `<tag>/`; `title.png` from `src/status-view/`; `index.html`. It fails if there is no line, a zip file is missing or a folder has no `index.html`, so that no link leads nowhere.
+*Site.* `scripts/build-site.sh <releases.json> <folder of the zip files> <folder of the lines> <repository>` creates `site/` anew: a folder for each line, from `<folder>/game/` and described by `<folder>/line.json`, a `Line`; for each tag the content of `rags-to-riches-<version>/game/` from `rags-to-riches-<version>.zip` in `<tag>/`; `title.png` from `art/`; `index.html`. It fails if there is no line, a zip file is missing or a folder has no `index.html`, so that no link leads nowhere.
 
 *Lines.* `main` has the folder `latest`, `v1.0.x` has `latest-1.0`. Only `main` may deploy, and a deployment replaces the whole page. Therefore `v1.0.x` has a `pages.yml` of its own, which does nothing but start the workflow of `main` after a push. A new line gets an entry in the matrix of `pages.yml` and a `pages.yml` like that of `v1.0.x`, with its own name, in its branch.
 

@@ -1,0 +1,14 @@
+[[NFR-9]]
+=== NFR-9 Sound that is not available
+
+The game shall treat every sound that is not available by the same rule: a release is complete or does not start, and a running game never stops because of a sound.
+
+.Acceptance criteria
+. The build delivers no game if the file of a sound is missing or wrong, unless the list of sounds calls it optional (<<NFR-6>>).
+. Before the game starts, it compares its table of sounds with the list. If the file with the sound effects cannot be loaded or a sound is missing that is not optional, the game does not start and names the problem.
+. While the game runs, a sound that cannot be played is left out, and everything else goes on, the other sounds included. This holds for an optional sound that was left out, for music that cannot be loaded and for any error of the browser.
+. A browser that cannot play sound at all is no reason not to start (<<FR-13.1>>).
+. The rule is the same for all sounds, whatever they belong to. Automated tests cover each of its cases.
+
+Stakeholder constraint:: SPEC.md §22.23 +
+Effort:: 3 h

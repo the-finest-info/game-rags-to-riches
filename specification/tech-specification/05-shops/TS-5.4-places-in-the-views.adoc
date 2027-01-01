@@ -35,8 +35,8 @@ the price where the player sleeps
 * The status view shows the bones as label and number, and the day of the week after the number of the day, e.g. "Day 1, Monday";
   `weekday` (<<TS-2.1>>) returns it.
 
-Checked by component tests on the recording canvas, in both palettes: the lines of each place, also with the
+Checked by component tests on a surface of the test (<<TS-3.4>>), by day and at night: the lines of each place, also with the
 largest prices and numbers inside the front; open and closed at the same place; the room and its last night; the
 dog before, during and after a visit with and without a bone; both heads in every picture of the character;
-nothing but the one colour while sleeping. Texts, dog and heads have a contrast of at least 3:1 to what is behind them. The
+nothing but the one colour while sleeping. Texts and dog have a contrast of at least 3:1 to what is behind them, checked in the build (<<TS-3.2>>). The
 status view shows bones and every day of the week.

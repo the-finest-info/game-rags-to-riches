@@ -1,0 +1,25 @@
+[[FR-13.3]]
+=== FR-13.3 Sounds of the character
+
+The game shall let the player hear what the character does and what happens to it in a building.
+
+.Acceptance criteria
+. While the character walks on the street, its steps are heard. They end when it stops.
+. When the character goes into a building, the sound of going in is heard, and when it comes out, that of coming out. Both are the same for all buildings. They are heard at a door of the subway as well, but not when the character comes out of jail or when the game has ended inside.
+. When the character is sent away, one sound that tells the reason is heard instead of that of coming out. There are three:
++
+[cols="1,4"]
+|===
+|Reason |When
+
+|No money |The visit costs money and the player does not have enough, e.g. for food, a haircut, a place to sleep or a day at the college.
+|Drunk |The player is refused or dismissed because of being drunk (<<FR-7.2>>, <<FR-7.6>>, <<FR-8.1>>).
+|Unshaved |The player is refused because of the missing haircut (<<FR-7.2>>).
+|===
+. At an irregular job (<<FR-7.4>>) the reason is heard when the character comes out, after the player has left the profile of the job.
+. If there are several reasons, the first one that the game names decides, and the others do not matter.
+. If the deciding reason is another one, e.g. that the player is late, has no diploma or has nothing to sell, the usual sound of coming out is heard.
+. At the junkyard (<<FR-5.10>>) the dog barks angrily as long as it is seen barking, and happily once when it gets a bone.
+
+Stakeholder need:: SPEC.md §22.2, §22.9, §22.10, §22.13, §22.17 +
+Effort:: 6 h

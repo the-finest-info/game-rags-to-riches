@@ -15,12 +15,11 @@ Implements <<FR-4.1>>, <<FR-4.2>>, <<FR-4.3>> and <<NFR-3>>. Functions <<LF-8>> 
   font gets the digits, the dollar sign and the point for it.
 * Buying: the character is seen from behind at its place on the pavement. Boarding: it is drawn like
   entering a building.
-* Riding: the picture of the street is filled with one dark colour, a constant outside the two palettes of
-  <<TS-2.5>> because there is neither day nor night in the tunnel; nothing else is drawn.
+* Riding: the picture of the street is filled with one dark colour, a constant that is no artwork and has no colour for the night, because there is neither day nor night in the tunnel; nothing else is drawn.
 * The status view works on unchanged during a ride, except that it names no city: the character is in
   none.
 
-Checked by component tests on the recording canvas, in both palettes: sign, names, price and doors in every
+Checked by component tests on a surface of the test (<<TS-3.4>>), by day and at night: sign, names, price and doors in every
 city, the closed door, whole and broken prices up to the largest one inside their space, the character
-while buying and boarding, nothing but the one colour while riding; names, price, stairs and window have a
-contrast of at least 3:1 to what is behind them; the status view during a ride.
+while buying and boarding, nothing but the one colour while riding; names and price have a
+contrast of at least 3:1 to what is behind them, checked in the build (<<TS-3.2>>); the status view during a ride.

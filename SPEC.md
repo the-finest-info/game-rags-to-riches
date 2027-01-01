@@ -24,6 +24,14 @@ to statement `m` in it.
 - [§19 Pedestrians](specification/stakeholder/19-npc.md)
 - [§20 Playing Online](specification/stakeholder/20-online.md)
 
+## Constraints from 1.1.0 on
+
+- [§21 Artwork and Sound](specification/stakeholder/21-artwork-and-sound.md)
+
+## Needs from 1.1.0 on
+
+- [§22 Sounds of the Game](specification/stakeholder/22-sounds-of-the-game.md)
+
 ## Evidence about the Original
 
 A need counts over the evidence. Where the needs say nothing, the original is the proposal, and the

@@ -1,0 +1,13 @@
+== Artwork
+
+Five increments. They move the pictures from the code into files of artists, group by group; after each one the game looks as before and can be released. The pixel data of a group leaves the code with its increment.
+
+include::US-11.1-items-from-files.adoc[]
+
+include::US-11.2-character-and-enemies-from-files.adoc[]
+
+include::US-11.3-pedestrians-from-parts.adoc[]
+
+include::US-11.4-street-from-files.adoc[]
+
+include::US-11.5-guide-for-artists.adoc[]

@@ -69,7 +69,7 @@ Conversations with Gemini, to save quota:
 - **Continue it** with `--continue`, or with `--conversation <id>` as soon as another conversation came in between, because `--continue` takes the most recent one. The JSON output names the `conversation_id`.
 - **Follow-up requests** name only the changed files to read again, and what changed in them.
 - **Small questions** about wording, release notes and values of the configuration go to a smaller model in a separate conversation, several at once: `--model gemini-4-hydrogen-medium`. Its answer does not replace the review of a feature.
-- **Measure**: Claude takes the tokens of a feature, failed requests included, from `usage` in the JSON output: new input, cached input, output and thinking. The numbers are running totals of a conversation, so the last request of each conversation counts. Only these count; `agy usage` does not show the AI credits. Claude reports the sums to the user. The model stays `gemini-4-neon-medium`: in US-8.3 its findings and tests were as good as those of `gemini-4-neon-high` in US-9.3. `agy acp` is not used.
+- **Measure**: Claude takes the tokens of a feature, failed requests included, from `usage` in the JSON output: new input, cached input, output and thinking. The numbers are running totals of a conversation, so the last request of each conversation counts. Only these count; `agy usage` does not show the AI credits. Claude reports the sums to the user. The model stays `gemini-4-neon-medium`: in US-8.3 its findings and tests were as good as those of `gemini-4-neon-high` in US-9.3. A review by `gemini-4-neon-xhigh`, in a conversation of its own, is for large features and only when the user asks for it; Claude never starts one by itself. `agy acp` is not used.
 
 - **The repository is the shared memory**: what is not in the specification or in this file is not agreed. Answers of the user go into `specification/stakeholder/` first, then into the requirements.
 - **Open points**: an assumption that no source supports is marked `NOTE: Open: ...` in its item until the user decides.
@@ -86,6 +86,9 @@ No additions to the [definition-of-done](.agents/skills/definition-of-done/SKILL
 ### Branches
 
 Work happens on a branch `feature/<topic>` or `fix/<topic>` and reaches `main` through a pull request.
+
+- `main` is the line of 1.1.
+- `v1.0.x` is the line of 1.0, started at the tag `v1.0.0-rc3`. It gets no new features. Work for 1.0 branches from it and returns to it through a pull request.
 
 ### Commits of a Story
 

@@ -1,0 +1,19 @@
+[[NFR-6]]
+=== NFR-6 Cooperation with artists and content creators
+
+Artists and content creators shall be able to change the artwork, the music and the sound effects of the game without
+changing its code.
+
+.Acceptance criteria
+. No artwork, music or sound effect is part of the code. Each is in a file that common programs for pictures or sounds can edit.
+. A file that is replaced by another one of the same name and format is seen or heard in the next build of the game, without any other change.
+. What the game needs beyond the files of the artists is made from them by the build, without a manual step.
+. If a file is missing that the guide does not call optional, or a file does not have the expected format, the build names the file and the problem and delivers no game.
+. A guide for artists lists every file with its name, its format and what it has to contain, and tells how to see or hear the own work in the game.
+. Origin and licence of every third-party file, also of one that an artist contributes, are recorded (<<NFR-3>>).
+. The automated tests stay valid when a file is replaced by another one that meets the guide.
+
+Files are replaced before the build. The artwork and sounds of a released game cannot be replaced without building it anew, unlike its configuration (<<NFR-2>>).
+
+Stakeholder constraint:: SPEC.md §21.1, §21.2, §21.9 +
+Effort:: 16 h

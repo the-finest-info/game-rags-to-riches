@@ -1,0 +1,17 @@
+[[FR-13.1]]
+=== FR-13.1 Music of the game
+
+The game shall play music in the background, and the player can turn it and all sound off.
+
+.Acceptance criteria
+. The music begins when a game is started or continued and plays in a loop until the game ends (<<FR-6.4>>, <<FR-9.3>>). Then every other sound in a loop ends as well.
+. When the game is lost, a game over sound is heard once; when it is won, a fanfare.
+. The title screen has no sound.
+. One key turns the music off and on again, another one all sound, the music included. The screen names both keys (<<NFR-1>>) and shows what is turned off. They work at any time after the title screen, also when the game has ended, and change nothing else in the game.
+. The other sounds of this chapter can be heard together with the music.
+. While the game pauses in another tab (<<FR-2.6>>), nothing is heard. Afterwards the music and every other sound that still has a reason go on.
+. A game on a computer that cannot play sound runs as it does with sound.
+. What is turned off stays so when the page is loaded again in the same browser, if the browser allows the game to keep it.
+
+Stakeholder need:: SPEC.md §1.2, §1.8, §22.1, §22.14, §22.15, §22.16, §22.21, §22.22 +
+Effort:: 6 h

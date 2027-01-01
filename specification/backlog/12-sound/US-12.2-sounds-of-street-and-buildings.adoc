@@ -1,0 +1,24 @@
+[[US-12.2]]
+=== US-12.2 Sounds of street and buildings
+
+Effort:: 10 h +
+Traces to:: <<TS-13.1>>, <<TS-13.2>>, <<FR-13.2>>, <<FR-13.3>>
+
+As a player, I want to hear the city, the doors and why I am sent away, so that I know what goes on without reading.
+
+.Acceptance criteria
+. Pedestrians make the street louder the more of them are there; the wind blows on the open land; the subway is heard during a ride.
+. The bar is heard while it is open, the music hall always, if the game has their sounds.
+. Going in and coming out are heard; being sent away for lack of money, being drunk or unshaved has a sound of its own, by the first reason.
+. The dog barks angrily, or happily once when it gets a bone.
+
+.Technical tasks
+. The sounds in the map, provisional tones, the guide.
+. Rules: `refusal` of `Inside` in `character.ts`, `trades.ts`, `rooms.ts`, `career.ts` and `school.ts`.
+. `heard.ts`: the rows of <<TS-13.2>> for surroundings, doors, refusals and dog.
+
+.Test criteria
+* Unit test: these rows of <<TS-13.2>>, each just applying and just not; each refusal in each kind of place, also after reading the profile of a job; no coming out in jail or at the end of the game; 0 to 4 pedestrians, also beyond the edge of the picture; the build without the optional sounds; a saved game of before can be continued.
+* Component test: none beyond <<US-12.1>>, the player of the sounds does not change.
+* Integration test: the recording of the new sounds.
+* Blackbox test: a visit to a shop without money is heard as such.

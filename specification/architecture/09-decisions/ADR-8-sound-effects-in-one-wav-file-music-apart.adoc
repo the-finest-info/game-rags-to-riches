@@ -1,0 +1,38 @@
+[[ADR-8]]
+=== ADR-8 The sound effects are clips of one WAV file, the music is an MP3 file
+
+Status:: Accepted (1.1.0) +
+Motivated by:: <<NFR-8>>, <<FR-13.1>>
+
+.Context
+Sound effects are short and many. They have to start at once, and some loop without a gap, e.g. steps or the background of a chase. The stakeholder wants one large file with an index for them instead of many
+small ones (SPEC.md §21.6). The background music is a single, long piece: as WAV, a minute takes about 5 MB in mono and 10 MB in stereo at 44,100 samples a second with 16 bits. The stakeholder accepts a second
+request to keep it small, and may want to stream it later (SPEC.md §21.12).
+
+.Decision
+*Sound effects.* The build converts all WAV files to one sample rate, number of channels and sample format and joins them into one WAV file. It writes an index with this sample rate and the
+start and the length of each sound in samples. Between two sounds lies silence. The game loads the file once at the start, takes the samples of each clip out of it and plays them with the Web Audio API of the browser.
+
+*Background music.* The artist delivers it as an MP3 file; the build checks it and passes it on unchanged. The game plays it with the audio element of the browser, which loads the file while it plays.
+The start of the game does not wait for it, and without it the game goes on without music.
+
+.Alternatives
+* The music in the WAV file as well: one request only, but the music would be by far the largest part of the download, and the start would wait for it.
+* The sound effects as MP3 too: smaller, but lossy formats can add silence at the start and change the samples, so that
+  clips and loops are no longer exact. Short sounds gain little.
+* One file per sound: simple, and no index that can be wrong, but one request for each, which the stakeholder wants to avoid.
+* The artist delivers the music as WAV and the build compresses it: one format for all sounds, but the build needs an encoder as a new dependency, and the artist does not hear the result before.
+* Opus or AAC for the music: better quality at the same size, but fewer programs of artists write them.
+* The music decoded as a whole with the Web Audio API: one way of playing for everything, but the decoded music takes more memory than the WAV file, and it cannot be streamed.
+
+.Consequences
+* Two requests and one for the index. A minute of music takes about 1 MB at 128 kbit a second, and it does not delay the start.
+* Every sound effect is available without delay once the game has started; no sample of it is changed by compression, and a test can compare them.
+* Streaming later changes the source of the music only, not the rest of the game.
+* The music can have a short gap where it begins again; a piece that fades out and in hides it.
+* There are two ways of playing. The pause and the keys for music and sound have to reach both.
+* The build checks the format of the MP3 file without decoding it; a test in the browser shows that it can be played.
+* The music cannot be recorded in memory like the sound effects; its test differs (concept Testing).
+* The game reads the WAV file itself instead of having the browser decode it as a whole. A browser would convert it to the sample rate of its audio device, so that the silence or a neighbour could reach into the
+  edge of a clip and click in a loop. With clips of their own this cannot happen, and the positions in the index hold as they are. The silence only keeps the clips apart for people who open the file.
+* Browsers play sound only after the player has pressed a key or clicked. The key that starts the game is enough, because the title screen has no sound.

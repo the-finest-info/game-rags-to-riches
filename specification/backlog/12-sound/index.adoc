@@ -1,0 +1,9 @@
+== Sound
+
+Three increments. The first one brings the whole way from the file to the ear with music and steps, the others add sounds. Until an artist delivers them, all sounds are provisional tones.
+
+include::US-12.1-music-and-steps.adoc[]
+
+include::US-12.2-sounds-of-street-and-buildings.adoc[]
+
+include::US-12.3-sounds-of-the-enemies.adoc[]

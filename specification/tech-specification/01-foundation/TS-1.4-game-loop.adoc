@@ -4,13 +4,13 @@
 Implements <<FR-2.6>>, <<FR-11.1>>, <<FR-11.2>> and <<NFR-2>>. Function <<LF-1>>, block Game loop (`src/loop/`, `src/main.ts`),
 decisions <<ADR-4>> and <<ADR-5>>, concept Interrupted Game.
 
-Start: load the configuration, create keyboard and views, show the title screen, run the loop, start or continue a game (<<TS-11.1>>). After a
-`ConfigError` the page shows its problems as a text with the role `alert` instead of the game.
+Start: load the configuration and the artwork and sound effects (<<TS-3.3>>), create keyboard and views, show the title screen, run the loop, start or continue a game (<<TS-11.1>>). After a
+`ConfigError` or an `AssetError` the page shows its problems as a text with the role `alert` instead of the game.
 
 `src/main.ts` also scales the picture, at the start and whenever the size of the window changes: by the
 largest whole number at which canvas and status view fit into the window together, at least by one.
 
-`runLoop({ frames, visibility, onStep, onDraw, onPause })` gets the browser from outside, so that a test can
+`runLoop({ frames, visibility, onStep, onDraw, onPause, onResume })` gets the browser from outside, so that a test can
 replace it:
 
 . Each picture of the browser brings a time stamp. The first one, at the start and after a pause, is only
@@ -20,7 +20,7 @@ replace it:
 . It calls `onDraw` once.
 
 While the page is hidden, also when it is opened in the background, the loop calls no step. When it
-becomes hidden, the loop empties the store and calls `onPause`, which clears the keyboard.
+becomes hidden, the loop empties the store and calls `onPause`, which clears the keyboard and halts the sound (<<TS-13.3>>). When it is shown again, it calls `onResume`.
 
 A window that is covered but not reported as hidden counts as visible; there the limit applies.
 

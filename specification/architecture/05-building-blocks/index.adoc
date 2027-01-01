@@ -10,6 +10,10 @@ The blocks of the game. Each has a folder of its own below `src/`; `src/main.ts`
 |loads the JSON file, checks it and provides its values
 |–
 
+|Assets
+|loads the prepared artwork and sound effects with their indexes and provides their clips by name; knows where the music is
+|–
+
 |Rules
 |the state of the game and everything that changes it: time, character, cities, items, buildings,
 subway, places and their trades, work, school, the bank, enemies, pedestrians, survival, the goal and the end of the game;
@@ -21,44 +25,53 @@ knows neither the screen nor the keyboard nor the browser
 |the actions of Rules
 
 |Street view
-|draws the visible part of the street from the state, with the values that signs show
-|the state of Rules, the values of Configuration
+|draws the visible part of the street from the state, with the values that signs show; composes the figures from their parts
+|the state of Rules, the values of Configuration, the clips of Assets
 
 |Status view
 |shows the values of the player, the steps to diploma and degree, the day, the clock, the name of the
-city and the keys; shows the title screen, tells news and the end of the game, shows the profile of a job and the counter of the bank
-|the state of Rules, the keys of Input, the values of Configuration
+city, the keys and what sound is turned off; shows the title screen, tells news and the end of the game, shows the profile of a job and the counter of the bank
+|the state of Rules, the keys of Input, the values of Configuration, the title picture of Assets, what Sound has turned off
+
+|Sound
+|plays the music and the sounds that belong to the state, and stops them while the game pauses; keeps what the player has turned off
+|the state of Rules, the values of Configuration, the sounds of Assets, Storage
 
 |Storage
-|keeps the saved game in the browser: when it is written, read and removed
+|keeps the saved game in the browser: when it is written, read and removed; also keeps what sound is turned off
 |the state of Rules, the values of Configuration
 
 |Game loop
-|shows the title screen, starts or continues the game, or shows the error of Configuration and stops; turns real time into time steps, passes the actions to the rules and has the views
+|shows the title screen, starts or continues the game, or shows the error of Configuration or Assets and stops; turns real time into time steps, passes the actions to the rules, updates Sound after each step, tells it when the game pauses and goes on and when a key for the sound is pressed, and has the views
 updated
 |all others
 |===
 
-Rules never uses Input, a view, Storage or the game loop.
+Rules never uses Assets, Input, a view, Sound, Storage or the game loop.
+
+The preparation of the artwork and sounds (<<ADR-7>>) is a part of the build and no block of the game. It hands over files only: the
+prepared pictures and sound effects and their indexes, which Assets reads, and the file of the music, which Sound plays.
 
 === Allocation
 
-[cols="4,1,1,1,1,1,1,1"]
+[cols="4,1,1,1,1,1,1,1,1,1"]
 |===
-|Function |Configuration |Rules |Input |Street view |Status view |Storage |Game loop
+|Function |Configuration |Assets |Rules |Input |Street view |Status view |Sound |Storage |Game loop
 
-|<<LF-1>> Keep the time of the game | |x | | | | |x
-|<<LF-2>> Move the player character | |x | | | | |
-|<<LF-3>> Lay out the cities | |x | | | | |
-|<<LF-4>> Offer items and hand them over | |x | | | | |
-|<<LF-5>> Let the character into buildings and out again | |x | | | | |
-|<<LF-6>> Keep the state of the player | |x | | | | |
-|<<LF-7>> Understand what the player wants | | |x | | | |
-|<<LF-8>> Show the street | | | |x | | |
-|<<LF-9>> Show the state and the name of the city | | | | |x | |
-|<<LF-10>> Provide the values of the game mechanics |x | | | | | |
-|<<LF-11>> Trade | |x | | | | |
-|<<LF-12>> Give work and education | |x | | | | |
-|<<LF-13>> Move the enemies and the pedestrians | |x | | | | |
-|<<LF-14>> Keep the game between two visits | | | | | |x |
+|<<LF-1>> Keep the time of the game | | |x | | | | | |x
+|<<LF-2>> Move the player character | | |x | | | | | |
+|<<LF-3>> Lay out the cities | | |x | | | | | |
+|<<LF-4>> Offer items and hand them over | | |x | | | | | |
+|<<LF-5>> Let the character into buildings and out again | | |x | | | | | |
+|<<LF-6>> Keep the state of the player | | |x | | | | | |
+|<<LF-7>> Understand what the player wants | | | |x | | | | |
+|<<LF-8>> Show the street | | | | |x | | | |
+|<<LF-9>> Show the state and the name of the city | | | | | |x | | |
+|<<LF-10>> Provide the values of the game mechanics |x | | | | | | | |
+|<<LF-11>> Trade | | |x | | | | | |
+|<<LF-12>> Give work and education | | |x | | | | | |
+|<<LF-13>> Move the enemies and the pedestrians | | |x | | | | | |
+|<<LF-14>> Keep the game between two visits | | | | | | | |x |
+|<<LF-15>> Provide the artwork and the sounds | |x | | | | | | |
+|<<LF-16>> Play music and sounds | | | | | | |x | |
 |===

@@ -4,7 +4,7 @@
 Implements <<FR-2.1>>, <<FR-2.2>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>> and <<NFR-3>>. Function <<LF-8>>, block Street
 view (`src/street-view/`), decision <<ADR-1>>.
 
-`createStreetView(canvas, config)` returns `draw(state)`. From the configuration it takes only values that
+`createStreetView(surface, config, artwork)` (<<TS-3.4>>) returns `draw(state)`. From the configuration it takes only values that
 the street shows, e.g. a price. Stations, the character at them and the ride are described in <<TS-4.3>>.
 
 * The canvas is `VIEW_WIDTH` (<<TS-2.2>>) wide and 152 pixels high, which leaves room for the status view on
@@ -14,17 +14,16 @@ the street shows, e.g. a price. Stations, the character at them and the ride are
   wrapped, and everything else is drawn relative to it, on whole pixels too. Positions pass through `distance` (<<TS-2.2>>), so that the end of
   the line cannot be seen.
 * Order of drawing: sky, open land and fronts, doorways and signs, pavement, figures, items; the order of the figures is described in <<TS-12.1>>.
-* All colours come from a palette with one set for daytime and one for night; `isDaytime` (<<TS-2.1>>)
-  selects it.
+* `isDaytime` (<<TS-2.1>>) selects the colours for daytime or night; how they come about is described in <<TS-3.3>>.
 * Coin, banknote and bottle differ in shape, not only in colour. The doorway of an open place is open
   and lit; other doors are closed (<<TS-5.4>>).
 * The character has pictures for standing, walking, bending down and up again (from `elapsedMs` and
   `durationMs`) and going
   in, seen from behind. Inside, it is not drawn. A drunk one leans (<<TS-6.2>>).
-* All pictures are made for this project and kept as pixel data in the code; no file of the original is
-  used. The build delivers only what the page loads and the files of `public/`, never `specification/`.
+* All pictures are clips of the prepared artwork (<<TS-3.3>>, <<TS-3.4>>); no file of the original is
+  used. The build delivers only what the page loads and the files of `public/`, never `specification/`, `art/` or `sound/`.
 
-Checked by component tests: what is drawn where for a given state, on a recording canvas, also at the
-end of the line; items and doorways have a contrast of at least 3:1 to what is behind them in both
-palettes; the night palette is used from 8 pm to 7 am and is darker. A test of the built game lists its
-files: the page, its scripts and styles and the configuration, nothing else. Screenshots in the blackbox test show daytime.
+Checked by component tests: what is drawn where for a given state, on a surface of the test, also at the
+end of the line; the colours of the night are used from 8 pm to 7 am. That items and doorways have a contrast of at least 3:1 to what is behind them, and that
+the night is darker, is checked in the build (<<TS-3.2>>). A test of the built game lists its
+files: the page, its scripts and styles, the configuration and the prepared artwork and sounds, nothing else. Screenshots in the blackbox test show daytime.

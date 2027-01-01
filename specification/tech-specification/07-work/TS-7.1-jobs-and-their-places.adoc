@@ -62,5 +62,5 @@ longer than 17 letters, which is the room left of the door.
 Checked by unit tests: `checkConfig` for each new key, texts too long, empty or with other characters, a job that does not exist, work ending at or past 7 am, an on-time
 span longer than the work; `openingHours` and `isOpen` for each group, also with another job at a place; the
 map: places in each city, the ways of <<FR-5.1>>, and the ways to work of <<FR-7.1>> in time of the game with the delivered configuration; the defaults of <<FR-7.4>> and
-<<FR-7.5>> and the comparisons of <<FR-7.3>>. By component tests: the boards of each place of work in both palettes, inside the front and
+<<FR-7.5>> and the comparisons of <<FR-7.3>>. By component tests: the boards of each place of work by day and at night, inside the front and
 left of the door, with the longest title.

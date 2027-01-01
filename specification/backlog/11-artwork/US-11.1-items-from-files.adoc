@@ -1,0 +1,25 @@
+[[US-11.1]]
+=== US-11.1 Items from files
+
+Effort:: 12 h +
+Traces to:: <<TS-3.1>>, <<TS-3.2>>, <<TS-3.3>>, <<TS-3.4>>, <<NFR-6>>, <<NFR-7>>
+
+As an artist, I want to change the coin, the banknote and the bottle in a PNG file, so that I see my picture in the game without touching the code.
+
+.Acceptance criteria
+. The items and the title picture come from files below `art/`; the game looks as before, by day and at night.
+. A changed file is seen in the next build and, while the development server runs, after the page has reloaded by itself.
+. A missing file, a wrong format or size, a half transparent pixel, a colour profile, or a file without complete credits stops the build with the name of the file and the problem; several problems are named at once.
+. If the prepared artwork cannot be loaded, the page says so instead of starting the game.
+
+.Technical tasks
+. `src/assets/sheets.ts` with the sheets of this story; `art/` with the items, the colours for the night, the title picture and `credits.json`.
+. `scripts/assets/`: reading and writing PNG files, checking, packing, index; the plugin and `vite.config.ts`.
+. `loadAssets`, `AssetError`, `Picture`, `Surface`, `canvasSurface`, the colours at night; `main.ts`.
+. Items in the street view, title picture in the title view, `scripts/build-site.sh`; the old sources removed.
+
+.Test criteria
+* Unit test: <<TS-3.2>> for the kinds of problem file, size and night; PNG files in each format; packing, its largest size and index; day and night of <<TS-3.3>>; loading that fails; the plugin in the development server prepares anew after a change, reloads, and shows problems.
+* Component test: each item on the surface of the test equals its file, by day and at night; each clip of a test sheet at its place.
+* Integration test: a build with a broken file fails and names it.
+* Blackbox test: the files of the built game; the title screen with its picture.

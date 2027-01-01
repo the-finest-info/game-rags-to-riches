@@ -1,0 +1,40 @@
+[[TS-3.4]]
+=== TS-3.4 Street from clips
+
+Implements <<NFR-7>>, <<FR-2.3>>, <<FR-2.5>>, <<FR-2.7>>, <<FR-4.1>>, <<FR-5.1>>, <<FR-5.2>>, <<FR-5.10>>, <<FR-11.1>>. Functions <<LF-8>> and <<LF-9>>, blocks Street view and Status view, decision <<ADR-1>>. Replaces how <<TS-2.5>>, <<TS-4.3>>, <<TS-5.4>>, <<TS-10.1>> and <<TS-12.1>> draw; what is seen, where and in which order stays as described there.
+
+[source,typescript]
+----
+interface Surface { draw(picture: Picture, x: number, y: number): void } // whole pixels, upper left corner
+function canvasSurface(canvas: HTMLCanvasElement): Surface;
+function createStreetView(surface: Surface, config: Config, artwork: Artwork): StreetView;
+----
+
+`Surface` is all that the street view needs of the canvas. `canvasSurface` makes the real one, which draws from a small canvas for each picture and keeps it; the one in the tests writes into an array.
+
+[cols="2,2,4"]
+|===
+|Sheet below `art/street/` |Clips |Use
+
+|`sky`, `pavement`, `road` |whole; 124, 21 and 7 pixels high, of any width |repeated from the left; `pavement` is as wide as the distance of its joints and moves with the street, and `road` has the kerb
+|`hills`, `meadow` |whole; at most 124 pixels high, of any width |repeated over the open land; `meadow` has the fence
+|`yard` |whole; at most 124 pixels high, of any width |repeated between the buildings
+|`doors` |_closed_, _open_; 24 × 44 |over a front, at the place of its doorway
+|`stairs` |whole; 24 × 44 |the open doors of the station
+|`station` |whole; 264 pixels wide, 94 to 124 high |wall, ticket window and counter
+|`cell-bars` |whole; 100 × 42 |over the character in jail; the cell itself is part of `fronts/jail`
+|`heap` |whole; 124 pixels wide, at most 74 high |behind the fence of `fronts/junkyard`
+|`dog` |_shut_, _open_, _bone_; 34 × 20 |behind the fence of `fronts/junkyard`
+|`sign-post` |whole; 4 × 38 |carries the signs of the open land
+|`junkyard-post` |whole; 4 × 80 |carries the boards of the junkyard
+|`board` |_left_, _middle_, _right_ of the rows _top_, _middle_, _bottom_; 2 × 2 each |put together to boards of any size: the corners once, the others repeated between them
+|`items` |_coin_, _banknote_, _bottle_; 12 × 5, standing on the lower edge in the middle |what lies on the street
+|===
+
+* A front is painted as a whole, with wall, roof and windows and without its door, its name and its boards. Its height is that of the file, at most `GROUND_Y`. Boards and name cover what is painted behind them; the guide shows where they can hang.
+* Names, prices and hours are still written by the game, because they come from the code and the configuration; it puts them together from the clips of `letters` with a distance that is fixed in the code. A letter that the sheet does not have is an error.
+* What is repeated begins at the left or upper edge of its area and is cut off at the other one, so that it never reaches beyond it, e.g. from the open land into a city.
+* The dark picture while the street is not visible is one colour and no artwork.
+* The title view shows `title.png` from Assets; `art/splash-screen.jpeg` remains its source. `scripts/build-site.sh` takes it from `art/`.
+
+Checked by component tests on a surface that is an array, with the real files: for each front, door, item, enemy, pose of the character and appearance of pedestrians, the pixels in the picture equal those that the test takes from the PNG file itself, where nothing lies over them, by day and at night, facing both sides, and at the end of the line. With test sheets, in which every clip differs, each clip is found at its place, also with a width that does not fit into the area a whole number of times. The tests of version 1.0 about order, places, boards and texts stay; those about the colours of the code move to <<TS-3.2>>. Blackbox test: the canvas of the built game shows the pixels of `street/sky` and of the front where the game starts.
