@@ -47,6 +47,7 @@ describe("loopsOf (US-12.1)", () => {
         durationMs: 2000,
         place: "foodShop",
         traded: false,
+        refusal: null,
       },
       { kind: "boarding", elapsedMs: 0, durationMs: 1000, to: "West City" },
       { kind: "riding", elapsedMs: 0, durationMs: 1500, to: "West City" },

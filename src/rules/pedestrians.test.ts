@@ -566,7 +566,16 @@ describe("movement, removal and street visibility", () => {
     [{ kind: "walking" }, true],
     [{ kind: "pickingUp", ...timed, itemId: 1 }, true],
     [{ kind: "entering", ...timed, place: "allNightStore" }, true],
-    [{ kind: "inside", ...timed, place: "allNightStore", traded: false }, true],
+    [
+      {
+        kind: "inside",
+        ...timed,
+        place: "allNightStore",
+        traded: false,
+        refusal: null,
+      },
+      true,
+    ],
     [{ kind: "buying", ...timed }, true],
     [{ kind: "boarding", ...timed, to: "West City" }, true],
     [{ kind: "jailed", ...timed }, true],

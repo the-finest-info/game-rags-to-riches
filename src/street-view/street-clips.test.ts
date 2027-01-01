@@ -23,6 +23,7 @@ const HIDDEN: CharacterState["activity"] = {
   durationMs: 1000,
   place: "allNightStore",
   traded: false,
+  refusal: null,
 };
 
 interface PlacedBuilding {
@@ -395,6 +396,7 @@ describe("street from clips in the street view", () => {
             durationMs: 1000,
             place: "junkyard",
             traded: true,
+            refusal: null,
           },
         },
       ];

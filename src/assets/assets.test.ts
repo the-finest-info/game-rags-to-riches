@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Picture } from "./artwork";
 import { wavOf } from "../testing/sound-folder";
+import { SOUNDS } from "./sounds";
 import { AssetError, type AssetFiles, loadAssets } from "./assets";
+
+const SOUND_NAMES = Object.keys(SOUNDS);
 
 const FILES: AssetFiles = {
   artwork: "/assets/artwork-12345678.png",
@@ -19,11 +22,10 @@ const FILES: AssetFiles = {
   sounds: "/assets/sounds-12121212.wav",
   soundIndex: {
     rate: 48_000,
-    clips: {
-      steps: { start: 0, length: 2 },
-      "game-over": { start: 2, length: 3 },
-      fanfare: { start: 5, length: 1 },
-    },
+    // One sample for each sound of the game.
+    clips: Object.fromEntries(
+      SOUND_NAMES.map((name, start) => [name, { start, length: 1 }]),
+    ),
   },
   music: "/assets/music-34343434.mp3",
 };
@@ -38,7 +40,7 @@ const ATLAS: Picture = {
 async function serve(url: string): Promise<Response> {
   return new Response(
     url === FILES.sounds
-      ? new Uint8Array(wavOf([0.5, 0, 0, 0, 0, 0.25]))
+      ? new Uint8Array(wavOf(SOUND_NAMES.map(() => 0.5)))
       : new Uint8Array([1, 2, 3]),
   );
 }
@@ -57,7 +59,7 @@ describe("loadAssets", () => {
     // The music is loaded while it plays.
     expect(requested.sort()).toEqual([FILES.artwork, FILES.sounds]);
     expect(assets.music).toBe(FILES.music);
-    expect(assets.sounds.clip("steps")).toHaveLength(2);
+    expect(assets.sounds.clip("steps")).toHaveLength(1);
     expect(assets.title).toBe(FILES.title);
     expect(assets.artwork.clip("street/items", "one", "coin").width).toBe(12);
   });

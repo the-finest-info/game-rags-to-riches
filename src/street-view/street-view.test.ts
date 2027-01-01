@@ -158,6 +158,7 @@ describe("createStreetView", () => {
           durationMs: 1000,
           place: "allNightStore",
           traded: false,
+          refusal: null,
         },
       },
     });
@@ -454,6 +455,7 @@ describe("createStreetView", () => {
       durationMs: 1000,
       place,
       traded: false,
+      refusal: null,
     } as const;
     const recording = draw(x + width / 2, { activity }, hour, config, player);
     // The motel is wider than the picture.
@@ -577,6 +579,7 @@ describe("createStreetView", () => {
       durationMs: 2000,
       place: "junkyard",
       traded,
+      refusal: null,
     });
     const times = Array.from({ length: 10 }, (_, i) => i * 100);
 

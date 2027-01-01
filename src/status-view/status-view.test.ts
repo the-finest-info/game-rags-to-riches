@@ -189,6 +189,7 @@ describe("createStatusView", () => {
       durationMs: 2000,
       place: "allNightStore",
       traded: true,
+      refusal: null,
     } as const;
     const inside = { ...state, character: { ...state.character, activity } };
     view.update(inside);

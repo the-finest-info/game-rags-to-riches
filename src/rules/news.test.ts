@@ -56,7 +56,13 @@ describe("isStreetVisible", () => {
     { kind: "walking" },
     { kind: "pickingUp", ...timed, itemId: null },
     { kind: "entering", ...timed, place: "petrol" },
-    { kind: "inside", ...timed, place: "foodShop", traded: false },
+    {
+      kind: "inside",
+      ...timed,
+      place: "foodShop",
+      traded: false,
+      refusal: null,
+    },
     { kind: "buying", ...timed },
     { kind: "boarding", ...timed, to: "West City" },
   ])("is true while $kind", (activity) => {

@@ -379,6 +379,7 @@ describe("entering a school and goToSchool", () => {
       durationMs: config.doorway.insideDurationSeconds * 1000,
       place: "college",
       traded: false,
+      refusal: null,
     });
     expect(inside.player.moneyCents).toBe(config.college.priceCents - 1);
     expect(inside.news).toEqual({
@@ -417,6 +418,7 @@ describe("entering a school and goToSchool", () => {
       kind: "inside",
       place: "college",
       traded: false,
+      refusal: null,
     });
     expect(tooLate.player.moneyCents).toBe(config.college.priceCents);
     expect(tooLate.news.items).toEqual([
@@ -837,7 +839,13 @@ describe("college weeks, Friday and Monday 7 am", () => {
     { kind: "walking" },
     { kind: "pickingUp", elapsedMs: 0, durationMs: 600, itemId: null },
     { kind: "entering", ...timed, place: "foodShop" },
-    { kind: "inside", ...timed, place: "foodShop", traded: false },
+    {
+      kind: "inside",
+      ...timed,
+      place: "foodShop",
+      traded: false,
+      refusal: null,
+    },
     { kind: "buying", ...timed },
     { kind: "boarding", ...timed, to: "West City" },
     { kind: "riding", elapsedMs: 0, durationMs: 1500, to: "West City" },

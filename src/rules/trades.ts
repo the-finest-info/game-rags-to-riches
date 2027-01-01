@@ -122,6 +122,7 @@ export function goInside(
     durationMs: config.doorway.insideDurationSeconds * 1000,
     place,
     traded: player !== undefined,
+    refusal: null,
   };
   return {
     ...state,

@@ -29,6 +29,7 @@ const INSIDE: Activity = {
   durationMs: 2000,
   place: "allNightStore",
   traded: false,
+  refusal: null,
 };
 
 function hex(red: number, green: number, blue: number): string {

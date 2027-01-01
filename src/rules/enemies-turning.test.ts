@@ -324,7 +324,13 @@ describe("enemies turning around", () => {
   it("turns around without growing chasedMs when the character hides, also past the enemy", () => {
     const visibleHidden: readonly CharacterState["activity"][] = [
       { kind: "entering", ...timed, place: "allNightStore" },
-      { kind: "inside", ...timed, place: "allNightStore", traded: false },
+      {
+        kind: "inside",
+        ...timed,
+        place: "allNightStore",
+        traded: false,
+        refusal: null,
+      },
       { kind: "boarding", ...timed, to: "West City" },
     ];
     for (const activity of visibleHidden) {

@@ -78,6 +78,12 @@ export function doorwayAt(x: number): DoorwayAt | undefined {
   return undefined;
 }
 
+/** Whether the character at x has a part of a building in the picture, whose middle is x, rounded (TS-13.2). */
+export function isFrontVisible(id: BuildingId, x: number): boolean {
+  void [id, x];
+  throw new Error("not yet written");
+}
+
 export type StationPlace =
   | { readonly kind: "window" }
   | {

@@ -8,6 +8,7 @@ import { handOver, itemWithinReach } from "./items";
 import {
   finishJob,
   type Reading,
+  type Refusal,
   refusals,
   startWork,
   type Working,
@@ -54,6 +55,8 @@ export interface Inside {
   readonly place: DoorwayKind;
   /** Whether the visit brought a trade. */
   readonly traded: boolean;
+  /** The first reason why the character is sent away, null if there is none. */
+  readonly refusal: Refusal | null;
 }
 
 export interface CharacterState {

@@ -13,6 +13,19 @@ export interface SoundInfo {
 /** The sound map: the sound effect x is the file sound/effects/x.wav (TS-13.1). */
 export const SOUNDS = {
   steps: { isLoop: true, group: "character" },
+  "go-in": { isLoop: false, group: "character" },
+  "come-out": { isLoop: false, group: "character" },
+  "no-money": { isLoop: false, group: "character" },
+  drunk: { isLoop: false, group: "character" },
+  unshaved: { isLoop: false, group: "character" },
+  "dog-angry": { isLoop: true, group: "character" },
+  "dog-happy": { isLoop: false, group: "character" },
+  murmur: { isLoop: true, group: "surroundings" },
+  "pedestrian-steps": { isLoop: true, group: "surroundings" },
+  wind: { isLoop: true, group: "surroundings" },
+  subway: { isLoop: true, group: "surroundings" },
+  bar: { isLoop: true, group: "surroundings", isOptional: true },
+  "music-hall": { isLoop: true, group: "surroundings", isOptional: true },
   "game-over": { isLoop: false, group: "character" },
   fanfare: { isLoop: false, group: "character" },
 } as const satisfies Readonly<Record<string, SoundInfo>>;

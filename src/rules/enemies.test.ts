@@ -219,7 +219,13 @@ describe("constants, startGame, isExposed and isWanted", () => {
     [{ kind: "buying", ...timed }, true],
     [{ kind: "entering", ...timed, place: "allNightStore" }, false],
     [
-      { kind: "inside", ...timed, place: "allNightStore", traded: false },
+      {
+        kind: "inside",
+        ...timed,
+        place: "allNightStore",
+        traded: false,
+        refusal: null,
+      },
       false,
     ],
     [{ kind: "sleeping", ...timed, restPerHour: 5 }, false],
@@ -492,7 +498,13 @@ describe("sendEnemies and hour changes", () => {
 
     const hiddenActivities: readonly CharacterState["activity"][] = [
       { kind: "entering", ...timed, place: "allNightStore" },
-      { kind: "inside", ...timed, place: "allNightStore", traded: false },
+      {
+        kind: "inside",
+        ...timed,
+        place: "allNightStore",
+        traded: false,
+        refusal: null,
+      },
       { kind: "boarding", ...timed, to: "West City" },
       { kind: "riding", ...timed, to: "West City" },
       { kind: "sleeping", ...timed, restPerHour: 5 },

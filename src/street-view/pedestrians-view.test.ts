@@ -41,6 +41,7 @@ const hidden: GameState["character"]["activity"] = {
   durationMs: 1000,
   place: "allNightStore",
   traded: false,
+  refusal: null,
 };
 
 interface DiffPixel {

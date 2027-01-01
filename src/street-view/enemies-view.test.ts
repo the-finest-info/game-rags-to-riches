@@ -34,6 +34,7 @@ const HIDDEN: GameState["character"]["activity"] = {
   durationMs: 1000,
   place: "allNightStore",
   traded: false,
+  refusal: null,
 };
 
 type Rgba = readonly [number, number, number, number];

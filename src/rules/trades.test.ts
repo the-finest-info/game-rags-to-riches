@@ -237,7 +237,10 @@ describe("a visit to a shop", () => {
     expect(goingIn.player).toEqual(game.player);
     const inside = play(goingIn, none);
     expect(inside.player).toMatchObject({ moneyCents: 220, bottles: 0 });
-    expect(inside.character.activity).toMatchObject({ traded: true });
+    expect(inside.character.activity).toMatchObject({
+      traded: true,
+      refusal: null,
+    });
     const out = play(inside, none, INSIDE);
     expect(out.character.activity.kind).toBe("standing");
     expect(out.player).toEqual(inside.player);
@@ -269,6 +272,7 @@ describe("a visit to a shop", () => {
       kind: "inside",
       place: "restaurant",
       traded: false,
+      refusal: null,
     });
     expect(inside.player).toEqual(game.player);
     const out = play(inside, none, INSIDE);

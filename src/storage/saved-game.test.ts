@@ -240,7 +240,13 @@ describe("when the game is saved", () => {
     [{ kind: "pickingUp", ...timed, itemId: 1 }, false],
     [{ kind: "entering", ...timed, place: "allNightStore" }, false],
     [
-      { kind: "inside", ...timed, place: "allNightStore", traded: false },
+      {
+        kind: "inside",
+        ...timed,
+        place: "allNightStore",
+        traded: false,
+        refusal: null,
+      },
       false,
     ],
     [{ kind: "sleeping", ...timed, restPerHour: 5 }, false],
@@ -528,6 +534,7 @@ describe("invalid and incompatible saved games", () => {
             durationMs: 1000,
             place: "allNightStore",
             traded: false,
+            refusal: null,
           },
         },
       },
