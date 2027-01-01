@@ -100,7 +100,7 @@ The `check` task has to pass from the second commit on. Every commit names the s
 
 ### Releases
 
-Releases follow the [release](.agents/skills/release/SKILL.md) skill: a signed tag `v<semver>`, pushed by the user, runs `.github/workflows/release.yml`. After it, and after every merge to `main`, `.github/workflows/pages.yml` publishes all releases and the latest build on <https://thst71.github.io/game-rags-to-riches/> (TS-11.2).
+Releases follow the [release](.agents/skills/release/SKILL.md) skill: a signed tag `v<semver>`, pushed by the user, runs `.github/workflows/release.yml`. After it, and after every merge to `main`, `.github/workflows/pages.yml` publishes all releases and the latest builds of `main` and `v1.0.x` on <https://thst71.github.io/game-rags-to-riches/> (TS-11.2).
 
 ### Commit Scopes
 

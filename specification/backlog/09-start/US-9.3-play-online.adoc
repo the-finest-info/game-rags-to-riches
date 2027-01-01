@@ -7,14 +7,14 @@ Traces to:: <<TS-11.2>>, <<NFR-5>>, <<FR-11.2>>
 As a player, I want to open the game on a web page and choose a version, so that I can play without installing anything.
 
 .Acceptance criteria
-. The start page lists the latest build and all releases; each can be played with one click.
-. A new release and a new state of `main` appear by themselves.
+. The start page lists the latest build of each maintained line and all releases; each can be played with one click.
+. A new release and a new state of a maintained line appear by themselves.
 . Each version keeps its own saved game.
 
 .Technical tasks
 . Storage: the key for a folder; `main.ts`.
 . Scripts: `start-page.ts`, `build-site.sh`; tests and types for the folder `scripts`; the picture is `src/status-view/title.png`.
-. Workflow `pages.yml`; GitHub Pages switched on for the repository.
+. Workflow `pages.yml` with a job for each line, and the one in `v1.0.x` that starts it; GitHub Pages switched on for the repository.
 . README and release notes.
 
 .Test criteria

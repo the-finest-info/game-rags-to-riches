@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Builds the page with all playable versions in site/: a start page, the latest build and the
-# game of every release from its zip file.
+# Builds the page with all playable versions in site/: a start page, the latest build of each line
+# and the game of every release from its zip file.
 #
-# Usage: scripts/build-site.sh <releases.json> <folder of the zip files> <latest build>
-#                              <repository> <commit> <date>
+# Usage: scripts/build-site.sh <releases.json> <folder of the zip files> <folder of the lines> <repository>
+#
+# The folder of the lines has a folder for each, named as on the page, with the built game in game/
+# and a line.json (see Line in start-page.ts).
 set -euo pipefail
 
 fail() {
@@ -11,20 +13,25 @@ fail() {
 	exit 1
 }
 
-[[ $# -eq 6 ]] || fail "usage: build-site.sh <releases> <zips> <latest> <repository> <commit> <date>"
+[[ $# -eq 4 ]] || fail "usage: build-site.sh <releases> <zips> <lines> <repository>"
 releases=$1
 zips=$2
-latest=$3
+lines=$3
 page="$(dirname "$0")/start-page.ts"
 tags=$(node "$page" tags "$releases")
 
-[[ -f "$latest/index.html" ]] || fail "no built game in $latest"
-rm -rf site
-mkdir -p site/latest
-cp -R "$latest/." site/latest/
-
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+rm -rf site
+mkdir site
+for description in "$lines"/*/line.json; do
+	[[ -f "$description" ]] || fail "no line in $lines"
+	line=$(dirname "$description")
+	[[ -f "$line/game/index.html" ]] || fail "no built game in $line"
+	cp -R "$line/game" "site/$(basename "$line")"
+done
+jq -s "sort_by(.folder)" "$lines"/*/line.json >"$work/lines.json"
+
 while IFS= read -r tag; do
 	[[ -n "$tag" ]] || continue
 	name="rags-to-riches-${tag#v}"
@@ -35,4 +42,4 @@ while IFS= read -r tag; do
 done <<<"$tags"
 
 cp "$(dirname "$0")/../src/status-view/title.png" site/
-node "$page" page "$releases" "$4" "$5" "$6" >site/index.html
+node "$page" page "$releases" "$work/lines.json" "$4" >site/index.html

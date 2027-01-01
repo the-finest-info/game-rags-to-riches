@@ -1,14 +1,15 @@
 [[NFR-5]]
 === NFR-5 Playable online
 
-Every release and the latest build shall be playable on the GitHub Pages of the repository.
+Every release and the latest build of each maintained line shall be playable on the GitHub Pages of the repository.
 
 .Acceptance criteria
 . Every published release with a zip file for players, also a pre-release, has a folder named after its tag. It holds the game from the zip file of the release (<<NFR-4>>), unchanged. Later releases do not remove it.
-. The folder `latest` holds the build of the branch `main`. It is renewed after every merge. Open pull requests and other branches are not published.
-. A start page with the picture of the title screen lists `latest`, marked as unfinished and with a link to play, and all these releases by the date of their publication, the newest first. Each release has links to play, to its release notes and to the download, and a pre-release is marked as such.
+. The folder `latest` holds the build of the branch `main`. It is renewed after every merge. The same holds for the branch of an older version that is still maintained; its folder is `latest-` and the version, e.g. `latest-1.0` for `v1.0.x`. Open pull requests and other branches are not published.
+. A line that cannot be built does not keep the others and the releases from being published.
+. A start page with the picture of the title screen lists the latest build of each line, marked as unfinished and with a link to play, and all these releases by the date of their publication, the newest first. Each release has links to play, to its release notes and to the download, and a pre-release is marked as such.
 . A release appears on the page without a manual step after the release workflow has published it.
 . The README names the page as the first way to play and the zip file as the way to play offline.
 
-Stakeholder constraint:: SPEC.md §20.1, §20.2, §20.3, §20.4, §20.6 +
+Stakeholder constraint:: SPEC.md §20.1, §20.2, §20.3, §20.4, §20.6, §20.7 +
 Effort:: 5 h

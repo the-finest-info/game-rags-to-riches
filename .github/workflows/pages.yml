@@ -1,4 +1,5 @@
-# Publishes all playable versions on GitHub Pages: every release from its zip file and the latest build of main.
+# Publishes all playable versions on GitHub Pages: every release from its zip file and the latest build of
+# each line. The branch v1.0.x has a pages.yml of its own, which starts this one after a push.
 name: pages
 
 on:
@@ -12,18 +13,60 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  # The deployment identifies itself with it.
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # One job for each line, so that a broken one does not keep the others from being published.
+  build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - branch: main
+            folder: latest
+          - branch: v1.0.x
+            folder: latest-1.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.branch }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Describe the build
+        env:
+          BRANCH: ${{ matrix.branch }}
+          FOLDER: ${{ matrix.folder }}
+        run: |
+          mkdir -p "build/lines/$FOLDER"
+          mv dist "build/lines/$FOLDER/game"
+          jq -n --arg folder "$FOLDER" --arg branch "$BRANCH" --arg commit "$(git log -1 --format=%h)" \
+            --arg date "$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%d)" \
+            '{folder: $folder, branch: $branch, commit: $commit, date: $date}' >"build/lines/$FOLDER/line.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: line-${{ matrix.folder }}
+          path: build/lines/
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    # Also when a line is broken; build-site.sh fails if there is none at all.
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      # The deployment identifies itself with it.
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -34,9 +77,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: lts/*
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: line-*
+          path: build/lines
+          merge-multiple: true
       - name: Download the releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,9 +101,7 @@ jobs:
             mv "$folder/$zip" build/zips/
           done <<<"$tags"
       - name: Build the site
-        run: |
-          scripts/build-site.sh build/releases.json build/zips dist "$GITHUB_REPOSITORY" \
-            "$(git log -1 --format=%h)" "$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%d)"
+        run: scripts/build-site.sh build/releases.json build/zips build/lines "$GITHUB_REPOSITORY"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
