@@ -3,7 +3,7 @@
 
 Implements <<NFR-8>>, <<NFR-9>>, <<NFR-6>>, <<NFR-3>>. Function <<LF-15>>, block Assets (`src/assets/sounds.ts`), decisions <<ADR-7>> and <<ADR-8>>. Outside the blocks of the game: `scripts/assets/`. Extends <<TS-3.1>> and <<TS-3.2>>.
 
-The sound map, `SOUNDS`, is a constant in `src/assets/sounds.ts`. A sound effect `x` is the file `sound/effects/x.wav`, the music is `sound/music.mp3`. Each entry says whether the sound is a loop, its group of loudness (<<TS-13.3>>) and whether it is optional. The map has a sound from the story on that plays it.
+The sound map, `SOUNDS`, is a constant in `src/assets/sounds.ts`. A sound effect `x` is the file `sound/effects/x.wav`, the music is `sound/music.mp3`. Each entry says whether the sound is a loop, its group of loudness (<<TS-13.3>>) and whether it is optional. The map has a sound from the story on that plays it. The groups are those of <<TS-13.3>>: _character_ for steps, doors, being sent away, the dog and the end, _surroundings_ for pedestrians, wind, subway, bar and music hall, _enemies_ for those of the enemies.
 
 [cols="3,1,4"]
 |===

@@ -102,6 +102,7 @@ describe("a visit", () => {
         durationMs: 2000,
         place: "allNightStore",
         traded: true,
+        refusal: null,
       },
     });
 

@@ -62,6 +62,7 @@ function drawBank(hour: number, config: Config = testConfig) {
         durationMs: 1000,
         place: "bank",
         traded: false,
+        refusal: null,
       },
     },
     hour,

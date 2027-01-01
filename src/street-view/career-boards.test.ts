@@ -76,6 +76,7 @@ function drawJob(
         durationMs: 1000,
         place: job,
         traded: false,
+        refusal: null,
       },
     },
     { day, hour },

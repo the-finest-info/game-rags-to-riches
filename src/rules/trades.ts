@@ -2,6 +2,7 @@ import type { Config } from "../config/config";
 import type { Inside } from "./character";
 import type { DoorwayKind, PlaceKind, RoomKind } from "./cities";
 import type { GameState, PlayerState } from "./game";
+import type { Refusal } from "./jobs";
 
 /** A place where nobody sleeps. */
 export type ShopKind = Exclude<PlaceKind, "hostel" | RoomKind>;
@@ -109,11 +110,21 @@ export function trade(
   }
 }
 
-/** Begins to be inside, with the player after a trade, if one was made. */
+/** The reason for a visit that brings nothing: the money, if the same visit with enough of it brings something. */
+export function missesMoney(
+  state: GameState,
+  visit: (state: GameState) => PlayerState | undefined,
+): "noMoney" | null {
+  const rich = { ...state.player, moneyCents: Infinity };
+  return !visit(state) && visit({ ...state, player: rich }) ? "noMoney" : null;
+}
+
+/** Begins to be inside, with the player after a trade, if one was made, or with the reason to be sent away. */
 export function goInside(
   state: GameState,
   place: DoorwayKind,
   player: PlayerState | undefined,
+  refusal: Refusal | null,
   config: Config,
 ): GameState {
   const inside: Inside = {
@@ -122,10 +133,27 @@ export function goInside(
     durationMs: config.doorway.insideDurationSeconds * 1000,
     place,
     traded: player !== undefined,
+    refusal,
   };
   return {
     ...state,
     character: { ...state.character, activity: inside },
     player: player ?? state.player,
   };
+}
+
+/** Makes the trade of a shop, if one is possible, and begins to be inside. */
+export function visitShop(
+  place: ShopKind,
+  state: GameState,
+  config: Config,
+): GameState {
+  const visit = (visitor: GameState) => trade(place, visitor, config);
+  return goInside(
+    state,
+    place,
+    visit(state),
+    missesMoney(state, visit),
+    config,
+  );
 }

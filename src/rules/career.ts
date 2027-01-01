@@ -130,18 +130,19 @@ export function goToWork(
 ): GameState {
   const { time, player } = state;
   const { career } = player;
-  const inside = goInside(state, job, undefined, config);
+  const sendAway = (reason: Refusal) =>
+    goInside(state, job, undefined, reason, config);
   if (
     career.job === job &&
     isOpen(job, time, config) &&
     isDrunk(player, config)
   ) {
-    const dismissed = dismiss(inside, job, "drunk");
+    const dismissed = dismiss(sendAway("drunk"), job, "drunk");
     return withCareer(dismissed, { closedOnDay: time.day });
   }
   const reasons = careerRefusals(job, state, config);
   if (reasons.length > 0) {
-    return tell(inside, { kind: "refused", reasons });
+    return tell(sendAway(reasons[0]), { kind: "refused", reasons });
   }
   const activity = startWork(job, config);
   return withCareer(

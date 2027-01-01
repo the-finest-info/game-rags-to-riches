@@ -68,6 +68,7 @@ function drawSchool(
         durationMs: 1000,
         place: school,
         traded: false,
+        refusal: null,
       },
     },
     hour,

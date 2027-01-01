@@ -12,11 +12,25 @@ The present sounds are simple, computed tones. They wait for somebody who makes 
 |---|---|---|
 | `music.mp3` | in a loop | from the start of a game to its end |
 | `effects/steps.wav` | in a loop | while the character walks; two steps, one with each foot |
+| `effects/go-in.wav` | once | at every door, also of the subway, when the character goes in |
+| `effects/come-out.wav` | once | when it comes out again |
+| `effects/no-money.wav` | once | instead of `come-out`, when the money was not enough |
+| `effects/drunk.wav` | once | instead of `come-out`, when the character was sent away because it is drunk |
+| `effects/unshaved.wav` | once | instead of `come-out`, when it was sent away because it is not shaved |
+| `effects/dog-angry.wav` | in a loop | while the dog of the junkyard barks; its mouth opens twice a second |
+| `effects/dog-happy.wav` | once | when the dog gets a bone |
+| `effects/murmur.wav` | in a loop | voices of the pedestrians in the picture; with four of them at full loudness, with one at a quarter |
+| `effects/pedestrian-steps.wav` | in a loop | steps of the pedestrians, as loud as their voices |
+| `effects/wind.wav` | in a loop | on the open land between two cities |
+| `effects/subway.wav` | in a loop | during a ride, which takes one and a half seconds |
+| `effects/bar.wav` | in a loop, optional | while the open bar is in the picture: voices and glasses |
+| `effects/music-hall.wav` | in a loop, optional | while the house with the sign MUSIC is in the picture |
 | `effects/game-over.wav` | once | when the game is lost |
 | `effects/fanfare.wav` | once | when the game is won |
 
 ## Sound Effects
 
+- **Optional** sounds may be missing: delete the file and its entry in `credits.json`, and the game leaves the sound out.
 - **WAV**, uncompressed (PCM), with 16 or 24 bits, one or two channels and 44,100 or 48,000 samples a second. The game
   plays one channel: the build mixes two into one.
 - **Once** means from the first to the last sample. Leave no silence at the beginning, or the sound comes too late.

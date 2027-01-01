@@ -127,7 +127,13 @@ describe("the last step of the game", () => {
     ["selling a bottle", entering("allNightStore"), {}],
     [
       "being inside",
-      { ...lastStep, kind: "inside", place: "bar", traded: true },
+      {
+        ...lastStep,
+        kind: "inside",
+        place: "bar",
+        traded: true,
+        refusal: null,
+      },
       {},
     ],
   ])("lets nothing else happen while %s", (_, activity, where) => {

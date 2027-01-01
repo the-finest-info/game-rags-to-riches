@@ -8,6 +8,7 @@ import { handOver, itemWithinReach } from "./items";
 import {
   finishJob,
   type Reading,
+  type Refusal,
   refusals,
   startWork,
   type Working,
@@ -26,7 +27,7 @@ import {
   useStation,
 } from "./subway";
 import { hasEnded } from "./survival";
-import { goInside, trade } from "./trades";
+import { visitShop } from "./trades";
 
 export type Direction = "left" | "right";
 
@@ -54,6 +55,8 @@ export interface Inside {
   readonly place: DoorwayKind;
   /** Whether the visit brought a trade. */
   readonly traded: boolean;
+  /** The first reason why the character is sent away, null if there is none. */
+  readonly refusal: Refusal | null;
 }
 
 export interface CharacterState {
@@ -220,7 +223,7 @@ export function stepCharacter(
       case "northLoft":
         return goToRoom(place, state, config);
       default:
-        return goInside(state, place, trade(place, state, config), config);
+        return visitShop(place, state, config);
     }
   }
 

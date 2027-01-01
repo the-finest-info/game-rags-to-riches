@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -253,8 +254,12 @@ describe("prepareSounds", () => {
       new TextDecoder().decode(files.get("sounds.json")!),
     ) as SoundIndex;
     const combined = convert(readWav(files.get("sounds.wav")!), false);
-    for (const [name, info] of Object.entries(SOUNDS)) {
+    for (const [name, info] of Object.entries<SoundInfo>(SOUNDS)) {
       const clip = index.clips[name as keyof typeof SOUNDS];
+      if (info.isOptional && !existsSync(`sound/effects/${name}.wav`)) {
+        expect(clip, name).toBeUndefined();
+        continue;
+      }
       expect(clip, name).toBeDefined();
       const expected = convert(
         readWav(readFileSync(`sound/effects/${name}.wav`)),

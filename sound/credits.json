@@ -1,4 +1,24 @@
 {
+  "effects/bar.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/come-out.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/dog-angry.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/dog-happy.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/drunk.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
   "effects/fanfare.wav": {
     "author": "Claude Code, for this project (provisional tone)",
     "origin": "project"
@@ -7,7 +27,39 @@
     "author": "Claude Code, for this project (provisional tone)",
     "origin": "project"
   },
+  "effects/go-in.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/murmur.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/music-hall.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/no-money.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/pedestrian-steps.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
   "effects/steps.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/subway.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/unshaved.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/wind.wav": {
     "author": "Claude Code, for this project (provisional tone)",
     "origin": "project"
   },

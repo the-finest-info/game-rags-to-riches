@@ -78,6 +78,7 @@ function drawPlace(
     durationMs: 1000,
     place: place.place,
     traded: false,
+    refusal: null,
   } as const;
   return draw(place.x + place.width / 2, { activity }, hour, config);
 }

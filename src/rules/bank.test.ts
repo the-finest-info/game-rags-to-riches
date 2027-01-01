@@ -473,6 +473,7 @@ describe("paying in, taking out and leaving", () => {
       kind: "inside",
       place: "foodShop",
       traded: false,
+      refusal: "noMoney",
     });
     expect(inside.player.bankCents).toBe(50000);
     expect(inside.player.food).toBe(40);

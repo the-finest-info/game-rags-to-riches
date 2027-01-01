@@ -14,7 +14,7 @@ function loopsOf(state: GameState, config: Config): ReadonlyMap<SoundName, numbe
 function soundsBetween(before: GameState | null, after: GameState, config: Config): readonly SoundName[];
 ----
 
-*Rules.* `goInside` gets the refusal. For a job or a school it is the first one of the list that the news tell (<<TS-7.4>>, <<TS-8.1>>), for a dismissal because of alcohol _drunk_. For a shop, the barber and a place to sleep it is _noMoney_ if a trade was not made only because the money does not suffice. Otherwise it is null.
+*Rules.* `goInside` gets the refusal. For a job or a school it is the first one of the list that the news tell (<<TS-7.4>>, <<TS-8.1>>), for a dismissal because of alcohol _drunk_. For a shop, the barber and a place to sleep it is _noMoney_ if a trade was not made only because the money does not suffice, i.e. if the same visit with enough money would have brought one; so not at the pawn shop without a ticket, in a hostel in the daytime or in a house where the room is still paid. Otherwise it is null.
 `sendEnemies` sets `hasChased` for an enemy that is _chasing_; it stays as it is then. Neither needs a new `SAVE_VERSION`: a game is saved only on the street, and the fields of an enemy are not checked; one from an older saved game without the field counts as false.
 
 `loopsOf` is empty if the game has ended. Otherwise it has:
@@ -34,9 +34,9 @@ function soundsBetween(before: GameState | null, after: GameState, config: Confi
 |`music-hall` |the street is visible and the front `music` is in the picture
 |===
 
-A front is in the picture if a part of it is, a pedestrian if it is not farther than `VIEW_WIDTH` / 2 from the character.
+A front is in the picture if at least one column of it is; the picture is `VIEW_WIDTH` wide, and its middle is the position of the character, rounded as the street view does. `isFrontVisible(id, x)` in `map.ts` answers it, also across the end of the line. The bar is the building `owlBar`. A pedestrian is in the picture if it is not farther than `VIEW_WIDTH` / 2 from the character. `cityAt` decides between city and open land.
 
-`soundsBetween` is empty if there is no state before, or if it had ended. If the game ends in this step, it is only `fanfare` or `game-over` (`isWon`). Otherwise it has each that applies:
+`soundsBetween` is empty if there is no state before, or if it had ended. If the game ends in this step, it is only `fanfare` or `game-over` (`isWon`). Otherwise it has each that applies; an activity ends on the street if _standing_ or _walking_ follows it:
 
 [cols="2,4"]
 |===
