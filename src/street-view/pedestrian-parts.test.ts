@@ -583,6 +583,7 @@ describe("pedestrians from parts in the street view", () => {
                     facing: "right",
                     mode: "chasing",
                     chasedMs: 0,
+                    hasChased: true,
                   },
                 ],
               }),

@@ -644,6 +644,7 @@ describe("movement, removal and street visibility", () => {
             facing: "left",
             mode: "chasing",
             chasedMs: 0,
+            hasChased: true,
           },
         ],
         pedestrians: [
@@ -832,6 +833,7 @@ describe("independence from the rest of the game", () => {
           facing: "right",
           mode: "chasing",
           chasedMs: 0,
+          hasChased: true,
         },
         {
           kind: "police",
@@ -839,6 +841,7 @@ describe("independence from the rest of the game", () => {
           facing: "left",
           mode: "leaving",
           chasedMs: 0,
+          hasChased: true,
         },
       ],
     });

@@ -20,6 +20,8 @@ export interface Enemy {
   readonly mode: "chasing" | "passing" | "leaving";
   /** Real time since it has appeared. */
   readonly chasedMs: number;
+  /** False: a policeman who never was after the character; he makes no sound (TS-13.2). */
+  readonly hasChased: boolean;
 }
 
 /** Being behind the bars; the time of the game stands still until the character is out. */
@@ -100,7 +102,7 @@ export function sendEnemies(
     const x = cityAt(first) === city ? first : second;
     const facing = x === left ? "right" : "left";
     const mode = isWanted(kind, state) ? "chasing" : "leaving";
-    enemies.push({ kind, x, facing, mode, chasedMs: 0 });
+    enemies.push({ kind, x, facing, mode, chasedMs: 0, hasChased: false });
   }
   return { ...state, enemies };
 }
@@ -155,7 +157,7 @@ function moveEnemy(
   }
   const way = (config[kind].speedPixelsPerSecond * stepMs) / 1000;
   const x = wrap(enemy.x + (facing === "right" ? way : -way));
-  return { kind, x, facing, mode, chasedMs };
+  return { ...enemy, x, facing, mode, chasedMs };
 }
 
 /** What the character was doing stops, and the thief turns away. */

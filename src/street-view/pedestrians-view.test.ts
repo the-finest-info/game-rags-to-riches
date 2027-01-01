@@ -208,6 +208,7 @@ describe("drawing order in the street view", () => {
       facing: "right",
       mode: "chasing",
       chasedMs: 0,
+      hasChased: true,
     };
     const enemyOnly = draw(1000, {
       character: { activity: hidden },
@@ -388,6 +389,7 @@ describe("drawing order in the street view", () => {
       facing: "right",
       mode: "passing",
       chasedMs: 0,
+      hasChased: true,
     };
     expectCovers(
       base,

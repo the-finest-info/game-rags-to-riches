@@ -80,6 +80,7 @@ function richState(
         facing: "right",
         mode: "chasing",
         chasedMs: 3200,
+        hasChased: true,
       },
       {
         kind: "police",
@@ -87,6 +88,7 @@ function richState(
         facing: "left",
         mode: "leaving",
         chasedMs: 500,
+        hasChased: true,
       },
     ],
     player: {
