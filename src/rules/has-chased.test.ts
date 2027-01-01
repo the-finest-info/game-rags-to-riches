@@ -96,11 +96,17 @@ describe("Enemy.hasChased", () => {
       expect(enemy!.mode).toBe("chasing");
       expect(enemy!.hasChased).toBe(true);
 
+      // Comes into the picture; at its edge an enemy that turns around is gone at once.
+      let near = sent;
+      for (let i = 0; i < 20; i++) {
+        near = stepEnemies(near, config, STEP_MS);
+      }
+
       // Hide -> passing, hasChased stays true.
       const hiding: GameState = {
-        ...sent,
+        ...near,
         character: {
-          ...sent.character,
+          ...near.character,
           activity: {
             kind: "entering",
             elapsedMs: 0,

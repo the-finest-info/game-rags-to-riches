@@ -101,8 +101,9 @@ export function sendEnemies(
     const [first, second] = random() < 0.5 ? [left, right] : [right, left];
     const x = cityAt(first) === city ? first : second;
     const facing = x === left ? "right" : "left";
-    const mode = isWanted(kind, state) ? "chasing" : "leaving";
-    enemies.push({ kind, x, facing, mode, chasedMs: 0, hasChased: false });
+    const hasChased = isWanted(kind, state);
+    const mode = hasChased ? "chasing" : "leaving";
+    enemies.push({ kind, x, facing, mode, chasedMs: 0, hasChased });
   }
   return { ...state, enemies };
 }

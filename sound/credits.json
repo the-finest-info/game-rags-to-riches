@@ -47,11 +47,59 @@
     "author": "Claude Code, for this project (provisional tone)",
     "origin": "project"
   },
+  "effects/police-catches.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/police-chase.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/police-runs.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/police-steps.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/robber-catches.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/robber-chase.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/robber-runs.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/robber-steps.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
   "effects/steps.wav": {
     "author": "Claude Code, for this project (provisional tone)",
     "origin": "project"
   },
   "effects/subway.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/tax-collector-catches.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/tax-collector-chase.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/tax-collector-runs.wav": {
+    "author": "Claude Code, for this project (provisional tone)",
+    "origin": "project"
+  },
+  "effects/tax-collector-steps.wav": {
     "author": "Claude Code, for this project (provisional tone)",
     "origin": "project"
   },
