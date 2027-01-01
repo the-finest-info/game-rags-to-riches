@@ -1,66 +1,18 @@
-# Publishes all playable versions on GitHub Pages: every release from its zip file and the latest build of main.
+# Publishes the latest build of this line on GitHub Pages. Only main may deploy, and every deployment
+# replaces the whole page, so this starts the workflow of main, which builds all lines.
 name: pages
 
 on:
   push:
-    branches: [main]
-  # A release that a workflow has published starts no workflow, so this waits for the run.
-  workflow_run:
-    workflows: [release]
-    types: [completed]
-  workflow_dispatch:
+    branches: [v1.0.x]
 
 permissions:
-  contents: read
-  pages: write
-  # The deployment identifies itself with it.
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  actions: write
 
 jobs:
-  deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+  start:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-      - uses: actions/setup-node@v5
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - name: Download the releases
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p build/zips
-          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | {
-            tagName: .tag_name, isDraft: .draft, isPrerelease: .prerelease,
-            publishedAt: .published_at, assets: [.assets[].name]
-          }' | jq -s . >build/releases.json
-          tags=$(node scripts/start-page.ts tags build/releases.json)
-          while IFS= read -r tag; do
-            [[ -n "$tag" ]] || continue
-            zip="rags-to-riches-${tag#v}.zip"
-            folder="build/download/$tag"
-            gh release download "$tag" --dir "$folder" --pattern "$zip" --pattern checksums.txt
-            (cd "$folder" && awk -v zip="$zip" '$2 == zip' checksums.txt | sha256sum --check --strict)
-            mv "$folder/$zip" build/zips/
-          done <<<"$tags"
-      - name: Build the site
-        run: |
-          scripts/build-site.sh build/releases.json build/zips dist "$GITHUB_REPOSITORY" \
-            "$(git log -1 --format=%h)" "$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%d)"
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
-      - id: deployment
-        uses: actions/deploy-pages@v5
