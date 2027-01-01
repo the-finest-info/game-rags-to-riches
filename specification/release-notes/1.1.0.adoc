@@ -8,6 +8,7 @@ Artwork and sound come from files that artists can edit.
 * The character and the enemies come from PNG files as well. The hair of the character is a part of its own, and a step may have any number of positions (<<US-11.2>>, <<NFR-7>>).
 * Pedestrians are put together from PNG files: outfit, head, beard, hair and hat, in colours from files. A beard, a hairstyle, an outfit or a colour that is added to a file appears in the game. The build refuses clothes that look like those of the robber or the police (<<US-11.3>>, <<NFR-7>>, <<FR-12.2>>).
 * Every building is a picture of its own, and so are the station, the junkyard with its dog, the open land, sky, pavement, road, doors, boards and letters. The build refuses fronts that are too low for their boards, and pictures that cannot be told apart by day or at night, such as an open door and its front (<<US-11.4>>, <<NFR-7>>).
+* A guide for artists with templates explains every picture and how to see the own work in the game, with and without Node.js (<<US-11.5>>, <<NFR-6>>).
 * If a file with the artwork cannot be loaded, the page says so instead of starting the game (<<US-11.1>>).
 
 === Changes
