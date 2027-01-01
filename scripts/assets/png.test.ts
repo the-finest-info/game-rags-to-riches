@@ -394,10 +394,12 @@ describe("readPng", () => {
   });
 
   it("refuses a file that is cut off anywhere or has a changed byte", () => {
-    const png = writePng({
+    const png = buildPng({
       width: 2,
       height: 1,
-      data: Uint8ClampedArray.from([1, 2, 3, 255, 4, 5, 6, 255]),
+      bitDepth: 8,
+      colourType: 6,
+      scanlines: Uint8Array.from([0, 1, 2, 3, 255, 4, 5, 6, 255]),
     });
     for (let i = 0; i < png.length; i++) {
       expect(() => readPng(png.subarray(0, i)), `${i}`).toThrow(PngError);

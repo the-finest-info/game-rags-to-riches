@@ -562,6 +562,56 @@ describe("prepareArtwork", () => {
     }
   });
 
+  it("gives the place, frames and variants of each sheet in the index", () => {
+    const dir = makeDir();
+    const sheet = (file: string): Sheet => ({
+      file,
+      cell: { width: 3, height: 2 },
+      columns: "frames",
+      rows: "variants",
+      light: "none",
+      isKeyed: false,
+    });
+    const sheets = { one: sheet("one"), several: sheet("parts/several") };
+    // Every pixel differs, so that a clip from a wrong place is noticed.
+    const numbered = (width: number, height: number, blue: number): Picture => {
+      const data = new Uint8ClampedArray(4 * width * height);
+      for (let i = 0; i < width * height; i++) {
+        data.set([i % width, Math.floor(i / width), blue, 255], 4 * i);
+      }
+      return { width, height, data };
+    };
+    const pictures = { one: numbered(3, 2, 1), several: numbered(12, 6, 2) };
+    writeFile(dir, "one.png", writePng(pictures.one));
+    writeFile(dir, "parts/several.png", writePng(pictures.several));
+    const credit = { author: "A", origin: "project" };
+    writeFile(
+      dir,
+      "credits.json",
+      JSON.stringify({ "one.png": credit, "parts/several.png": credit }),
+    );
+
+    const { files, problems } = prepareArtwork(dir, sheets);
+    expect(problems).toEqual([]);
+    const atlas = readPng(files.get("artwork.png")!);
+    const index = JSON.parse(
+      new TextDecoder().decode(files.get("artwork.json")!),
+    ) as ArtworkIndex<keyof typeof sheets>;
+    const cell = { width: 3, height: 2 };
+    expect(index.one).toMatchObject({ cell, columns: 1, rows: 1 });
+    expect(index.several).toMatchObject({ cell, columns: 4, rows: 3 });
+    for (const name of ["one", "several"] as const) {
+      const { x, y } = index[name];
+      const { width, height, data } = pictures[name];
+      for (let row = 0; row < height; row++) {
+        const start = 4 * ((y + row) * atlas.width + x);
+        expect(atlas.data.subarray(start, start + 4 * width)).toEqual(
+          data.subarray(4 * width * row, 4 * width * (row + 1)),
+        );
+      }
+    }
+  });
+
   it("accepts the real files in art/ and preserves every pixel", () => {
     const { files, problems } = prepareArtwork("art");
     expect(problems).toEqual([]);
