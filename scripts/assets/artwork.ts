@@ -69,6 +69,7 @@ export function prepareArtwork(
       problems.push({ file, text: error.message });
     }
   }
+  problems.push(...columnProblems(pictures, sheets));
   for (const file of found) {
     const isKnown =
       expected.includes(file) ||
@@ -175,6 +176,35 @@ function sizeProblems(picture: Picture, sheet: Sheet): string[] {
     : wrong(
         `${describe(cell.width, columns)} × ${describe(cell.height, rows)}`,
       );
+}
+
+/** The parts of a figure that moves have to have the same positions, or a single one for all. */
+function columnProblems(
+  pictures: ReadonlyMap<string, Picture>,
+  sheets: Sheets,
+): Problem[] {
+  const expected = new Map<string, { file: string; columns: number }>();
+  const problems: Problem[] = [];
+  for (const [name, { width }] of pictures) {
+    const sheet = sheets[name];
+    if (!sheet.figure || sheet.columns !== "frames") {
+      continue;
+    }
+    const columns = width / Number(sheet.cell.width);
+    // What does not fit into the cells is a problem of the size.
+    if (columns === 1 || !Number.isInteger(columns)) {
+      continue;
+    }
+    const file = pathOf(sheet);
+    const first = expected.get(sheet.figure);
+    if (!first) {
+      expected.set(sheet.figure, { file, columns });
+    } else if (columns !== first.columns) {
+      const text = `has ${columns} columns, but ${first.file} has ${first.columns}`;
+      problems.push({ file, text });
+    }
+  }
+  return problems;
 }
 
 /** The light of the moon and that of the lantern. */

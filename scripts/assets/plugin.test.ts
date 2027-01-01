@@ -12,6 +12,7 @@ import { build, createServer } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Picture } from "../../src/assets/artwork";
 import type { AssetFiles } from "../../src/assets/assets";
+import { writeArtFolder } from "../../src/testing/art-folder";
 import { readPng, writePng } from "./png";
 import { assetsPlugin } from "./plugin";
 
@@ -60,26 +61,8 @@ function setupProject(dir: string): string {
     "main.ts",
     'import files from "virtual:assets"; (globalThis as Record<string, unknown>).__assets = files;',
   );
-  const nightData = Uint8ClampedArray.from([
-    255, 255, 255, 255, 255, 255, 255, 255, 77, 87, 140, 255, 179, 179, 204,
-    255,
-  ]);
-  writeFile(
-    artDir,
-    "colours/night.png",
-    writePng({ width: 2, height: 2, data: nightData }),
-  );
+  writeArtFolder(artDir);
   writeFile(artDir, "street/items.png", solid(36, 5, [200, 150, 50, 255]));
-  writeFile(artDir, "title.png", solid(320, 208, [20, 30, 40, 255]));
-  writeFile(
-    artDir,
-    "credits.json",
-    JSON.stringify({
-      "colours/night.png": { author: "Project", origin: "project" },
-      "street/items.png": { author: "Project", origin: "project" },
-      "title.png": { author: "Project", origin: "project" },
-    }),
-  );
   return artDir;
 }
 

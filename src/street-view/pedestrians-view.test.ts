@@ -16,7 +16,8 @@ import { seededRandom } from "../testing/random";
 import { recordingSurface } from "../testing/surface";
 import { drawCharacter } from "./character";
 import { drawEnemy } from "./enemies";
-import { daytime, night } from "./palette";
+import { createFigures, type Stage } from "./figure";
+import { daytime, LANTERN, night } from "./palette";
 import { drawPedestrian } from "./pedestrians";
 import {
   clothes,
@@ -27,9 +28,14 @@ import {
 } from "./people-colours";
 import type { Fill } from "./sprite";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
+import type { Surface } from "./surface";
 
 const middle = VIEW_WIDTH / 2;
 const FEET_Y = 144;
+/** The main colours of the enemies in TS-3.2, which no clothes may come near. */
+const ROBBER = "#1c1b20";
+const UNIFORM = "#2f4fa3";
+const UNIFORM_SHADE = "#1f3673";
 
 function makeFill() {
   const pixels = new Map<string, string>();
@@ -571,35 +577,56 @@ describe("drawPedestrian: appearances, height, legs, direction and colours", () 
       }
 
       const state = startGame(testConfig, seededRandom());
-      const charUnshaven = makeFill();
-      drawCharacter(charUnshaven.fill, state, testConfig, palette, 50, FEET_Y);
-      const charShaven = makeFill();
-      drawCharacter(
-        charShaven.fill,
-        { ...state, player: { ...state.player, haircutUntilDay: 5 } },
-        testConfig,
-        palette,
-        50,
-        FEET_Y,
+      const artwork = realArtwork();
+      const signatureOfDrawn = (draw: (stage: Stage) => void) => {
+        const { fill, pixels } = makeFill();
+        const surface: Surface = {
+          fill,
+          draw: ({ width, height, data }, x, y) => {
+            for (let i = 0; i < width * height; i++) {
+              const [red, green, blue, alpha] = data.subarray(4 * i);
+              if (alpha > 0) {
+                const number = (red << 16) | (green << 8) | blue;
+                const colour = `#${number.toString(16).padStart(6, "0")}`;
+                fill(colour, x + (i % width), y + Math.floor(i / width), 1, 1);
+              }
+            }
+          },
+        };
+        draw({ surface, artwork, figures: createFigures(artwork), isDay });
+        return signatureOf(pixels);
+      };
+      const characters = [0, 5].map((haircutUntilDay) =>
+        signatureOfDrawn((stage) =>
+          drawCharacter(
+            stage,
+            { ...state, player: { ...state.player, haircutUntilDay } },
+            testConfig,
+            50,
+            FEET_Y,
+          ),
+        ),
       );
-      const enemySigs = (
+      const enemies = (
         ["robber", "police", "taxCollector"] as readonly EnemyKind[]
-      ).map((kind) => {
-        const out = makeFill();
-        drawEnemy(
-          out.fill,
-          { kind, x: 1000, facing: "right", mode: "chasing", chasedMs: 0 },
-          palette,
-          50,
-          FEET_Y,
-        );
-        return signatureOf(out.pixels);
-      });
-      const reserved = new Set([
-        signatureOf(charUnshaven.pixels),
-        signatureOf(charShaven.pixels),
-        ...enemySigs,
-      ]);
+      ).map((kind) =>
+        signatureOfDrawn((stage) =>
+          drawEnemy(
+            stage,
+            {
+              kind,
+              x: 1000,
+              facing: "right",
+              mode: "chasing",
+              chasedMs: 0,
+            },
+            palette,
+            50,
+            FEET_Y,
+          ),
+        ),
+      );
+      const reserved = new Set([...characters, ...enemies]);
 
       const seen = new Map<string, string>();
       for (const { label, look } of variants) {
@@ -814,16 +841,16 @@ describe("drawPedestrian: appearances, height, legs, direction and colours", () 
           120,
         );
         expect(
-          colourDistance(colour, daytime.robber),
+          colourDistance(colour, ROBBER),
           `${name} ${colour} vs robber`,
         ).toBeGreaterThan(45);
         // Not blue like the police (#2f4fa3 / #1f3673).
         expect(
-          colourDistance(colour, daytime.uniform),
+          colourDistance(colour, UNIFORM),
           `${name} ${colour} vs police uniform`,
         ).toBeGreaterThan(55);
         expect(
-          colourDistance(colour, daytime.uniformShade),
+          colourDistance(colour, UNIFORM_SHADE),
           `${name} ${colour} vs police shade`,
         ).toBeGreaterThan(55);
         expect(
@@ -856,10 +883,8 @@ describe("drawPedestrian: appearances, height, legs, direction and colours", () 
       expect(changedSig, channel).not.toBe(baseSig);
     }
 
-    // Night pixels match the character's lantern dimming from palette.ts.
-    const [dr, dg, db] = rgb(daytime.gloves);
-    const [nr, ng, nb] = rgb(night.gloves);
-    const factors = [nr / dr, ng / dg, nb / db] as const;
+    // At night they have the light of the lantern.
+    const factors = LANTERN;
 
     const ped = makePedestrian(1000, { look: baseLook });
     const dayPixels = renderPed(ped, true);

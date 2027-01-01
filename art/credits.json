@@ -1,5 +1,33 @@
 {
+  "character/body.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "character/hair.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "character/walk-hair.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "character/walk.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
   "colours/night.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "enemies/police.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "enemies/robber.png": {
+    "author": "Claude Code, for this project",
+    "origin": "project"
+  },
+  "enemies/tax-collector.png": {
     "author": "Claude Code, for this project",
     "origin": "project"
   },

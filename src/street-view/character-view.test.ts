@@ -8,8 +8,10 @@ import { artFile, realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
 import { recordingSurface } from "../testing/surface";
+import { daytime } from "./palette";
 import { GROUND_Y } from "./parts";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
+import type { Surface } from "./surface";
 
 const CELL_W = 24;
 const CELL_H = 40;
@@ -307,6 +309,19 @@ describe("character from files in the street view", () => {
       feetY: FEET_Y - Math.round(0.5 * (FEET_Y - GROUND_Y)),
     },
     {
+      name: "entering (end)",
+      x: 914,
+      activity: {
+        kind: "entering",
+        elapsedMs: 990,
+        durationMs: 1000,
+        place: "allNightStore",
+      },
+      walking: false,
+      column: 3,
+      feetY: FEET_Y - Math.round(0.99 * (FEET_Y - GROUND_Y)),
+    },
+    {
       name: "boarding",
       x: 980,
       activity: {
@@ -361,6 +376,35 @@ describe("character from files in the street view", () => {
     expect(inside.count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
     const standing = draw(914, { activity: { kind: "standing" } });
     expect(inside.picture()).not.toBe(standing.picture());
+    // The door that it has gone through is seen where it stood.
+    expect(inside.at(MIDDLE, GROUND_Y - 30)).toBe(daytime.doorLight);
+  });
+
+  it("keeps a composed figure while it is seen and forgets it afterwards", () => {
+    const drawn: Picture[] = [];
+    const surface: Surface = {
+      draw: (picture) => drawn.push(picture),
+      fill: () => undefined,
+    };
+    const state = { ...startGame(testConfig, seededRandom()), items: [] };
+    const view = createStreetView(surface, testConfig, artwork);
+    const see = (activity: Activity) => {
+      drawn.length = 0;
+      view.draw({
+        ...state,
+        character: { ...state.character, x: 1000, activity },
+      });
+      return [...drawn];
+    };
+    const standing: Activity = { kind: "standing" };
+    const [first] = see(standing);
+    expect(first).toBeDefined();
+    expect(see(standing)[0]).toBe(first);
+    expect(see(INSIDE)).toEqual([]);
+    see(INSIDE);
+    const [again] = see(standing);
+    expect(again).not.toBe(first);
+    expect(again).toEqual(first);
   });
 
   it("plays all three frames of a 3-column walking test sheet", () => {
@@ -403,15 +447,12 @@ describe("character from files in the street view", () => {
       },
     };
 
-    const seen = [0, 8, 16, 24].map((dx) =>
-      draw(
-        1000 + dx,
-        { activity: { kind: "walking" } },
-        12,
-        testConfig,
-        {},
-        custom,
-      ).at(MIDDLE, FEET_Y - 1),
+    // 960 / 8 is a multiple of 3.
+    const seen = [960, 968, 976, 984].map((x) =>
+      draw(x, { activity: { kind: "walking" } }, 12, testConfig, {}, custom).at(
+        MIDDLE,
+        FEET_Y - 1,
+      ),
     );
     expect(seen).toEqual([
       hex(...frameColours[0]),
@@ -506,6 +547,19 @@ describe("character from files in the street view", () => {
         far: 4,
       },
       {
+        name: "beginning to bend",
+        x: 1104,
+        activity: {
+          kind: "pickingUp",
+          elapsedMs: 0,
+          durationMs: 600,
+          itemId: null,
+        } as Activity,
+        walking: false,
+        column: 1,
+        far: 2,
+      },
+      {
         name: "picking up",
         x: 1104,
         activity: {
@@ -563,10 +617,12 @@ describe("character from files in the street view", () => {
       ({ x, activity, walking, column, far }) => {
         const bodySheet = walking ? walkPng : bodyPng;
         const hairSheet = walking ? walkHairPng : hairPng;
-        for (const [facing, isShaven, hour] of [
-          ["right", false, 12],
-          ["left", true, 22],
-        ] as const) {
+        const looks = (["right", "left"] as const).flatMap((facing) =>
+          [false, true].flatMap((isShaven) =>
+            [12, 22].map((hour) => ({ facing, isShaven, hour })),
+          ),
+        );
+        for (const { facing, isShaven, hour } of looks) {
           // Sober at LEVEL does not lean.
           expectMatchesFiles(
             x,

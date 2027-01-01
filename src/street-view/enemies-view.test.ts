@@ -18,6 +18,9 @@ const CELL_W = 24;
 const CELL_H = 40;
 const FEET_Y = 144;
 const STRIDE = 8;
+/** From the feet to the upper edge of the board of the tax collector, and its height. */
+const BOARD_TOP = 51;
+const BOARD_HEIGHT = 14;
 const MIDDLE = VIEW_WIDTH / 2;
 
 const ENEMY_FILES: Readonly<Record<EnemyKind, string>> = {
@@ -177,7 +180,10 @@ describe("enemies in the street view", () => {
             const left = MIDDLE + dx - Math.floor(CELL_W / 2);
             const top = FEET_Y - CELL_H;
 
-            for (let y = 0; y < CELL_H; y++) {
+            // The board covers the uppermost rows of the tax collector.
+            const firstRow =
+              kind === "taxCollector" ? CELL_H - BOARD_TOP + BOARD_HEIGHT : 0;
+            for (let y = firstRow; y < CELL_H; y++) {
               for (let px = 0; px < CELL_W; px++) {
                 const srcX = facing === "left" ? CELL_W - 1 - px : px;
                 const [r, g, b, a] = pixelAt(png, frame * CELL_W + srcX, y);
@@ -222,11 +228,10 @@ describe("enemies in the street view", () => {
       });
       const endPixels = diff(baseEnd, shownEnd);
       expect(endPixels.length).toBeGreaterThan(50);
-      const endCenter =
-        (Math.min(...endPixels.map(({ x }) => x)) +
-          Math.max(...endPixels.map(({ x }) => x))) /
-        2;
-      expect(Math.abs(endCenter - (MIDDLE + 50))).toBeLessThan(4);
+      // The board is a little wider than the cell.
+      for (const { x } of endPixels) {
+        expect(Math.abs(x + 0.5 - (MIDDLE + 50))).toBeLessThan(CELL_W / 2 + 2);
+      }
     },
   );
 
@@ -296,6 +301,8 @@ describe("enemies in the street view", () => {
         .filter(({ colour }) => colour === palette.signText)
         .map(({ x, y }) => [x, y] as const);
       expect(shape(letters)).toEqual(shapeOfText("TAX"));
+      const top = Math.min(...diff(base, shown).map(({ y }) => y));
+      expect(top).toBe(FEET_Y - BOARD_TOP);
     },
   );
 
@@ -411,8 +418,8 @@ describe("the jail and the cell", () => {
       const maxX = Math.max(...xs);
       const minY = Math.min(...ys);
       const maxY = Math.max(...ys);
-      expect(Math.abs((minX + maxX) / 2 - MIDDLE)).toBeLessThan(4);
-      expect(maxY - minY).toBeGreaterThanOrEqual(30);
+      expect(minX).toBeGreaterThanOrEqual(MIDDLE - CELL_W / 2);
+      expect(maxX).toBeLessThan(MIDDLE + CELL_W / 2);
 
       // Vertical bars stand in front of the character, keeping their colour across its torso.
       const midY = Math.floor((minY + maxY) / 2);

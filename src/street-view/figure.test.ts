@@ -102,7 +102,7 @@ const NIGHT: readonly [Rgba, Rgba][] = [
 ];
 
 describe("composeFigure", () => {
-  const body = makePicture(4, 5, (x, y) =>
+  const body = makePicture(4, 5, (x) =>
     x === 1 ? [100, 120, 140, 255] : [0, 0, 0, 0],
   );
   const hair = makePicture(4, 5, (x, y) =>
