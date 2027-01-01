@@ -65,14 +65,16 @@
     "closesAt": 0,
     "openDays": 7,
     "priceCents": 100,
-    "food": 20
+    "food": 20,
+    "rest": 10
   },
   "foodShop": {
     "opensAt": 9,
     "closesAt": 17,
     "openDays": 5,
     "priceCents": 100,
-    "food": 20
+    "food": 20,
+    "rest": 10
   },
   "wineShop": {
     "opensAt": 9,
@@ -100,21 +102,24 @@
     "closesAt": 22,
     "openDays": 7,
     "priceCents": 100,
-    "food": 20
+    "food": 20,
+    "rest": 10
   },
   "allNightSnackBar": {
     "opensAt": 0,
     "closesAt": 0,
     "openDays": 7,
     "priceCents": 100,
-    "food": 20
+    "food": 20,
+    "rest": 10
   },
   "restaurant": {
     "opensAt": 7,
     "closesAt": 22,
     "openDays": 7,
     "priceCents": 400,
-    "food": 100
+    "food": 100,
+    "rest": 25
   },
   "soupKitchen": {
     "opensAt": 11,

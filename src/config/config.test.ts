@@ -153,7 +153,7 @@ describe("checkConfig", () => {
 
   it("allows the first and the last hour, one day and small gains", () => {
     const hours = { opensAt: 23, closesAt: 0, openDays: 1 };
-    const snackBar = { ...hours, priceCents: 99999, food: 0.5 };
+    const snackBar = { ...hours, priceCents: 99999, food: 0.5, rest: 0 };
     const bar = { ...hours, priceCents: 1, alcohol: 100 };
     expect(problemsOf({ ...valid, snackBar, bar })).toEqual([]);
   });

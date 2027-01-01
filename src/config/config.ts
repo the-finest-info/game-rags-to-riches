@@ -107,7 +107,7 @@ const hours = {
   /** From Monday on. */
   openDays: wholeNumberBetween(1, 7),
 };
-const foodSeller = { ...hours, priceCents: price, food: gain };
+const foodSeller = { ...hours, priceCents: price, food: gain, rest: percent };
 const alcoholSeller = { ...hours, priceCents: price, alcohol: gain };
 
 const bed = { ...hours, priceCents: price, restPerHour: gain };
