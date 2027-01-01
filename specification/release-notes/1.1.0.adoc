@@ -10,6 +10,8 @@ Artwork and sound come from files that artists can edit.
 * Every building is a picture of its own, and so are the station, the junkyard with its dog, the open land, sky, pavement, road, doors, boards and letters. The build refuses fronts that are too low for their boards, and pictures that cannot be told apart by day or at night, such as an open door and its front (<<US-11.4>>, <<NFR-7>>).
 * A guide for artists with templates explains every picture and how to see the own work in the game, with and without Node.js (<<US-11.5>>, <<NFR-6>>).
 * A game has music, and the steps of the character are heard. The end of a lost game and a won one have a sound of their own. All of them come from files below `sound/`, which anybody can replace; the present ones are provisional tones (<<US-12.1>>, <<FR-13.1>>, <<NFR-6>>).
+* The surroundings are heard: voices and steps of the pedestrians, louder the more of them there are, the wind on the open land, the ride with the subway, the open bar and the music hall. Whoever builds the game can leave out the last two (<<US-12.2>>, <<FR-13.2>>).
+* Going into a building and coming out are heard. Who is sent away for lack of money, drunk or unshaved hears which of them it is. The dog of the junkyard barks, and happily when it gets a bone (<<US-12.2>>, <<FR-13.3>>).
 * M turns the music off and on, S all sound. The game remembers both, and the words MUSIC OFF or SOUND OFF stand beside the clock (<<US-12.1>>, <<FR-13.1>>).
 * A guide explains the files of the sounds and the music (<<US-12.1>>, <<NFR-6>>).
 * If a file with the artwork cannot be loaded, the page says so instead of starting the game (<<US-11.1>>).
