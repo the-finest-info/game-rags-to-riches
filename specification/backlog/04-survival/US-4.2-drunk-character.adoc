@@ -25,4 +25,4 @@ As a player, I want to see whether the character is drunk, so that I know when i
   differs from the sober one, with the feet in the same place; further while walking; the side changes, also across a full hour; the look changes in the
   picture after a drink and again as soon as the alcohol has fallen to the level.
 * Integration test: none, the street view gets state and configuration from the game loop as before.
-* Blackbox test: none; being drunk is only a look, which the component tests check pixel by pixel.
+* Blackbox test: none here; the component tests check the look pixel by pixel, and <<US-4.1>> covers the rest of a drunk character.
