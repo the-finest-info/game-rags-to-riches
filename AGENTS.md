@@ -87,6 +87,9 @@ No additions to the [definition-of-done](.agents/skills/definition-of-done/SKILL
 
 Work happens on a branch `feature/<topic>` or `fix/<topic>` and reaches `main` through a pull request.
 
+- `main` is the line of 1.1.
+- `v1.0.x` is the line of 1.0, started at the tag `v1.0.0-rc3`. It gets no new features. Work for 1.0 branches from it and returns to it through a pull request.
+
 ### Commits of a Story
 
 A story is committed in four steps, so that each can be reviewed on its own. This replaces "one commit per story" of the [implement-user-story](.agents/skills/implement-user-story/SKILL.md) and [commit](.agents/skills/commit/SKILL.md) skills:
