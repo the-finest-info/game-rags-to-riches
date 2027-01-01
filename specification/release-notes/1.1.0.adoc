@@ -1,0 +1,8 @@
+== Release v1.1.0 (unreleased)
+
+Artwork and sound come from files that artists can edit.
+
+=== Features
+
+* The title picture and the items on the street come from PNG files below `art/`. Whoever changes a file sees it in the next build, and at once while `npm run dev` runs. The build names every file that is missing or does not fit (<<US-11.1>>, <<NFR-6>>, <<NFR-7>>).
+* If a file with the artwork cannot be loaded, the page says so instead of starting the game (<<US-11.1>>).
