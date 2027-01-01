@@ -11,6 +11,7 @@ import { deflateSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ArtworkIndex, Picture } from "../../src/assets/artwork";
 import { type Sheet, SHEETS } from "../../src/assets/sheets";
+import { writeArtFolder } from "../../src/testing/art-folder";
 import { prepareArtwork } from "./artwork";
 import { readPng, writePng } from "./png";
 
@@ -107,25 +108,23 @@ const VALID_NIGHT = nightSheet([
 ]);
 
 function makeValidArt(dir: string): { readonly titleBytes: Uint8Array } {
-  const items = solidPicture(36, 5, [200, 150, 50, 255]);
+  writeArtFolder(dir);
   const titleBytes = writePng(solidPicture(320, 208, [20, 30, 40, 255]));
   writeFile(dir, "colours/night.png", writePng(VALID_NIGHT));
-  writeFile(dir, "street/items.png", writePng(items));
-  writeFile(dir, "title.png", titleBytes);
   writeFile(
     dir,
-    "credits.json",
-    JSON.stringify({
-      "colours/night.png": { author: "Project", origin: "project" },
-      "street/items.png": { author: "Project", origin: "project" },
-      "title.png": {
-        author: "Artist",
-        origin: "third-party",
-        source: "https://example.invalid/title",
-        licence: "CC-BY-4.0",
-      },
-    }),
+    "street/items.png",
+    writePng(solidPicture(36, 5, [200, 150, 50, 255])),
   );
+  writeFile(dir, "title.png", titleBytes);
+  const credits = JSON.parse(readFileSync(join(dir, "credits.json"), "utf8"));
+  credits["title.png"] = {
+    author: "Artist",
+    origin: "third-party",
+    source: "https://example.invalid/title",
+    licence: "CC-BY-4.0",
+  };
+  writeFile(dir, "credits.json", JSON.stringify(credits));
   return { titleBytes };
 }
 
@@ -147,10 +146,11 @@ describe("prepareArtwork", () => {
     const index = JSON.parse(
       new TextDecoder().decode(files.get("artwork.json")!),
     ) as ArtworkIndex;
-    expect(Object.keys(index).sort()).toEqual([
-      "colours/night",
-      "street/items",
-    ]);
+    expect(Object.keys(index).sort()).toEqual(
+      Object.keys(SHEETS)
+        .filter((name) => name !== "title")
+        .sort(),
+    );
     expect(index["street/items"].columns).toBe(3);
     expect(index["street/items"].rows).toBe(1);
     expect(index["street/items"].cell).toEqual({ width: 12, height: 5 });

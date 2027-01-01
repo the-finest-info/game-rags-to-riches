@@ -3,178 +3,26 @@ import type { CharacterState } from "../rules/character";
 import type { GameState } from "../rules/game";
 import { isDrunk } from "../rules/survival";
 import { hasHaircut } from "../rules/trades";
-import type { Palette } from "./palette";
-import { drawSprite, type Fill, type Sprite } from "./sprite";
+import { frameAt, type Layer, type Stage } from "./figure";
+import { standOn } from "./surface";
 
-/** The pictures of the character, facing right; made for this project. */
-const COLOURS: Sprite["colours"] = {
-  k: "hair",
-  l: "hair",
-  h: "hair",
-  c: "cap",
-  s: "skin",
-  r: "scarf",
-  o: "coat",
-  d: "coatShade",
-  t: "trousers",
-  b: "boots",
-};
-/** Long hair (l) and beard (h) are off. */
-const SHAVEN_COLOURS: typeof COLOURS = { ...COLOURS, l: undefined, h: "skin" };
+const STANDING = ["character/body", "character/hair"] as const;
+const WALKING = ["character/walk", "character/walk-hair"] as const;
 
-const BODY = [
-  ".....cccccc.....",
-  "....cccccccc....",
-  "....cccccccccc..",
-  "....kksssssss...",
-  "....lksssksss...",
-  "....lhssssssss..",
-  "....lhhssssss...",
-  ".....hhhsshh....",
-  ".....llhhhhl....",
-  "....rrrrrrrr....",
-  "...rrrrrrrr.....",
-  "..drrooooooo....",
-  "..dooooooooo....",
-  "..doooddooooo...",
-  "..doooddooooo...",
-  "..doooddooooo...",
-  "..doooddooooo...",
-  "..doooddooooo...",
-  "..doooddooooo...",
-  "..doooddooooo...",
-  "..doooddooooo...",
-  "..doooddooooo...",
-  "..doooddddooo...",
-  "..dooooossooo...",
-  "..dooooossooo...",
-  "..doooooooooo...",
-  "..dddddddddoo...",
-];
-
-const LEGS_TOGETHER = [
-  "....tttttttt....",
-  ".....tttttt.....",
-  ".....tttttt.....",
-  ".....tttttt.....",
-  ".....tttttt.....",
-  ".....tttttt.....",
-  ".....bbbbbb.....",
-  ".....bbbbbbbb...",
-];
-
-const LEGS_APART = [
-  "....tttttttt....",
-  "...tttt.tttt....",
-  "...ttt...ttt....",
-  "..tttt...tttt...",
-  "..ttt.....ttt...",
-  ".bbtt.....ttt...",
-  ".bbb......bbb...",
-  "..bb......bbbbb.",
-];
-
-/** On the way down and up again. */
-const HALF_BENT = [
-  "............cccccc......",
-  "...........cccccccc.....",
-  "...........kkssscccc....",
-  "...........lksskss......",
-  "...........lhhssssss....",
-  "...........lhhhsshh.....",
-  "..........rrrhhhhh......",
-  ".........rrrrrrr........",
-  ".......oooooooooo.......",
-  "......ooooooooooo.......",
-  "......dooooddoooo.......",
-  "......dooooodooooo......",
-  "......doooooddoooo......",
-  "......dooooooddooo......",
-  "......doooooooddoo......",
-  "......doooooooossoo.....",
-  "......dooooooo.ss.......",
-  "......ddddddddd.........",
-  "........tttttt..........",
-  "........tttttt..........",
-  "........tttttt..........",
-  "........tttttt..........",
-  "........tttttt..........",
-  "........tttttt..........",
-  "........bbbbbb..........",
-  "........bbbbbbbb........",
-];
-
-const BENT = [
-  ".......ooooooo..........",
-  "......oooooooooo........",
-  "......doooooooooorr.....",
-  "......dooooooooooorrcc..",
-  "......dooooooooooorlccc.",
-  "......dooooooooooo.lkccc",
-  "......ddooooooooo..hsscc",
-  ".......dddddddddo..hssss",
-  "........tttttt.ddo..sss.",
-  "........tttttt..do......",
-  "........tttttt..do......",
-  "........tttttt..do......",
-  "........tttttt..do......",
-  "........tttttt..do......",
-  "........tttttt..do......",
-  "........tttttt..do......",
-  "........bbbbbb..ss......",
-  "........bbbbbbbbss......",
-];
-
-/** From behind, the same from both sides. */
-const BACK = [
-  ".....cccccc.....",
-  "....cccccccc....",
-  "....cccccccc....",
-  "....cccccccc....",
-  "....kkkkkkkk....",
-  "....lkkkkkkl....",
-  "....lhhhhhhl....",
-  ".....hhhhhh.....",
-  ".....hhhhhh.....",
-  "....rrrrrrrr....",
-  "....rrrrrrrr....",
-  "...oooooooooo...",
-  "..oooooooooooo..",
-  ...Array<string>(10).fill("..odoooooooodo.."),
-  "..sdoooddooods..",
-  "..sdoooddooods..",
-  "...doooddoood...",
-  "...dddddddddd...",
-];
-
-const BACK_LEGS = [
-  "....tttttttt....",
-  "....ttt..ttt....",
-  "....ttt..ttt....",
-  "....ttt..ttt....",
-  "....ttt..ttt....",
-  "....ttt..ttt....",
-  "....bbb..bbb....",
-  "....bbb..bbb....",
-];
-
-/** Way in pixels after which the legs change. */
-const STRIDE = 8;
-
-function characterPicture({ x, activity }: CharacterState): readonly string[] {
-  if (activity.kind === "pickingUp") {
-    const done = activity.elapsedMs / activity.durationMs;
-    return done >= 0.25 && done < 0.75 ? BENT : HALF_BENT;
+/** The position of the character, a column of the sheets STANDING. */
+function positionOf({ activity }: CharacterState): string {
+  switch (activity.kind) {
+    case "pickingUp": {
+      const done = activity.elapsedMs / activity.durationMs;
+      return done >= 0.25 && done < 0.75 ? "bent" : "halfBent";
+    }
+    case "entering":
+    case "boarding":
+    case "buying":
+      return "back";
+    default:
+      return "stand";
   }
-  if (
-    activity.kind === "entering" ||
-    activity.kind === "boarding" ||
-    activity.kind === "buying"
-  ) {
-    return [...BACK, ...BACK_LEGS];
-  }
-  const apart = activity.kind === "walking" && Math.floor(x / STRIDE) % 2 === 0;
-  return [...BODY, ...(apart ? LEGS_APART : LEGS_TOGETHER)];
 }
 
 /** How far the head of a drunk character is off its feet, in pixels. */
@@ -196,19 +44,26 @@ function leanOf(
 
 /** Draws the character with its middle at x and its feet above y. */
 export function drawCharacter(
-  fill: Fill,
+  { surface, artwork, figures, isDay }: Stage,
   state: GameState,
   config: Config,
-  palette: Palette,
   x: number,
   y: number,
 ): void {
   const { character } = state;
-  const sprite = {
-    rows: characterPicture(character),
-    colours: hasHaircut(state) ? SHAVEN_COLOURS : COLOURS,
-  };
-  const isMirrored = character.facing === "left";
-  const lean = leanOf(state, config);
-  drawSprite(fill, sprite, palette, x, y, isMirrored, lean);
+  const isWalking = character.activity.kind === "walking";
+  const [body, hair] = isWalking ? WALKING : STANDING;
+  const layers: readonly Layer[] = [
+    { sheet: body, row: 0 },
+    { sheet: hair, row: hasHaircut(state) ? "shaven" : "unkempt" },
+  ];
+  const picture = figures.picture(layers, {
+    frame: isWalking
+      ? frameAt(artwork, WALKING, character.x)
+      : positionOf(character),
+    isMirrored: character.facing === "left",
+    lean: leanOf(state, config),
+    isDay,
+  });
+  standOn(surface, picture, x, y);
 }

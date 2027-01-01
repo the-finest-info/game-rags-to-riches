@@ -155,11 +155,14 @@ describe("items from files in the street view", () => {
             ),
           };
         }
-        throw new Error(`unexpected sheet ${sheet}`);
+        return artwork.clip(sheet, row, column);
       },
       count(sheet, what) {
         if (sheet === "colours/night") {
           return 2;
+        }
+        if (sheet !== "street/items") {
+          return artwork.count(sheet, what);
         }
         return what === "columns" ? 3 : 1;
       },

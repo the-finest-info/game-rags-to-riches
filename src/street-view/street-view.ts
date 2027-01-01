@@ -17,6 +17,7 @@ import { isOpen } from "../rules/places";
 import { isDaytime } from "../rules/time";
 import { drawCharacter } from "./character";
 import { drawEnemy } from "./enemies";
+import { createFigures, type Stage } from "./figure";
 import { textWidth } from "./font";
 import { fronts } from "./fronts";
 import { drawCell } from "./jail";
@@ -27,7 +28,7 @@ import { boardsTop, drawPlaceBoards } from "./place";
 import { drawPedestrian } from "./pedestrians";
 import type { Fill } from "./sprite";
 import { drawStation } from "./station";
-import { type Surface, VIEW_HEIGHT } from "./surface";
+import { standOn, type Surface, VIEW_HEIGHT } from "./surface";
 
 const KERB_Y = 145;
 const FEET_Y = 144;
@@ -59,6 +60,14 @@ export function createStreetView(
 ): StreetView {
   let palette = daytime;
   const fill: Fill = (...area) => surface.fill(...area);
+  const figures = createFigures(artwork);
+
+  const stageAt = (isDay: boolean): Stage => ({
+    surface,
+    artwork,
+    figures,
+    isDay,
+  });
 
   const clips = {
     day: new Map<ItemKind, Picture>(),
@@ -178,7 +187,13 @@ export function createStreetView(
       if (id === "jail") {
         const isJailed = state.character.activity.kind === "jailed";
         const drawPrisoner = (x: number, feet: number) =>
-          drawCharacter(fill, state, config, palette, x, feet);
+          drawCharacter(
+            stageAt(isDaytime(state.time.hour)),
+            state,
+            config,
+            x,
+            feet,
+          );
         drawCell(fill, palette, left, isJailed ? drawPrisoner : undefined);
       } else {
         drawWindow(left + 12, GROUND_Y - 42, width - 62, 30);
@@ -246,6 +261,7 @@ export function createStreetView(
       }
       const isDay = isDaytime(time.hour);
       palette = isDay ? daytime : night;
+      const stage = stageAt(isDay);
       const camera = wrap(Math.round(character.x));
       /** Draws a part of the line on each side of the end of the line where it can be seen. */
       const place = (
@@ -288,23 +304,23 @@ export function createStreetView(
           : undefined;
       };
 
-      const figures: Figure[] = [];
+      const seen: Figure[] = [];
       if (activity.kind !== "inside" && activity.kind !== "jailed") {
         const isGoingIn =
           activity.kind === "entering" || activity.kind === "boarding";
         const done = isGoingIn ? activity.elapsedMs / activity.durationMs : 0;
         const feet = FEET_Y - Math.round(done * (FEET_Y - GROUND_Y));
-        figures.push({
+        seen.push({
           feet,
-          draw: () => drawCharacter(fill, state, config, palette, MIDDLE, feet),
+          draw: () => drawCharacter(stage, state, config, MIDDLE, feet),
         });
       }
       for (const enemy of enemies) {
         const x = seenAt(enemy.x);
         if (x !== undefined) {
-          figures.push({
+          seen.push({
             feet: FEET_Y,
-            draw: () => drawEnemy(fill, enemy, palette, x, FEET_Y),
+            draw: () => drawEnemy(stage, enemy, palette, x, FEET_Y),
           });
         }
       }
@@ -312,25 +328,25 @@ export function createStreetView(
         const x = seenAt(pedestrian.x);
         const feet = FEET_Y + pedestrian.depth;
         if (x !== undefined) {
-          figures.push({
+          seen.push({
             feet,
             draw: () => drawPedestrian(fill, pedestrian, isDay, x, feet),
           });
         }
       }
       // Whoever stands lower in the picture is nearer; the sort keeps the order of equals.
-      figures.sort((one, other) => one.feet - other.feet);
-      for (const figure of figures) {
+      seen.sort((one, other) => one.feet - other.feet);
+      for (const figure of seen) {
         figure.draw();
       }
+      figures.forgetUnused();
 
       // Items lie nearest of all.
       for (const item of items) {
         const x = MIDDLE + distance(camera, Math.round(item.x));
         if (x > -ITEM_MARGIN && x < VIEW_WIDTH + ITEM_MARGIN) {
           const clip = itemClip(item.kind, isDay);
-          const left = x - Math.floor(clip.width / 2);
-          surface.draw(clip, left, VIEW_HEIGHT - clip.height);
+          standOn(surface, clip, x, VIEW_HEIGHT);
         }
       }
     },

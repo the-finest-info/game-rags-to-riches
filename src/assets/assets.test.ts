@@ -4,14 +4,8 @@ import { AssetError, type AssetFiles, loadAssets } from "./assets";
 
 const FILES: AssetFiles = {
   artwork: "/assets/artwork-12345678.png",
+  // Only what the test asks for.
   artworkIndex: {
-    "colours/night": {
-      x: 0,
-      y: 0,
-      cell: { width: 1, height: 1 },
-      columns: 2,
-      rows: 2,
-    },
     "street/items": {
       x: 2,
       y: 0,
@@ -19,7 +13,7 @@ const FILES: AssetFiles = {
       columns: 3,
       rows: 1,
     },
-  },
+  } as unknown as AssetFiles["artworkIndex"],
   title: "/assets/title-87654321.png",
 };
 

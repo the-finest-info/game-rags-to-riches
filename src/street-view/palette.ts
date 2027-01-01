@@ -36,26 +36,6 @@ export interface Palette {
   readonly bone: string;
   readonly sign: string;
   readonly signText: string;
-  readonly hair: string;
-  readonly cap: string;
-  readonly skin: string;
-  readonly scarf: string;
-  readonly coat: string;
-  readonly coatShade: string;
-  readonly trousers: string;
-  readonly boots: string;
-  /** The enemies. */
-  readonly robber: string;
-  readonly mask: string;
-  readonly uniform: string;
-  readonly uniformShade: string;
-  readonly badge: string;
-  readonly suit: string;
-  readonly suitShade: string;
-  /** Club and briefcase. */
-  readonly leather: string;
-  /** All that is white on them. */
-  readonly gloves: string;
 }
 
 export const daytime: Palette = {
@@ -164,30 +144,13 @@ export const daytime: Palette = {
   bone: "#f7f0dc",
   sign: "#26323f",
   signText: "#f3e3b0",
-  hair: "#2b211c",
-  cap: "#51606b",
-  skin: "#e2ab83",
-  scarf: "#c23b2e",
-  coat: "#8c5a2f",
-  coatShade: "#64401f",
-  trousers: "#3d4a63",
-  boots: "#1d1a1a",
-  robber: "#1c1b20",
-  mask: "#4a4852",
-  uniform: "#2f4fa3",
-  uniformShade: "#1f3673",
-  badge: "#f5c838",
-  suit: "#8b9097",
-  suitShade: "#5c6169",
-  leather: "#5b321a",
-  gloves: "#f6ecd2",
 };
 
 export type Tint = readonly [red: number, green: number, blue: number];
 
 /** Moonlight takes most of the red and green away. */
 const MOONLIGHT: Tint = [0.3, 0.34, 0.55];
-/** Character, items and the texts of signs stay easier to see than the street. */
+/** Pedestrians and the texts of signs stay easier to see than the street. */
 export const LANTERN: Tint = [0.7, 0.7, 0.8];
 
 export function tint(colour: string, factors: Tint): string {
@@ -231,21 +194,4 @@ export const night: Palette = {
   scrapShade: tint(daytime.scrapShade, LANTERN),
   bone: tint(daytime.bone, LANTERN),
   signText: tint(daytime.signText, LANTERN),
-  hair: tint(daytime.hair, LANTERN),
-  cap: tint(daytime.cap, LANTERN),
-  skin: tint(daytime.skin, LANTERN),
-  scarf: tint(daytime.scarf, LANTERN),
-  coat: tint(daytime.coat, LANTERN),
-  coatShade: tint(daytime.coatShade, LANTERN),
-  trousers: tint(daytime.trousers, LANTERN),
-  boots: tint(daytime.boots, LANTERN),
-  robber: tint(daytime.robber, LANTERN),
-  mask: tint(daytime.mask, LANTERN),
-  uniform: tint(daytime.uniform, LANTERN),
-  uniformShade: tint(daytime.uniformShade, LANTERN),
-  badge: tint(daytime.badge, LANTERN),
-  suit: tint(daytime.suit, LANTERN),
-  suitShade: tint(daytime.suitShade, LANTERN),
-  leather: tint(daytime.leather, LANTERN),
-  gloves: tint(daytime.gloves, LANTERN),
 };

@@ -57,6 +57,17 @@ export function canvasSurface(canvas: HTMLCanvasElement): Surface {
   };
 }
 
+/** Draws a picture with its middle at x and its last row above bottom. */
+export function standOn(
+  surface: Surface,
+  picture: Picture,
+  x: number,
+  bottom: number,
+): void {
+  const left = x - Math.floor(picture.width / 2);
+  surface.draw(picture, left, bottom - picture.height);
+}
+
 function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext("2d");
   if (!context) {

@@ -25,6 +25,9 @@ interface Pose {
   readonly tallerPixels: number; readonly lean: number; readonly isDay: boolean;
 }
 function composeFigure(artwork: Artwork, layers: readonly Layer[], pose: Pose): Picture;
+function frameAt(artwork: Artwork, sheets: readonly SheetName[], x: number): number;
+interface Figures { picture(layers: readonly Layer[], pose: Pose): Picture; forgetUnused(): void }
+function createFigures(artwork: Artwork): Figures;
 ----
 
 * `AssetFiles` has the addresses and the two indexes of `virtual:assets` (<<TS-3.2>>). `loadAssets` loads and decodes `artwork.png` and loads and checks `sounds.wav` (`readSounds`, <<TS-13.1>>) at the start, beside the configuration. If one cannot be loaded, it throws an `AssetError`, which the page shows like a `ConfigError` (<<TS-1.4>>).
@@ -32,12 +35,12 @@ function composeFigure(artwork: Artwork, layers: readonly Layer[], pose: Pose): 
 .. Replace the key colours of each layer by its own `colours`: _skin_, _hair_, _top_, _bottom_, each with its shade. A key colour that has no replacement in its layer is an error.
 .. Lay the clips over each other, the first one at the back. The key colour _erase_ makes the pixel transparent again, whatever lies below; a hat uses it to cut off the hair that would stick out.
 .. Make the figure taller or shorter at the rows of `STRETCH_ROWS`, two in the body and two in the legs: half of the pixels, rounded towards 0, in the body, the rest in the legs. Taller repeats the first of the two rows, shorter leaves rows out from there on.
-.. Mirror it, then shift the rows of a leaning one (<<TS-6.2>>), from 0 in the last row to `lean` in the first row of the cell, rounded to whole pixels.
+.. Mirror it, then shift the rows of a leaning one (<<TS-6.2>>), from 0 in the last row to `lean` in the first row of the cell, in equal steps, rounded to whole pixels, a half away from 0, so that both sides are alike.
    The picture grows by `tallerPixels` in height and by the amount of `lean` on both sides in width, so that nothing is cut off; the feet stay in the last row, and the middle of the cell stays the middle of the picture.
-.. Change the colours for the night.
+.. Change the colours for the night, with the light of the sheet of the first layer.
 * *Night.* The first column of `colours/night` is the light of the moon, the second that of the lantern, both in the row _night_: a colour at night is the colour by day, multiplied by the light and divided by 255, rounded to the nearest whole number, for each of red, green and blue. The other columns are exceptions: a colour that equals the one in the row _day_ becomes the one in the row _night_, e.g. the sky, the light in a doorway, the edges of the stairs or the bone of the dog, which stay brighter than the rest of their sheet. The light of a sheet is in the list (<<TS-3.1>>); a sheet with the light _none_ stays as it is, without exceptions as well. A transparent pixel is not changed.
-* *Cache.* The street view keeps each composed figure as long as somebody on the screen needs it, and each clip for day and night. The rules are not involved.
-* *Movement.* The position of a walking figure is its place on the line divided by `STRIDE`, rounded down, modulo the number of frames.
+* *Cache.* The street view keeps each composed figure as long as somebody on the screen needs it, and each clip for day and night. `Figures` returns the same picture for the same layers and pose; `forgetUnused`, called after each picture of the street, forgets those that nobody has asked for since the last call. The rules are not involved.
+* *Movement.* The position of a walking figure is its place on the line divided by `STRIDE`, 8 pixels, rounded down, modulo the number of frames (`frameAt`). If sheets of the figure have different numbers, because one has a single column, the largest counts.
 
 *Layers of a pedestrian:* outfit, head, beard, hair, hat. `Look` (<<TS-12.1>>) has a number from 0 inclusive to 1 exclusive for each choice; the view multiplies it by the number of variants and rounds down. So new variants need no change of the code.
 

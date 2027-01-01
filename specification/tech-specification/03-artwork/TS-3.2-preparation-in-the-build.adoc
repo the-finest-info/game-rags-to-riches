@@ -26,7 +26,7 @@ Problems are:
 |Kind |When
 
 |File |missing unless optional, not in the list and none of the other files of <<TS-3.1>>, no PNG file or another format, a half transparent pixel, a colour profile, without an entry in the credits or with one that is not complete
-|Size |not the expected size, lower or higher than allowed, no multiple of the cell, no column or row, a different number of columns than the other parts of the figure
+|Size |not the expected size, lower or higher than allowed, no multiple of the cell, no column or row, a different number of columns than the other parts of the figure with _frames_, unless it is a single one; the files that differ from the first one with more than one column are named
 |Key colours |a colour in a keyed sheet that is not a key colour but at most `NEAR_KEY` away from one in each of red, green and blue
 |Enemies |a colour in the column _light_ of all files below `art/colours/` but `keys`, `night`, `skins` and `hairs` that could be taken for the robber or the police: red + green + blue is at most 120; or its distance, the root of the sum of the three squares, is at most 45 to `#1c1b20` or at most 55 to `#2f4fa3` or `#1f3673`; or blue is more than 45 above red and more than 35 above green
 |Night |a colour that is lighter at night than by day, measured as 0.3 · red + 0.6 · green + 0.1 · blue; one of the first two columns that is not white in the row _day_; a transparent pixel in `colours/night`

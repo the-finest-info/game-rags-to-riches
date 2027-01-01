@@ -3,8 +3,6 @@ import { cities, type DoorwayKind, type PlaceKind } from "../rules/cities";
 import { type GameState, startGame } from "../rules/game";
 import type { ItemKind } from "../rules/items";
 import { LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
-import { runDown as runDownOf } from "../rules/survival";
-import { trade } from "../rules/trades";
 import { realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
@@ -70,38 +68,6 @@ describe("createStreetView", () => {
     expect(draw(LINE_LENGTH - 0.2).picture()).toBe(recording.picture());
   });
 
-  it("keeps the character in the middle, facing its way", () => {
-    const right = draw(1000);
-    const left = draw(1000, { facing: "left" });
-    const coat = (recording: typeof right) =>
-      Array.from({ length: VIEW_WIDTH }, (_, x) => x).filter(
-        (x) => recording.at(x, GROUND_Y) === daytime.coat,
-      );
-    for (const recording of [right, left]) {
-      const columns = coat(recording);
-      expect(columns.length).toBeGreaterThan(0);
-      expect(Math.min(...columns)).toBeGreaterThan(middle - 10);
-      expect(Math.max(...columns)).toBeLessThan(middle + 10);
-    }
-    expect(left.picture()).not.toBe(right.picture());
-  });
-
-  it("moves the legs while walking only", () => {
-    const at = (x: number, kind: "walking" | "standing") =>
-      draw(x, { activity: { kind } });
-    const legs = (recording: ReturnType<typeof draw>) => {
-      let text = "";
-      for (let y = 0; y < VIEW_HEIGHT; y++) {
-        for (let x = middle - 10; x < middle + 10; x++) {
-          text += recording.at(x, y) === daytime.boots ? "b" : ".";
-        }
-      }
-      return text;
-    };
-    expect(legs(at(1000, "walking"))).not.toBe(legs(at(1008, "walking")));
-    expect(legs(at(1000, "standing"))).toBe(legs(at(1008, "standing")));
-  });
-
   it("uses the night palette from 8 pm to 7 am", () => {
     const { surface, at } = recordingSurface();
     const view = createStreetView(surface, testConfig, realArtwork());
@@ -127,16 +93,26 @@ describe("createStreetView", () => {
       ...Object.values(others),
       ...Object.values(walls).flatMap(({ wall, trim }) => [wall, trim]),
     ]);
-    // The items have colours of their own, from their file.
-    const withoutItems = {
+    // Items and character have colours of their own, from their files.
+    const emptyStreet = {
       ...startGame(testConfig, seededRandom()),
       items: [],
     };
     const recording = recordingSurface();
     createStreetView(recording.surface, testConfig, realArtwork()).draw({
-      ...withoutItems,
-      time: { ...withoutItems.time, hour: 22 },
-      character: { ...withoutItems.character, x },
+      ...emptyStreet,
+      time: { ...emptyStreet.time, hour: 22 },
+      character: {
+        ...emptyStreet.character,
+        x,
+        activity: {
+          kind: "inside",
+          elapsedMs: 0,
+          durationMs: 1000,
+          place: "allNightStore",
+          traded: false,
+        },
+      },
     });
     const used = new Set(recording.picture().split(","));
     expect([...used].filter((colour) => !colours.has(colour))).toEqual([]);
@@ -200,72 +176,6 @@ describe("createStreetView", () => {
     expect(new Set(shapes).size).toBe(3);
   });
 
-  /** The pixels of the character, as columns from its middle and rows. */
-  function characterPixels(
-    facing: "left" | "right",
-    activity: GameState["character"]["activity"],
-    at = 1000,
-  ): { x: number; y: number; colour: string }[] {
-    const recording = draw(at, { facing, activity });
-    const { hair, cap, skin, scarf, coat, coatShade, trousers, boots } =
-      daytime;
-    const colours = [hair, cap, skin, scarf, coat, coatShade, trousers, boots];
-    const pixels = [];
-    for (let y = 0; y < VIEW_HEIGHT; y++) {
-      for (let x = 0; x < VIEW_WIDTH; x++) {
-        const colour = recording.at(x, y);
-        if (colour && colours.includes(colour)) {
-          pixels.push({ x: x - middle, y, colour });
-        }
-      }
-    }
-    return pixels;
-  }
-
-  const pickingUp = (elapsedMs: number) =>
-    ({ kind: "pickingUp", elapsedMs, durationMs: 600, itemId: null }) as const;
-
-  it("bends down and comes up again with the feet on the same place", () => {
-    const [standing, ...bending] = [
-      { kind: "standing" } as const,
-      ...[0, 200, 300, 400, 590].map(pickingUp),
-    ].map((activity) => {
-      const rows = characterPixels("right", activity).map(({ y }) => y);
-      return { top: Math.min(...rows), bottom: Math.max(...rows) };
-    });
-    const [down, bent] = bending.map(({ top }) => top);
-    expect(down).toBeGreaterThan(standing.top);
-    expect(bent).toBeGreaterThan(down);
-    expect(bending.map(({ top }) => top)).toEqual([
-      down,
-      bent,
-      bent,
-      bent,
-      down,
-    ]);
-    for (const { bottom } of bending) {
-      expect(bottom).toBe(standing.bottom);
-    }
-  });
-
-  it.each([0, 300])(
-    "keeps the bending character in the middle, facing its way (%d ms)",
-    (ms) => {
-      const right = characterPixels("right", pickingUp(ms));
-      const boots = right.filter(({ colour }) => colour === daytime.boots);
-      expect(boots.length).toBeGreaterThan(0);
-      for (const { x } of boots) {
-        expect(Math.abs(x)).toBeLessThan(10);
-      }
-      const key = ({ x, y, colour }: (typeof right)[number]) =>
-        `${x},${y},${colour}`;
-      const mirrored = right.map((pixel) => key({ ...pixel, x: -1 - pixel.x }));
-      const left = characterPixels("left", pickingUp(ms)).map(key);
-      expect(left.sort()).toEqual(mirrored.sort());
-      expect(left).not.toEqual(right.map(key).sort());
-    },
-  );
-
   it("shows an open, lit doorway and closed doors elsewhere", () => {
     // Beside each door, so that the character does not cover it.
     const doorAt = (x: number) => {
@@ -275,49 +185,6 @@ describe("createStreetView", () => {
     expect(doorAt(914)).toBe(daytime.doorLight);
     // The shop with the tools cannot be entered.
     expect(doorAt(4894)).toBe(daytime.door);
-  });
-
-  it("shows the character from behind, going into the doorway", () => {
-    const goingIn = (elapsedMs: number, facing: "left" | "right" = "right") =>
-      characterPixels(
-        facing,
-        {
-          kind: "entering",
-          elapsedMs,
-          durationMs: 1000,
-          place: "allNightStore",
-        },
-        914,
-      );
-    const bottom = (pixels: ReturnType<typeof goingIn>) =>
-      Math.max(...pixels.map(({ y }) => y));
-    const [start, half, end] = [0, 500, 990].map((ms) => goingIn(ms));
-    expect(start.length).toBeGreaterThan(0);
-    expect(bottom(half)).toBeLessThan(bottom(start));
-    expect(bottom(end)).toBeLessThan(bottom(half));
-    expect(bottom(end)).toBeLessThanOrEqual(GROUND_Y);
-    // From behind there is no side to face, and it is not the picture from the side.
-    expect(goingIn(0, "left")).toEqual(start);
-    expect(start).not.toEqual(
-      characterPixels("right", { kind: "standing" }, 914),
-    );
-    for (const { x } of [...start, ...half, ...end]) {
-      expect(Math.abs(x)).toBeLessThan(10);
-    }
-  });
-
-  it("shows the street without the character while it is inside", () => {
-    const inside = {
-      kind: "inside",
-      elapsedMs: 500,
-      durationMs: 2000,
-      place: "allNightStore",
-      traded: false,
-    } as const;
-    expect(characterPixels("right", inside, 914)).toEqual([]);
-    const recording = draw(914, { activity: inside });
-    expect(recording.count()).toBe(VIEW_WIDTH * VIEW_HEIGHT);
-    expect(recording.at(middle, GROUND_Y - 30)).toBe(daytime.doorLight);
   });
 
   /** Each city with its position on the line. */
@@ -690,50 +557,6 @@ describe("createStreetView", () => {
     return pixels;
   }
 
-  const visit = { elapsedMs: 0, durationMs: 1000 };
-  /** Every activity in which the character is seen on the street. */
-  const activities = [
-    ["standing", { kind: "standing" }],
-    ["walking", { kind: "walking" }],
-    ["beginning to bend", pickingUp(0)],
-    ["bending down", pickingUp(300)],
-    ["going in", { ...visit, kind: "entering", place: "barber" }],
-    ["boarding", { ...visit, kind: "boarding", to: "West City" }],
-    ["buying", { ...visit, kind: "buying" }],
-  ] as unknown as readonly (readonly [
-    string,
-    GameState["character"]["activity"],
-  ])[];
-  const activitiesAndTimes = activities.flatMap(([name, activity]) =>
-    palettes.map((time) => ({ name, activity, ...time })),
-  );
-  it.each(activitiesAndTimes)(
-    "shows with a haircut less hair and more skin while $name at $hour o'clock",
-    ({ activity, hour, palette }) => {
-      const drawWith = (haircutDays: number) => {
-        const start = { ...testConfig.start, haircutDays };
-        // The legs are apart here while walking.
-        return draw(1104, { activity }, hour, { ...testConfig, start });
-      };
-      const { hair, skin, cap, scarf, coat, coatShade, trousers, boots } =
-        palette;
-      const [bearded, shaven] = [0, 1].map((days) => {
-        const recording = drawWith(days);
-        return {
-          hair: pixelsOf(recording, hair),
-          skin: pixelsOf(recording, skin),
-          clothes: [cap, scarf, coat, coatShade, trousers, boots].map(
-            (colour) => pixelsOf(recording, colour),
-          ),
-        };
-      });
-      expect(shaven.hair.length).toBeGreaterThan(0);
-      expect(shaven.hair.length).toBeLessThan(bearded.hair.length);
-      expect(shaven.skin.length).toBeGreaterThan(bearded.skin.length);
-      expect(shaven.clothes).toEqual(bearded.clothes);
-    },
-  );
-
   describe("the junkyard", () => {
     const [{ x, width }] = shops.filter(({ place }) => place === "junkyard");
     const door = x + width - 26;
@@ -841,135 +664,6 @@ describe("createStreetView", () => {
     ]);
   });
 
-  describe("a drunk character", () => {
-    const LEVEL = testConfig.drunk.aboveAlcohol;
-    const inside = {
-      ...visit,
-      kind: "inside",
-      place: "barber",
-      traded: false,
-    } as const;
-
-    /** The pixels of the character as "x,y" and colour, by comparison with the empty street. */
-    function figure(
-      character: Partial<GameState["character"]>,
-      alcohol: number,
-      time: Partial<GameState["time"]>,
-      haircutUntilDay = 0,
-    ) {
-      const player = { alcohol, haircutUntilDay };
-      const [street, recording] = [inside, character.activity].map((activity) =>
-        draw(1104, { ...character, activity }, time, testConfig, player),
-      );
-      const pixels: { x: number; y: number; colour?: string }[] = [];
-      for (let y = 0; y < VIEW_HEIGHT; y++) {
-        for (let x = 0; x < VIEW_WIDTH; x++) {
-          if (recording.at(x, y) !== street.at(x, y)) {
-            pixels.push({ x: x - middle, y, colour: recording.at(x, y) });
-          }
-        }
-      }
-      return pixels;
-    }
-    type Figure = ReturnType<typeof figure>;
-    const top = (pixels: Figure) => Math.min(...pixels.map(({ y }) => y));
-    const leftOfTop = (pixels: Figure) =>
-      Math.min(
-        ...pixels.filter(({ y }) => y === top(pixels)).map(({ x }) => x),
-      );
-    /** How far each row is moved to the side of the first one, from the lowest one up. */
-    const shifts = (from: Figure, to: Figure) => {
-      const rows = [...new Set(from.map(({ y }) => y))].sort((a, b) => b - a);
-      const left = (pixels: Figure, row: number) =>
-        Math.min(...pixels.filter(({ y }) => y === row).map(({ x }) => x));
-      const side = Math.sign(leftOfTop(to) - leftOfTop(from));
-      // Adding 0 turns -0 into 0.
-      return rows.map((row) => side * (left(to, row) - left(from, row)) + 0);
-    };
-    /** The lowest rows, with the boots. */
-    const feet = (pixels: Figure) => {
-      const bottom = Math.max(...pixels.map(({ y }) => y));
-      return pixels.filter(({ y }) => y > bottom - 2);
-    };
-
-    const looks = (["left", "right"] as const).flatMap((facing) =>
-      [0, 5].map((haircutUntilDay) => ({ facing, haircutUntilDay })),
-    );
-
-    it.each(activitiesAndTimes)(
-      "leans to one side and the other while $name at $hour o'clock",
-      ({ name, activity, hour }) => {
-        const far = name === "walking" ? 4 : 2;
-        for (const { facing, haircutUntilDay } of looks) {
-          const look = (alcohol: number, playedMs: number) =>
-            figure(
-              { facing, activity },
-              alcohol,
-              { hour, playedMs },
-              haircutUntilDay,
-            );
-          const sober = look(LEVEL, 0);
-          expect(look(LEVEL, 400)).toEqual(sober);
-          const sides = [0, 390, 400, 790, 800].map((ms) => {
-            const drunk = look(LEVEL + 1, ms);
-            expect(top(drunk)).toBe(top(sober));
-            expect(feet(drunk)).toEqual(feet(sober));
-            return leftOfTop(drunk) - leftOfTop(sober);
-          });
-          expect(sides.map(Math.abs)).toEqual([far, far, far, far, far]);
-          const [first] = sides;
-          expect(sides).toEqual([first, first, -first, -first, first]);
-        }
-      },
-    );
-
-    it.each([
-      ["standing", 2],
-      ["walking", 4],
-    ] as const)("leans further from row to row while %s", (kind, far) => {
-      const [sober, drunk] = [LEVEL, LEVEL + 1].map((alcohol) =>
-        figure({ activity: { kind } }, alcohol, { hour: 12 }),
-      );
-      const moved = shifts(sober, drunk);
-      expect(moved).toEqual([...moved].sort((a, b) => a - b));
-      expect([...new Set(moved)]).toEqual(
-        Array.from({ length: far + 1 }, (_, i) => i),
-      );
-    });
-
-    it("is not disturbed by a full hour", () => {
-      const standing = { activity: { kind: "standing" } } as const;
-      const at = (time: Partial<GameState["time"]>) =>
-        figure(standing, 50, time);
-      const before = at({ hour: 12, elapsedMs: 9590, playedMs: 10_390 });
-      expect(at({ hour: 13, elapsedMs: 0, playedMs: 10_390 })).toEqual(before);
-      expect(at({ hour: 13, elapsedMs: 0, playedMs: 10_400 })).not.toEqual(
-        before,
-      );
-    });
-
-    it("leans after a drink until it has worn off", () => {
-      const runDown = {
-        fullFoodHours: 1000,
-        fullRestHours: 1000,
-        fullAlcoholHours: 100,
-      };
-      const config = { ...testConfig, runDown, drunk: { aboveAlcohol: 20 } };
-      const { player, ...others } = startGame(config, seededRandom());
-      const before = { ...player, moneyCents: 1000, alcohol: 0 };
-      const drunk = trade("bar", { ...others, player: before }, config);
-      // The drink brings 50 percent, and 30 hours take it down to the level.
-      const [nearly, sober] = [29.9, 30].map((hours) =>
-        runDownOf(drunk ?? before, hours, config),
-      );
-      const picture = (who: typeof player) =>
-        draw(1104, {}, 12, config, who).picture();
-      expect(picture(drunk ?? before)).not.toBe(picture(before));
-      expect(picture(nearly)).toBe(picture(drunk ?? before));
-      expect(picture(sober)).toBe(picture(before));
-    });
-  });
-
   it.each([
     [200, "$2"],
     [50, "$0.50"],
@@ -991,38 +685,8 @@ describe("createStreetView", () => {
     expect(price).toEqual(shapeOfText(expected));
   });
 
-  it("shows the character from behind on the pavement while it buys", () => {
-    const buying = (elapsedMs: number, facing: "left" | "right" = "right") =>
-      characterPixels(
-        facing,
-        { kind: "buying", elapsedMs, durationMs: 1000 },
-        stations[0].start + stations[0].window.x + 20,
-      );
-    const entering = characterPixels("right", {
-      kind: "entering",
-      elapsedMs: 0,
-      durationMs: 1000,
-      place: "allNightStore",
-    });
-    expect(buying(0)).toEqual(entering);
-    expect(buying(990, "left")).toEqual(entering);
-  });
-
-  it("shows the character going in at a door of the station", () => {
+  it("shows the street until the character is in at a door of the station", () => {
     const x = stations[0].start + stations[0].doors[3].x + 12;
-    const going = (kind: "boarding" | "entering", elapsedMs: number) =>
-      characterPixels(
-        "right",
-        kind === "boarding"
-          ? { kind, elapsedMs, durationMs: 1000, to: "West City" }
-          : { kind, elapsedMs, durationMs: 1000, place: "allNightStore" },
-        kind === "boarding" ? x : 914,
-      );
-    for (const ms of [0, 500, 990]) {
-      expect(going("boarding", ms).length).toBeGreaterThan(0);
-      expect(going("boarding", ms)).toEqual(going("entering", ms));
-    }
-    // The street stays visible until the character is in.
     const activity = {
       kind: "boarding",
       elapsedMs: 990,

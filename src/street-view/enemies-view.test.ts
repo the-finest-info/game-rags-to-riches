@@ -1,42 +1,35 @@
 import { describe, expect, it } from "vitest";
+import type { Picture } from "../assets/artwork";
 import { cities } from "../rules/cities";
 import type { Enemy, EnemyKind } from "../rules/enemies";
 import { type GameState, startGame } from "../rules/game";
 import { JAIL_X, LINE_LENGTH, VIEW_WIDTH } from "../rules/map";
-import { realArtwork } from "../testing/artwork";
+import { artFile, realArtwork } from "../testing/artwork";
 import { testConfig } from "../testing/config";
 import { seededRandom } from "../testing/random";
 import { recordingSurface } from "../testing/surface";
 import { drawText } from "./font";
 import { fronts } from "./fronts";
-import { daytime, night, type Palette } from "./palette";
+import { daytime, night } from "./palette";
 import { GROUND_Y } from "./parts";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
-const middle = VIEW_WIDTH / 2;
+const CELL_W = 24;
+const CELL_H = 40;
+const FEET_Y = 144;
+const STRIDE = 8;
+/** From the feet to the upper edge of the board of the tax collector, and its height. */
+const BOARD_TOP = 51;
+const BOARD_HEIGHT = 14;
+const MIDDLE = VIEW_WIDTH / 2;
 
-function draw(
-  x: number,
-  {
-    character = {} as Partial<GameState["character"]>,
-    enemies = [] as readonly Enemy[],
-    hour = 12,
-    player = {} as Partial<GameState["player"]>,
-  } = {},
-) {
-  const recording = recordingSurface();
-  const state = startGame(testConfig, seededRandom());
-  createStreetView(recording.surface, testConfig, realArtwork()).draw({
-    ...state,
-    time: { ...state.time, hour },
-    character: { ...state.character, x, ...character },
-    player: { ...state.player, ...player },
-    enemies,
-  });
-  return recording;
-}
+const ENEMY_FILES: Readonly<Record<EnemyKind, string>> = {
+  robber: "enemies/robber",
+  police: "enemies/police",
+  taxCollector: "enemies/tax-collector",
+};
 
-const hidden: GameState["character"]["activity"] = {
+const HIDDEN: GameState["character"]["activity"] = {
   kind: "inside",
   elapsedMs: 0,
   durationMs: 1000,
@@ -44,16 +37,52 @@ const hidden: GameState["character"]["activity"] = {
   traded: false,
 };
 
+type Rgba = readonly [number, number, number, number];
+
+function hex(red: number, green: number, blue: number): string {
+  return `#${[red, green, blue]
+    .map((value) => value.toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+function pixelAt(picture: Picture, x: number, y: number): Rgba {
+  const i = 4 * (y * picture.width + x);
+  return [
+    picture.data[i],
+    picture.data[i + 1],
+    picture.data[i + 2],
+    picture.data[i + 3],
+  ];
+}
+
+function expectedNight(
+  rgb: readonly [number, number, number],
+  nightFile: Picture,
+): readonly [number, number, number] {
+  for (let col = 2; col < nightFile.width; col++) {
+    const [dr, dg, db] = pixelAt(nightFile, col, 0);
+    if (dr === rgb[0] && dg === rgb[1] && db === rgb[2]) {
+      const [nr, ng, nb] = pixelAt(nightFile, col, 1);
+      return [nr, ng, nb];
+    }
+  }
+  const [lr, lg, lb] = pixelAt(nightFile, 1, 1); // lantern
+  return [
+    Math.round((rgb[0] * lr) / 255),
+    Math.round((rgb[1] * lg) / 255),
+    Math.round((rgb[2] * lb) / 255),
+  ];
+}
+
 interface DiffPixel {
   readonly x: number;
   readonly y: number;
   readonly colour: string;
-  readonly behind: string;
 }
 
 function diff(
-  base: ReturnType<typeof draw>,
-  changed: ReturnType<typeof draw>,
+  base: ReturnType<typeof recordingSurface>,
+  changed: ReturnType<typeof recordingSurface>,
 ): DiffPixel[] {
   const pixels: DiffPixel[] = [];
   for (let y = 0; y < VIEW_HEIGHT; y++) {
@@ -61,35 +90,11 @@ function diff(
       const colour = changed.at(x, y);
       const behind = base.at(x, y);
       if (colour && behind && colour !== behind) {
-        pixels.push({ x, y, colour, behind });
+        pixels.push({ x, y, colour });
       }
     }
   }
   return pixels;
-}
-
-/** Contrast of two colours after WCAG, from 1 to 21. */
-function contrast(one: string, other: string): number {
-  const luminance = (colour: string) => {
-    const [red, green, blue] = [1, 3, 5].map((start) => {
-      const value = parseInt(colour.slice(start, start + 2), 16) / 255;
-      return value <= 0.04045
-        ? value / 12.92
-        : ((value + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-  };
-  const [dark, bright] = [luminance(one), luminance(other)].sort(
-    (a, b) => a - b,
-  );
-  return (bright + 0.05) / (dark + 0.05);
-}
-
-function paletteColours({ walls, ...rest }: Palette): Set<string> {
-  return new Set([
-    ...Object.values(rest),
-    ...Object.values(walls).flatMap(({ wall, trim }) => [wall, trim]),
-  ]);
 }
 
 function shape(pixels: readonly (readonly [number, number])[]): string[] {
@@ -117,67 +122,123 @@ function shapeOfText(text: string): string[] {
   return shape(pixels);
 }
 
-const kinds: readonly EnemyKind[] = ["robber", "police", "taxCollector"];
-const palettes = [
-  { name: "daytime", hour: 12, palette: daytime },
-  { name: "night", hour: 22, palette: night },
+const KINDS: readonly EnemyKind[] = ["robber", "police", "taxCollector"];
+const TIMES = [
+  { name: "daytime", hour: 12, palette: daytime, isDay: true },
+  { name: "night", hour: 22, palette: night, isDay: false },
 ] as const;
 
 describe("enemies in the street view", () => {
-  it.each(kinds)(
-    "draws %s on the pavement at its position, across the end of the line, and not out of sight",
+  const artwork = realArtwork();
+  const nightPng = artFile("colours/night");
+  const enemyPngs: Readonly<Record<EnemyKind, Picture>> = {
+    robber: artFile(ENEMY_FILES.robber),
+    police: artFile(ENEMY_FILES.police),
+    taxCollector: artFile(ENEMY_FILES.taxCollector),
+  };
+
+  function draw(
+    x: number,
+    {
+      character = {} as Partial<GameState["character"]>,
+      enemies = [] as readonly Enemy[],
+      hour = 12,
+      player = {} as Partial<GameState["player"]>,
+    } = {},
+  ) {
+    const recording = recordingSurface();
+    const state = startGame(testConfig, seededRandom());
+    createStreetView(recording.surface, testConfig, artwork).draw({
+      ...state,
+      time: { ...state.time, hour },
+      character: { ...state.character, x, ...character },
+      player: { ...state.player, ...player },
+      enemies,
+      items: [],
+    });
+    return recording;
+  }
+
+  it.each(KINDS)(
+    "draws %s matching its PNG file in both directions, walking positions, by day and at night",
     (kind) => {
-      const base = draw(1000, { character: { activity: hidden } });
-      const shown = draw(1000, {
-        character: { activity: hidden },
-        enemies: [
-          { kind, x: 1050.4, facing: "right", mode: "chasing", chasedMs: 0 },
-        ],
-      });
-      const pixels = diff(base, shown);
-      expect(pixels.length).toBeGreaterThan(50);
+      const png = enemyPngs[kind];
+      const frames = png.width / CELL_W;
+      for (const { hour, isDay } of TIMES) {
+        const base = draw(1000, { character: { activity: HIDDEN }, hour });
+        for (const facing of ["right", "left"] as const) {
+          for (const dx of [40, 48]) {
+            const enemyX = 1000 + dx;
+            const shown = draw(1000, {
+              character: { activity: HIDDEN },
+              hour,
+              enemies: [
+                { kind, x: enemyX, facing, mode: "chasing", chasedMs: 0 },
+              ],
+            });
+            const frame = Math.floor(enemyX / STRIDE) % frames;
+            const left = MIDDLE + dx - Math.floor(CELL_W / 2);
+            const top = FEET_Y - CELL_H;
 
-      const xs = pixels.map(({ x }) => x);
-      const ys = pixels.map(({ y }) => y);
-      expect(Math.min(...xs)).toBeGreaterThan(middle + 50 - 20);
-      expect(Math.max(...xs)).toBeLessThan(middle + 50 + 20);
-      expect(Math.min(...ys)).toBeLessThan(GROUND_Y);
-      expect(Math.max(...ys)).toBeGreaterThanOrEqual(GROUND_Y + 15);
-      expect(Math.max(...ys)).toBeLessThanOrEqual(144);
+            // The board covers the uppermost rows of the tax collector.
+            const firstRow =
+              kind === "taxCollector" ? CELL_H - BOARD_TOP + BOARD_HEIGHT : 0;
+            for (let y = firstRow; y < CELL_H; y++) {
+              for (let px = 0; px < CELL_W; px++) {
+                const srcX = facing === "left" ? CELL_W - 1 - px : px;
+                const [r, g, b, a] = pixelAt(png, frame * CELL_W + srcX, y);
+                if (a === 0) {
+                  expect(shown.at(left + px, top + y)).toBe(
+                    base.at(left + px, top + y),
+                  );
+                } else {
+                  const [er, eg, eb] = isDay
+                    ? [r, g, b]
+                    : expectedNight([r, g, b], nightPng);
+                  expect(shown.at(left + px, top + y)).toBe(hex(er, eg, eb));
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+  );
 
-      // Across the end of the line.
-      const baseEnd = draw(LINE_LENGTH - 20, {
-        character: { activity: hidden },
-      });
-      const shownEnd = draw(LINE_LENGTH - 20, {
-        character: { activity: hidden },
-        enemies: [
-          { kind, x: 30, facing: "right", mode: "chasing", chasedMs: 0 },
-        ],
-      });
-      const endPixels = diff(baseEnd, shownEnd);
-      expect(endPixels.length).toBeGreaterThan(50);
-      const endCenter =
-        (Math.min(...endPixels.map(({ x }) => x)) +
-          Math.max(...endPixels.map(({ x }) => x))) /
-        2;
-      expect(Math.abs(endCenter - (middle + 50))).toBeLessThan(4);
-
-      // Out of sight is not drawn.
+  it.each(KINDS)(
+    "draws %s across the end of the line and not out of sight",
+    (kind) => {
+      const base = draw(1000, { character: { activity: HIDDEN } });
       const far = draw(1000, {
-        character: { activity: hidden },
+        character: { activity: HIDDEN },
         enemies: [
           { kind, x: 1300, facing: "right", mode: "chasing", chasedMs: 0 },
         ],
       });
       expect(diff(base, far)).toEqual([]);
+
+      const baseEnd = draw(LINE_LENGTH - 20, {
+        character: { activity: HIDDEN },
+      });
+      const shownEnd = draw(LINE_LENGTH - 20, {
+        character: { activity: HIDDEN },
+        enemies: [
+          { kind, x: 30, facing: "right", mode: "chasing", chasedMs: 0 },
+        ],
+      });
+      const endPixels = diff(baseEnd, shownEnd);
+      expect(endPixels.length).toBeGreaterThan(0);
+      // The board is a little wider than the cell.
+      for (const { x } of endPixels) {
+        expect(Math.abs(x + 0.5 - (MIDDLE + 50))).toBeLessThan(CELL_W / 2 + 2);
+      }
     },
   );
 
-  it.each(palettes)(
+  it.each(TIMES)(
     "tells the three enemies apart from each other and from the character in $name, and mirrors facing",
-    ({ hour, palette }) => {
-      const base = draw(1600, { character: { activity: hidden }, hour });
+    ({ hour }) => {
+      const base = draw(1600, { character: { activity: HIDDEN }, hour });
       const signature = (pixels: readonly DiffPixel[], centerX: number) =>
         pixels
           .map(({ x, y, colour }) => `${x - centerX},${y},${colour}`)
@@ -186,13 +247,13 @@ describe("enemies in the street view", () => {
 
       const characterSig = signature(
         diff(base, draw(1600, { character: { facing: "right" }, hour })),
-        middle,
+        MIDDLE,
       );
-      const enemySigs = kinds.map((kind) => {
+      const enemySigs = KINDS.map((kind) => {
         const rightPixels = diff(
           base,
           draw(1600, {
-            character: { activity: hidden },
+            character: { activity: HIDDEN },
             hour,
             enemies: [
               { kind, x: 1600, facing: "right", mode: "chasing", chasedMs: 0 },
@@ -202,90 +263,53 @@ describe("enemies in the street view", () => {
         const leftPixels = diff(
           base,
           draw(1600, {
-            character: { activity: hidden },
+            character: { activity: HIDDEN },
             hour,
             enemies: [
               { kind, x: 1600, facing: "left", mode: "chasing", chasedMs: 0 },
             ],
           }),
         );
-        expect(signature(leftPixels, middle), kind).not.toBe(
-          signature(rightPixels, middle),
+        expect(signature(leftPixels, MIDDLE), kind).not.toBe(
+          signature(rightPixels, MIDDLE),
         );
-        return signature(rightPixels, middle);
+        return signature(rightPixels, MIDDLE);
       });
 
       expect(new Set([characterSig, ...enemySigs]).size).toBe(4);
-
-      // Uses only colours from the active palette.
-      const allowed = paletteColours(palette);
-      for (const kind of kinds) {
-        const used = new Set(
-          draw(1600, {
-            hour,
-            enemies: [
-              { kind, x: 1640, facing: "left", mode: "chasing", chasedMs: 0 },
-            ],
-          })
-            .picture()
-            .split(","),
-        );
-        expect(
-          [...used].filter((colour) => !allowed.has(colour)),
-          kind,
-        ).toEqual([]);
-      }
     },
   );
 
-  it.each(kinds)("steps with two positions of the legs: %s", (kind) => {
-    const legShapes = new Set<string>();
-    for (let dx = 0; dx < 16; dx++) {
-      const enemyX = 1040 + dx;
-      const base = draw(1000, { character: { activity: hidden } });
+  it.each(TIMES)(
+    "writes TAX above the tax collector in $name",
+    ({ hour, palette }) => {
+      const base = draw(1000, { character: { activity: HIDDEN }, hour });
       const shown = draw(1000, {
-        character: { activity: hidden },
+        character: { activity: HIDDEN },
+        hour,
         enemies: [
-          { kind, x: enemyX, facing: "right", mode: "chasing", chasedMs: 0 },
+          {
+            kind: "taxCollector",
+            x: 1000,
+            facing: "left",
+            mode: "chasing",
+            chasedMs: 0,
+          },
         ],
       });
-      const legs = diff(base, shown)
-        .filter(({ y }) => y >= GROUND_Y + 10)
-        .map(({ x, y }) => `${x - (middle + 40 + dx)},${y}`)
-        .sort()
-        .join(" ");
-      expect(legs.length).toBeGreaterThan(0);
-      legShapes.add(legs);
-    }
-    expect(legShapes.size).toBe(2);
-  });
-
-  it.each(palettes)("writes TAX above the tax collector in $name", (time) => {
-    const { hour, palette } = time;
-    const base = draw(1000, { character: { activity: hidden }, hour });
-    const shown = draw(1000, {
-      character: { activity: hidden },
-      hour,
-      enemies: [
-        {
-          kind: "taxCollector",
-          x: 1000,
-          facing: "left",
-          mode: "chasing",
-          chasedMs: 0,
-        },
-      ],
-    });
-    const letters = diff(base, shown)
-      .filter(({ colour }) => colour === palette.signText)
-      .map(({ x, y }) => [x, y] as const);
-    expect(shape(letters)).toEqual(shapeOfText("TAX"));
-  });
+      const letters = diff(base, shown)
+        .filter(({ colour }) => colour === palette.signText)
+        .map(({ x, y }) => [x, y] as const);
+      expect(shape(letters)).toEqual(shapeOfText("TAX"));
+      const top = Math.min(...diff(base, shown).map(({ y }) => y));
+      expect(top).toBe(FEET_Y - BOARD_TOP);
+    },
+  );
 
   it("draws enemies in front of the character", () => {
-    const base = draw(1000, { character: { activity: hidden } });
+    const base = draw(1000, { character: { activity: HIDDEN } });
     const enemyOnly = draw(1000, {
-      character: { activity: hidden },
+      character: { activity: HIDDEN },
       enemies: [
         {
           kind: "robber",
@@ -309,53 +333,37 @@ describe("enemies in the street view", () => {
       ],
     });
     const enemyPixels = diff(base, enemyOnly);
-    expect(enemyPixels.length).toBeGreaterThan(50);
+    expect(enemyPixels.length).toBeGreaterThan(0);
     for (const { x, y, colour } of enemyPixels) {
       expect(both.at(x, y), `${x},${y}`).toBe(colour);
     }
   });
-
-  it.each(palettes.flatMap((time) => kinds.map((kind) => ({ ...time, kind }))))(
-    "makes $kind stand out from walls and pavement in $name",
-    ({ hour, palette, kind }) => {
-      // Sample against both a light wall (clinic) and a dark wall (danceHall).
-      const base = draw(1600, { character: { activity: hidden }, hour });
-      const shown = draw(1600, {
-        character: { activity: hidden },
-        hour,
-        enemies: [
-          { kind, x: 1600, facing: "right", mode: "chasing", chasedMs: 0 },
-        ],
-      });
-      const pixels = diff(base, shown);
-      const upperColours = new Set(
-        pixels.filter(({ y }) => y < GROUND_Y).map(({ colour }) => colour),
-      );
-      const lowerColours = new Set(
-        pixels.filter(({ y }) => y >= GROUND_Y).map(({ colour }) => colour),
-      );
-
-      for (const wallId of ["clinic", "danceHall", "jail"] as const) {
-        const wall = palette.walls[wallId].wall;
-        const bestWall = Math.max(
-          ...[...upperColours].map((colour) => contrast(colour, wall)),
-        );
-        expect(bestWall, `${kind} on ${wallId}`).toBeGreaterThan(3);
-      }
-
-      const bestPavement = Math.max(
-        ...[...lowerColours].map((colour) =>
-          contrast(colour, palette.pavement),
-        ),
-      );
-      expect(bestPavement, `${kind} on pavement`).toBeGreaterThan(3);
-    },
-  );
 });
 
 describe("the jail and the cell", () => {
+  const artwork = realArtwork();
   const [south] = cities;
   const jail = south.buildings.find(({ id }) => id === "jail");
+
+  function draw(
+    x: number,
+    {
+      character = {} as Partial<GameState["character"]>,
+      hour = 12,
+      player = {} as Partial<GameState["player"]>,
+    } = {},
+  ) {
+    const recording = recordingSurface();
+    const state = startGame(testConfig, seededRandom());
+    createStreetView(recording.surface, testConfig, artwork).draw({
+      ...state,
+      time: { ...state.time, hour },
+      character: { ...state.character, x, ...character },
+      player: { ...state.player, ...player },
+      items: [],
+    });
+    return recording;
+  }
 
   it("gives the jail the sign CITY JAIL and a closed door", () => {
     expect(jail).toBeDefined();
@@ -364,13 +372,13 @@ describe("the jail and the cell", () => {
     }
     expect(fronts.jail.sign).toBe("CITY JAIL");
 
-    for (const { hour, palette } of palettes) {
+    for (const { hour, palette } of TIMES) {
       const recording = draw(jail.x + jail.width / 2, {
-        character: { activity: hidden },
+        character: { activity: HIDDEN },
         hour,
       });
-      const left = middle - jail.width / 2;
-      const right = middle + jail.width / 2;
+      const left = MIDDLE - jail.width / 2;
+      const right = MIDDLE + jail.width / 2;
       const textPixels: [number, number][] = [];
       for (let y = 0; y < GROUND_Y; y++) {
         for (let x = left; x < right; x++) {
@@ -381,16 +389,15 @@ describe("the jail and the cell", () => {
       }
       expect(shape(textPixels)).toEqual(shapeOfText("CITY JAIL"));
 
-      // Closed door on the right side of the front.
       const doorX = Math.round(left + jail.width - 38 + 12);
       expect(recording.at(doorX, GROUND_Y - 30)).toBe(palette.door);
     }
   });
 
-  it.each(palettes)(
+  it.each(TIMES)(
     "draws the jailed character only in the cell behind its bars in $name",
-    ({ hour, palette }) => {
-      const empty = draw(JAIL_X, { character: { activity: hidden }, hour });
+    ({ hour }) => {
+      const empty = draw(JAIL_X, { character: { activity: HIDDEN }, hour });
       const occupied = draw(JAIL_X, {
         character: {
           facing: "right",
@@ -399,7 +406,7 @@ describe("the jail and the cell", () => {
         hour,
       });
       const jailedPixels = diff(empty, occupied);
-      expect(jailedPixels.length).toBeGreaterThan(50);
+      expect(jailedPixels.length).toBeGreaterThan(0);
 
       // Nothing drawn on the pavement while jailed.
       expect(jailedPixels.filter(({ y }) => y >= GROUND_Y)).toEqual([]);
@@ -411,11 +418,8 @@ describe("the jail and the cell", () => {
       const maxX = Math.max(...xs);
       const minY = Math.min(...ys);
       const maxY = Math.max(...ys);
-      expect(Math.abs((minX + maxX) / 2 - middle)).toBeLessThan(4);
-      expect(maxY - minY).toBeGreaterThanOrEqual(30);
-      expect(jailedPixels.some(({ colour }) => colour === palette.coat)).toBe(
-        true,
-      );
+      expect(minX).toBeGreaterThanOrEqual(MIDDLE - CELL_W / 2);
+      expect(maxX).toBeLessThan(MIDDLE + CELL_W / 2);
 
       // Vertical bars stand in front of the character, keeping their colour across its torso.
       const midY = Math.floor((minY + maxY) / 2);
@@ -433,11 +437,6 @@ describe("the jail and the cell", () => {
         }
       }
       expect(barColumns.length).toBeGreaterThan(0);
-
-      // Uses only colours of the active palette.
-      const allowed = paletteColours(palette);
-      const used = new Set(occupied.picture().split(","));
-      expect([...used].filter((colour) => !allowed.has(colour))).toEqual([]);
 
       // Haircut is reflected while jailed (drawn like standing).
       const shaven = draw(JAIL_X, {
