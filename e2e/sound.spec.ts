@@ -180,6 +180,7 @@ async function expectStatusFitsCells(page: Page): Promise<void> {
         );
       }
     }
+    // The words stand in the cell of the clock; neither covers the other or the cell beside it.
     const textOf = (name: string) => {
       const range = document.createRange();
       range.selectNodeContents(status.querySelector(name)!);
@@ -227,6 +228,7 @@ test("toggles M and S, keeps status texts inside cells, and remembers settings a
   await expect(badge).toHaveText("SOUND OFF");
   await expectStatusFitsCells(page);
 
+  // The last state is remembered.
   await page.reload();
   await expect(page.locator("#title")).toContainText("new game");
   await page.keyboard.press("n");
@@ -287,6 +289,7 @@ test("stops music after the game ends", async ({ page }) => {
   await expect
     .poll(async () => (await probe(page)).music?.isPlaying)
     .toBe(false);
+  // It was played before; the game can be over sooner than the test looks.
   expect((await probe(page)).music?.playCalls).toBeGreaterThan(0);
 });
 

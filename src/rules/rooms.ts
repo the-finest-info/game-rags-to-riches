@@ -4,7 +4,7 @@ import type { RoomKind } from "./cities";
 import type { GameState, PlayerState, Random } from "./game";
 import { runDown } from "./survival";
 import { hoursUntilMorning, isDaytime, skipToMorning } from "./time";
-import { buy, goInside } from "./trades";
+import { buy, goInside, missesMoney } from "./trades";
 
 /** Being asleep in a bed; the time of the game stands still until the character wakes up. */
 export interface Sleeping {
@@ -56,7 +56,10 @@ export function goToRoom(
     player !== undefined ||
     (place !== "hostel" && nightsLeft(place, state) > 0);
   if (!hasBed || isDaytime(state.time.hour)) {
-    return goInside(state, place, player, config);
+    const refusal = missesMoney(state, (visitor) =>
+      payForBed(place, visitor, config),
+    );
+    return goInside(state, place, player, refusal, config);
   }
   const sleeping: Sleeping = {
     kind: "sleeping",

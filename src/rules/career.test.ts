@@ -400,7 +400,7 @@ describe("entering, on-time boundaries and changing jobs", () => {
       kind: "inside",
       place: "clerk",
       traded: false,
-      refusal: null,
+      refusal: "fewDays",
     });
     expect(refused.player.career).toEqual(state.player.career);
     expect(refused.news).toEqual({
@@ -434,7 +434,7 @@ describe("entering, on-time boundaries and changing jobs", () => {
       kind: "inside",
       place: "packer",
       traded: false,
-      refusal: null,
+      refusal: "late",
     });
     expect(tooLate.player.career.job).toBeNull();
     expect(tooLate.news.items).toEqual([
@@ -532,7 +532,7 @@ describe("entering, on-time boundaries and changing jobs", () => {
       kind: "inside",
       place: "packer",
       traded: false,
-      refusal: null,
+      refusal: "workedToday",
     });
     expect(second.news.items).toEqual([
       { kind: "refused", reasons: ["workedToday"] },
@@ -719,7 +719,7 @@ describe("missed days, dismissal and blocked jobs", () => {
       kind: "inside",
       place: "packer",
       traded: false,
-      refusal: null,
+      refusal: "drunk",
     });
     expect(fired.player.career.job).toBeNull();
     expect(fired.player.career.closedOnDay).toBe(WEDNESDAY);

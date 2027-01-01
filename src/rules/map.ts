@@ -80,8 +80,25 @@ export function doorwayAt(x: number): DoorwayAt | undefined {
 
 /** Whether the character at x has a part of a building in the picture, whose middle is x, rounded (TS-13.2). */
 export function isFrontVisible(id: BuildingId, x: number): boolean {
-  void [id, x];
-  throw new Error("not yet written");
+  const { start, width } = frontAt(id);
+  const left = distance(Math.round(x), start);
+  return left < VIEW_WIDTH / 2 && left + width > -VIEW_WIDTH / 2;
+}
+
+/** Where a building stands on the line. */
+function frontAt(id: BuildingId): {
+  readonly start: number;
+  readonly width: number;
+} {
+  let start = 0;
+  for (const { buildings, length, openLand } of cities) {
+    const building = buildings.find((candidate) => candidate.id === id);
+    if (building) {
+      return { start: start + building.x, width: building.width };
+    }
+    start += length + openLand.length;
+  }
+  throw new Error(`there is no building ${id}`);
 }
 
 export type StationPlace =
@@ -134,17 +151,4 @@ export function arrivalAt(name: CityName): number {
 }
 
 /** Middle of the cell on the line. */
-export const JAIL_X = cellPosition();
-
-function cellPosition(): number {
-  let start = 0;
-  for (const { buildings, length, openLand } of cities) {
-    for (const { id, x } of buildings) {
-      if (id === "jail") {
-        return start + x + CELL_X;
-      }
-    }
-    start += length + openLand.length;
-  }
-  throw new Error("there is no jail");
-}
+export const JAIL_X = frontAt("jail").start + CELL_X;

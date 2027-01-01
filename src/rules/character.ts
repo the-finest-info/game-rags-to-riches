@@ -27,7 +27,7 @@ import {
   useStation,
 } from "./subway";
 import { hasEnded } from "./survival";
-import { goInside, trade } from "./trades";
+import { visitShop } from "./trades";
 
 export type Direction = "left" | "right";
 
@@ -223,7 +223,7 @@ export function stepCharacter(
       case "northLoft":
         return goToRoom(place, state, config);
       default:
-        return goInside(state, place, trade(place, state, config), config);
+        return visitShop(place, state, config);
     }
   }
 

@@ -58,7 +58,7 @@ export function goToSchool(
 ): GameState {
   const reasons = schoolRefusals(school, state, config);
   if (reasons.length > 0) {
-    const inside = goInside(state, school, undefined, config);
+    const inside = goInside(state, school, undefined, reasons[0], config);
     return tell(inside, { kind: "refused", reasons });
   }
   const activity = startWork(school, config);

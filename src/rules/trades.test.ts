@@ -272,7 +272,7 @@ describe("a visit to a shop", () => {
       kind: "inside",
       place: "restaurant",
       traded: false,
-      refusal: null,
+      refusal: "noMoney",
     });
     expect(inside.player).toEqual(game.player);
     const out = play(inside, none, INSIDE);

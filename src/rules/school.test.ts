@@ -379,7 +379,7 @@ describe("entering a school and goToSchool", () => {
       durationMs: config.doorway.insideDurationSeconds * 1000,
       place: "college",
       traded: false,
-      refusal: null,
+      refusal: "drunk",
     });
     expect(inside.player.moneyCents).toBe(config.college.priceCents - 1);
     expect(inside.news).toEqual({
@@ -418,7 +418,7 @@ describe("entering a school and goToSchool", () => {
       kind: "inside",
       place: "college",
       traded: false,
-      refusal: null,
+      refusal: "late",
     });
     expect(tooLate.player.moneyCents).toBe(config.college.priceCents);
     expect(tooLate.news.items).toEqual([
