@@ -11,7 +11,6 @@ import { recordingSurface } from "../testing/surface";
 import { createStreetView, VIEW_HEIGHT } from "./street-view";
 
 const middle = VIEW_WIDTH / 2;
-/** The main colours of the enemies in TS-3.2, which no clothes may come near. */
 
 function draw(
   x: number,

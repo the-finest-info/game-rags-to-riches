@@ -282,10 +282,15 @@ function keyProblems(
   pictures: ReadonlyMap<string, Picture>,
   sheets: Sheets,
 ): Problem[] {
-  const names = sheets[KEYS]?.columns;
+  const sheet = sheets[KEYS];
+  const names = sheet?.columns;
   const picture = pictures.get(KEYS);
   // A wrong size of the key colours is a problem of its own.
-  if (!picture || !Array.isArray(names) || picture.width !== names.length) {
+  if (
+    !picture ||
+    !Array.isArray(names) ||
+    sizeProblems(picture, sheet).length > 0
+  ) {
     return [];
   }
   const keys = [...pixelsOf(picture)].map(({ x, colour }) => ({
@@ -294,13 +299,13 @@ function keyProblems(
   }));
   const problems: Problem[] = [];
   for (const [name, one] of pictures) {
-    const sheet = sheets[name];
-    if (!sheet.keys) {
+    const { keys: replaced, file } = sheets[name];
+    if (!replaced) {
       continue;
     }
     const allowed = [
       "erase",
-      ...sheet.keys.flatMap((key) => [key, `${key}Shade`]),
+      ...replaced.flatMap((key) => [key, `${key}Shade`]),
     ];
     const textOf = (colour: Rgb): string | undefined => {
       const distanceTo = (key: Rgb) =>
@@ -324,7 +329,7 @@ function keyProblems(
       const text = textOf(colour);
       if (text) {
         const at = `has the colour ${hex} at ${x}, ${y}, which ${text}`;
-        problems.push({ file: pathOf(sheet), text: at });
+        problems.push({ file: `${file}.png`, text: at });
       }
     }
   }
@@ -343,8 +348,12 @@ function nightProblems({ width, height, data }: Picture): string[] {
   const texts: string[] = [];
   for (let x = 0; x < width && height === 2; x++) {
     const [day, night] = [0, 1].map((y) =>
-      data.subarray(4 * (y * width + x), 4 * (y * width + x) + 3),
+      data.subarray(4 * (y * width + x), 4 * (y * width + x) + 4),
     );
+    // A transparent pixel is no colour, which is a problem of its own.
+    if (day[3] === 0 || night[3] === 0) {
+      continue;
+    }
     if (x < LIGHTS && day.some((value) => value !== 255)) {
       texts.push(
         `column ${x + 1} of the colours at night is not white in the row of the day`,

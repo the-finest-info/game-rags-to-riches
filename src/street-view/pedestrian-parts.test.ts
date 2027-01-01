@@ -623,18 +623,24 @@ describe("pedestrians from parts in the street view", () => {
     "shows an additional variant in $sheet without code changes",
     ({ sheet: changed, look }) => {
       const rows = artwork.count(changed, "rows");
-      // A pixel in the corner of the cell, which no other part covers.
-      const data = new Uint8ClampedArray(CELL_W * CELL_H * 4);
-      data.set([250, 10, 10, 255], 0);
-      const extra: Picture = { width: CELL_W, height: CELL_H, data };
+      const size = { width: CELL_W, height: CELL_H };
+      const empty: Picture = {
+        ...size,
+        data: new Uint8ClampedArray(CELL_W * CELL_H * 4),
+      };
+      const extra: Picture = { ...size, data: empty.data.slice() };
+      extra.data.set([250, 10, 10, 255], 0);
       const extended: Artwork = {
         count: (sheet, what) =>
           artwork.count(sheet, what) +
           (sheet === changed && what === "rows" ? 1 : 0),
+        // Nobody else is drawn, so that no other part can cover the pixel.
         clip: (sheet, row, column) =>
           sheet === changed && row === rows
             ? extra
-            : artwork.clip(sheet, row, column),
+            : sheet.startsWith("people/")
+              ? empty
+              : artwork.clip(sheet, row, column),
       };
       const cornerOf = (shown: Look) =>
         draw([makePedestrian({ look: shown })], 12, extended).at(

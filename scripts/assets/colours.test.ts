@@ -141,19 +141,50 @@ describe("prepareArtwork colour checks", () => {
     expect(prepareArtwork(dirUnkeyed).problems).toEqual([]);
   });
 
-  it("names only the size of a file of key colours that is too wide", () => {
-    const dir = makeArt();
-    const data = Uint8ClampedArray.from(
-      [...TEST_KEYS, [255, 255, 255]].flatMap((key) => [...key, 255]),
-    );
-    writeFileSync(
-      join(dir, "colours/keys.png"),
-      writePng({ width: TEST_KEYS.length + 1, height: 1, data }),
-    );
-    expect(prepareArtwork(dir).problems).toEqual([
-      { file: "colours/keys.png", text: expect.stringContaining("size") },
-    ]);
-  });
+  it.each([
+    { name: "too wide", width: TEST_KEYS.length + 1, height: 1 },
+    { name: "too high", width: TEST_KEYS.length, height: 2 },
+  ])(
+    "names only the size of a file of key colours that is $name",
+    ({ width, height }) => {
+      const dir = makeArt();
+      // What is too much is white, like the other files.
+      const data = new Uint8ClampedArray(4 * width * height).fill(255);
+      TEST_KEYS.forEach((key, i) => data.set(key, 4 * i));
+      writeFileSync(
+        join(dir, "colours/keys.png"),
+        writePng({ width, height, data }),
+      );
+      expect(prepareArtwork(dir).problems).toEqual([
+        { file: "colours/keys.png", text: expect.stringContaining("size") },
+      ]);
+    },
+  );
+
+  it.each([
+    { name: "the light by day", pixel: 0, colour: [0, 0, 0, 0] },
+    { name: "an exception by day", pixel: 2, colour: [0, 0, 0, 0] },
+    { name: "an exception at night", pixel: 5, colour: [255, 255, 255, 0] },
+  ])(
+    "names only the transparency of a pixel in the colours of the night: $name",
+    ({ pixel, colour }) => {
+      const dir = makeArt();
+      const data = new Uint8ClampedArray(4 * 3 * 2).fill(255);
+      data.set([100, 100, 100, 255, 50, 50, 50, 255], 4 * 2);
+      data.set([50, 50, 50, 255, 50, 50, 50, 255], 4 * 4);
+      data.set(colour, 4 * pixel);
+      writeFileSync(
+        join(dir, "colours/night.png"),
+        writePng({ width: 3, height: 2, data }),
+      );
+      expect(prepareArtwork(dir).problems).toEqual([
+        {
+          file: "colours/night.png",
+          text: expect.stringContaining("transparent"),
+        },
+      ]);
+    },
+  );
 
   it.each([
     ["sum <= 120", [80, 40, 0], [81, 40, 0]],
