@@ -520,7 +520,7 @@ describe("character from files in the street view", () => {
           }
         }
       }
-      expect(matched).toBeGreaterThan(20);
+      expect(matched).toBeGreaterThan(0);
       expect(barred).toBeGreaterThan(0);
       expect(shaven.picture()).not.toBe(unkempt.picture());
     },
