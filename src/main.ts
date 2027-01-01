@@ -47,6 +47,7 @@ async function decode(file: Blob): Promise<Picture> {
     throw new Error("the browser cannot draw on a canvas");
   }
   context.drawImage(image, 0, 0);
+  image.close();
   return {
     width,
     height,

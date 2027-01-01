@@ -377,6 +377,35 @@ describe("readPng", () => {
     });
     expect(() => readPng(missingPlte)).toThrow(PngError);
   });
+
+  it.each([
+    ["grey", 0, 1, 1],
+    ["colour", 2, 3, 4],
+  ])("refuses a transparency that is cut off: %s", (_, colourType, n, size) => {
+    const png = buildPng({
+      width: 1,
+      height: 1,
+      bitDepth: 8,
+      colourType,
+      scanlines: new Uint8Array(1 + n),
+      beforeIdat: [chunk("tRNS", new Uint8Array(size))],
+    });
+    expect(() => readPng(png)).toThrow(PngError);
+  });
+
+  it("refuses a file that is cut off anywhere or has a changed byte", () => {
+    const png = writePng({
+      width: 2,
+      height: 1,
+      data: Uint8ClampedArray.from([1, 2, 3, 255, 4, 5, 6, 255]),
+    });
+    for (let i = 0; i < png.length; i++) {
+      expect(() => readPng(png.subarray(0, i)), `${i}`).toThrow(PngError);
+      const changed = png.slice();
+      changed[i] ^= 0x55;
+      expect(() => readPng(changed), `${i}`).toThrow(PngError);
+    }
+  });
 });
 
 describe("writePng", () => {

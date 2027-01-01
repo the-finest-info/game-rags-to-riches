@@ -498,6 +498,17 @@ describe("prepareArtwork", () => {
     }
   });
 
+  it("refuses a transparent pixel in the colours of the night", () => {
+    const dir = makeDir();
+    makeValidArt(dir);
+    const night = { ...VALID_NIGHT, data: VALID_NIGHT.data.slice() };
+    night.data.set([0, 0, 0, 0], night.data.length - 4);
+    writeFile(dir, "colours/night.png", writePng(night));
+    expect(prepareArtwork(dir).problems).toEqual([
+      { file: "colours/night.png", text: expect.stringContaining("night") },
+    ]);
+  });
+
   it("needs a column for the light of the moon and one for the lantern", () => {
     const dir = makeDir();
     makeValidArt(dir);

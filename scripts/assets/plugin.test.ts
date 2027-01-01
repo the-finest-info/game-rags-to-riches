@@ -169,6 +169,12 @@ describe("assetsPlugin", () => {
       );
       expect(await servedColour()).toEqual([10, 200, 30]);
 
+      // A hidden file changes nothing.
+      send.mockClear();
+      writeFile(artDir, ".DS_Store", "hidden");
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(send).not.toHaveBeenCalled();
+
       // Broken file sends an error overlay and fails virtual:assets transform.
       send.mockClear();
       writeFile(artDir, "street/items.png", "broken");

@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, sep } from "node:path";
+import { join, relative, sep } from "node:path";
 import type { Picture, SheetPlace } from "../../src/assets/artwork.ts";
 import { type Sheet, SHEETS, type Size } from "../../src/assets/sheets.ts";
 import { PngError, readPng, writePng } from "./png.ts";
@@ -124,9 +124,7 @@ function filesIn(folder: string): string[] {
   return readdirSync(folder, { recursive: true, withFileTypes: true })
     .filter((entry) => !entry.isDirectory())
     .map(({ parentPath, name }) =>
-      join(parentPath, name)
-        .slice(join(folder, sep).length)
-        .replaceAll(sep, "/"),
+      relative(folder, join(parentPath, name)).replaceAll(sep, "/"),
     )
     .filter((path) => !path.split("/").some((part) => part.startsWith(".")))
     .sort();
@@ -189,6 +187,9 @@ function nightProblems({ width, height, data }: Picture): string[] {
     ];
   }
   const texts: string[] = [];
+  if (data.some((value, i) => i % 4 === 3 && value === 0)) {
+    texts.push("has a transparent pixel, which is no colour for the night");
+  }
   for (let x = 0; x < width && height === 2; x++) {
     const [day, night] = [0, 1].map((y) =>
       data.subarray(4 * (y * width + x), 4 * (y * width + x) + 3),

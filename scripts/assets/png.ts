@@ -172,12 +172,9 @@ function toPicture(
   const { width, height, depth, type, channels } = header;
   const length = rowLength(header);
   const data = new Uint8ClampedArray(4 * width * height);
-  // The one colour that is transparent in a file without alpha; each value has two bytes.
   const clear =
     transparency && (type === GREY || type === RGB)
-      ? Array.from({ length: channels }, (_, i) =>
-          transparency.readUInt16BE(2 * i),
-        )
+      ? readClearColour(transparency, channels)
       : undefined;
 
   const colourAt = (x: number, y: number): readonly number[] => {
@@ -213,6 +210,16 @@ function toPicture(
     }
   }
   return { width, height, data };
+}
+
+/** The one colour that is transparent in a file without alpha; each value has two bytes. */
+function readClearColour(content: Buffer, channels: number): number[] {
+  if (content.length !== 2 * channels) {
+    throw new PngError("is damaged: its transparency is wrong");
+  }
+  return Array.from({ length: channels }, (_, i) =>
+    content.readUInt16BE(2 * i),
+  );
 }
 
 /** Writes red, green, blue and alpha with 8 bits each. */

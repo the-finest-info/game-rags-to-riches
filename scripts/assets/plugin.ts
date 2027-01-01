@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { basename, join, resolve, sep } from "node:path";
+import { basename, join, relative, resolve, sep } from "node:path";
 import type { Plugin } from "vite";
 import { prepareArtwork } from "./artwork.ts";
 
@@ -43,13 +43,15 @@ export function assetsPlugin(folders: { readonly art: string }): Plugin {
     return [
       `import artwork from ${path("artwork.png")};`,
       `import title from ${path("title.png")};`,
-      `import artworkIndex from ${JSON.stringify(join(inRoot(PREPARED), "artwork.json").replaceAll(sep, "/"))};`,
+      `const artworkIndex = ${new TextDecoder().decode(files.get("artwork.json"))};`,
       "export default { artwork, artworkIndex, title };",
     ].join("\n");
   };
 
   return {
     name: "rags-to-riches-assets",
+    // Otherwise Vite reloads the page once more for each prepared file.
+    config: () => ({ server: { watch: { ignored: [`**/${PREPARED}/**`] } } }),
     configResolved(config) {
       root = config.root;
     },
@@ -59,7 +61,9 @@ export function assetsPlugin(folders: { readonly art: string }): Plugin {
       const folder = inRoot(folders.art);
       server.watcher.add(folder);
       server.watcher.on("all", (_, path) => {
-        if (!resolve(path).startsWith(folder + sep)) {
+        const below = relative(folder, resolve(path)).split(sep);
+        // Outside of the folder, which begins with "..", or hidden.
+        if (below.some((part) => part.startsWith("."))) {
           return;
         }
         const module = server.moduleGraph.getModuleById(ID);
