@@ -184,7 +184,8 @@
   },
   "sleep": {
     "durationSeconds": 2,
-    "foodLeft": 10
+    "foodLeft": 10,
+    "napHours": 4
   },
   "drunk": {
     "aboveAlcohol": 0

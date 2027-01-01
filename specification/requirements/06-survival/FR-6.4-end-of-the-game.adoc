@@ -11,7 +11,7 @@ The game shall end when the character has nothing left to live on.
   a quick visit or rides the subway; what it was doing stops at once.
 . A trade in the same moment comes first: the game goes on if afterwards there is something to live on. The same holds for sleep that
   begins in that moment while there is still food.
-. During sleep (<<FR-5.11>>, <<FR-5.12>>) the game does not end. If there is nothing to live on when it is 7 am, e.g. because the character went to
+. During sleep (<<FR-5.11>>, <<FR-5.12>>) the game does not end. If there is nothing to live on when the character wakes up, e.g. because the character went to
   bed with empty food and only alcohol, the game is over then. The same holds in jail (<<FR-10.4>>) for the end of the stay.
 . When the game is over, the clock stops, nothing moves and no value changes any more. The screen says so, names what was
   missing, food, rest or both, and tells the day and the time of day reached. The status display stays visible with its last values.

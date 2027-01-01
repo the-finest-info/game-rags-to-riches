@@ -31,9 +31,9 @@ function skipToMorning(state: GameState, config: Config, random: Random): GameSt
 |otherwise |nothing; _inside_ begins
 
 .3+|a room
-|`nightsLeft` is 0, money of at least `priceCents` |pays; `roomUntilDay` becomes the current day plus 7; then as in the
-next row
-|`nightsLeft` is more than 0 |at night sleeping begins, otherwise _inside_
+|`nightsLeft` is 0, money of at least `priceCents` |pays; `roomUntilDay` becomes the current day plus 7; at night sleeping
+begins, otherwise _inside_
+|`nightsLeft` is more than 0 |sleeping begins, at any time of the day
 |otherwise |nothing; _inside_ begins
 |===
 
@@ -41,8 +41,11 @@ next row
   of the rent counts as the first one, and nothing has to change when a room ends.
 * Sleeping lasts `sleep.durationSeconds`; nothing the player does counts meanwhile. The time of the game stands still in this
   activity: `step` leaves out the advance of the time, so that 7 am cannot come by itself while the character sleeps.
-* In the step in which sleeping ends, `restPerHour` times `hoursUntilMorning` is added to the rest, up to 100; food and alcohol
-  fall (<<TS-6.1>>). Then
+* The hours slept are `sleep.napHours` if sleeping began in the daytime, otherwise `hoursUntilMorning`. Since the time stands
+  still, `isDaytime` tells it at the end as well. At most 11 hours from before 8 pm end before 7 am, so that this sleep never
+  reaches a new day.
+* In the step in which sleeping ends, `restPerHour` times the hours slept is added to the rest, up to 100; food and alcohol
+  fall (<<TS-6.1>>). Then the time is skipped: after sleep in the daytime by `skipHours`, as after work (<<TS-7.2>>); at night
   `skipToMorning` calls `passHour` (<<TS-2.1>>) until it is 7 am and sets the time spent in the hour to 0. After that a held direction already moves the character
   from the middle of the same doorway, unless the game is over (<<TS-6.3>>).
 * `hoursUntilMorning` is the part left of the current hour plus the whole hours after it.
@@ -52,6 +55,7 @@ next row
 |Key |Type |Meaning
 
 |`sleep.durationSeconds` |number > 0 |how long the street is not visible
+|`sleep.napHours` |integer 1 to 11 |hours of sleep in the daytime
 |`priceCents` of `hostel` and each room |integer 1 to 99,999 |price of a night or a week
 |`restPerHour` of `hostel` and each room |number > 0, at most 100 |gain in percent for each hour slept
 |===
@@ -60,6 +64,8 @@ Checked by unit tests: each row of the table with exactly enough money and one c
 being in at 7 am; sleeping from 8 pm, across midnight and in a part of an hour; the rest up to 100; day, items and
 clock after waking up as after a night on the street; the clock during sleep; actions during sleep have no effect; the seven nights from a rent in the
 daytime, in the evening and after midnight, and the rent after them; rooms in several houses; a held direction while
-waking up. A test of the delivered configuration checks the prices and that a full night at the hostel brings 100, the
+waking up; sleep in an own room in the daytime: its hours, rest, food and clock, across 8 pm, and a second sleep after it.
+A test with the delivered configuration plays a day at the high school with the rest of the start: without sleep the game
+ends before 8 pm, with sleep in the cheapest room it does not. A test of the delivered configuration checks the prices and that a full night at the hostel brings 100, the
 cheapest room as much an hour as the hostel and dearer rooms more. A blackbox test with short hours sleeps and
 reads day, clock, money and rest.

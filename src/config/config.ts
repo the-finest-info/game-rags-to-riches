@@ -227,7 +227,12 @@ const TABLE = {
   westFlat: bed,
   eastRooms: bed,
   northLoft: bed,
-  sleep: { durationSeconds: positive, foodLeft: percent },
+  sleep: {
+    durationSeconds: positive,
+    foodLeft: percent,
+    /** Sleep in the daytime; so short that it ends before 7 am. */
+    napHours: wholeNumberBetween(1, 11),
+  },
   drunk: { aboveAlcohol: percent },
   /** In how many hours of the game a full value becomes empty. */
   runDown: {
