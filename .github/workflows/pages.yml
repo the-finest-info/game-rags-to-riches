@@ -64,9 +64,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Lists the artifacts of the run.
+      actions: read
       pages: write
       # The deployment identifies itself with it.
       id-token: write
+    env:
+      # Each attempt has its own artifact: the deployment refuses two with the same name, and those of the
+      # attempts before stay when a failed job is run again.
+      ARTIFACT: github-pages-${{ github.run_attempt }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -104,6 +110,25 @@ jobs:
         run: scripts/build-site.sh build/releases.json build/zips build/lines "$GITHUB_REPOSITORY"
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: ${{ env.ARTIFACT }}
           path: site
+      # The list of GitHub can lag behind the upload, and the deployment asks it only once.
+      - name: Wait for the artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for try in {1..12}; do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+              --jq '[.artifacts[] | select(.name == env.ARTIFACT)] | length') || count=0
+            if [[ "$count" -ge 1 ]]; then
+              echo "$ARTIFACT is listed (try $try)."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::GitHub does not list the artifact $ARTIFACT a minute after its upload. Run the failed job again."
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ env.ARTIFACT }}
