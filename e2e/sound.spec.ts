@@ -1,5 +1,14 @@
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
+import { convert, readWav } from "../scripts/assets/wav";
+import { type SoundName, SOUNDS } from "../src/assets/sounds";
 import { changeConfig, openGame } from "./config";
+
+interface SoundSignature {
+  readonly name: SoundName;
+  readonly length: number;
+  readonly hash: number;
+}
 
 interface SoundProbe {
   readonly music: {
@@ -9,12 +18,32 @@ interface SoundProbe {
     readonly src: string;
     readonly playCalls: number;
   } | null;
-  readonly activeLoops: number;
+  readonly activeLoops: readonly (SoundName | "unknown")[];
+  readonly startedSingles: readonly (SoundName | "unknown")[];
   readonly startedCount: number;
 }
 
+function hashSamples(samples: Int16Array): number {
+  let hash = 2166136261;
+  for (let i = 0; i < samples.length; i++) {
+    hash ^= samples[i] & 0xffff;
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return hash;
+}
+
+function loadSignatures(names: readonly SoundName[]): SoundSignature[] {
+  return names.map((name) => {
+    const file = readFileSync(`sound/effects/${name}.wav`);
+    const samples = convert(readWav(new Uint8Array(file)), SOUNDS[name].isLoop);
+    return { name, length: samples.length, hash: hashSamples(samples) };
+  });
+}
+
+const SIGNATURES = loadSignatures(["steps", "go-in", "come-out", "no-money"]);
+
 async function installSoundProbe(page: Page): Promise<void> {
-  await page.addInitScript(() => {
+  await page.addInitScript((signatures: readonly SoundSignature[]) => {
     const found: { music: HTMLAudioElement | null } = { music: null };
     let musicPlayCalls = 0;
 
@@ -27,8 +56,27 @@ async function installSoundProbe(page: Page): Promise<void> {
       return origPlay.call(this);
     };
 
+    const identify = (buffer: AudioBuffer | null): SoundName | "unknown" => {
+      if (!buffer) {
+        return "unknown";
+      }
+      const data = buffer.getChannelData(0);
+      let hash = 2166136261;
+      for (let i = 0; i < data.length; i++) {
+        const sample = Math.round(data[i] * 32768);
+        hash ^= sample & 0xffff;
+        hash = Math.imul(hash, 16777619) >>> 0;
+      }
+      return (
+        signatures.find(
+          (sig) => sig.length === data.length && sig.hash === hash,
+        )?.name ?? "unknown"
+      );
+    };
+
     interface TrackedSource {
       readonly node: AudioBufferSourceNode;
+      readonly name: SoundName | "unknown";
       readonly loop: boolean;
       stopped: boolean;
       stopTime?: number;
@@ -40,7 +88,12 @@ async function installSoundProbe(page: Page): Promise<void> {
       this: AudioBufferSourceNode,
       ...args: Parameters<AudioBufferSourceNode["start"]>
     ) {
-      sources.push({ node: this, loop: this.loop, stopped: false });
+      sources.push({
+        node: this,
+        name: identify(this.buffer),
+        loop: this.loop,
+        stopped: false,
+      });
       this.addEventListener("ended", () => {
         const entry = sources.find((item) => item.node === this);
         if (entry) {
@@ -68,15 +121,20 @@ async function installSoundProbe(page: Page): Promise<void> {
 
     (window as unknown as { __soundProbe: () => SoundProbe }).__soundProbe =
       () => {
-        const activeLoops = sources.filter((entry) => {
-          if (!entry.loop || entry.stopped) {
-            return false;
-          }
-          return (
-            entry.stopTime === undefined ||
-            entry.node.context.currentTime < entry.stopTime
-          );
-        }).length;
+        const activeLoops = sources
+          .filter((entry) => {
+            if (!entry.loop || entry.stopped) {
+              return false;
+            }
+            return (
+              entry.stopTime === undefined ||
+              entry.node.context.currentTime < entry.stopTime
+            );
+          })
+          .map((entry) => entry.name);
+        const startedSingles = sources
+          .filter((entry) => !entry.loop)
+          .map((entry) => entry.name);
         const musicElement = found.music;
         return {
           music: musicElement
@@ -89,10 +147,11 @@ async function installSoundProbe(page: Page): Promise<void> {
               }
             : null,
           activeLoops,
+          startedSingles,
           startedCount: sources.length,
         };
       };
-  });
+  }, SIGNATURES);
 }
 
 function probe(page: Page): Promise<SoundProbe> {
@@ -121,7 +180,6 @@ async function expectStatusFitsCells(page: Page): Promise<void> {
         );
       }
     }
-    // The words stand in the cell of the clock; neither covers the other or the cell beside it.
     const textOf = (name: string) => {
       const range = document.createRange();
       range.selectNodeContents(status.querySelector(name)!);
@@ -150,30 +208,25 @@ test("toggles M and S, keeps status texts inside cells, and remembers settings a
   const keys = page.locator(".sound-keys");
   const badge = page.locator(".sound-off");
 
-  // State 1: both on
   await expect(keys).toHaveText("M music off, S sound off");
   await expect(badge).toHaveText("");
   await expectStatusFitsCells(page);
 
-  // State 2: music off
   await page.keyboard.press("m");
   await expect(keys).toHaveText("M music on, S sound off");
   await expect(badge).toHaveText("MUSIC OFF");
   await expectStatusFitsCells(page);
 
-  // State 3: both off
   await page.keyboard.press("s");
   await expect(keys).toHaveText("M music on, S sound on");
   await expect(badge).toHaveText("SOUND OFF");
   await expectStatusFitsCells(page);
 
-  // State 4: sound off, music on
   await page.keyboard.press("m");
   await expect(keys).toHaveText("M music off, S sound on");
   await expect(badge).toHaveText("SOUND OFF");
   await expectStatusFitsCells(page);
 
-  // Reload remembers state 4.
   await page.reload();
   await expect(page.locator("#title")).toContainText("new game");
   await page.keyboard.press("n");
@@ -190,12 +243,10 @@ test("is silent on title screen, plays music in a loop during game, silences on 
   await page.goto("/");
   await expect(page.locator("#title")).toContainText("new game");
 
-  // Silent on the title screen.
   const onTitle = await probe(page);
   expect(onTitle.music?.isPlaying ?? false).toBe(false);
   expect(onTitle.startedCount).toBe(0);
 
-  // Start game: music plays in a loop.
   await page.keyboard.press("n");
   await expect(page.locator("#title")).toBeHidden();
   await expect
@@ -206,15 +257,15 @@ test("is silent on title screen, plays music in a loop during game, silences on 
   expect(started.music?.loudness).toBeGreaterThan(0);
   expect(started.music?.src).toContain("music");
 
-  // Steps while walking, silent while standing.
   await page.keyboard.down("ArrowRight");
   await expect
-    .poll(async () => (await probe(page)).activeLoops)
-    .toBeGreaterThanOrEqual(1);
+    .poll(async () => (await probe(page)).activeLoops.includes("steps"))
+    .toBe(true);
   await page.keyboard.up("ArrowRight");
-  await expect.poll(async () => (await probe(page)).activeLoops).toBe(0);
+  await expect
+    .poll(async () => (await probe(page)).activeLoops.includes("steps"))
+    .toBe(false);
 
-  // M silences music.
   await page.keyboard.press("m");
   await expect.poll(async () => (await probe(page)).music?.loudness).toBe(0);
   await page.keyboard.press("m");
@@ -236,7 +287,6 @@ test("stops music after the game ends", async ({ page }) => {
   await expect
     .poll(async () => (await probe(page)).music?.isPlaying)
     .toBe(false);
-  // It was played before; the game can be over sooner than the test looks.
   expect((await probe(page)).music?.playCalls).toBeGreaterThan(0);
 });
 
@@ -264,4 +314,36 @@ test("ignores M and S on the title screen and obeys them after the end", async (
   await expect(keys).toHaveText("M music on, S sound off");
   await page.keyboard.press("s");
   await expect(keys).toHaveText("M music on, S sound on");
+});
+
+test("plays no-money and not come-out when visiting a shop without money", async ({
+  page,
+}) => {
+  await installSoundProbe(page);
+  await changeConfig(page, {
+    start: { moneyCents: 0, bottles: 0 },
+    walking: { speedPixelsPerSecond: 200 },
+    doorway: { enterDurationSeconds: 0.2, insideDurationSeconds: 0.2 },
+  });
+  await openGame(page);
+
+  // Starts at x = 800; nightStore (open 24h) has its doorway at x = 902..926.
+  await page.keyboard.down("ArrowRight");
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press("ArrowUp");
+        return (await probe(page)).startedSingles.includes("go-in");
+      },
+      { intervals: [50], timeout: 10_000 },
+    )
+    .toBe(true);
+  await page.keyboard.up("ArrowRight");
+
+  await expect
+    .poll(async () => (await probe(page)).startedSingles.includes("no-money"), {
+      timeout: 5_000,
+    })
+    .toBe(true);
+  expect((await probe(page)).startedSingles).not.toContain("come-out");
 });
